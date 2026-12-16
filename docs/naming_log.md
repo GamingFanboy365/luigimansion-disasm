@@ -25,7 +25,7 @@ watch the game is fine; copying its data or code into the repo is not.
 ## Source file hints
 
 Functions that pass a `__FILE__` string to a panic/assert call, so they belong to that
-source file. These are evidence for future splits, not exact TU boundaries.
+source file. See `docs/tu_boundaries.md` for the TU ranges they fall in.
 
 | File | Functions |
 |---|---|
@@ -33,15 +33,19 @@ source file. These are evidence for future splits, not exact TU boundaries.
 | `J2DScreen.cpp` | fn_801B145C fn_801B1A3C fn_801B1A80 |
 | `JKRAram.cpp` | fn_801D0EE4 fn_801D114C fn_801D123C fn_801D1534 |
 | `JKRAramStream.cpp` | fn_801D2420 |
+| `JUTPalette.cpp` | fn_801D5C50 |
 | `JKRExpHeap.cpp` | fn_801CFB58 fn_801CFE58 |
 | `JKRHeap.cpp` | fn_801CE6D0 |
-| `Pad.c` | fn_801EA194 |
+| `Pad.c` | PADSetSamplingRate |
 | `character.cpp` | fn_80068F04 |
+| `dataselect.cpp` | fn_80049184 |
 | `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
-| `dvdfs.c` | fn_801E39A0 DVDReadAsyncPrio DVDReadPrio fn_801E4268 |
+| `dvdfs.c` | fn_801E39A0 DVDReadAsyncPrio DVDReadPrio DVDPrepareStreamAsync |
+| `keyframe.cpp` | fn_8005B2C4 fn_8005B420 |
 | `mxic.c` | fn_8019EA60 |
 | `readfile.cpp` | fn_80061C94 |
 | `s3dmodel.cpp` | fn_80058398 |
+| `spark_hmachine.cpp` | fn_80170374 |
 
 ## Dolphin SDK cache functions (OSCache), by instruction signature
 

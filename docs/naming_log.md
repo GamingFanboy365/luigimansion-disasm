@@ -39,6 +39,11 @@ With these names in place, decomp-toolkit's own analysis recognises the
 8-byte OS time variable at `0x804D9628` (`LastResetEnd`), so the two 4-byte
 placeholders there were merged into one 8-byte object.
 
+After that rebuild decomp-toolkit's analysis also named about 70 further
+internal SDK functions and objects on its own (for example `InsertAlarm`,
+`DecrementerExceptionHandler`, `__OSStopAudioSystem`); those came from the
+tool (MIT/Apache-2.0), not from any excluded source.
+
 | Address | Name | Evidence |
 |---|---|---|
 | `801D9FA4` | `PPCMtdec` | Body is `mtdec r3; blr`; callers are the alarm code (InsertAlarm/OSCancelAlarm/decrementer callback); base/PPCArch.h `void PPCMtdec(u32)`. |

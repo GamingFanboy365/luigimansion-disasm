@@ -107,7 +107,22 @@ forced open in Dolphin, the four counters appear at the top left in the foyer
 `fn_800433B4` tests the byte at `0x804D854A` (`0x8004381C`) and, if it is
 nonzero, draws extra HUD elements. No instruction stores to that byte, and
 the only nearby indexed store (`0x80043D10`) writes into the 8-byte array at
-`0x804D8540`. Not yet confirmed in the emulator.
+`0x804D8540`.
+
+**Emulator check.** We set the byte in Dolphin with a local memory patch. The
+HUD test then drew a row of character portrait icons (Luigi, Boo, Bowser,
+Mario, Toad and others) across translucent coloured panels at the top of the
+screen. In the same session, forcing the bit-`0x40` branch above showed
+translucent orange boxes over the examinable furniture in the foyer (lamp,
+curtains, door).
+
+Functions that ran only in these debug sessions, and never in normal play
+from boot to the first room: `fn_8003EF40` (overlay text at x,y),
+`fn_8003EC7C`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
+`fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
+`fn_80094170`, `fn_800966A4`, `fn_800966E4`, plus library text and GX code
+(`fn_801AEB28`, `fn_801AF000`, `fn_801AFED4`, `fn_801D6680`, ...,
+`fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.
 
 ## Unused text in `main.dol`
 

@@ -38,10 +38,27 @@ Counts are files on the USA disc, including files inside archives.
   (`extsh`), no clamping, and a ping-ponged history pair per channel.
 - Validation: decoded stereo channels correlate at 0.89, and the decoded
   length equals the video length to the sample.
+- **Video decoder location (from main.dol):** the HVQM4 library is a
+  self-contained cluster at `0x801FA5EC`-`0x80200094`, between the GX SDK
+  and the MSL runtime. The game's player (`fn_801ADDE0`) switches on the
+  packet frame type:
+
+  | Frame type | Calls | Role |
+  |---|---|---|
+  | `0x10` | `fn_801FF5B8` | decode I-picture |
+  | `0x20` | `fn_801FFAC8` | decode P-picture: tail-calls the B routine with the future reference set to the past one (`r7 = r5`) |
+  | `0x30` | `fn_801FFAEC` | decode B-picture |
+
+  Setup entry points called from `fn_801AD3A0`: `fn_801FF09C` (builds
+  lookup tables via `fn_801FA5EC`), `fn_801FF0BC`, `fn_801FF0E0`, and
+  `fn_801FF154` (uses the 70x38 basis "nest" dimensions). Four functions
+  with no direct callers (`fn_801FC398`, `fn_801FC434`, `fn_801FC5E0`,
+  `fn_801FC77C`) are reached through a pointer table and are probably the
+  motion-compensation procedures. The original names of these library
+  functions are not publicly documented, so they keep their `fn_` names.
 - **Video (todo):** packets are dumped one file per frame
-  (`h4m.py dump`). Next step: locate the HVQM4 decoder in main.dol (it
-  sits near the movie player that opens `/movie/pikminS.h4m`) and
-  document the I/P frame bitstream from it.
+  (`h4m.py dump`). Next step: document the I/P bitstream from the
+  routines above and add a frame decoder to `h4m.py`.
 
 ## Textures and models
 

@@ -66,6 +66,18 @@ to run the CodeWarrior linker. See [docs/dependencies.md](docs/dependencies.md).
    python3 tools/asm_roundtrip.py
    ```
 
+## File formats
+
+Decoders for the disc's data (Yay0, RARC, BTI textures, H4M movies, AFC
+audio, JMP tables, ...) live in `tools/formats/`; status and
+reverse-engineering notes are in [docs/formats.md](docs/formats.md).
+
+```sh
+python3 tools/formats/rarc.py extract files/Map/map2.szp out/
+python3 tools/formats/h4m.py audio files/Movie/pikminS.h4m pikmin.wav
+python3 tools/formats/bti.py png files/Ending/h_P05.bti h_P05.png
+```
+
 ## Contributing names
 
 - **Symbols** — edit `config/GLME01/symbols.txt`. Replace `fn_XXXXXXXX` and
@@ -84,6 +96,8 @@ to run the CodeWarrior linker. See [docs/dependencies.md](docs/dependencies.md).
 | `orig/GLME01/` | Your disc image (git-ignored) |
 | `build/GLME01/asm/` | Generated disassembly (git-ignored) |
 | `tools/progress.py` | Progress tracker |
+| `tools/formats/` | File format decoders, see [docs/formats.md](docs/formats.md) |
+| `tools/rtti_names.py`, `tools/ctor_dtor_names.py` | Automated clean-room naming passes |
 | `tools/asm_roundtrip.py` | Rebuild-from-asm verification |
 | `configure.py`, `tools/project.py` | Build system ([dtk-template](https://github.com/encounter/dtk-template)) |
 

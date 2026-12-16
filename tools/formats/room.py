@@ -401,12 +401,21 @@ class Room:
 def write_obj(room: Room, outdir: Path, stem: str) -> Tuple[int, int]:
     outdir.mkdir(parents=True, exist_ok=True)
     mesh = room.mesh()
-    lines = [f"# room model {room.name!r} converted by tools/formats/room.py", f"mtllib {stem}.mtl"]
-    mtl = []
-    used_tex = {}
-    vi = vt = vn = 0
+    head = [f"# room model {room.name!r} converted by tools/formats/room.py", f"mtllib {stem}.mtl"]
+    lines: List[str] = []
+    mtl: List[str] = []
+    used_tex: Dict[str, Optional[Texture]] = {}
+    pools: Dict[str, Dict[str, int]] = {"v": {}, "vt": {}, "vn": {}}
+
+    def ref(kind: str, text: str) -> int:
+        pool = pools[kind]
+        if text not in pool:
+            pool[text] = len(pool) + 1
+            head.append(f"{kind} {text}")
+        return pool[text]
+
     ntri = 0
-    for k, call in enumerate(mesh):
+    for call in mesh:
         part, batch, node = call["part"], call["batch"], call["node"]
         tex = room.main_texture(part)
         mname = f"part{part.index}"
@@ -426,36 +435,35 @@ def write_obj(room: Room, outdir: Path, stem: str) -> Tuple[int, int]:
         lines.append(f"usemtl {mname}")
         for tri in call["tris"]:
             face = []
-            for p, nrm, uv in tri:
-                lines.append("v %.4f %.4f %.4f" % p)
-                vi += 1
-                s = f"{vi}"
+            for p, nrm, uv in reversed(tri):  # GX front faces are clockwise; OBJ wants CCW
+                s = str(ref("v", "%.4f %.4f %.4f" % p))
                 if uv is not None:
-                    lines.append("vt %.6f %.6f" % (uv[0], 1.0 - uv[1]))
-                    vt += 1
-                    s += f"/{vt}"
+                    s += "/%d" % ref("vt", "%.6f %.6f" % (uv[0], 1.0 - uv[1]))
                 if nrm is not None:
-                    lines.append("vn %.5f %.5f %.5f" % nrm)
-                    vn += 1
-                    s += ("/" if uv is not None else "//") + f"{vn}"
+                    s += ("/" if uv is not None else "//") + "%d" % ref("vn", "%.5f %.5f %.5f" % nrm)
                 face.append(s)
             lines.append("f " + " ".join(face))
             ntri += 1
+    lines = head + lines
     (outdir / f"{stem}.obj").write_text("\n".join(lines) + "\n")
     (outdir / f"{stem}.mtl").write_text("\n".join(mtl) + "\n")
-    return ntri, sum(1 for t in used_tex.values() if t)
+    return ntri, len({t.index for t in used_tex.values() if t is not None})
 
 
 def gxtexture_has_alpha(tex: Texture, data: bytes) -> bool:
     return any(a < 255 for a in tex.rgba(data)[3::4])
 
 
-def render(room: Room, out: Path, size: int = 768, view: str = "oblique") -> None:
-    """Small z-buffered software renderer: textured, lambert-lit, honours cull mode."""
+def render(rooms, out: Path, size: int = 768, view: str = "oblique") -> None:
+    """Small z-buffered software renderer: textured, lambert-lit, honours cull mode.
+
+    `rooms` is a Room or a list of Rooms (drawn together; room files are in world space)."""
     import numpy as np
     from PIL import Image
 
-    mesh = room.mesh()
+    if isinstance(rooms, Room):
+        rooms = [rooms]
+    mesh = [dict(c, room=r) for r in rooms for c in r.mesh()]
     pts = [p for c in mesh for t in c["tris"] for p, _, _ in t]
     if not pts:
         raise RoomError("nothing to draw")
@@ -485,17 +493,18 @@ def render(room: Room, out: Path, size: int = 768, view: str = "oblique") -> Non
     light /= np.linalg.norm(light)
     texcache = {}
 
-    def texarr(tex):
-        if tex.index not in texcache:
+    def texarr(room, tex):
+        key = (id(room), tex.index)
+        if key not in texcache:
             a = np.frombuffer(tex.rgba(room.data), dtype=np.uint8).reshape(tex.height, tex.width, 4)
-            texcache[tex.index] = a.astype(np.float32) / 255.0
-        return texcache[tex.index]
+            texcache[key] = a.astype(np.float32) / 255.0
+        return texcache[key]
 
-    passes = sorted(mesh, key=lambda c: render_pass(room, c["part"]))
+    passes = sorted(mesh, key=lambda c: render_pass(c["room"], c["part"]))
     for call in passes:
-        part, batch = call["part"], call["batch"]
+        part, batch, room = call["part"], call["batch"], call["room"]
         tex = room.main_texture(part)
-        ta = texarr(tex) if tex is not None else None
+        ta = texarr(room, tex) if tex is not None else None
         mat = room.materials.get(part.materials[0]) if part.materials[0] >= 0 else None
         base = np.array(part.color[:3], dtype=np.float32) / 255.0 if part.use_mat_color else np.ones(3)
         for tri in call["tris"]:
@@ -581,11 +590,17 @@ def describe(room: Room, verbose: bool = False) -> str:
     lines.append(f"nodes {len(room.nodes)}  parts {len(room.parts)}  batches {len(room.batches)}"
                  f"  materials {len(room.materials)}  textures {len(room.textures)}"
                  f"  positions {room.counts['positions']}  triangles {ntri}")
-    lo = [min(n.bbox_min[i] + n.world[i][3] for n in room.nodes.values() if n.draws) for i in range(3)] \
-        if any(n.draws for n in room.nodes.values()) else None
-    if lo:
-        hi = [max(n.bbox_max[i] + n.world[i][3] for n in room.nodes.values() if n.draws) for i in range(3)]
-        lines.append("bounds (node boxes) " + " ".join(f"{a:.0f}..{b:.0f}" for a, b in zip(lo, hi)))
+    corners = []
+    for n in room.nodes.values():
+        if n.draws:  # node boxes are in the node's local (pre-transform) space
+            for cx in (n.bbox_min[0], n.bbox_max[0]):
+                for cy in (n.bbox_min[1], n.bbox_max[1]):
+                    for cz in (n.bbox_min[2], n.bbox_max[2]):
+                        corners.append([sum(n.world[r][k] * c for k, c in enumerate((cx, cy, cz))) + n.world[r][3]
+                                        for r in range(3)])
+    if corners:
+        lines.append("world bounds (from node boxes) " + " ".join(
+            f"{min(c[i] for c in corners):.0f}..{max(c[i] for c in corners):.0f}" for i in range(3)))
     if verbose:
         for i in room.order:
             n = room.nodes[i]
@@ -648,6 +663,8 @@ def main() -> int:
     a.add_argument("out")
     a.add_argument("--size", type=int, default=768)
     a.add_argument("--view", choices=["oblique", "top", "front"], default="oblique")
+    a.add_argument("--add", action="append", default=[], metavar="FILE",
+                   help="draw another room file in the same picture (repeatable)")
     a = sub.add_parser("scan")
     a.add_argument("roots", nargs="+")
     args = ap.parse_args()
@@ -672,7 +689,7 @@ def main() -> int:
         ntri, ntex = write_obj(room, Path(args.outdir), stem)
         print(f"wrote {args.outdir}/{stem}.obj: {ntri} triangles, {ntex} textures")
     elif args.cmd == "render":
-        render(room, Path(args.out), args.size, args.view)
+        render([room] + [Room(Path(f).read_bytes()) for f in args.add], Path(args.out), args.size, args.view)
         print(f"wrote {args.out}")
     return 0
 

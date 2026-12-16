@@ -181,10 +181,10 @@ and the two newest I/P outputs as the B references.
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
 | BTI (`.bti`) | 1342 | **Done** | `bti.py info/png`, `gxtexture.py` | All GX formats: I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, C14X2, CMPR. Checked visually. |
-| J3D model (`.bmd`, `J3D2bmd2/3`) | 108 | *todo* | | JSystem chunked model. |
+| J3D model (`.bmd`, `J3D2bmd2/3`) | 110 | **Done** (animations todo) | `j3d.py info/obj/textures/render` | All 110 parse; OBJ+MTL+PNG export. See `docs/format_j3d.md`. |
 | J3D animations (`.bck`, `.btk`, `.bpk`, `.brk`) | 137 | *todo* | | JSystem chunked animations. |
 | LM model (`.mdl`, magic `04 B4`) | 679 | *todo* | | Game-specific model format. |
-| Room model (`.bin`, starts `02 "room"`) | 609 | *todo* | | Game-specific scene-graph format. |
+| Room model (`.bin`, starts `02 "room"`) | 630 | **Done** | `room.py info/obj/render/scan` | All 630 parse; loader `fn_8001D3F4`. See `docs/format_room.md`. Game-specific scene-graph format. |
 | Texture palette (`.txp`) | 109 | *todo* | | |
 | Collision (`.mp`, `col.mp`) | 14 | *todo* | | |
 

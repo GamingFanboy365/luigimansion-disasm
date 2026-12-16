@@ -11,7 +11,7 @@ Paths may name a plain file or an archive member, ``ARCHIVE.szp:member/path.bmd`
 Usage:
   j3d.py info FILE
   j3d.py obj FILE OUTDIR
-  j3d.py render FILE OUT.png [--size WxH] [--view auto|sky|orbit] [--yaw DEG] [--pitch DEG]
+  j3d.py render FILE OUT.png [--size WxH] [--view auto|sky|orbit] [--yaw DEG] [--pitch DEG] [--flat]
   j3d.py textures FILE OUTDIR
 """
 
@@ -202,6 +202,9 @@ class J3DModel:
             attr = VTX_SLOTS[slot]
             nxt = min([x for x in offs if x > off] + [size])
             fmt = self.vtx_formats.get(attr)
+            if fmt is None and attr == 25 and 10 in self.vtx_formats:
+                f = self.vtx_formats[10]   # the NBT array has no format entry of its own: NRM's type is used
+                fmt = VtxFormat(25, 1, f.comp_type, f.frac)
             if fmt is None:
                 continue
             self.arrays[attr] = self._decode_array(attr, fmt, d[o + off:o + nxt])
@@ -567,8 +570,9 @@ class J3DModel:
                         if len(p) == 2:
                             p = np.array([p[0], p[1], 0.0])
                         corners["pos"][-1].append(m[:3, :3] @ p + m[:3, 3])
-                        if 10 in v and 10 in self.arrays:
-                            nv = m[:3, :3] @ self.arrays[10][v[10]][:3]
+                        na = 10 if 10 in v else 25    # NBT entries are normal, binormal, tangent
+                        if v.get(na, -1) >= 0 and na in self.arrays:
+                            nv = m[:3, :3] @ self.arrays[na][v[na]][:3]
                             ln = np.linalg.norm(nv)
                             corners["nrm"][-1].append(nv / ln if ln else nv)
                         for a, key in ((11, "clr0"), (12, "clr1")):
@@ -781,8 +785,9 @@ def look_at(eye, target, up=(0.0, 1.0, 0.0)) -> np.ndarray:
 class Renderer:
     """Small numpy rasteriser with a per-pixel approximation of the GX TEV pipeline."""
 
-    def __init__(self, w: int, h: int, bg=(0.18, 0.18, 0.22)):
+    def __init__(self, w: int, h: int, bg=(0.18, 0.18, 0.22), flat: bool = False):
         self.w, self.h = w, h
+        self.flat = flat     # geometry preview: first texture x channel colour, opaque, no TEV/blending
         self.color = np.zeros((h * w, 4))
         self.color[:, :3] = bg
         self.color[:, 3] = 0.0
@@ -879,13 +884,14 @@ class Renderer:
             return out
         vtx = interp(f"clr{which}") if f"clr{which}" in tr else np.ones((n, 4))
         mc = np.array(mat.mat_colors[which]) / 255.0
-        ac = np.array(mat.amb_colors[which]) / 255.0
+        ac = np.full(4, 0.3)   # ambient registers are set at run time; the MAT3 ambient table is not used
         for comp, sl in ((0, slice(0, 3)), (1, slice(3, 4))):
             ch = mat.chans[2 * which + comp] if 2 * which + comp < len(mat.chans) else None
             if ch is None:
                 out[:, sl] = mc[sl]
                 continue
             enable, msrc, litmask, _diff, _attn, asrc = ch
+            asrc = 0 if asrc == 0xFF else asrc     # the loader maps 0xFF to 0 (fn_801C1404)
             base = vtx[:, sl] if msrc else np.broadcast_to(mc[sl], (n, sl.stop - sl.start))
             if enable:
                 amb = vtx[:, sl] if asrc else np.broadcast_to(ac[sl], (n, sl.stop - sl.start))
@@ -907,6 +913,9 @@ class Renderer:
         elif src in (0, 1) and "nrm" in frag:      # position/normal projection: approximate as sphere map
             uv = frag["nrm"][:, :2] * np.array([0.5, -0.5]) + 0.5
             return uv
+        elif src in (19, 20):                      # SRTG: colour channel R,G used as a texture coordinate
+            uv = self.channel(mat, tr, interp, frag, n, src - 19)[:, :2]
+            return uv
         else:
             uv = np.zeros((n, 2))
         if 30 <= mtx < 60 and (mtx - 30) % 3 == 0:
@@ -926,6 +935,9 @@ class Renderer:
         img = m.texture_rgba(texi).astype(np.float64) / 255.0
         h, w = img.shape[:2]
         hd = m.textures[texi].header
+        if hd.format in (0, 1):     # I4/I8 feed their intensity to the TEV alpha input as well
+            img = img.copy()
+            img[..., 3] = img[..., 0]
 
         def wrap(c, size, mode):
             if mode == 1:
@@ -942,6 +954,15 @@ class Renderer:
     def shade(self, m: J3DModel, tr, mat: Optional[Material], interp, frag, n) -> np.ndarray:
         if mat is None or not mat.tev_stages:
             return self.channel(mat, tr, interp, frag, n, 0)
+        if self.flat:
+            out = self.channel(mat, tr, interp, frag, n, 0)
+            for tcid, tmap, _ch in mat.tev_orders:
+                if tmap != 0xFF and tmap < 8 and mat.tex_no[tmap] < len(m.textures):
+                    uv = self.texcoord(mat, tr, interp, frag, n, tcid if tcid != 0xFF else 0)
+                    out = out * self.sample(m, mat.tex_no[tmap], uv)
+                    break
+            out[:, 3] = 1.0
+            return out
         regs = [np.broadcast_to(np.array(mat.tev_colors[k]) / 255.0, (n, 4)).copy() for k in (3, 0, 1, 2)]
         ras = {0: None, 1: None}
         for st, stage in enumerate(mat.tev_stages):
@@ -967,7 +988,7 @@ class Renderer:
             ks = mat.k_color_sel[st] if st < len(mat.k_color_sel) else 0
             ka = mat.k_alpha_sel[st] if st < len(mat.k_alpha_sel) else 0
             konst_c = konst(mat, ks)[:3]
-            konst_a = konst(mat, ka)[3] if ka >= 0x10 else KONST_FRAC[ka & 7]
+            konst_a = konst(mat, ka)[3] if ka >= 0x10 else KONST_FRAC[ka & 7]   # 0xFF (MAT2) -> 1.0
             prev, c0, c1, c2 = regs
             cin = [prev[:, :3], prev[:, 3:].repeat(3, 1), c0[:, :3], c0[:, 3:].repeat(3, 1), c1[:, :3],
                    c1[:, 3:].repeat(3, 1), c2[:, :3], c2[:, 3:].repeat(3, 1), tex[:, :3],
@@ -983,15 +1004,15 @@ class Renderer:
         return np.clip(regs[0], 0, 1)
 
     def output(self, mat: Optional[Material], rgba: np.ndarray, pix, dep):
-        ac = mat.alpha_comp if mat else (7, 0, 0, 7, 0)
+        ac = mat.alpha_comp if mat and not self.flat else (7, 0, 0, 7, 0)
         a = rgba[:, 3]
         r0 = alpha_test(a, ac[0], ac[1] / 255.0)
         r1 = alpha_test(a, ac[3], ac[4] / 255.0)
         op = ac[2]
         ok = [r0 & r1, r0 | r1, r0 ^ r1, ~(r0 ^ r1)][op & 3]
         pix, dep, rgba = pix[ok], dep[ok], rgba[ok]
-        zen, zfunc, zupd = mat.zmode if mat else (1, 3, 1)
-        btype, sf, df, _lop = mat.blend if mat else (0, 1, 0, 0)
+        zen, zfunc, zupd = mat.zmode if mat and not self.flat else (1, 3, 1)
+        btype, sf, df, _lop = mat.blend if mat and not self.flat else (0, 1, 0, 0)
         # process back-to-front within the shape, one "layer" per pixel at a time
         order = np.lexsort((-dep, pix))
         pix, dep, rgba = pix[order], dep[order], rgba[order]
@@ -1033,7 +1054,7 @@ def konst(mat: Material, sel: int) -> np.ndarray:
         return np.array([v, v, v, v])
     if 0x0C <= sel <= 0x0F:
         return np.array(mat.k_colors[sel - 0x0C]) / 255.0
-    if sel >= 0x10:
+    if 0x10 <= sel < 0x20:
         k = np.array(mat.k_colors[(sel - 0x10) & 3]) / 255.0
         v = k[(sel - 0x10) >> 2]
         return np.array([v, v, v, v])
@@ -1104,7 +1125,14 @@ def clip_near(tri: np.ndarray, near: float):
     return np.array(pts), np.array(ws)
 
 
-def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0, name="") -> np.ndarray:
+def is_sky_name(name: str) -> bool:
+    """Skybox models live in vr* archives/directories (vrball, vrbox, vrKoopa, k_vrbx)."""
+    import re
+    return re.search(r"(^|[/:@_])vr", name.lower()) is not None
+
+
+def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0, name="",
+           flat: bool = False) -> np.ndarray:
     tris = [(m.shape_triangles(s, ccw=False), m.materials[mi] if mi < len(m.materials) else None)
             for s, mi in m.draw_list]
     tris = [(t, mat) for t, mat in tris if "pos" in t and len(t["pos"])]
@@ -1115,11 +1143,13 @@ def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0,
     center = (lo + hi) / 2
     radius = max(float(np.linalg.norm(hi - lo)) / 2, 1e-3)
     if view_mode == "auto":
-        view_mode = "sky" if "/vr" in name.lower() or name.lower().startswith("vr") or ":vr" in name.lower() \
-            else "orbit"
+        view_mode = "sky" if is_sky_name(name) else "orbit"
     w, h = size
     order = sorted(range(len(tris)), key=lambda i: 1 if tris[i][1] and tris[i][1].flag >= 4 else 0)
     if view_mode == "sky":
+        # Skybox layers mostly have z-compare off, so the draw order decides visibility. The order the game's
+        # draw buffers produce is not modelled; paint the largest layers first instead.
+        order = sorted(range(len(tris)), key=lambda i: -float(np.ptp(tris[i][0]["pos"].reshape(-1, 3), 0).max()))
         # four 90-degree views from the model centre, stitched left to right
         tiles = []
         eye = np.array([center[0], center[1], center[2]])
@@ -1128,7 +1158,7 @@ def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0,
             a = math.radians(yaw + 90 * k)
             el = math.radians(pitch)
             d = np.array([math.sin(a) * math.cos(el), math.sin(el), -math.cos(a) * math.cos(el)])
-            r = Renderer(tw, h)
+            r = Renderer(tw, h, flat=flat)
             v = look_at(eye, eye + d)
             for i in order:
                 r.draw_shape(m, tris[i][0], tris[i][1], v, fov_y=2 * math.atan(math.tan(math.radians(45)) * h / tw),
@@ -1139,7 +1169,7 @@ def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0,
     fov = math.radians(40)
     dist = radius / math.sin(fov / 2) * 1.05
     eye = center + dist * np.array([math.sin(a) * math.cos(el), math.sin(el), math.cos(a) * math.cos(el)])
-    r = Renderer(w, h)
+    r = Renderer(w, h, flat=flat)
     v = look_at(eye, center)
     for i in order:
         r.draw_shape(m, tris[i][0], tris[i][1], v, fov_y=fov, near=dist * 0.01)
@@ -1170,6 +1200,8 @@ def main() -> int:
     sp.add_argument("--view", default="auto", choices=("auto", "sky", "orbit"))
     sp.add_argument("--yaw", type=float, default=35.0)
     sp.add_argument("--pitch", type=float, default=None)
+    sp.add_argument("--flat", action="store_true",
+                    help="ignore TEV/blending (shows effect geometry whose colours/alphas start at 0 until animated)")
     args = ap.parse_args()
     m = J3DModel(load_bytes(args.file))
     stem = Path(args.file.split(":")[-1]).stem
@@ -1189,8 +1221,8 @@ def main() -> int:
         mode = args.view
         pitch = args.pitch
         if pitch is None:
-            pitch = 25.0 if mode == "orbit" or (mode == "auto" and "vr" not in args.file.lower()) else 5.0
-        img = render(m, (w, h), mode, args.yaw, pitch, args.file)
+            pitch = 25.0 if mode == "orbit" or (mode == "auto" and not is_sky_name(args.file)) else 5.0
+        img = render(m, (w, h), mode, args.yaw, pitch, args.file, args.flat)
         write_rgb_png(args.out, img)
         print(f"wrote {args.out} ({img.shape[1]}x{img.shape[0]})")
     return 0

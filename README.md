@@ -17,13 +17,13 @@ generated locally from your own copy of the game.
 ## Progress
 
 <!-- progress:start -->
-![Overall](https://img.shields.io/badge/Overall-8.12%25-red) ![Code](https://img.shields.io/badge/Code-4.05%25-red) ![Data](https://img.shields.io/badge/Data-4.53%25-red) ![Splits](https://img.shields.io/badge/Splits-23.70%25-orange)
+![Overall](https://img.shields.io/badge/Overall-8.15%25-red) ![Code](https://img.shields.io/badge/Code-4.10%25-red) ![Data](https://img.shields.io/badge/Data-4.53%25-red) ![Splits](https://img.shields.io/badge/Splits-23.70%25-orange)
 
-**Overall: 8.12%** `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
+**Overall: 8.15%** `██░░░░░░░░░░░░░░░░░░░░░░░░░░░░`
 
 | Metric | Progress | Detail |
 |---|---|---|
-| Code (functions named) | 4.05% | 569 / 10,988 functions, 85,828 / 2,117,360 bytes |
+| Code (functions named) | 4.10% | 579 / 10,988 functions, 86,720 / 2,117,360 bytes |
 | Data (objects named or typed) | 4.53% | 6,486 / 18,212 objects, 133,301 / 2,943,675 bytes |
 | Splits (in a named source file) | 23.70% | 215 units, 1,199,306 / 5,061,191 bytes |
 

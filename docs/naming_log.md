@@ -91,6 +91,25 @@ writers) are left unnamed because their names are not in public headers.
 | `801FA004` | `GXSetProjection` | (mtx, type): stores the type and six projection terms (perspective or orthographic, chosen by type) and writes 7 words to XF register 0x1020. |
 | `801FA30C` | `GXSetViewportJitter` | (left, top, wd, ht, nearz, farz, field): subtracts half a line from top when field is 0, stores the viewport and writes the XF viewport registers; GXSetViewport calls it with field 1. |
 
+## C library (MSL) functions, by behaviour
+
+Standard C functions recognised from what their code does; the names are the
+ISO C library names. The `rand` constants are the example generator given in the C
+standard and POSIX ([rand(3) man page](https://sites.uclouvain.be/SystInfo/manpages/man3/rand.3.html)).
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80204FC0` | `srand` | Stores its argument as the random seed (the variable rand reads). |
+| `80204FC8` | `rand` | Seed = seed * 1103515245 + 12345, returns bits 16..30 of the new seed (the ISO C reference generator, RAND_MAX 0x7FFF). |
+| `80205130` | `strstr` | (s1, s2): returns s1 if s2 is empty, else scans s1 for the first position where all of s2 matches. |
+| `8020519C` | `strrchr` | (s, c): remembers the last position equal to c; returns the terminator's address when c is 0. |
+| `80205214` | `strcmp` | (s1, s2): byte compare, with a word-at-a-time path when both pointers share alignment; returns the difference of the first mismatching bytes. |
+| `80205338` | `strncat` | (dst, src, n): finds the end of dst, appends at most n bytes, always writes a terminator. |
+| `80205384` | `strcat` | (dst, src): finds the end of dst and copies src including its terminator. |
+| `802053B0` | `strncpy` | (dst, src, n): copies up to n bytes and pads the rest of n with zeros. |
+| `802053F4` | `strcpy` | (dst, src): byte copy, with a word-at-a-time path using the 0xFEFEFEFF/0x80808080 zero-byte test when aligned. |
+| `80205D0C` | `fabs` | Single instruction: fabs f1, f1. |
+
 ## Source file hints
 
 Functions that pass a `__FILE__` string to a panic/assert call, so they belong to that

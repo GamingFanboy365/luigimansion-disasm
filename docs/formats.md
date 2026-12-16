@@ -56,6 +56,12 @@ Counts are files on the USA disc, including files inside archives.
   `fn_801FC77C`) are reached through a pointer table and are probably the
   motion-compensation procedures. The original names of these library
   functions are not publicly documented, so they keep their `fn_` names.
+- **I-frame header (from `fn_801FF5B8`):** after the 4-byte display
+  index, 8 bytes of parameters, then 16 `u32` offsets, each relative to
+  header + 0x48. Each points to a sub-stream that starts with a `u32`
+  count/size; the decoder stores a NULL pointer when that word is 0.
+  Example (`pikminS.h4m` frame 0): parameters `00 0a 00 00 00 4c 00 45`,
+  offsets `0x0, 0xcc, 0x130, 0x160, 0x184, 0x4b0, 0x5ec, 0x1004, ...`.
 - **Video (todo):** packets are dumped one file per frame
   (`h4m.py dump`). Next step: document the I/P bitstream from the
   routines above and add a frame decoder to `h4m.py`.

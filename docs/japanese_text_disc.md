@@ -52,10 +52,11 @@ spell the JIS table in order (`　、。，．・：；…`).
   the event number. Every event archive listed below is named by at least one map
   this way, except **event26**. On disc, only `event00` (an empty archive),
   `event26` and `event62` (whose two files are stubs) are named by no map. The USA game
-  shows only English, so the Japanese inside loaded scripts is evidently
-  skipped by the script reader: a `<SPEAK>(n)` tag picks message `n` from the
-  event's (English) message file, and the Japanese after the tag is a leftover
-  note of the original line. We have not traced the script parser itself.
+  shows only English because the script interpreter never reads text outside
+  tags: a `<SPEAK>(n)` tag reads only its number and shows line `n` of the
+  event's (English) message file, and the interpreter then skips to the next
+  `<`. So the Japanese after the tag is a leftover note of the original line.
+  Traced in `docs/event_scripts.md`.
 - **Kawano layouts.** The USA `main.dol` names `/Kawano/ENGLISH/res_slct.szp`
   and `/Kawano/ENGLISH/res_save.szp`, never the plain `Kawano/res_slct.szp` or
   `Kawano/res_save.szp`. The Japanese layouts are therefore not loaded. Their
@@ -102,8 +103,8 @@ spell the JIS table in order (`　、。，．・：；…`).
   - `ツボーン` (Tsubōn) **(?)**;
   - the twins' father keeps `ちちの　こそだて　にっき` ("Father's
     Child-Rearing Diary", event56).
-- **Script-language notes.** The comments document tags we have not traced
-  yet:
+- **Script-language notes.** The comments document tags whose code is now
+  traced in `docs/event_scripts.md`:
   - `COUNTJMP2` (events 53, 77), `CHECKTELESA` (events 16, 73, 96) and
     `CANCEL` ("a new product", event64);
   - event66's frame-budget notes for `BOSS_FIRE_WAIT_TIME` and
@@ -1231,5 +1232,5 @@ mansion). The `Line` column counts lines in the decompressed `.txt` member.
   - `迷いの部屋` ("Room of confusion");
   - the meaning of `アメリカ版より`.
 - Settled: field `0x1796DED` is `EventNo`, and event archives are opened only from `eventinfo` records (see `docs/unused.md`), so event26 is not loaded by the USA build.
-- We infer that the script reader ignores the Japanese after tags and on free-text lines, because the USA game shows no Japanese. We have not traced the parser.
+- Settled: the interpreter skips everything outside tags and their arguments (`docs/event_scripts.md`).
 - The scan is heuristic. In binary members it would miss kanji-only text and strings with fewer than three distinct double-byte characters. As a cross-check, every `.txt`, `.csv` and `.blo` member that contains kana bytes was compared with the scan, and all of them are reported. The `.sls` members with kana bytes are binary.

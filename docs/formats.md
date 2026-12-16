@@ -196,7 +196,8 @@ and the two newest I/P outputs as the B references.
 | Animation keys (`.key`, `.bas`, `.anm`) | 2316 | *todo* | | |
 | Parameters (`.prm`) | 378 | *todo* | | |
 | Cutscene (`.scd`, `.sco`, `.pcr`, `.tmb`, `.cmn`) | ~1000 | *todo* | | |
-| Text (`.txt`, `.csv`) | 188 | Plain text | | Shift-JIS / ASCII. |
+| Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `fn_8006385C`; 131 tags. See `docs/event_scripts.md`. |
+| Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
 | 2D layout (`.blo`, `SCRN`), font (`.bfn`, `FONT`) | 29 | *todo* | | JSystem J2D. |
 
 ### JMP field names

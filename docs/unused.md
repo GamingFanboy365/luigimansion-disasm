@@ -154,6 +154,24 @@ from boot to the first room: `fn_8003EF40` (overlay text at x,y),
 (`fn_801AEB28`, `fn_801AF000`, `fn_801AFED4`, `fn_801D6680`, ...,
 `fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.
 
+### Event script commands no script uses
+
+The event interpreter knows 131 tags (`docs/event_scripts.md`). These are
+never used by any of the 99 scripts on the disc:
+
+- `SAY`, the only command that would show script text directly (the rest of
+  its line) instead of a line from the message file;
+- `HPMAX`, `CAMERAWAIT`, `KEYUNLOCK`, `LIGHT`, `PATHLIGHT`, `PATHLIGHTEND`,
+  `BODYON`, `REPLACE`, `TITLE`, `LUIGELTOFF`, and the top-level form of `HP`;
+- `BEAMON` and `BEAMOFF`, which are in the name table but have no handler at
+  all.
+
+Script text that is never reached: in `event49` two `<RANDUMJMP>` tags (a
+misspelling the interpreter does not know) sit after the script's first
+`<END>`; `event37` and `event67` have text after their last `<END>`; 90 lines
+across the scripts were disabled by deleting their `<`. `event53` asks for
+message lines 140-143, past the end of its 140-line message file.
+
 ## Unused text in `main.dol`
 
 Translations and addresses are in `docs/japanese_text.md`.

@@ -49,7 +49,7 @@ the disassembly is complete.
 - **Templated classes** whose RTTI exists only as these local copies
   (e.g. `Koga::Observer<Koga::CharacterEvent, bool>`) still need
   `__RTTI__` names, which needs a policy for duplicate local symbols.
-- **SDK by behaviour:** 45 GX functions are now named this way (see
+- **SDK by behaviour:** 49 GX functions are now named this way (see
   `docs/naming_log.md`); more cache/OS/GX/DVD functions next to the ones dtk
   already named can be identified by their instructions (e.g.
   `fn_801DB254` sits between `DCFlushRange` and `DCFlushRangeNoSync`, so

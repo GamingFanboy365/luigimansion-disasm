@@ -1,0 +1,16 @@
+# Luigi's Mansion (USA) — GLME01, Rev 0
+# See docs/ and https://github.com/encounter/decomp-toolkit for documentation.
+name: main
+object_base: orig/GLME01
+object: sys/main.dol
+hash: 77d49225e7d28b9777916cdbe5809345c570ecbc
+symbols: config/GLME01/symbols.txt
+splits: config/GLME01/splits.txt
+mw_comment_version: 8
+
+quick_analysis: false
+detect_objects: true
+detect_strings: true
+write_asm: true
+fill_gaps: true
+export_all: true

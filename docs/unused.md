@@ -47,6 +47,51 @@ Not unused, despite no path in `main.dol`:
   are named inside `AudioRes/JaiInit.aaf`, which the audio system loads.
 - `opening.bnr` is the disc banner read by the console menu.
 
+## Debug features
+
+### Hidden crash screen (confirmed, reachable in retail)
+
+At boot the game registers `fn_80005898` as its crash callback
+(`0x80005BB8`, passed to `fn_801D9520`). After a crash the callback:
+
+1. waits about 3 seconds;
+2. loops every 50 ms, feeding the pad's newly pressed buttons to a sequence
+   matcher (`fn_8000AEF8`, initialised by `fn_8000AED8`);
+3. once the sequence is entered, leaves the loop and draws a crash screen,
+   starting with the program build date `Sep 24 2001` / `14:49:49` (strings at
+   `0x80218158`/`0x80218164`, format `%s %s`) via `fn_801D9C60`.
+
+The sequence is a zero-terminated table at `0x80218138`:
+`0x0400 0x0400 0x0800 0x0800 0x0100 0x0200 0x0004`, which is
+**X, X, Y, Y, A, B, D-pad Down** in the standard GameCube pad bit layout.
+A wrong button resets the match, and completing the sequence toggles the
+state, so entering it twice hides the screen again.
+
+**Emulator check.** We forced a crash at the title screen with our own patch:
+a load from `0xDEAD0000` at `fn_8000EDEC`, with MMU emulation on. With the
+sequence entered, the JIT compiled the blocks after the wait loop
+(`0x80005A20`, `0x80005A44`, ...) and the matcher's match path (`0x8000AF48`).
+In a control run without the sequence, none of those blocks ran.
+
+### Player debug overlays (confirmed never enabled)
+
+`fn_800B172C` (a draw routine for the object built by `fn_800AD5AC`) has three
+debug branches. Each is gated by state that no code in the retail build ever
+turns on.
+
+| Gate | Draws | Evidence |
+|---|---|---|
+| bit `0x08` of the u16 at `+0x1324` (`0x800B17E4`) | text overlay (format `%s %d`) | `+0x1324` is set to `0x14` at creation (`0x800ADED8`); the only other writes toggle (`0x800B3158`) or clear (`0x800B76FC`) bit `0x20`. Bit `0x08` is never set. |
+| bit `0x40` of the same field (`0x800B17CC`) | calls `fn_8007BDA4` on the object at `+0x7D0` | bit `0x40` is never set either |
+| `+0x1328` > 0 (`0x800B1794`) | a loop over `+0x1328` entries | `+0x1328` is written only once, as 0 (`0x800ADEE4`) |
+
+### HUD test switch (likely dead)
+
+`fn_800433B4` tests the byte at `0x804D854A` (`0x8004381C`) and, if it is
+nonzero, draws extra HUD elements. No instruction stores to that byte, and
+the only nearby indexed store (`0x80043D10`) writes into the 8-byte array at
+`0x804D8540`. Not yet confirmed in the emulator.
+
 ## Game modes (not unused; recorded for reference)
 
 `main.dol` has a table of 8 game modes at `0x8021DB20`. Each entry is a

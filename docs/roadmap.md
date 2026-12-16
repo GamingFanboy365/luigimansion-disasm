@@ -60,3 +60,10 @@ the disassembly is complete.
 - AW/AAF wave banks, `.mdl`/room `.bin` models, `.key`/`.bas`/`.anm`
   animations, `.prm`, collision `.mp`, J3D (`.bmd`, `.bck`, ...).
 - More JMP field names (evidence only; see docs/formats.md).
+
+### Asset extractor (planned)
+- One Python script that walks a user's own disc image and writes every
+  asset out in open formats: models with properly mapped textures (OBJ/MTL +
+  PNG), textures as PNG, audio as WAV, the movie as video, text as UTF-8.
+  It builds on the per-format decoders in `tools/formats/`. To be designed
+  once the model decoders are done.

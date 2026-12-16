@@ -47,9 +47,9 @@ spell the JIS table in order (`　、。，．・：；…`).
 ## Is it loaded by the USA build?
 
 - **Event scripts.** `main.dol` opens events through `/Event/event%02d.szp`.
-  Each map's `jmp/eventinfo` table has an integer field (hash `0x1796DED`)
-  whose values match the event numbers present on the disc. We read it as the
-  event number. Every event archive listed below is named by at least one map
+  Each map's `jmp/eventinfo` table has an `EventNo` field (hash `0x1796DED`;
+  the name is in `main.dol`, see `docs/formats.md`), which the loader uses as
+  the event number. Every event archive listed below is named by at least one map
   this way, except **event26**. On disc, only `event00` (an empty archive),
   `event26` and `event62` (whose two files are stubs) are named by no map. The USA game
   shows only English, so the Japanese inside loaded scripts is evidently
@@ -1230,6 +1230,6 @@ mansion). The `Line` column counts lines in the decompressed `.txt` member.
   - `星屑銀河` as a tune name;
   - `迷いの部屋` ("Room of confusion");
   - the meaning of `アメリカ版より`.
-- Field `0x1796DED` of `jmp/eventinfo` is read as the event number because its values match the event files on disc. The field is not named yet, and the code that starts events has not been traced. Event 26 could still be started some other way, for example by number from code or from another script.
+- Settled: field `0x1796DED` is `EventNo`, and event archives are opened only from `eventinfo` records (see `docs/unused.md`), so event26 is not loaded by the USA build.
 - We infer that the script reader ignores the Japanese after tags and on free-text lines, because the USA game shows no Japanese. We have not traced the parser.
 - The scan is heuristic. In binary members it would miss kanji-only text and strings with fewer than three distinct double-byte characters. As a cross-check, every `.txt`, `.csv` and `.blo` member that contains kana bytes was compared with the scan, and all of them are reported. The `.sls` members with kana bytes are binary.

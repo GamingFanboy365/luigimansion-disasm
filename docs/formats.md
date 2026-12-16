@@ -192,7 +192,7 @@ and the two newest I/P outputs as the B references.
 
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
-| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = ((h << 8) + byte) % 33554393`, confirmed by 35 names found verbatim in main.dol. 45 of 226 field hashes named. |
+| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `fn_800BCD5C` computes it. 133 of 226 field hashes named. |
 | Animation keys (`.key`, `.bas`, `.anm`) | 2316 | *todo* | | |
 | Parameters (`.prm`) | 378 | *todo* | | |
 | Cutscene (`.scd`, `.sco`, `.pcr`, `.tmb`, `.cmn`) | ~1000 | *todo* | | |
@@ -213,20 +213,22 @@ Dictionary attacks on longer names give many chance collisions (the
 modulus is only ~2^25), so matches from them are **not** accepted.
 Structural hints are recorded without guessing names. For example, room
 fields `0x040B0C9 / 0x040B0BE / 0x040B0B9` differ by `'r'-'g'` and
-`'g'-'b'`, so they are an `...r / ...g / ...b` colour triple.
+`'g'-'b'`, so they are an `...r / ...g / ...b` colour triple (since
+confirmed as `LightColorR/G/B`, below).
 
-The field lookup is `fn_800BCD5C`: it hashes the name with the same
-function (signed bytes, modulus `0x2000000 - 0x27`) and scans the table's
-field list. Every ASCII and Shift-JIS string in `main.dol`, and every tail
-of one, was hashed against the 181 unknown fields: none match, so the
-remaining names are not stored in the executable.
+The field lookup is `fn_800BCD5C`. It hashes the requested name and scans
+the table's field list. Each step runs in 32-bit registers: the shifted
+value wraps at 2^32 before the modulo, and bytes are sign-extended. An
+earlier version of `jmp_hash` skipped the wrap, which gave wrong hashes for
+most names longer than four characters. With the exact arithmetic, every
+NUL-delimited string in `main.dol`'s data sections was hashed against all
+226 field hashes on the disc: 121 match, none ambiguously, and 88 of them
+were new names (for example `EventNo`, `CodeName`, `appear_flag`,
+`next_room`). 93 fields remain unnamed; their names are not stored in the
+executable as whole strings.
 
-The map event loader `fn_8002DA34` reads `eventinfo` with `pos_x/y/z` (all
-present) and then asks for `EventNo`, `EventIf`, `EventArea`,
-`EventTime`…`EventTime4`, `EventLoad`, `EventFlag`, `EventLock`,
-`PlayerStop`, `CharacterName`, `disappear_flag` and `event_parameter`. None
-of these hashes occurs in any table on the disc, so on the shipped data
-those lookups fail and the loader keeps its defaults. The event number the
-game uses therefore comes from a field under another name (hash
-`0x1796DED`, read as the event number in `docs/japanese_text_disc.md`).
-How that field reaches the loader is not traced yet.
+`eventinfo` (read by `fn_8002DA34`) is now named except for two fields
+whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
+`scale_z`, which the code never asks for by name). `EventNo` is the event archive number
+(`/Event/event%02d.szp`, opened by `fn_8002B7BC`), and the event-entry array
+at `lbl_804D8370` is written only by `fn_8002BD00` from those records.

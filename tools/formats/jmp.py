@@ -42,9 +42,18 @@ MODULUS = 33554393
 
 
 def jmp_hash(name: str) -> int:
+    """Field-name hash, exactly as main.dol computes it (fn_800BCD5C).
+
+    Each step is done in 32-bit registers: the shifted value wraps at 2**32
+    before the modulo, and bytes are sign-extended (extsb). A plain
+    arbitrary-precision version gives wrong hashes for longer names.
+    """
     h = 0
     for b in name.encode("shift_jis"):
-        h = ((h << 8) + b) % MODULUS
+        if b > 0x7F:
+            b -= 0x100
+        h = ((h << 8) + b) & 0xFFFFFFFF
+        h %= MODULUS
     return h
 
 

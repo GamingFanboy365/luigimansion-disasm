@@ -21,6 +21,8 @@ watch the game is fine; copying its data or code into the repo is not.
 | `804D94F8` | `sRootHeap__7JKRHeap` | Heap searched by `operator delete` to find a pointer's owner. |
 | `801E3F90` | `DVDReadAsyncPrio` | Panics with "DVDReadAsync(): specified area is out of the file" and `__FILE__` "dvdfs.c"; takes six arguments (reads `r8`), i.e. the priority variant behind the `DVDReadAsync` macro. |
 | `801E4080` | `DVDReadPrio` | Panics with "DVDRead(): specified area is out of the file"; takes five arguments (reads `r7`, the priority). |
+| `801E39A0` | `DVDConvertPathToEntrynum` | Takes a path string and returns an index into the FST (`lbl_804D9664`, 12-byte entries), or a negative value; `DVDOpen` uses the result as that index. Shares `dvdfs.c` assert strings. |
+| `801E3C80` | `DVDOpen` | Takes (path, file info): on a negative entry number prints "Warning: DVDOpen(): file '%s' was not found under %s." and returns 0; rejects directories; otherwise stores the file's disc offset and length at +0x30/+0x34 and returns 1. Called by game file loaders. |
 
 ## Source file hints
 
@@ -40,7 +42,7 @@ source file. See `docs/tu_boundaries.md` for the TU ranges they fall in.
 | `character.cpp` | fn_80068F04 |
 | `dataselect.cpp` | fn_80049184 |
 | `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
-| `dvdfs.c` | fn_801E39A0 DVDReadAsyncPrio DVDReadPrio DVDPrepareStreamAsync |
+| `dvdfs.c` | DVDConvertPathToEntrynum DVDReadAsyncPrio DVDReadPrio DVDPrepareStreamAsync |
 | `keyframe.cpp` | fn_8005B2C4 fn_8005B420 |
 | `mxic.c` | fn_8019EA60 |
 | `readfile.cpp` | fn_80061C94 |

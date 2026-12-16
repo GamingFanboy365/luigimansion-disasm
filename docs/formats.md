@@ -198,7 +198,7 @@ and the two newest I/P outputs as the B references.
 | Skeletal animation (`.key`) | 2015 | **Done** | `mdl.py anims`, `render/obj --anim NAME --frame N` | All 2015 parse; cubic Hermite keys per joint channel. See `docs/format_mdl_anim.md`. |
 | Room object animation (`.anm`) | 165 | **Done** | `lmanim.py info/dump/plot/stats` | Furniture, drawers and doors; per-node SRT Hermite tracks matching the room `.bin` nodes. See `docs/format_lm_anim.md`. |
 | Timing curves (`.tmb`) | 335 | **Done** | `lmanim.py info/dump/plot` | Named curves (footsteps, breathing, effects) looked up beside character motions. See `docs/format_lm_anim.md`. |
-| Sound/animation link (`.bas`) | 785 | *todo* | | |
+| `.bas` | 785 | *todo* | | Purpose not yet known. |
 | Parameters (`.prm`) | 378 | *todo* | | |
 | Cutscene (`.scd`, `.sco`, `.pcr`, `.cmn`) | ~760 | *todo* | | |
 | Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `fn_8006385C`; 131 tags. See `docs/event_scripts.md`. |

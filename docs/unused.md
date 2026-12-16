@@ -44,6 +44,11 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `fn_8002B7BC` (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`fn_8002BD00`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
 | `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
 
+Not unused, despite no path in `main.dol`:
+- `AudioRes/Banks/*.aw`, `AudioRes/Seqs/JaiArcS.arc` and `AudioRes/Stream/*.afc`
+  are named inside `AudioRes/JaiInit.aaf`, which the audio system loads.
+- `opening.bnr` is the disc banner read by the console menu.
+
 ### Files the code names but the disc lacks
 
 Every `/param/...prm` path string in `main.dol` was checked against the disc,
@@ -66,11 +71,6 @@ the defaults built into the code. Several of these are base classes
 (`...Base`, `Enemy`), so the path may only name the parameter set rather
 than a file that was ever shipped. Not yet traced: whether the loader
 actually tries to open these paths.
-
-Not unused, despite no path in `main.dol`:
-- `AudioRes/Banks/*.aw`, `AudioRes/Seqs/JaiArcS.arc` and `AudioRes/Stream/*.afc`
-  are named inside `AudioRes/JaiInit.aaf`, which the audio system loads.
-- `opening.bnr` is the disc banner read by the console menu.
 
 ## Debug features
 

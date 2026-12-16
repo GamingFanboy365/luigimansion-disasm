@@ -64,7 +64,7 @@ including archive members (most parameter files live in `Game/game.szp` and
 How the game copes, from the code:
 
 - Each parameter set is a static object whose static initialiser (e.g.
-  `fn_80109044` for `AEnDog`) stores the path at offset 0, fills in built-in
+  `StaticInit_AEnDogParams` (`80109044`) for `AEnDog`) stores the path at offset 0, fills in built-in
   default values and registers each named parameter.
 - `fn_800BA6FC(object, path, archive)` loads it: it asks the archive for the
   path (archive vtable slot `0x14`). If the archive returns nothing, it returns
@@ -97,6 +97,13 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   frame 1, so at frame 0 the game evaluates before the first key (it holds
   the first value).
 
+## Dead debug output in the code
+
+- **Particle statistics.** `ParticleMgr_Update` (`80160138`) prints
+  "Emits %d Ptcls %d Chldn %d" only when the byte at `0x804D8E04` is set. That
+  byte is in `.sbss` and no code writes it (its only reference is this read),
+  so the print never runs in the retail game.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)
@@ -118,7 +125,7 @@ A wrong button resets the match, and completing the sequence toggles the
 state, so entering it twice hides the screen again.
 
 **Emulator check.** We forced a crash at the title screen with our own patch:
-a load from `0xDEAD0000` at `fn_8000EDEC`, with MMU emulation on. With the
+a load from `0xDEAD0000` at `SceneTitle_Update` (`8000EDEC`), with MMU emulation on. With the
 sequence entered, the JIT compiled the blocks after the wait loop
 (`0x80005A20`, `0x80005A44`, ...) and the matcher's match path (`0x8000AF48`).
 In a control run without the sequence, none of those blocks ran.
@@ -154,7 +161,7 @@ forced open in Dolphin, the four counters appear at the top left in the foyer
 
 ### HUD test switch (likely dead)
 
-`fn_800433B4` tests the byte at `0x804D854A` (`0x8004381C`) and, if it is
+`MsgWindow_Render` (`800433B4`) tests the byte at `0x804D854A` (`0x8004381C`) and, if it is
 nonzero, draws extra HUD elements. No instruction stores to that byte, and
 the only nearby indexed store (`0x80043D10`) writes into the 8-byte array at
 `0x804D8540`.

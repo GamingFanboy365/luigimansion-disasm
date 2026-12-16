@@ -52,7 +52,7 @@ Several fields of the 0x114-byte 04B4 model instance (constructor
 
 | Offset | Meaning | Written / read by |
 |---|---|---|
-| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`fn_80067F84`, `fn_80187974`), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
+| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`fn_80067F84`, `ObjArc_GetTxp` (`80187974`)), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
 | `+0xAC + 0xC·i`, `+0xB0`, `+0xB4` (i < 8) | morph frame, sls pointer, slk pointer | `Morph_SelectForMotion` (`80069CF4`) (slot 0), `Morph_UpdateAll` (`8005C760`) → `Morph_Blend` (`8005C464`) |
 | `+0x10C`, `+0x110` | clk frame, clk pointer | `StaffRoll_LoadResources` (`8000F3F4`), `fn_80067F84`; played by `Clk_Play` (`8005C7AC`) |
 
@@ -79,7 +79,7 @@ staff-roll archives (`Kawano/res_stf*.szp`, 4 files) and the
 | Function | Role |
 |---|---|
 | `CharArc_Load` (`80061C94`) | Character archive loader. It walks `/txp` (string `0x804D082C`) but keeps no pointers. |
-| `ObjArc_LoadTxps` (`80187D68`) | Loads every `/txp` file of an object archive (string `0x804DD038`) into the table `lbl_80389B68` (0x40 bytes per archive, txp count at +0x20, array at +0x24), and relocates each one with `Txp_Relocate` (`8005C8E4`). `fn_80187974` returns one by index. |
+| `ObjArc_LoadTxps` (`80187D68`) | Loads every `/txp` file of an object archive (string `0x804DD038`) into the table `lbl_80389B68` (0x40 bytes per archive, txp count at +0x20, array at +0x24), and relocates each one with `Txp_Relocate` (`8005C8E4`). `ObjArc_GetTxp` (`80187974`) returns one by index. |
 | `StaffRoll_LoadResources` (`8000F3F4`) | Staff roll: loads `/mdl`, `/key`, `/clk`, `/txp`, `/scd`, `/sco`. The txp goes to model+0x2C (slot 0). |
 | `Txp_Relocate` (`8005C8E4`) | Relocator (model layout): adds the file base to each entry's +0x08 offset. Skips the work if the top bit is already set. |
 | `Txp_Play` (`8005C9E4`) | **Player (model layout)**, 16 slots. `frame += 1.0`. If `frame >= frames - 1`, then `frame = 0`. Then for each entry, `material[m].layer[l].sampler = list[int(frame)]`. |
@@ -254,7 +254,7 @@ itself. In-game names found in the DOL include `Lfoot_timing`,
 
 **Where:** `tmb/` in character archives (335 files). They are loaded per
 archive by `Tmb_Load` (`80187FDC`) (`/tmb`, `0x804DD048`) into `lbl_80389B68`
-(+0x28 count, +0x2C array), and `fn_80187A70` returns one by index.
+(+0x28 count, +0x2C array), and `ObjArc_GetTmb` (`80187A70`) returns one by index.
 
 | Function | Role |
 |---|---|
@@ -417,8 +417,8 @@ fade-outs, Bowser's bomb `danger.clk` (red blink), `kopakage`,
 `oba00n/kinuno3`, the staff-roll pictures (`srcut*.clk`) and
 `k_select.clk`.
 
-**Where:** `clk/` in the character archives (`fn_8018810C`, `/clk`
-`0x804DD050` → `lbl_80389B68` +0x30/+0x34, `fn_80187AAC`), and the
+**Where:** `clk/` in the character archives (`ObjArc_LoadClks` (`8018810C`), `/clk`
+`0x804DD050` → `lbl_80389B68` +0x30/+0x34, `ObjArc_GetClk` (`80187AAC`)), and the
 staff-roll and select-screen archives (`StaffRoll_LoadResources` (`8000F3F4`), `/clk` `0x804CFFC8`).
 18 files.
 
@@ -473,5 +473,5 @@ Entry (0x20):
 - The cutscene actor (`DemoActor_LoadMorph` (`800F2600`)) loads `.sls`/`.slk` pairs, but no demo
   code that plays them was found.
 - The `.bas` files loaded next to room anims, and the `/pth`, `/geb` and
-  `/bas` folders handled beside `/tmb` (`fn_80187E7C`, `fn_80188220`,
-  `fn_80188324`), are separate formats and not covered here.
+  `/bas` folders handled beside `/tmb` (`ObjArc_LoadPths` (`80187E7C`), `ObjArc_LoadBas` (`80188220`),
+  `ObjArc_LoadGeb` (`80188324`)), are separate formats and not covered here.

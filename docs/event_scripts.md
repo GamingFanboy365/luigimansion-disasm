@@ -138,7 +138,7 @@ execution continues after the matching `CASE` tag.
 
 | Command | Arguments | Target |
 |---|---|---|
-| `RAMDOMJMP` | `"l0""l1"...` | `rand() % count` (LCG at `fn_80009638`). With one label it is an unconditional goto; 267 of the 282 uses are that. |
+| `RAMDOMJMP` | `"l0""l1"...` | `rand() % count` (LCG at `Rand_Next` (`80009638`)). With one label it is an unconditional goto; 267 of the 282 uses are that. |
 | `CHECKFLAG` | `(f)"on""off"` | `on` if flag f is set, else `off`. |
 | `GHOSTTOTAL` | `(n)"ge""lt"` | `ge` if the value at player data `+0x6C0` is >= n, else `lt`. |
 | `COUNTJMP` | `"l0""l1"...` | Label number counter 0. The labels before it are stored in the 0x20-byte slots at `+0x448`. |
@@ -237,7 +237,7 @@ flag" means a bit in `actor+0x40`.
 | 7 | `LUIGIFREE` | | `80063F74` | | 137 | Clear Luigi's actor flag `0x10`. | M |
 | 8 | `HP` | `(n)` | `80063FF8` | `8006364C` | 4 | Top: player message `0x0E` with n. Actor: store n as the actor's s16 at `+0xFC`. Disc uses only the actor form. | M |
 | 9 | `HPMAX` | `(n)` | `80064070` | - | 0 | Player message `0x0F` with n. | M |
-| 10 | `CAMERA` | `"file"` | `800640E8` | - | 4 | Start a camera file (`fn_80024474`). | M |
+| 10 | `CAMERA` | `"file"` | `800640E8` | - | 4 | Start a camera file (`EvtCamera_Start` (`80024474`)). | M |
 | 11 | `CAMERAWAIT` | | `800641C8` | - | 0 | Wait for the camera to finish (state 5). | H |
 | 12 | `FLAGON` | `(f)` | `800641D4` | - | 195 | Set script flag f (0-255). | H |
 | 13 | `FLAGOFF` | `(f)` | `80064214` | - | 101 | Clear script flag f. | H |
@@ -262,15 +262,15 @@ flag" means a bit in `actor+0x40`.
 | 32 | `EVENTWAIT` | `(f)` | `800648C8` | - | 28 | Set flag f, then wait until game code clears it (state 6). | H |
 | 33 | `ANYKEY` | | `8006496C` | - | 717 | Wait for A/B (state 3). | H |
 | 34 | `CHOICE` | `"l"(m)...` | `80064978` | - | 38 | Choice menu, jump to the chosen label (state 7). | H |
-| 35 | `GCAMERA` | `"file"` | `80064158` | - | 58 | Start a camera file (`fn_800244EC`; the variant used by most scripts). | M |
-| 36 | `CAMERAEND` | | `800649DC` | - | 86 | End the event camera (`fn_8002456C`). | M |
+| 35 | `GCAMERA` | `"file"` | `80064158` | - | 58 | Start a camera file (`EvtCamera_StartG` (`800244EC`); the variant used by most scripts). | M |
+| 36 | `CAMERAEND` | | `800649DC` | - | 86 | End the event camera (`EvtCamera_End` (`8002456C`)). | M |
 | 37 | `COLON` | | - | `80063274` | 10 | Clear actor flag `0x80` (collision on). | M |
 | 38 | `COLOFF` | | - | `80063284` | 18 | Set actor flag `0x80` (collision off). | M |
 | 39 | `ALPHA` | `(a)` | - | `80063294` | 49 | Set the actor's target alpha (`+0xE7`). | M |
 | 40 | `SHADOWON` | | - | `800632B8` | 96 | Clear actor flag `0x800`. | M |
 | 41 | `SHADOWOFF` | | - | `800632C8` | 93 | Set actor flag `0x800`. | M |
-| 42 | `PATHLIGHT` | `"file"` | `80064680` | - | 0 | Start a light file (`fn_800F3D38`). | M |
-| 43 | `GPATHLIGHT` | `"file"` | `800646F0` | - | 22 | Start a light file (`fn_800F3E60`). | M |
+| 42 | `PATHLIGHT` | `"file"` | `80064680` | - | 0 | Start a light file (`EvtPathLight_Start` (`800F3D38`)). | M |
+| 43 | `GPATHLIGHT` | `"file"` | `800646F0` | - | 22 | Start a light file (`EvtPathLight_StartG` (`800F3E60`)). | M |
 | 44 | `RAMDOMJMP` | `"l"...` | `800649E4` | - | 282 | Random jump (spelled so in the table). | H |
 | 45 | `BODYON` | | - | `800632F8` | 0 | Clear actor flag `0x4000`. | M |
 | 46 | `BODYOFF` | | - | `80063308` | 1 | Set actor flag `0x4000`. | M |
@@ -284,7 +284,7 @@ flag" means a bit in `actor+0x40`.
 | 54 | `BEAMON` | | - | - | 0 | No handler. | H |
 | 55 | `BEAMOFF` | | - | - | 0 | No handler. | H |
 | 56 | `BEAMCUT` | | - | `800635CC` | 1 | Stop the vacuum beam (`fn_800AB3D4`). | L |
-| 57 | `PATHLIGHTEND` | | `80064760` | - | 0 | Stop the light file (`fn_800F3D2C`). | M |
+| 57 | `PATHLIGHTEND` | | `80064760` | - | 0 | Stop the light file (`EvtPathLight_Stop` (`800F3D2C`)). | M |
 | 58 | `REPLACE` | | `80064BC0` | - | 0 | Calls `fn_800B9E5C`. | L |
 | 59 | `EFFECT` | `"obj""cmd"` | `80064BC8` | - | 88 | Send command string cmd to object obj (`fn_800E9914`). | M |
 | 60 | `TITLE` | | `800648A4` | - | 0 | `lbl_804D8728 = 1`. | L |
@@ -334,8 +334,8 @@ flag" means a bit in `actor+0x40`.
 | 104 | `CHECKTELESA` | `(t0)...(t4)` | `800658D8` | - | 8 | Set counter 0 from thresholds (above). | H |
 | 105 | `ENDING` | | `800648B0` | - | 1 | `lbl_804D8728 = 5`. | L |
 | 106 | `WIPETIME` | `(n)` | `800657F0` | - | 33 | Screen wipe time (`fn_800083B4`). | M |
-| 107 | `GALLERY` | | `8006596C` | - | 1 | `lbl_804D80C4 = 6`, `fn_8002BF74`, `fn_8018712C`. | L |
-| 108 | `CONTEXP` | | `80065980` | - | 4 | `lbl_804D80C4 = 7`, `fn_80051774`. | L |
+| 107 | `GALLERY` | | `8006596C` | - | 1 | `lbl_804D80C4 = 6`, `fn_8002BF74`, `UpModel_Load` (`8018712C`). | L |
+| 108 | `CONTEXP` | | `80065980` | - | 4 | `lbl_804D80C4 = 7`, `ControllerScreen_Create` (`80051774`). | L |
 | 109 | `LUIGISTOP2` | | `80063F8C` | - | 79 | Player message 4, reset Luigi's action. | M |
 | 110 | `LUIGIFREE2` | | `80063FE4` | - | 149 | Player message 5. | M |
 | 111 | `OVERLAP` | | `80065990` | - | 1 | `lbl_804D86D8 = 1`. | L |
@@ -402,8 +402,8 @@ would reach `+0x648`).
 
 ## Open questions
 
-- The state 2 value is set only by `SPEAK`; who reads it (`fn_8004225C`,
-  `fn_800433B4` via `fn_8006605C`) and why was not traced.
+- The state 2 value is set only by `SPEAK`; who reads it (`MsgWindow_Run` (`8004225C`),
+  `MsgWindow_Render` (`800433B4`) via `fn_8006605C`) and why was not traced.
 - Many player messages (`0x19`-`0x40`) and the scene-request variables
   (`lbl_804D8728`, `lbl_804D80C4`) are named only by their tags.
 - The values compared by `GHOSTTOTAL` (`+0x6C0`) and `CHECKTELESA` (`+0x74`)

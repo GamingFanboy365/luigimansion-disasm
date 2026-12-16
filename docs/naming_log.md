@@ -162,6 +162,326 @@ are listed in the sections above.
 | `8000AED8` | `CrashScreen_InitButtonSequence` | unused.md: initialises the crash-screen sequence matcher |
 | `80005898` | `CrashScreen_Callback` | unused.md: crash callback registered at boot; waits for the button sequence |
 
+### Game functions named from strings, tables and call structure
+
+Descriptive names (ours) for game functions anchored on distinctive strings
+(file paths, assert and debug messages, parameter names), on tables such as
+the scene table at `0x8021DB40` (name, then init/update/draw/exit pointers
+at +0x14..+0x20), and on their direct callers and callees.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `800063B8` | `DvdLoad_AcquireRequest` | spins until the next request block is idle, clears its fields and records the current heap group |
+| `80006450` | `DvdLoad_OpenAndQueue` | DVDOpen on the path, stores the 32-aligned size and destination, posts the request to the loader thread |
+| `800064EC` | `DvdLoad_OpenAndQueueCb` | variant of DvdLoad_OpenAndQueue that also stores completion callback/argument and bumps the request count |
+| `80006638` | `DvdLoad_ReadSync` | queues a read of a path into a buffer and blocks on the request queue, returning the buffer (Ending .bti files) |
+| `800066E4` | `DvdLoad_ReadQueued` | queues a read of a path with completion callback and argument (+0x74/+0x70), returns the buffer |
+| `800067D0` | `DvdLoad_SzpAsync` | queues a .szp read with DvdLoad_MountSzpCallback and a new 0x68-byte archive object; returns the archive (res_*.szp loaders) |
+| `80006930` | `DvdLoad_SzpSync` | DvdLoad_SzpAsync then waits on the request queue |
+| `80006988` | `DvdLoad_ArcSync` | synchronous uncompressed read of a path, then constructs and mounts a JKRMemArchive on the buffer (used by the /Nakamura/up%s loaders) |
+| `80006A34` | `DvdLoad_ArcAsync` | the same as DvdLoad_SzpAsync with DvdLoad_MountArcCallback (uncompressed .arc, used by the .szp/.arc room loader) |
+| `80006BD8` | `DvdLoad_FinishRequest` | DVDClose on the request and OSSendMessage to signal completion |
+| `80006C84` | `DvdLoad_DecompressCallback` | checks the 'Yay0' magic of the read buffer, allocates the output if needed, decompresses with Yay0_Decompress and frees the source |
+| `80006D28` | `DvdLoad_MountArcCallback` | if the read data starts with 'RARC', builds a JKRMemArchive on it (uncompressed .arc) |
+| `80006D80` | `DvdLoad_MountSzpCallback` | DvdLoad_DecompressCallback then, if the data starts with 'RARC', builds a JKRMemArchive on it |
+| `80006E18` | `DvdLoad_PostRequest` | OSSendMessage of a request block to the loader thread queue |
+| `80006E4C` | `DvdLoad_ThreadMain` | loader thread: allocates if needed, DVDReadPrio, closes, then calls the post-read and completion callbacks at +0x78/+0x74 |
+| `80006FA4` | `DvdLoad_CreateThread` | OSInitMessageQueue + OSCreateThread/OSResumeThread for DvdLoad_ThreadMain |
+| `80007018` | `BgJob_Init` | calls BgJob_CreateThread on the job block at 0x803A32A0 |
+| `80007040` | `BgJob_Start` | stores a function pointer at job+0x4358 and posts to the job thread's queue (waits on the done queue first) |
+| `80007090` | `BgJob_Wait` | OSReceiveMessage on the job thread's done queue (0x803A35D4) |
+| `800070C4` | `BgJob_ThreadMain` | thread loop: receive, call the function at +0x4358, send on the done queue |
+| `80007144` | `BgJob_CreateThread` | inits both job message queues and creates/resumes the thread running BgJob_ThreadMain (16 KiB stack, prio 0x11) |
+| `800071C0` | `Yay0_GetDecompSize` | returns header word +4 rounded up to 32 (decompressed size of a Yay0 block) |
+| `800071D0` | `Yay0_Decompress` | Yay0 decoder: flag words from +0x10, link table at header +8, raw bytes at header +0xC |
+| `80009584` | `Vec_Distance` | PSVECSubtract then sqrt of the squared length via frsqrte refinement |
+| `8000962C` | `Rand_ResetSeed` | stores 1 into the random seed word 0x804CFF78 |
+| `80009638` | `Rand_Next` | linear congruential generator: seed = seed*1664525 + 1013904223 at 0x804CFF78, returns the seed (138 callers) |
+| `8000965C` | `Math_Atan2S16` | table-driven arctangent (u16 table at 0x8021D238) by octant, returning a 16-bit angle with 0x4000 = 90 degrees |
+| `80009964` | `Math_LinePlaneIntersect` | t = dot(n, q - p0) / dot(n, p1 - p0); writes p0 + t*(p1 - p0) |
+| `8000B978` | `SceneSelect_Init` | scene descriptor "SELECT" at 0x8021DB40: slot 0 (init: loads the scene resources) |
+| `8000B9D4` | `SceneSelect_Update` | scene descriptor "SELECT" at 0x8021DB40: slot 1 (per-frame update, returns the scene status) |
+| `8000BA08` | `SceneSelect_Draw` | scene descriptor "SELECT" at 0x8021DB40: slot 2 (GX/J2D drawing) |
+| `8000BA2C` | `SceneSelect_Exit` | scene descriptor "SELECT" at 0x8021DB40: slot 3 (teardown/free) |
+| `8000BA4C` | `SceneMainGame_Update` | scene descriptor "MAIN GAME" at 0x8021DB68: slot 1 (per-frame update, returns the scene status) |
+| `8000BE20` | `SceneMainGame_Draw` | scene descriptor "MAIN GAME" at 0x8021DB68: slot 2 (GX/J2D drawing) |
+| `8000BF38` | `SceneMainGame_Exit` | scene descriptor "MAIN GAME" at 0x8021DB68: slot 3 (teardown/free) |
+| `8000C188` | `SceneMainGame_Init` | scene descriptor "MAIN GAME" at 0x8021DB68: slot 0 (init: loads the scene resources) |
+| `8000C784` | `MainGame_UpdatePause` | creates the pause menu on demand and calls PauseMenu_Update |
+| `8000C834` | `MainGame_DrawPause` | calls PauseMenu_Draw from SceneMainGame_Draw |
+| `8000CE58` | `SceneOpening_Init` | scene descriptor "OPENING" at 0x8021DBD8: slot 0 (init: loads the scene resources) |
+| `8000CEF0` | `SceneOpening_Update` | scene descriptor "OPENING" at 0x8021DBD8: slot 1 (per-frame update, returns the scene status) |
+| `8000CF6C` | `SceneOpening_Draw` | scene descriptor "OPENING" at 0x8021DBD8: slot 2 (GX/J2D drawing) |
+| `8000CF98` | `SceneOpening_Exit` | scene descriptor "OPENING" at 0x8021DBD8: slot 3 (teardown/free) |
+| `8000CFC8` | `SceneStaffRoll_Init` | scene descriptor "STUFFROLL" at 0x8021DC00: slot 0 (init: loads the scene resources) |
+| `8000CFE8` | `SceneStaffRoll_Update` | scene descriptor "STUFFROLL" at 0x8021DC00: slot 1 (per-frame update, returns the scene status) |
+| `8000D01C` | `SceneStaffRoll_Draw` | scene descriptor "STUFFROLL" at 0x8021DC00: slot 2 (GX/J2D drawing) |
+| `8000D03C` | `SceneStaffRoll_Exit` | scene descriptor "STUFFROLL" at 0x8021DC00: slot 3 (teardown/free) |
+| `8000D1CC` | `SceneEnding_Init` | scene descriptor "ENDING" at 0x8021DEE8: slot 0 (init: loads the scene resources) |
+| `8000D624` | `SceneEnding_Update` | scene descriptor "ENDING" at 0x8021DEE8: slot 1 (per-frame update, returns the scene status) |
+| `8000E050` | `SceneEnding_Draw` | scene descriptor "ENDING" at 0x8021DEE8: slot 2 (GX/J2D drawing) |
+| `8000E404` | `SceneEnding_Exit` | scene descriptor "ENDING" at 0x8021DEE8: slot 3 (teardown/free) |
+| `8000E46C` | `GameArc_MountCallback` | read callback for /Game/game_usa.szp: Yay0-decompresses, builds a JKRMemArchive and stores it with GameArc_Set |
+| `8000E4F8` | `SceneBoot_LoadGameArchives` | queues /Game/game_usa.szp with GameArc_MountCallback, then copies res_titl, gameboy, guidemap, res_paus and res_list .szp from the boot archive into ARAM, recording address and size in descriptors at 0x803D34C8..0x803D3518 |
+| `8000E7A4` | `SceneBoot_LoadJob` | background job passed to BgJob_Start by SceneBoot_Update; starts audio with the 0xC0000/0xF00000 heaps and loads /ninlogo.pcm |
+| `8000E824` | `SceneBoot_Init` | scene descriptor "BOOT" at 0x802FF000: slot 0 (init: loads the scene resources) |
+| `8000E938` | `SceneBoot_Exit` | scene descriptor "BOOT" at 0x802FF000: slot 3 (teardown/free) |
+| `8000E98C` | `SceneBoot_Update` | scene descriptor "BOOT" at 0x802FF000: slot 1 (per-frame update, returns the scene status) |
+| `8000EA14` | `SceneBoot_Draw` | scene descriptor "BOOT" at 0x802FF000: slot 2 (GX/J2D drawing) |
+| `8000ECB8` | `SceneTitle_Init` | scene descriptor "TITLE" at 0x802FF0A8: slot 0 (init: loads the scene resources) |
+| `8000EDEC` | `SceneTitle_Update` | scene descriptor "TITLE" at 0x802FF0A8: slot 1 (per-frame update, returns the scene status) |
+| `8000EF0C` | `SceneTitle_Draw` | scene descriptor "TITLE" at 0x802FF0A8: slot 2 (GX/J2D drawing) |
+| `8000EF30` | `SceneTitle_Exit` | scene descriptor "TITLE" at 0x802FF0A8: slot 3 (teardown/free) |
+| `8000EF58` | `SceneMovie_Init` | scene descriptor "MOVIE" at 0x802FF0D0: slot 0 (init: loads the scene resources) |
+| `8000F020` | `SceneMovie_Update` | scene descriptor "MOVIE" at 0x802FF0D0: slot 1 (per-frame update, returns the scene status) |
+| `8000F054` | `SceneMovie_Draw` | scene descriptor "MOVIE" at 0x802FF0D0: slot 2 (GX/J2D drawing) |
+| `8000F074` | `SceneMovie_Exit` | scene descriptor "MOVIE" at 0x802FF0D0: slot 3 (teardown/free) |
+| `8000F728` | `StaffRoll_LoadArchives` | DvdLoad_SzpAsync of /Kawano/ENGLISH/res_aaa1..4.szp with StaffRoll_LoadResources as callback (from SceneStaffRoll_Init) |
+| `80017ADC` | `Room_FindAtPos` | tests the hinted room (high byte of r4) then every 0x30-byte room record with Room_ContainsPoint; returns the room id or -1 |
+| `80017FB4` | `Room_ContainsPoint` | per-axis float compares of a point against a room record's bounds |
+| `80024474` | `EvtCamera_Start` | event-script CAMERA tag handler (docs/event_scripts.md): gets the event archive and loads the ".cmn" camera file via EvtCamera_LoadCmn |
+| `800244EC` | `EvtCamera_StartG` | event-script GCAMERA tag handler (docs/event_scripts.md): variant of EvtCamera_Start that loads a ".cmn" camera file |
+| `8002456C` | `EvtCamera_End` | event-script CAMERAEND tag handler (docs/event_scripts.md): ends the event camera on the camera object at 0x803A4C80 |
+| `80029A74` | `MapScreen_LoadArchive` | mounts guidemap.szp from its ARAM descriptor (0x803D34DC) and allocates the room tables |
+| `80029BA4` | `MapScreen_Create` | builds the guide-map screen (MapScreen_LoadArchive, then the room geometry) |
+| `8002B3B4` | `MapScreen_LoadRooms` | second guidemap.szp read (ARAM descriptor 0x803D34DC) building the per-room map pieces |
+| `8002D4D0` | `RoomInfo_Load` | reads the RoomInfo JMP table (LightColorR/G/B, Distance, sound_echo_parameter, RoomNo, Thunder, VRbox, DustLv) |
+| `8002DA34` | `EventInfo_Load` | reads the EventInfo JMP table (EventArea, EventTime*, EventLoad, EventFlag, EventLock, PlayerStop, EventNo, EventIf) |
+| `8002DCA0` | `ObjInfo_AssignChandeliers` | reads ObjInfo entries named "chandelier" (pos_x/y/z, scale_x), finds each one's room with Room_FindAtPos and builds per-room 16-byte chandelier lists |
+| `8002DEA8` | `FurnitureInfo_Load` | reads the FurnitureInfo JMP table (dmd_name, furniture_x/y/z, move_level, generate, item_table, sheet_*, telesa_hide ...) |
+| `8002EA48` | `FurnitureInfo_LoadAll` | only calls FurnitureInfo_Load |
+| `8002EA70` | `MapInfo_LoadRoomTables` | calls RoomInfo_Load, EventInfo_Load and ObjInfo_LoadChandeliers, then applies each room's light colour |
+| `80037FB0` | `PauseMenu_LoadLayout` | builds the J2D screen from /pause_1.blo and the gst1..gst4 /timg/cursorb1.bti cursor textures |
+| `80038630` | `PauseMenu_LoadArchive` | mounts res_paus.szp from its ARAM descriptor (0x803D3504) with AramArc_StartRead/AramArc_Mount |
+| `80038744` | `PauseMenu_Run` | pause menu state machine (676 instructions); calls PauseMenu_LoadLayout |
+| `800391D4` | `PauseMenu_Create` | news the 0x138-byte pause menu, constructs its sub-objects and calls PauseMenu_LoadArchive; stores it at 0x804D83C8 |
+| `80039304` | `PauseMenu_Update` | runs the per-frame pause menu logic on the global instance |
+| `80039328` | `PauseMenu_Draw` | J2D orthographic draw of the pause menu screen |
+| `800393CC` | `PauseMenu_Destroy` | deletes the pause menu, its screen and the mounted res_paus archive |
+| `8003A430` | `TitleScreen_Load` | mounts res_titl from ARAM and builds the J2D screen from /scrn/testtitl.blo |
+| `8003A6FC` | `TitleScreen_Run` | title screen per-frame logic (319 instructions) |
+| `8003ABF8` | `TitleScreen_Render` | J2D orthographic draw of the title screen |
+| `8003AD50` | `TitleScreen_Free` | releases the title screen resources |
+| `8003ADE0` | `TitleScreen_Create` | news the title screen object and calls TitleScreen_Load (from SceneTitle_Init) |
+| `8003AE54` | `TitleScreen_Update` | wrapper called by SceneTitle_Update |
+| `8003AE7C` | `TitleScreen_Draw` | wrapper called by SceneTitle_Draw |
+| `8003AEA0` | `TitleScreen_Destroy` | wrapper called by SceneTitle_Exit; frees and deletes the title screen |
+| `8003AF2C` | `J2DTexture_k_Ctor` | J2DPicture-based constructor that installs __vt__12J2DTexture_k |
+| `8003BDD4` | `HudTexture_Load` | news a 0x17C-byte J2DNameTexture_k3 from a game-archive resource path and stores it at slot+0x10 |
+| `8003CEB4` | `GameHud_LoadGbhTextures` | loads /kawano/base/cgbh.bti, cgbk_kage.tim, back.bti, led.tim, ledcover.tim, led_f.tim |
+| `8003D850` | `GameHud_Load` | builds the in-game HUD from /kawano/base/blo/gbf_0.blo, star_1.blo, gbf_1.blo, map_1.blo and the gbnoise textures; creates the life meter, number, timer and element-meter parts (from SceneMainGame_Init) |
+| `8003DF88` | `GameHud_Update` | per-frame HUD update, called from SceneMainGame_Update |
+| `8003E3D0` | `GameHud_DrawParts` | draws the HUD sub-parts (life meter, element meter, timers) for GameHud_Draw |
+| `8003E7B0` | `GameHud_Draw` | HUD draw entry (GX setup, then the screen parts), called from the main-game draw path |
+| `8003E900` | `GameHud_Destroy` | frees every HUD part, called from SceneMainGame_Exit |
+| `8003EB44` | `SystemFont_Init` | builds a resource font from the embedded 'FONTbfn1' data at 0x80306560 and a 0x5C-byte print object stored at 0x804D8470 (boot init) |
+| `8003F638` | `HudNumber_Load` | loads /kawano/2dsub/l_number_sla.bti (digit strip) for the HUD |
+| `80040CA8` | `LifeMeter_LoadTextures` | loads /kawano/lifemeter/heartD.bti, heartD2.bti and heartD_KAGE.bti |
+| `80041C8C` | `LifeMeter_Create` | calls LifeMeter_LoadTextures (from GameHud_Load) |
+| `80041CC4` | `LifeMeter_Destroy` | frees the life-meter textures and object (from GameHud_Destroy) |
+| `80041DB8` | `MsgWindow_LoadTextures` | loads /kawano/dmman/m_window1/2/4/5.bti, hand.bti and cursor.bti |
+| `8004225C` | `MsgWindow_Run` | message window per-frame logic (508 instructions: text paging, cursor, sound) |
+| `800433B4` | `MsgWindow_Render` | draws the window frame, text and cursor with a scissor box |
+| `800440D4` | `MsgWindow_Create` | news the message window and calls MsgWindow_LoadTextures (from SceneMainGame_Init) |
+| `80044114` | `MsgWindow_Update` | calls MsgWindow_Run on the global window (from SceneMainGame_Update) |
+| `80044138` | `MsgWindow_Draw` | GX setup then MsgWindow_Render (from the main-game draw path) |
+| `80044160` | `MsgWindow_Destroy` | frees the window textures and deletes the object (from SceneMainGame_Exit) |
+| `80044244` | `GoodNight_Create` | news the object and loads /kawano/goodnight/Gnight.bti |
+| `800443B4` | `GoodNight_Destroy` | frees the Gnight.bti texture and deletes the object (from SceneMainGame_Exit) |
+| `80044420` | `HudTimer_Create` | calls HudTimer_LoadTextures (from GameHud_Load) |
+| `80044450` | `HudTimer_Destroy` | frees the timer textures and deletes the object (from GameHud_Destroy) |
+| `800444A4` | `HudTimer_LoadTextures` | loads /kawano/newtime/ncolon.bti, ntime.bti and ntime_w.bti |
+| `80045DBC` | `EMeter_Create` | calls EMeter_LoadTextures (from GameHud_Load) |
+| `80045DEC` | `EMeter_Destroy` | frees the meter textures and deletes the object (from GameHud_Destroy) |
+| `80045E40` | `EMeter_LoadTextures` | loads /kawano/emeter/meter_base.bti and the meter parts |
+| `800474B8` | `DataSelectMenu_Create` | creates the file-select menu and calls DataSelectMenu_Load |
+| `80047A1C` | `DataSelectMenu_Load` | DvdLoad_SzpSync("/Kawano/ENGLISH/res_slct.szp") and builds the menu screens, plus /kawano/dmman/pressed/hakase_icon.bti |
+| `80049184` | `DataSelect_LoadSceneEnv` | news the scene environment (assert "cannot new memory (pSceneEnv)" in dataselect.cpp) and relocates its mdl/key/clk data |
+| `8004A004` | `DataSelect_Run` | file-select state machine (2826 instructions) |
+| `8004CED4` | `DataSelect_Create` | creates the file-select scene objects (menu, scene environment, controller screen, particles); called by SceneSelect_Init |
+| `8004CF6C` | `DataSelect_Update` | file-select update (DataSelect_Run, model animation, particles); called by SceneSelect_Update |
+| `8004CFBC` | `DataSelect_Draw` | file-select draw (3D scene, menu, controller screen, particles); called by SceneSelect_Draw |
+| `8004D014` | `DataSelect_Destroy` | file-select teardown; called by SceneSelect_Exit |
+| `800510D4` | `ControllerScreen_LoadArchive` | DvdLoad_SzpAsync("/Kawano/ENGLISH/res_cont.szp") |
+| `80051164` | `ControllerScreen_LoadLayout` | builds the J2D screen from /controller_2.blo and its 'mesm'/'mesc' panes |
+| `80051774` | `ControllerScreen_Create` | news the controller-layout screen and loads its archive with ControllerScreen_LoadArchive |
+| `80051908` | `ListScreen_LoadArchive` | mounts res_list.szp from its ARAM descriptor (0x803D3518) with AramArc_StartRead/AramArc_Mount |
+| `800531B8` | `ListScreen_Create` | news the list screen and calls ListScreen_LoadArchive |
+| `80053224` | `ListScreen_Update` | list-screen per-frame update wrapper |
+| `80053248` | `ListScreen_Draw` | J2D orthographic draw of the list screen |
+| `8005332C` | `ListScreen_Destroy` | frees and deletes the list screen |
+| `80055F30` | `ResCrcl_Load` | news an object and DvdLoad_SzpAsync("/Kawano/res_crcl.szp") (from GameHud_Load) |
+| `800560D0` | `ListScreen_LoadLayout` | builds the J2D screen from /kawano/list/blo/sgb_1.blo |
+| `80057904` | `ResHisc_Load` | news a 0x7C-byte object and DvdLoad_SzpAsync("/Kawano/res_hisc.szp") |
+| `80066DB8` | `AramArc_StartRead` | allocates desc->size bytes and starts the ARAM-to-RAM transfer of an archive copied to ARAM at boot (handle stored at +0x10) |
+| `80066E24` | `AramArc_Mount` | waits for the ARAM transfer, Yay0-decompresses it into a new buffer, frees the packed copy and builds a JKRMemArchive |
+| `80066ED0` | `AramArc_Load` | AramArc_StartRead and AramArc_Mount in one call |
+| `80066FAC` | `GameArc_Set` | stores the game archive pointer at 0x804D8738 (only caller: GameArc_MountCallback) |
+| `80066FB4` | `GameArc_Get` | returns the game archive pointer at 0x804D8738 (82 callers, all resource/param loaders) |
+| `800B9E90` | `Mission_SwitchTeidenInfo` | global wrapper for MissionMode_SwitchTeidenInfo, called from an event-script tag |
+| `800B9F50` | `Mission_FindToolData` | MissionMode_FindToolData on the global MissionMode (0x804D8C60); used by every JMP table reader |
+| `800BA2D4` | `Jmp_HashString` | string hash h = ((h << 8) + byte) mod 33554393, the same hash as Jmp_HashName |
+| `800BA328` | `Angle_DegToS16` | wraps a degree value into [0, 360) and scales by 65536/360 to an integer angle |
+| `800BA380` | `Rand_Float01` | (Rand_Next() % 10000) / 9999.0f |
+| `800BA57C` | `TBaseParam_Init` | writes __vt__10TBaseParam, the name pointer and 16-bit hash, and appends the parameter to the owner's linked list |
+| `800BA5CC` | `Param_HashName` | Jmp_HashString truncated to 16 bits (the parameter-name key stored by TBaseParam_Init) |
+| `800BAB4C` | `MissionMode_LoadMap` | MissionMode vtable slot 3: sprintf "/Map/map%d.szp", DvdLoad_SzpSync, wraps every JMP file in a ToolData and registers CharacterInfo/EnemyInfo/ObserverInfo/ObjInfo/KeyInfo/GeneratorInfo |
+| `800BAD3C` | `MissionMode_LoadCollision` | MissionMode vtable slot 4: loads /jmp/PolygonInfo and /col.mp, then /param/ctp parameters |
+| `800BAD88` | `MissionMode_LoadSoundPolygons` | called by MissionMode_LoadCollision; passes the map collision to the SoundPolygonInfo reader |
+| `800BAE14` | `MissionMode_SwitchTeidenInfo` | mode 0/1 swaps the Teiden{Enemy,Character,Observer,Key}Info tables with the normal ones (power-cut variants) |
+| `800BB05C` | `MissionMode_FindToolData` | gets the 'JMP ' resource by name from the map archive and returns the matching registered ToolData |
+| `800BBB64` | `MapCol_ReadSoundPolygonInfo` | finds the SoundPolygonInfo JMP table and hashes sound_material / sound_echo_switch |
+| `800BC8CC` | `MapCol_GetSoundPolygon` | reads SoundPolygonInfo for a collision polygon and passes it to the audio code |
+| `800BC9C0` | `MapCol_GetPolygonInfo` | returns Mission_FindToolData("PolygonInfo") |
+| `800BCA60` | `ToolData_Attach` | stores a JMP data pointer at ToolData+4, returns false for null |
+| `800BCA88` | `ToolData_GetInt` | JMP field lookup by Jmp_HashName; reads the masked and shifted integer of entry n |
+| `800BCB24` | `ToolData_GetWord` | JMP field lookup; returns the raw 32-bit field |
+| `800BCBAC` | `ToolData_GetBool` | JMP field lookup; writes (masked field != 0) as a byte |
+| `800BCC4C` | `ToolData_GetString` | JMP field lookup; returns a pointer to the field's inline string |
+| `800BCCD4` | `ToolData_GetFloat` | JMP field lookup; lfsx of the field into the output float |
+| `800C4F04` | `StaticInit_TelesaManagerParams` | .ctors entry: builds the /param/th/TelesaManager.prm parameter set (mReplaceFrame, mBallAppear, mBombAppear ...) |
+| `800C5AB0` | `EnHeyMask_Ctor` | sets __vt__9EnHeyMask (with an EnThrowUp member) and registers its EnHeyMask.prm / EnThrowUpMask.prm parameters |
+| `800C62DC` | `EnHeyMask_GetParamPath` | __vt__9EnHeyMask slot 15: returns "/param/th/EnHeyMask.prm" |
+| `800C6620` | `EnZenmai_GetParamPath` | __vt__8EnZenmai slot 15: returns "/param/th/EnZenmai.prm" |
+| `800C6A98` | `EnemyTypicalStrategy_Ctor` | sets __vt__20EnemyTypicalStrategy and builds its member strategies (EnFrighten, EnAppear, EnElementFire/Ice/Water ...) |
+| `800CB7F4` | `StaticInit_EnBasicTsuriParams` | .ctors entry: builds the /param/th/EnBasicTsuri.prm parameter set (mBasisFrame, mRepeatTableCol) |
+| `800CCA3C` | `StaticInit_EnPianistParams` | .ctors entry: builds the /param/th/EnPianist.prm parameter set (mGenRange, mAttackWait, mScMaxHeight ...) |
+| `800CDB7C` | `EnAtkToritsuki_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkToritsuki.prm") |
+| `800CE76C` | `StaticInit_EnAtkToritsuki` | .ctors entry: EnAttackBase.prm defaults (mNumGacha, mSuccessShikii, mDamage) and the state table holding EnAtkToritsuki_LoadParams |
+| `800D0948` | `EnMarioItem_LoadParams` | __vt__11EnMarioItem slot 30: sprintf "/param/th/EnItem_%s.prm" with the object-type name, Param_Load |
+| `800D0BEC` | `EnNegativeItem_LoadParams` | __vt__14EnNegativeItem slot 30: Param_Load of EnThrowUpMkinoko.prm or EnFiniteKinoko.prm |
+| `800D0ED4` | `EnFiniteItem_Ctor` | sets __vt__12EnFiniteItem (with an EnItemThrowUp member) and registers the EnFiniteItem.prm parameters mIgnoreTime/mBlinkFeq/mBlinkLife/mLife |
+| `800D15A8` | `EnHeartItem_LoadParams` | __vt__11EnHeartItem slot 30: EnHeartItem_%s.prm, EnThrowUpItemHeart.prm or EnFiniteItemHeart.prm |
+| `800D1B54` | `EnJewel_LoadParams` | __vt__7EnJewel/__vt__7EnCrown slot 30: Param_Load("/param/th/EnFiniteRdiamond.prm") |
+| `800D1F2C` | `EnPearl_Ctor` | EnFiniteItem/EnJewel base setup, final vtable __vt__7EnPearl |
+| `800D2244` | `EnPearl_LoadParams` | __vt__7EnPearl slot 30: Param_Load of EnFinitePearl.prm (or EnFiniteRdiamond.prm) |
+| `800D2378` | `EnGold_LoadParams` | __vt__6EnGold slot 30: Param_Load("/param/th/EnFiniteRdiamond.prm") |
+| `800D2450` | `EnElementJewel_Ctor` | EnFiniteItem/EnJewel base setup, final vtable __vt__14EnElementJewel |
+| `800D2D74` | `StaticInit_EnKeyParams` | .ctors entry: builds the /param/th/EnKey.prm and EnNegativeItem.prm parameter sets |
+| `800D59B4` | `EnAtkSyougeki_Ctor` | EnAttackBase base, final vtable __vt__13EnAtkSyougeki, registers mAttackType/mDamage |
+| `800D5BE4` | `EnAtkSyougeki_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkSyougeki.prm") |
+| `800D6320` | `StaticInit_EnAtkSyougeki` | .ctors entry: EnAttackBase.prm defaults (mSyougekiRange, mFrame, mWeight, mShake) and the state table holding EnAtkSyougeki_LoadParams |
+| `800D72D8` | `StaticInit_EnTreeParams` | .ctors entry: builds the EnSeed/EnBlossom/EnNut/EnKareki .prm parameter sets |
+| `800DA498` | `EnemyParam_Ctor` | per-object-type 0x218-byte record: registers the /param/Enemy.prm parameters (mHitDamage, mSpeedUnseen, mSpeedFight, mEyesight, mLightBindFrame ...) with defaults |
+| `800DA978` | `EnTypesManager_Create` | news a Koga::EnTypesManager, constructs 381 EnemyParam_Ctor records of 0x218 bytes and stores it at 0x804D8C80 |
+| `800DA9EC` | `EnTypesManager_Destroy` | calls the virtual destructor of the EnTypesManager at 0x804D8C80 and clears the pointer |
+| `800DAA30` | `EnTypesManager_LoadCtpParams` | for each of the 381 object types: sprintf "/param/ctp/%s.prm" with the type name and Param_Load into a 0x218-byte record |
+| `800DAB18` | `ObjType_FindByName` | scans the 381 object-type entries comparing Jmp_HashString and strcmp of ObjType_GetName; returns the index or -1 |
+| `800DABA4` | `ObjType_FindByJmpName` | reads the "name" string field of a JMP entry and returns ObjType_FindByName |
+| `800DC97C` | `StaticInit_EnElementParams` | .ctors entry: builds the EnElementFire/Ice/Water .prm parameter sets |
+| `800DDDD8` | `EnAttack_LoadParamFile` | Param_Load of the strategy's parameter block (virtual at +0x70) from a /param/th path in the game archive |
+| `800DDF9C` | `EnAtkPunch_Ctor` | EnAttackBase base, final vtable __vt__10EnAtkPunch, registers mAttackType/mDamage |
+| `800DE1DC` | `EnAtkPunch_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkPunch.prm") |
+| `800DF040` | `EnAtkBanaoba_Ctor` | EnAttackBase/EnAtkActionBase base, final vtable __vt__12EnAtkBanaoba, loads EnAtkBanaoba.prm |
+| `800DF998` | `EnBanana_LoadParams` | __vt__8EnBanana slot 3: loads /param/th/EnBanana.prm or /param/th/EnThrowUp_banana.prm |
+| `800E0684` | `StaticInit_EnBanana` | .ctors entry: EnAttackBase.prm defaults (mDirRange, mSlipPow, mTailColor ...) and the banana state table |
+| `800E0EF0` | `EnAtkSpearBase_Ctor` | EnAttackBase base, final vtable __vt__14EnAtkSpearBase (10 callers) |
+| `800E1B88` | `EnAtkSpear_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkSpear.prm") |
+| `800E1DEC` | `EnAtkSpear2_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkSpear2.prm") |
+| `800E2084` | `EnAtkSpearDance_LoadParams` | EnAttack_LoadParamFile("/param/th/EnAtkSpearDance.prm") plus path setup |
+| `800E2908` | `EnAtkKarakuri_Ctor` | EnAtkSpearBase base, final vtable __vt__13EnAtkKarakuri |
+| `800E2D20` | `EnAtkKarakuri_LoadParams` | picks /param/th/EnAtkKarakuri.prm, EnAtkKarakuri2.prm or EnAtkKarakuri3.prm and calls EnAttack_LoadParamFile |
+| `800E34F8` | `StaticInit_EnAtkSpear` | .ctors entry: EnAttackBase.prm defaults (mMoveFrame, mNumOrooro, mRailAcc ...) and the spear/karakuri state tables holding EnAtkSpear*_LoadParams |
+| `800ECFD4` | `AEnHeartItemEscape_Ctor` | EnHeartItem base, final vtable __vt__18AEnHeartItemEscape, registers EnHeartItem.prm mFirstOmega/mOmegaDecay/mRadius |
+| `800ED7B4` | `EnFrightenBase_Ctor` | final vtable __vt__14EnFrightenBase, registers EnFrighten.prm mFrightenRate |
+| `800ED9FC` | `EnHeartItem_Ctor` | final vtable __vt__11EnHeartItem, registers EnHeartItem.prm mFirstOmega/mOmegaDecay/mRadius/mHeight/mTrans |
+| `800EDB90` | `EnBanana_Ctor` | EnAttackBase base, final vtable __vt__8EnBanana with an EnThrowUp member and sGravity/sFriction parameters |
+| `800EDE10` | `EnAtkKage_Ctor` | EnAttackBase/EnAtkActionBase base, final vtable __vt__9EnAtkKage |
+| `800EE018` | `EnMarioItem_Ctor` | EnFiniteItem base, final vtable __vt__11EnMarioItem, registers EnItem.prm mFlagOnId |
+| `800EE6EC` | `EnAtkToritsuki_Ctor` | EnAttackBase base, final vtable __vt__14EnAtkToritsuki |
+| `800EE880` | `EnFrighten_Ctor` | EnFrightenBase base, final vtable __vt__10EnFrighten |
+| `800F2784` | `DemoRes_LoadMdl` | if the name contains ".mdl", fetches it from the given archive (vtable +0x18) or reads it from disc; only caller DemoActor_LoadMorph |
+| `800F2828` | `DemoRes_LoadKey` | if the name contains ".key", fetches it from the given archive or reads it from disc; only caller DemoActor_LoadMorph |
+| `800F28CC` | `DemoRes_LoadBasForKey` | copies a ".key" name, replaces the ".key" suffix with ".bas" and fetches that file from the archive or disc; only caller DemoActor_LoadMorph |
+| `800F2990` | `DemoRes_LoadSls` | if the name contains ".sls", fetches the vertex-morph shape file from the archive or disc; only caller DemoActor_LoadMorph |
+| `800F2A34` | `DemoRes_LoadSlk` | if the name contains ".slk", fetches the vertex-morph key file from the archive or disc; only caller DemoActor_LoadMorph |
+| `800F3590` | `EvtCamera_LoadCmn` | if the name contains ".cmn", fetches the camera file from the archive or disc; called only by the CAMERA/GCAMERA starters |
+| `800F3D2C` | `EvtPathLight_Stop` | event-script PATHLIGHTEND tag handler: clears the active light file pointer 0x804D8C88 |
+| `800F3D38` | `EvtPathLight_Start` | event-script PATHLIGHT tag handler: loads a ".lig" light file from the event archive or disc, relocates its three offsets and stores it at 0x804D8C88 |
+| `800F3E60` | `EvtPathLight_StartG` | event-script GPATHLIGHT tag handler: same as EvtPathLight_Start after resetting the archive-name buffer from 0x8021DA40 |
+| `800FCDA4` | `AEnAtUpper_Ctor` | EnAttackBase base, final vtable __vt__10AEnAtUpper |
+| `800FCF88` | `AEnAtUpper_LoadParams` | EnAttack_LoadParamFile("/param/th/AEnAtUpper.prm") |
+| `800FDCAC` | `AEnAtThrow_Ctor` | EnAttackBase base, final vtable __vt__10AEnAtThrow |
+| `800FEBE0` | `AEnAtSkull_Ctor` | EnAttackBase base, final vtable __vt__10AEnAtSkull |
+| `800FF79C` | `AEnAtCar_Ctor` | EnAttackBase base, final vtable __vt__8AEnAtCar |
+| `80100084` | `AEnAtPlane_Ctor` | EnAttackBase base, final vtable __vt__10AEnAtPlane |
+| `80105C58` | `StaticInit_AEnFamilyParams` | .ctors entry: builds the /param/AEnFamily.prm parameter set (sAlphaSpeed, sAppearAngle, sPercentAttackThrow ...) |
+| `80109044` | `StaticInit_AEnDogParams` | .ctors entry: builds the /param/AEnDog.prm parameter set (sPercentHowl, sHowlEvent, sDistDash ...) |
+| `8010C03C` | `StaticInit_AEnTwinsParams` | .ctors entry: builds the /param/AEnTwins.prm parameter set (sGravity, sWallRef, sBoundCount ...) |
+| `8010C7BC` | `AEnToy_GetParamPath` | __vt__6AEnToy slot 15: returns "/param/th/EnHeyMask.prm" |
+| `8010FD0C` | `StaticInit_AEnPoltergeistParams` | .ctors entry: builds the /param/AEnPoltergeist.prm parameter set (sFrameNormal, sFrameThrow) |
+| `80110C0C` | `StaticInit_AEnItemBombParams` | .ctors entry: builds the /param/th/AEnItemBomb.prm parameter set (sCallSoundY, sFramePika, sFrameJibaku ...) |
+| `801154D4` | `SceneData_LoadScdSco` | if the names contain ".scd" / ".sco", fetches both cutscene files from the archive or disc into +0x20C/+0x210 and post-processes the .scd |
+| `801180E4` | `BtiRes_Load` | if the name contains ".bti", fetches the texture from the given archive or reads it from disc |
+| `80121884` | `GbhModel_LoadArchive` | reads gameboy.szp from its ARAM descriptor (0x803D34C8), Yay0-decompresses and mounts it |
+| `80121944` | `GbhModel_Create` | news the Game Boy Horror model object and loads its archive |
+| `801219C4` | `GbhModel_Destroy` | frees the Game Boy Horror model |
+| `801219FC` | `GbhModel_Update` | animation update of the Game Boy Horror model |
+| `80121AFC` | `GbhModel_Draw` | draws the Game Boy Horror model |
+| `801249C4` | `ATestData_Create` | allocates the test-data object, asserting "!!stop!! cannot new memory (testData)" (Ajioka/src/ATestData.cpp), then initialises it |
+| `80124A48` | `ATestData_Init` | gets the game archive (asserts "mArc == NULL"), news two sub-objects asserting "cannot new memory (mWaterManager)" (ATestData.cpp) |
+| `8015C328` | `SaEnAtBodyPress_Ctor` | EnAttackBase base, final vtable __vt__15SaEnAtBodyPress |
+| `8015FE9C` | `ParticleMgr_Emit` | takes an emitter from the manager's free list, links it into the active list and initialises it from a 'KH_E' particle resource and up to two textures (44 callers, all effect spawners) |
+| `80160138` | `ParticleMgr_Update` | frees finished emitters and updates the active ones; prints "Emits %d Ptcls %d Chldn %d" when the never-set debug byte 0x804D8E04 is 1 |
+| `801650D4` | `Effect_EmitHeartOb` | ParticleMgr_Emit with heart2ob.pcr, heart_ob.bti and ps_ball.bti at a position |
+| `80165244` | `Effect_EmitHeart` | ParticleMgr_Emit with heart2.pcr, heart_32.bti and ps_ball.bti at a position |
+| `801653FC` | `Effect_EmitRiceShrimp` | emits kome_c.pcr/rice.bti and ebi_c.pcr/ebi.bti particles |
+| `80165654` | `Effect_EmitElementGhost` | emits the kobk_el_fire.pcr / kobk_el_ice1.pcr / kobk_el_ice2.pcr element-ghost particles |
+| `80165D40` | `Effect_EmitElePoo` | emits eleyapoo_a.pcr / elemapoo_a.pcr / elemopoo_a.pcr particles with glow, ice and water-ball textures |
+| `80167350` | `Effect_EmitTelesaMoku` | emits mari_en.pcr, mari_moku.pcr, telesa_moku.pcr, telesa_mokuwa.pcr and telesa_senko.pcr smoke/flash particles |
+| `80167A94` | `DataSelect_EmitMenuSmoke` | emits menu_a_60.pcr with 2d_smoke1_64.bti (from DataSelect_Create) |
+| `80167BE4` | `Effect_EmitCoin` | emits coin_ef.pcr with star5_03.bti and ps_6kaku.bti |
+| `80167D54` | `Effect_EmitSuiWarp` | emits sui_warp_a.pcr and sui_warp_b.pcr with ps_ball.bti and ice_smok.bti |
+| `801680FC` | `Effect_EmitKoopa` | emits the Koopa boss particles (kpa_fire_ato_a/b/c.pcr, obake_s3.bti, kaen_ok.bti); called from the Koopa state functions |
+| `801697B8` | `Effect_EmitCandleHigh` | emits candle_high.pcr with honoo1.bti |
+| `80169924` | `Effect_EmitTakarabako` | emits takarabako.pcr (treasure chest) with star6_ex.bti |
+| `8016BDE4` | `Effect_EmitFireworks` | emits fireworks.pcr / fireworks_r.pcr / fireworks_y.pcr / fireworks_b.pcr with fireworks.bti |
+| `8016E640` | `Effect_EmitDanroFire` | emits danro_fire.pcr and danro_hinoko.pcr (fireplace fire and sparks) with honoo1.bti and ps_ball.bti |
+| `80170374` | `SparkEffect_Alloc` | allocates the spark effect object, OSPanic "KOHNO Cant Alloc SparkE" in spark_hmachine.cpp on failure |
+| `801705DC` | `SparkEffect_Emit` | emits birispa1.pcr and pachi1.pcr with starx1d.bti, ps_glow.bti and ps_ball.bti |
+| `801858E4` | `SaveMgr_Init` | calls MemCard_Init on the global card state (from the boot code) |
+| `80185910` | `SaveMgr_Poll` | calls MemCard_PollSlot (from the main loop) |
+| `80185938` | `SaveMgr_GetStatus` | calls MemCard_GetStatus (4 callers in the reset/disc-error path) |
+| `80185960` | `SaveMgr_RequestFormat` | calls MemCard_RequestFormat (from DataSelect_Run) |
+| `80185A20` | `MemCard_ThreadEntry` | thread entry passed to OSCreateThread; runs MemCard_ThreadLoop |
+| `80185A4C` | `MemCard_PollSlot` | CARDProbe on slot A; posts a mount request on insertion and an unmount request on removal |
+| `80185AF0` | `MemCard_RequestFormat` | when idle and the state is 4, posts command 2 (format) to the card thread |
+| `80185B3C` | `MemCard_RequestSave` | when idle and the state is 1 or 2, posts command 3 (save) to the card thread |
+| `80185B94` | `MemCard_Init` | CARDInit, resets the save buffers, inits the request queue and creates/resumes the memory-card thread |
+| `80185C18` | `MemCard_ThreadLoop` | receives commands: 0 mount, 1 unmount, 2 format, 3 save; clears the busy byte after each |
+| `80185CA0` | `MemCard_GetStatus` | returns 7 while busy, otherwise maps the card state through a jump table to a status code |
+| `80185D28` | `MemCard_DoMount` | CARDProbeEx, then MemCard_MountAndCheck, MemCard_LoadSave and MemCard_CheckFreeBlocks |
+| `80185E04` | `MemCard_DoUnmount` | CARDUnmount and resets the in-memory save data |
+| `80185E40` | `MemCard_DoFormat` | CARDFormat of slot A |
+| `80185E8C` | `MemCard_DoSave` | CARDOpen (CARDCreate if missing), MemCard_WriteSaveFile, CARDClose |
+| `80185F28` | `MemCard_MountAndCheck` | CARDMount then CARDCheck, recording the result in the card state |
+| `80186008` | `MemCard_LoadSave` | CARDOpen of the save file, MemCard_ReadSaveFile, CARDClose |
+| `80186058` | `MemCard_CheckFreeBlocks` | CARDFreeBlocks to decide whether a new save file fits |
+| `80186290` | `MemCard_WriteSaveFile` | CARDWrite of the save image (stamped with OSGetTick), then MemCard_SetFileStatus |
+| `801863CC` | `MemCard_ReadSaveFile` | CARDRead of the save file, status check and copy into the game's save data |
+| `801865A0` | `SaveFile_SetComment` | writes "Luigi's Mansion" and "Last saved on %d/%d" (from OSTicksToCalendarTime) into the save comment |
+| `80186618` | `MemCard_SetFileStatus` | CARDGetStatus/CARDSetStatus to set the file's icon, banner and comment offsets |
+| `8018712C` | `UpModel_Load` | event-script tag handler: sets per-id light colour/parameters, then loads the /Nakamura/up%s close-up model archive with one of two loaders |
+| `80187908` | `ObjArc_GetGeb` | returns the geb pointer at slot +0x0C |
+| `80187974` | `ObjArc_GetTxp` | bounds-checked txp lookup by index (slot +0x20 count, +0x24 array) |
+| `801879B0` | `ObjArc_GetPth` | bounds-checked pth lookup by index (slot +0x10 count, +0x14 array) |
+| `80187A70` | `ObjArc_GetTmb` | bounds-checked tmb lookup by index (slot +0x28 count, +0x2C array); used by Tmb_GetValue |
+| `80187AAC` | `ObjArc_GetClk` | bounds-checked clk lookup by index (slot +0x30 count, +0x34 array) |
+| `80187AE8` | `ObjArc_GetBas` | bounds-checked bas lookup by index (slot +0x38 count, +0x3C array) |
+| `80187B24` | `ObjArc_LoadAll` | stores the archive in its 0x40-byte slot of 0x80389B68 and runs the six loaders in the table at 0x8038DCE8 (txp, pth, tmb, clk, bas, geb); called by CharArc_Load |
+| `80187E7C` | `ObjArc_LoadPths` | loads every /pth file of an object archive into slot +0x10/+0x14, relocating the +0x28/+0x2C offsets once |
+| `8018810C` | `ObjArc_LoadClks` | loads every /clk file of an object archive into slot +0x30/+0x34 and relocates each with Clk_Relocate |
+| `80188220` | `ObjArc_LoadBas` | loads every /bas file of an object archive into slot +0x38/+0x3C |
+| `80188324` | `ObjArc_LoadGeb` | loads the first /geb file of an object archive into slot +0x0C |
+| `801883F8` | `CharArc_ExistsAsArc` | copies the character's archive path from the 0x34-stride table at 0x8034E46C (/model/luige.szp ...), swaps the extension to ".arc" and asks the game archive whether it exists |
+| `80188594` | `Sound_Init` | game sound start-up called by SceneBoot_LoadJob with heap sizes 0xC0000/0xF00000; calls AudioSys_Init |
+| `8018D4AC` | `AudioSys_Init` | stores the /AudioRes/Banks/, /AudioRes/Seqs/, /AudioRes/Stream/ directories and AudioRes/JaiInit.aaf, then initialises the audio system |
+| `8018E90C` | `AudioSys_LoadInitData` | by mode byte +0x40 loads JaiInit.bld, JaiInit.aaf, or the .bld falling back to the .aaf |
+| `8018E990` | `AudioSys_LoadInitBld` | if JaiInit.bld exists (DVDConvertPathToEntrynum), loads it and copies its offset-table strings (Seqs/JaiSeInf.bst, JaiSqInf.bst, JaiStInf.bst, JaiArcS.hed names) |
+| `8018EA8C` | `AudioSys_LoadInitAaf` | loads and parses AudioRes/JaiInit.aaf (213 instructions) |
+| `80196058` | `AudioSys_LoadSoundInfo` | loads Seqs/JaiSeInf.bst, Seqs/JaiSqInf.bst and Seqs/JaiStInf.bst (sound-effect, sequence and stream info tables) |
+| `80196BB0` | `AudioSys_FileExists` | builds the audio path and returns DVDConvertPathToEntrynum != -1 |
+
 ## SDK functions (OS, DVD, CARD, AI, MTX, VI, PAD, EXI, AR, DSP, ARQ), by behaviour
 
 Identified from the hardware registers each function touches, OS globals,

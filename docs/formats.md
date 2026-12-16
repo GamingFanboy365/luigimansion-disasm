@@ -233,7 +233,7 @@ were new names (for example `EventNo`, `CodeName`, `appear_flag`,
 `next_room`). 93 fields remain unnamed; their names are not stored in the
 executable as whole strings.
 
-`eventinfo` (read by `fn_8002DA34`) is now named except for two fields
+`eventinfo` (read by `EventInfo_Load` (`8002DA34`)) is now named except for two fields
 whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
 `scale_z`, which the code never asks for by name). `EventNo` is the event archive number
 (`/Event/event%02d.szp`, opened by `EventMgr_Update` (`8002B7BC`)), and the event-entry array

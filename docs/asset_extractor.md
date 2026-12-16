@@ -20,9 +20,9 @@ python3 tools/extract_assets.py DISC_FILES_DIR OUT_DIR
 - `--only` limits the run to some categories. Archives are always unpacked.
   `raw` means "copy files that have no decoder". Leave it out of the list
   to skip those files.
-- `--video` also decodes the movie's video. This takes about 10 minutes on one
-  core, so it is off by default. Without it, only the movie's audio is
-  written.
+- `--video` also decodes the movie's video into a 1.7 GB `.y4m`. This takes
+  about 10 minutes on one core, so it is off by default. Without it, only the
+  movie's audio is written.
 - `--jobs N` sets the number of worker processes (default: the CPU count).
   `--jobs 1` runs everything in one process.
 - `--limit N` processes only the first N disc files, sorted by path. It is

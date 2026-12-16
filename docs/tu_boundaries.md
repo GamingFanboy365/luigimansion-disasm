@@ -5,10 +5,12 @@ by `tools/tu_boundaries.py` from the binary alone: `main.dol`, the dtk
 assembly in `build/GLME01/asm` and `config/GLME01/symbols.txt`. No other
 decompilation, symbol map or signature database was used.
 
-The 180 high-confidence `.text` TUs are applied in `config/GLME01/splits.txt`
-(named `auto/tu_<start>.cpp`, or `auto/<file>` where a `__FILE__` string names
-the file). Both the normal build and `tools/asm_roundtrip.py` still produce the
-retail `main.dol`. Medium and low TUs remain proposals.
+The 180 high- and 35 medium-confidence `.text` TUs are applied in
+`config/GLME01/splits.txt`, each with its `.sdata2` range. Units are named
+`auto/tu_<start>.cpp`, or `auto/<file>` where a `__FILE__` string names the
+file. One medium boundary was moved after review (see "Medium-confidence
+review"). Both the normal build and `tools/asm_roundtrip.py` still produce
+the retail `main.dol`. Low TUs remain proposals.
 
 ```sh
 python3 tools/tu_boundaries.py --validate                 # self-checks
@@ -566,3 +568,31 @@ functions from the first to the last address shown.
 | 364 | 8020308C (80202C4C..80203E78) | 80206204 (802060B4..80206288) | 51 | low |  |  | `.data` 8039658C-8039676C<br>`.sdata2` 804DD8C8-804DD900 | dup float .sdata2 3f000000 @804DD8EC/804DD904 (5 gap(s)); dup double .sdata2 4330000080000000 @804DD8F8/804DD910 (4 gap(s)) |
 | 365 | 80206204 (802060B4..80206288) | 802065F0 | 6 | low | 802065C0 |  | `.sdata2` 804DD900-804DD918 | sinit 802065C0; dup double .sdata2 4330000080000000 @804DD910/804DD930 (2 gap(s)) |
 | 366 | 802065F0 | 8020BAB4 | 154 | high |  |  | `.data` 80396810-80396848<br>`.sdata2` 804DD918-804DD938 | range end |
+
+
+## Medium-confidence review
+
+`tools/tu_confirm.py` re-checks every boundary that is only known to within
+a window of functions, using evidence `tu_boundaries.py` does not use:
+variables (outside the literal pools) that only one neighbour's functions
+use (strong), and calls into only one neighbour (weak). The 35 medium TUs
+have 22 such windows, each 1-2 functions wide:
+
+| Verdict | Windows | Action |
+|---|---|---|
+| pinned by variables | 3 | `8006775C` and `80194A80` stay where proposed. `8005FD80` reads `lbl_803CFD40`, which only the next TU's functions use, and its own `0x803CFD41` sits in that TU's `.bss`; the boundary moves from `8005FDD4` to `8005FD80`. |
+| pinned by calls only | 7 | Six agree with the proposal. The seventh (`800AD504`/`800AD54C` toward the `Player` TU) is **not** applied: `fn_800AD54C` is called right after `fn_800AD3C0` (which is on the other side) on a struct that `fn_800AD3C0` initialises, so the call evidence points both ways. |
+| unresolved | 12 | Left as proposed. The windows (`8000962C`, `80020790`, `800295D8`, `80030120`, `8005E550`, `8005F098`, `80060200`, `80078CB0`, `800AB6C4`, `80161618`, `801938B8`, `801AE9E4`) hold functions that use no literal, no file-owned variable and have no one-sided calls. |
+
+So each medium TU's contents are right except possibly for those 1-2
+literal-free functions at 12 edges. Alignment was also tested as a tie-break
+and gives no signal: TU starts are spread over 32-byte offsets like any other
+function, and only 1 of 181 has a zero word before it.
+
+Across all windows (`--all`), the variable evidence also pins four **low**
+boundaries and moves them: `80028AC0`, `8002F4DC`, `8009CAAC` (and confirms
+`80026F0C`). They are noted here for when the low TUs are reviewed.
+
+`tu_boundaries.py --splits` does not know about the moved boundary; when
+regenerating the fragment, end `tu_8005F280` at `0x8005FD80` and start the next
+unit (`auto/tu_8005FD80.cpp`) there.

@@ -14,9 +14,9 @@ and `obj` with one or more ``--anim FILE`` and ``--frame N``: .bck poses the joi
 
 Usage:
   j3d.py info FILE
-  j3d.py obj FILE OUTDIR [--anim ANIM ...] [--frame N]
+  j3d.py obj FILE OUTDIR [--anim ANIM ...] [--frame N] [--wrap]
   j3d.py render FILE OUT.png [--size WxH] [--view auto|sky|orbit] [--yaw DEG] [--pitch DEG] [--flat]
-                [--anim ANIM ...] [--frame N]
+                [--anim ANIM ...] [--frame N] [--wrap]
   j3d.py textures FILE OUTDIR
   j3d.py anim-info ANIM [--frame N] [--model FILE]
 """
@@ -1250,6 +1250,9 @@ def add_anim_args(sp) -> None:
     sp.add_argument("--anim", action="append", metavar="ANIM",
                     help=".bck/.btk/.bpk/.brk to apply (repeatable; FILE or ARCHIVE:member)")
     sp.add_argument("--frame", type=float, default=0.0, help="animation frame (default 0)")
+    sp.add_argument("--wrap", action="store_true",
+                    help="treat --frame as a tick count: each animation uses frame mod its own frame count, "
+                         "as the game's effect and sky managers step their counters")
 
 
 def anim_info(args) -> int:
@@ -1311,7 +1314,7 @@ def main() -> int:
         rest_bounds = m.bounds()
         for spec in args.anim:
             a = j3d_anim.parse(load_bytes(spec))
-            for w in m.apply_anim(a, args.frame):
+            for w in m.apply_anim(a, a.frame_at(args.frame) if args.wrap else args.frame):
                 print(f"warning: {spec}: {w}", file=sys.stderr)
     if args.cmd == "info":
         info(m)

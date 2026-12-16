@@ -18,6 +18,8 @@ python3 tools/formats/j3d.py render FILE OUT.png [--size WxH] [--view auto|sky|o
 `FILE` can be a plain file or an archive member, written as `ARCHIVE.szp:member/path.bmd`. The
 archive goes through Yay0 and RARC first.
 
+Animations (`.bck`/`.btk`/`.bpk`/`.brk`) are documented in [format_j3d_anim.md](format_j3d_anim.md) and are applied with `render`/`obj --anim FILE --frame N`.
+
 ## Versions
 
 | Magic | Count | Material chunk | Loader chosen in main.dol |
@@ -320,7 +322,6 @@ Results:
 - Fog.
 - Which J3D draw-buffer sort mode the game uses for skyboxes, which sets the real layer order.
 - Whether REG/PREV are initialised from tevColor as assumed above.
-- `.bck`/`.btk`/`.bpk`/`.brk` animations (26/74/33/6 corpus entries, counting duplicates) aren't decoded. The game's J3D animation loaders are `J3DAnmKeyLoader_v15` and `J3DAnmFullLoader_v15` (ctors `__ct__20J3DAnmFullLoader_v15Fv` at 0x801C5B08 and `__ct__19J3DAnmKeyLoader_v15Fv` at 0x801C5B80).
 
 ## Sources
 

@@ -35,7 +35,7 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 The sine and cosine tables used by the matrix builders are at `0x80218238`.
 Both are indexed by `(angle >> 4) & 0xFFF`, so a full turn has 4096 steps.
 The cosine table at `0x80219238` is the sine table moved on by a quarter turn.
-`fn_801E1C00`, `fn_801E1BCC` and `fn_801E20E8` are a 3x4 matrix concat,
+`PSMTXConcat`, `PSMTXCopy` and `fn_801E20E8` are a 3x4 matrix concat,
 copy and scale. Their code matches the Dolphin SDK's `PSMTXConcat`,
 `PSMTXCopy` and `PSMTXScale`.
 

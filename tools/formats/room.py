@@ -619,21 +619,18 @@ def iter_inputs(paths):
             if not f.is_file():
                 continue
             data = f.read_bytes()
-            if data[:4] == b"Yay0":
+            if yay0.is_yay0(data):
                 data = yay0.decompress(data)
             if data[:4] == b"RARC":
-                for name, member in rarc_members(rarc, data):
+                arc = rarc.Rarc(data)
+                for name, entry in arc.walk():
+                    member = arc.read(entry)
+                    if yay0.is_yay0(member):
+                        member = yay0.decompress(member)
                     if name.endswith(".bin") and member[:1] == b"\2":
                         yield f"{f}:{name}", member
             elif f.suffix == ".bin" and data[:1] == b"\2":
                 yield str(f), data
-
-
-def rarc_members(rarc, data):
-    arc = rarc.Rarc(data) if hasattr(rarc, "Rarc") else None
-    if arc is None:
-        return []
-    return [(n, d) for n, d in arc.files()]
 
 
 def main() -> int:

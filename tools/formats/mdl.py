@@ -9,7 +9,7 @@ section pointer in the header is an offset from the start of the file.
 Header (0x80 bytes):
   0x00 u16 magic 0x04B4          0x02 u16 0
   0x04 u16 unknown (not read by the loader or renderer)
-  0x08 u16 joint/node count      0x0A u16 packet count
+  0x08 u16 joint/node count      0x0A u16 packet count (the table holds 2x this)
   0x0C u16 envelope count        0x0E u16 joint count again (always equal to 0x08)
   0x10 u16 position count        0x12 u16 normal count
   0x14 u16 colour count          0x16 u16 texcoord count
@@ -62,9 +62,9 @@ IDENTITY: Mtx = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0)
 
 @dataclass
 class Node:
-    index: int        # +0x0 own index
-    sibling: int      # +0x2 next node at the same level (0 = none)
-    child: int        # +0x4 first child (0 = none)
+    index: int        # +0x0 own index (also the joint / matrix index)
+    child: int        # +0x2 first child, relative to this node (0 = none)
+    sibling: int      # +0x4 next sibling, relative to this node (0 = none)
     flags: int        # +0x6 low two bits select the matrix mode (2 = billboard-like)
     element_count: int  # +0x8
     first_element: int  # +0xA index into the draw-element table
@@ -176,11 +176,15 @@ class Model:
 
         self.nodes = [Node(*struct.unpack_from(">hhhHHH", data, self.o_nodes + 16 * i))
                       for i in range(self.joint_count)]
-        self.packets = []
-        for i in range(self.packet_count):
+        # The packet table holds two sets of `packet count` entries: the full
+        # vertex layout, then position-only copies for the single-colour pass.
+        packets = []
+        for i in range(2 * self.packet_count):
             off, size, cull, n = struct.unpack_from(">IIHH", data, self.o_packets + 0x20 * i)
             mtx = list(struct.unpack_from(">10H", data, self.o_packets + 0x20 * i + 0xC))[:n]
-            self.packets.append(Packet(off, size, cull, mtx))
+            packets.append(Packet(off, size, cull, mtx))
+        self.packets = packets[:self.packet_count]
+        self.silhouette_packets = packets[self.packet_count:]
         self.invbind: List[Mtx] = [struct.unpack_from(">12f", data, self.o_invbind + 48 * i)
                                    for i in range(self.joint_count)]
         counts = data[self.o_wcounts:self.o_wcounts + self.envelope_count]
@@ -268,6 +272,27 @@ class Model:
             raise ValueError(f"display list at {packet.dl_offset:#x} overruns its size")
         return prims
 
+    def decode_silhouette_packet(self, packet: Packet) -> List[Primitive]:
+        """Second packet set (drawn by fn_8005A280): PNMTXIDX u8, POS u16, CLR0 u8 index."""
+        d = self.data
+        q, end = packet.dl_offset, packet.dl_offset + packet.dl_size
+        prims = []
+        while q < end:
+            op = d[q]
+            if op == 0:
+                q += 1
+                continue
+            if op & 0xF8 not in PRIM_NAMES:
+                raise ValueError(f"bad display list opcode {op:#x} at {q:#x}")
+            n = struct.unpack_from(">H", d, q + 1)[0]
+            verts = [Vertex(d[q + 3 + 4 * i], struct.unpack_from(">H", d, q + 4 + 4 * i)[0], clr=d[q + 6 + 4 * i])
+                     for i in range(n)]
+            prims.append(Primitive(op & 0xF8, verts))
+            q += 3 + 4 * n
+        if q > end:
+            raise ValueError(f"display list at {packet.dl_offset:#x} overruns its size")
+        return prims
+
     def meshes(self) -> List[Mesh]:
         if self._meshes is None:
             out = []
@@ -299,15 +324,29 @@ class Model:
         return out
 
     def triangles(self):
-        """Yield (mesh, [(pos, nrm, uv, rgba)] * 3) in model space, bind pose, CCW front faces."""
+        """Yield (mesh, [(pos, nrm, uv, rgba)] * 3) in model space, bind pose, CCW front faces.
+
+        A packet slot of 0xFFFF loads nothing, so the vertex uses whatever matrix an
+        earlier packet left in that GX matrix slot; this is tracked in draw order.
+        """
         mats = self.rest_matrices()
+        slots = [0xFFFF] * 10
+        self.unresolved = 0
         for mesh in self.meshes():
             packet = self.packets[mesh.packet]
+            for i, idx in enumerate(packet.matrices):
+                if idx != 0xFFFF:
+                    slots[i] = idx
+            current = list(slots)
 
             def xf(v: Vertex):
                 slot = v.mtx // 3
-                idx = packet.matrices[slot] if slot < len(packet.matrices) else 0xFFFF
-                m = mats[idx] if idx < len(mats) else IDENTITY
+                idx = current[slot] if slot < 10 else 0xFFFF
+                if idx < len(mats):
+                    m = mats[idx]
+                else:
+                    m = IDENTITY
+                    self.unresolved += 1
                 p = mtx_apply(m, self.positions[v.pos])
                 n = mtx_apply_dir(m, self.normals[v.nrm]) if 0 <= v.nrm < len(self.normals) else None
                 uv = self.uvs[v.uv] if 0 <= v.uv < len(self.uvs) else None
@@ -443,9 +482,9 @@ def info(model: Model) -> str:
     for mesh in model.meshes():
         for prim in mesh.primitives:
             ntri += len(prim_triangles(prim))
-    used = {m.packet for m in model.meshes()}
-    lines.append(f"  meshes {len(model.meshes())}  triangles {ntri}"
-                 f"  packets not reached from any shape: {model.packet_count - len(used)}")
+    sil = sum(len(prim_triangles(p)) for pk in model.silhouette_packets
+              for p in model.decode_silhouette_packet(pk))
+    lines.append(f"  meshes {len(model.meshes())}  triangles {ntri}  silhouette triangles {sil}")
     return "\n".join(lines)
 
 

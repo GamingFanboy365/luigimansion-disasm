@@ -1,0 +1,50 @@
+# Known JMP field names. One per line; hashed with tools/formats/jmp.py's jmp_hash.
+# Only add a name with evidence (see docs/formats.md, "JMP field names").
+#
+# Found verbatim as strings in main.dol:
+LPearl
+Lv
+VRbox
+arg0
+arg1
+arg2
+arg3
+arg4
+arg5
+arg6
+arg7
+arg8
+bill
+coin
+dir_x
+dir_y
+dir_z
+gold
+id
+move
+name
+next
+no
+pnt0_x
+pnt0_y
+pnt0_z
+pos_x
+pos_y
+pos_z
+rdiamond
+room
+ruby
+size
+stay
+type
+# Names of at most 3 bytes: the hash equals the raw value, so these are exact.
+rx
+ry
+rz
+sx
+sy
+sz
+tx
+ty
+tz
+use

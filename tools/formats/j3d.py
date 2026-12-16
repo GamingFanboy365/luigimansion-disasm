@@ -8,14 +8,21 @@ chunk tables and which fields were confirmed against the game's own loader in ma
 
 Paths may name a plain file or an archive member, ``ARCHIVE.szp:member/path.bmd`` (Yay0 + RARC).
 
+Animations (.bck/.btk/.bpk/.brk, parsed by j3d_anim.py, see docs/format_j3d_anim.md) can be applied to `render`
+and `obj` with one or more ``--anim FILE`` and ``--frame N``: .bck poses the joints, .btk sets texture-matrix SRT,
+.bpk material colour 0, .brk TEV colour/konst registers.
+
 Usage:
   j3d.py info FILE
-  j3d.py obj FILE OUTDIR
+  j3d.py obj FILE OUTDIR [--anim ANIM ...] [--frame N]
   j3d.py render FILE OUT.png [--size WxH] [--view auto|sky|orbit] [--yaw DEG] [--pitch DEG] [--flat]
+                [--anim ANIM ...] [--frame N]
   j3d.py textures FILE OUTDIR
+  j3d.py anim-info ANIM [--frame N] [--model FILE]
 """
 
 import argparse
+import dataclasses
 import math
 import struct
 import sys
@@ -28,6 +35,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bti  # noqa: E402
 import gxtexture  # noqa: E402
+import j3d_anim  # noqa: E402
 
 # GX vertex attributes (GXAttr)
 ATTR_NAMES = {0: "PNMTXIDX", 1: "TEX0MTXIDX", 2: "TEX1MTXIDX", 3: "TEX2MTXIDX", 4: "TEX3MTXIDX",
@@ -515,11 +523,63 @@ class J3DModel:
                 mat = next((n for k, n in reversed(stack) if k == 0x11), 0)
                 self.draw_list.append((i, mat))
             last = (t, i)
+        self.compute_joint_world()
+
+    def compute_joint_world(self, joints: Optional[List[Joint]] = None):
+        """World matrix per joint from the bind pose, or from `joints` (same order) for an animated pose."""
         self.joint_world = []
-        for j, jt in enumerate(getattr(self, "joints", [])):
+        for j, jt in enumerate(joints if joints is not None else getattr(self, "joints", [])):
             m = joint_local(jt)
             p = self.joint_parent[j]
             self.joint_world.append(self.joint_world[p] @ m if 0 <= p < j else m)
+
+    # animation ---------------------------------------------------------------------------------
+    def material_index(self, name: str) -> Optional[int]:
+        """First material with this name: the game binds animations by name (fn_801C97AC, fn_801C9080)."""
+        return next((i for i, mt in enumerate(self.materials) if mt.name == name), None)
+
+    def apply_anim(self, a: "j3d_anim.J3DAnim", frame: float) -> List[str]:
+        """Apply one animation at `frame`, changing this model in place. Returns warnings (unbound entries)."""
+        warn = []
+        if a.kind == "ANK1":
+            if len(a.joints) != len(self.joints):
+                warn.append(f"bck has {len(a.joints)} joints, model {len(self.joints)}")
+            posed = list(self.joints)
+            for j in range(min(len(a.joints), len(posed))):
+                s, r, t = a.joint_transform(j, frame)
+                posed[j] = dataclasses.replace(posed[j], scale=s, rot=r, trans=t)
+            self.compute_joint_world(posed)
+            return warn
+        for e_i, e in enumerate(a.texmtx):
+            mi = self.material_index(e.material)
+            if mi is None or e.mtx_id >= 10:
+                warn.append(f"btk entry {e_i}: no material {e.material!r} / slot {e.mtx_id}")
+                continue
+            mat = self.materials[mi]
+            tm = dict(mat.tex_mtx[e.mtx_id] or {"proj": 0, "info": 0, "effect": (0.0,) * 16})
+            su, sv, rot, tu, tv = a.tex_srt(e_i, frame)
+            tm.update(center=e.center, scale=(su, sv), rot=rot, trans=(tu, tv))   # fn_801C6E54 sets the centre
+            mat.tex_mtx = list(mat.tex_mtx)
+            mat.tex_mtx[e.mtx_id] = tm
+        if a.post_texmtx:
+            warn.append("post texture-matrix tracks are not used by the renderer")
+        for which in ("colors", "tev_regs", "tev_konst"):
+            for e_i, e in enumerate(getattr(a, which)):
+                mi = self.material_index(e.material)
+                if mi is None:
+                    warn.append(f"{which} entry {e_i}: no material {e.material!r}")
+                    continue
+                mat = self.materials[mi]
+                rgba = a.color(e_i, frame, which)
+                if which == "colors":     # PAK1 drives material colour 0 only (fn_801C6DB0)
+                    mat.mat_colors = [rgba] + list(mat.mat_colors[1:])
+                elif which == "tev_regs":
+                    mat.tev_colors = list(mat.tev_colors)
+                    mat.tev_colors[e.reg & 3] = rgba
+                else:
+                    mat.k_colors = list(mat.k_colors)
+                    mat.k_colors[e.reg & 3] = rgba
+        return warn
 
     def drw_matrix(self, idx: int) -> np.ndarray:
         weighted, k = self.drw[idx]
@@ -1132,14 +1192,18 @@ def is_sky_name(name: str) -> bool:
 
 
 def render(m: J3DModel, size=(640, 480), view_mode="auto", yaw=35.0, pitch=25.0, name="",
-           flat: bool = False) -> np.ndarray:
+           flat: bool = False, bounds: Optional[Tuple[np.ndarray, np.ndarray]] = None) -> np.ndarray:
+    """`bounds` (lo, hi) fixes the camera framing, e.g. to the bind pose when rendering animation frames."""
     tris = [(m.shape_triangles(s, ccw=False), m.materials[mi] if mi < len(m.materials) else None)
             for s, mi in m.draw_list]
     tris = [(t, mat) for t, mat in tris if "pos" in t and len(t["pos"])]
     if not tris:
         return np.zeros((size[1], size[0], 3), np.uint8)
-    allp = np.concatenate([t["pos"].reshape(-1, 3) for t, _ in tris])
-    lo, hi = allp.min(0), allp.max(0)
+    if bounds is not None:
+        lo, hi = (np.asarray(b, dtype=float) for b in bounds)
+    else:
+        allp = np.concatenate([t["pos"].reshape(-1, 3) for t, _ in tris])
+        lo, hi = allp.min(0), allp.max(0)
     center = (lo + hi) / 2
     radius = max(float(np.linalg.norm(hi - lo)) / 2, 1e-3)
     if view_mode == "auto":
@@ -1182,6 +1246,35 @@ def write_rgb_png(path: Path, img: np.ndarray) -> None:
     gxtexture.write_png(path, rgba.tobytes(), w, h)
 
 
+def add_anim_args(sp) -> None:
+    sp.add_argument("--anim", action="append", metavar="ANIM",
+                    help=".bck/.btk/.bpk/.brk to apply (repeatable; FILE or ARCHIVE:member)")
+    sp.add_argument("--frame", type=float, default=0.0, help="animation frame (default 0)")
+
+
+def anim_info(args) -> int:
+    a = j3d_anim.parse(load_bytes(args.file))
+    print(j3d_anim.describe(a, args.frame))
+    if args.model:
+        m = J3DModel(load_bytes(args.model))
+        if a.kind == "ANK1":
+            n = min(len(a.joints), len(m.joints))
+            print(f"model: {len(m.joints)} joints, animation {len(a.joints)}: "
+                  + ", ".join(f"[{j}]={m.joints[j].name}" for j in range(n)))
+        names = [e.material for e in a.texmtx + a.post_texmtx + a.colors + a.tev_regs + a.tev_konst]
+        for nm in dict.fromkeys(names):
+            mi = m.material_index(nm)
+            print(f"material {nm!r}: " + (f"model material {mi}" if mi is not None else "NOT IN MODEL"))
+        for e in a.texmtx:
+            mi = m.material_index(e.material)
+            if mi is not None:
+                tm = m.materials[mi].tex_mtx[e.mtx_id] if e.mtx_id < 10 else None
+                used = any(g and g[2] == 30 + 3 * e.mtx_id for g in m.materials[mi].texgens)
+                print(f"  {e.material!r} texmtx slot {e.mtx_id}: "
+                      f"{'present' if tm else 'absent'} in MAT3, {'used' if used else 'not used'} by a texgen")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1190,6 +1283,7 @@ def main() -> int:
     sp = sub.add_parser("obj")
     sp.add_argument("file")
     sp.add_argument("outdir", type=Path)
+    add_anim_args(sp)
     sp = sub.add_parser("textures")
     sp.add_argument("file")
     sp.add_argument("outdir", type=Path)
@@ -1202,9 +1296,23 @@ def main() -> int:
     sp.add_argument("--pitch", type=float, default=None)
     sp.add_argument("--flat", action="store_true",
                     help="ignore TEV/blending (shows effect geometry whose colours/alphas start at 0 until animated)")
+    add_anim_args(sp)
+    sp = sub.add_parser("anim-info", help="describe a .bck/.btk/.bpk/.brk animation")
+    sp.add_argument("file")
+    sp.add_argument("--frame", type=float, help="also print the values evaluated at this frame")
+    sp.add_argument("--model", help="check which joints/materials of this .bmd the animation binds to")
     args = ap.parse_args()
+    if args.cmd == "anim-info":
+        return anim_info(args)
     m = J3DModel(load_bytes(args.file))
     stem = Path(args.file.split(":")[-1]).stem
+    rest_bounds = None
+    if getattr(args, "anim", None):
+        rest_bounds = m.bounds()
+        for spec in args.anim:
+            a = j3d_anim.parse(load_bytes(spec))
+            for w in m.apply_anim(a, args.frame):
+                print(f"warning: {spec}: {w}", file=sys.stderr)
     if args.cmd == "info":
         info(m)
     elif args.cmd == "obj":
@@ -1222,7 +1330,7 @@ def main() -> int:
         pitch = args.pitch
         if pitch is None:
             pitch = 25.0 if mode == "orbit" or (mode == "auto" and not is_sky_name(args.file)) else 5.0
-        img = render(m, (w, h), mode, args.yaw, pitch, args.file, args.flat)
+        img = render(m, (w, h), mode, args.yaw, pitch, args.file, args.flat, bounds=rest_bounds)
         write_rgb_png(args.out, img)
         print(f"wrote {args.out} ({img.shape[1]}x{img.shape[0]})")
     return 0

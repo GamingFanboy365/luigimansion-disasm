@@ -27,10 +27,15 @@ Header (0x80 bytes):
   0x70 shapes (8 each)            0x74 draw elements (4 each)
   0x58, 0x5C, 0x64, 0x78, 0x7C are zero in every file on the disc.
 
+Joint animations (.key, in the archive's /key folder) are described in
+docs/format_mdl_anim.md; `--anim` poses the model with one of them.
+
 Usage:
   mdl.py info FILE...            summary of each model (FILE may be .mdl, .szp, .arc)
+  mdl.py anims FILE...           list the .key animations in an archive
   mdl.py obj FILE OUTDIR         Wavefront OBJ + MTL + PNG textures
   mdl.py render FILE OUT.png     software preview (needs numpy)
+  obj/render options: --anim NAME|FILE.key|ARCHIVE:NAME  --frame N  --model TEXT
 """
 
 import argparse
@@ -39,7 +44,7 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gxtexture  # noqa: E402
@@ -313,7 +318,13 @@ class Model:
         inverse of each joint's inverse bind matrix, which makes every envelope
         matrix the identity.
         """
-        joints = [mtx_inverse(m) for m in self.invbind]
+        return self.skin_matrices([mtx_inverse(m) for m in self.invbind])
+
+    def skin_matrices(self, joints: Sequence[Mtx]) -> List[Mtx]:
+        """Matrix table from joint world matrices: the joints, then each envelope.
+
+        Envelope e is sum(w * J[j] * IB[j]) over its weights, as built by fn_80058850.
+        """
         out = list(joints)
         for env in self.envelopes:
             acc = [0.0] * 12
@@ -323,13 +334,15 @@ class Model:
             out.append(tuple(acc))
         return out
 
-    def triangles(self):
-        """Yield (mesh, [(pos, nrm, uv, rgba)] * 3) in model space, bind pose, CCW front faces.
+    def triangles(self, joints: Optional[Sequence[Mtx]] = None):
+        """Yield (mesh, [(pos, nrm, uv, rgba)] * 3) in model space, CCW front faces.
 
+        `joints` are the joint world matrices (for example from `KeyAnim.pose`); without
+        them the model is shown in its bind pose.
         A packet slot of 0xFFFF loads nothing, so the vertex uses whatever matrix an
         earlier packet left in that GX matrix slot; this is tracked in draw order.
         """
-        mats = self.rest_matrices()
+        mats = self.rest_matrices() if joints is None else self.skin_matrices(joints)
         slots = [0xFFFF] * 10
         self.unresolved = 0
         for mesh in self.meshes():
@@ -439,6 +452,212 @@ def prim_triangles(prim: Primitive):
     return [(a, c, b) for a, b, c in tris]
 
 
+# -- joint animation (.key, the files in a character archive's /key folder) --
+
+KEY_HEADER = struct.Struct(">HHHHIIIIII")
+KEY_LOOP_ONCE = 0x1     # flags bit 0: hold the last frame instead of wrapping (fn_800F2DCC)
+KEY_SCALE_SRT = 0x2     # flags bit 1: scale goes into the joint's own SRT matrix (fn_8005AF0C)
+KEY_TRACK_NAMES = ("sx", "sy", "sz", "rx", "ry", "rz", "tx", "ty", "tz")
+ANGLE_UNIT = 360.0 / 4096.0           # 0.087890625 (0x804DA540): rotation key value unit, degrees
+DEG_TO_ANGLE16 = 65536.0 / 360.0      # 182.04445 (0x804DA544)
+FRAME_RATE = 60.0                     # times are scaled by 1/60 (0x804DA530) before the Hermite step
+
+
+@dataclass
+class KeyTrack:
+    """One channel of one joint: `count` keys starting at element `first` of its pool.
+
+    count 0: default (scale 1, rotation 0, translation 0); count 1: constant pool[first];
+    count >= 2: keys of (time, value, tangent), or (time, value, in, out) when `wide`.
+    """
+    count: int
+    wide: bool
+    first: int
+
+    @property
+    def stride(self) -> int:
+        return 4 if self.wide else 3
+
+
+def hermite(frame: float, t0: float, v0: float, out0: float, t1: float, v1: float, in1: float) -> float:
+    """Cubic Hermite step of fn_8005AB04 / fn_8005AC34. Times are frames, tangents are per second."""
+    a = t0 / FRAME_RATE
+    s = frame / FRAME_RATE - a
+    d = t1 / FRAME_RATE - a
+    u = s / d
+    h01 = 3 * u * u - 2 * u * u * u
+    return v0 * (1 - h01) + v1 * h01 + out0 * s * (1 - u) * (1 - u) + in1 * s * u * (u - 1)
+
+
+def round_angle(deg: float) -> int:
+    """Degrees -> signed 16-bit angle: round half away from zero, then truncate to s16."""
+    x = deg * DEG_TO_ANGLE16
+    i = int(x + 0.5) if x >= 0 else -int(-x + 0.5)
+    i &= 0xFFFF
+    return i - 0x10000 if i & 0x8000 else i
+
+
+def angle_sin_cos(a: int) -> Tuple[float, float]:
+    """Sine and cosine as the game reads them: a 4096-entry table indexed by (angle >> 4) & 0xFFF."""
+    r = ((a & 0xFFFF) >> 4) * (2.0 * math.pi / 4096.0)
+    return math.sin(r), math.cos(r)
+
+
+def mtx_srt(s: Sequence[float], r: Sequence[int], t: Sequence[float]) -> Mtx:
+    """T * Rz * Ry * Rx * S, as built by fn_8000A40C (fn_8000A330 is the same with S = 1)."""
+    sx, cx = angle_sin_cos(r[0])
+    sy, cy = angle_sin_cos(r[1])
+    sz, cz = angle_sin_cos(r[2])
+    return (s[0] * cy * cz, s[1] * (sy * sx * cz - cx * sz), s[2] * (sx * sz + sy * cx * cz), t[0],
+            s[0] * cy * sz, s[1] * (cx * cz + sy * sx * sz), s[2] * (sy * cx * sz - sx * cz), t[1],
+            -s[0] * sy, s[1] * cy * sx, s[2] * cy * cx, t[2])
+
+
+class KeyAnim:
+    """A .key joint animation. All offsets in the header are from the start of the file.
+
+    Header (0x20 bytes, relocated in place by fn_80061A24):
+      0x00 u16 0                       0x02 u16 joint count
+      0x04 u16 length in frames        0x06 u16 length + joint count (not read)
+      0x08 u32 flags (bit 0 play once, bit 1 scale inside the SRT matrix)
+      0x0C scale/float pool (f32)      0x10 rotation pool (s16)
+      0x14 translation pool (f32)      0x18 per joint 9 x u32 first-element index
+      0x1C per joint 9 x u16 key count (bit 15: keys carry separate in/out tangents)
+    Channel order in both per-joint tables: sx sy sz rx ry rz tx ty tz.
+    """
+
+    def __init__(self, data: bytes, name: str = "key"):
+        if len(data) < KEY_HEADER.size:
+            raise ValueError(f"{name}: too short for a .key header")
+        (self.zero, self.joint_count, self.length, self.field06, self.flags, self.o_scale, self.o_rot,
+         self.o_trans, self.o_index, self.o_count) = KEY_HEADER.unpack_from(data, 0)
+        if self.zero != 0 or self.o_scale != KEY_HEADER.size or not (
+                self.o_scale <= self.o_rot <= self.o_trans <= self.o_index <= self.o_count) or \
+                self.o_count + 18 * self.joint_count > len(data) or \
+                self.o_index + 36 * self.joint_count > self.o_count:
+            raise ValueError(f"{name}: not a .key animation")
+        self.data = data
+        self.name = name
+        self.tracks: List[Tuple[KeyTrack, ...]] = []
+        for j in range(self.joint_count):
+            counts = struct.unpack_from(">9H", data, self.o_count + 18 * j)
+            firsts = struct.unpack_from(">9I", data, self.o_index + 36 * j)
+            self.tracks.append(tuple(KeyTrack(c & 0x7FFF, bool(c & 0x8000), f) for c, f in zip(counts, firsts)))
+        self.n_scale = (self.o_rot - self.o_scale) // 4
+        self.n_rot = (self.o_trans - self.o_rot) // 2
+        self.n_trans = (self.o_index - self.o_trans) // 4
+
+    @property
+    def loops(self) -> bool:
+        return not self.flags & KEY_LOOP_ONCE
+
+    def keys(self, joint: int, channel: int) -> List[Tuple[float, ...]]:
+        """Raw keys of one channel (time, value, tangent[, out tangent]); rotation values in raw units."""
+        tr = self.tracks[joint][channel]
+        n = tr.count if tr.count > 1 else 0
+        if channel // 3 == 1:
+            return [struct.unpack_from(f">{tr.stride}h", self.data, self.o_rot + 2 * (tr.first + k * tr.stride))
+                    for k in range(n)]
+        base = self.o_scale if channel < 3 else self.o_trans
+        return [struct.unpack_from(f">{tr.stride}f", self.data, base + 4 * (tr.first + k * tr.stride))
+                for k in range(n)]
+
+    def check(self) -> List[str]:
+        """Structural checks: every track inside its pool, key times non-decreasing."""
+        problems = []
+        for j in range(self.joint_count):
+            for c, tr in enumerate(self.tracks[j]):
+                pool = (self.n_scale, self.n_rot, self.n_trans)[c // 3]
+                need = tr.first + (tr.count * tr.stride if tr.count > 1 else tr.count)
+                if need > pool:
+                    problems.append(f"joint {j} {KEY_TRACK_NAMES[c]}: keys past the end of the pool")
+                    continue
+                times = [k[0] for k in self.keys(j, c)]
+                if any(b < a for a, b in zip(times, times[1:])):
+                    problems.append(f"joint {j} {KEY_TRACK_NAMES[c]}: key times go backwards")
+        return problems
+
+    def value(self, joint: int, channel: int, frame: float):
+        """Channel value at `frame`: a float for scale/translation, an s16 angle for rotation."""
+        tr = self.tracks[joint][channel]
+        rot = channel // 3 == 1
+        if tr.count == 0:
+            return 0 if rot else (1.0 if channel < 3 else 0.0)
+        if tr.count == 1:
+            if rot:
+                v = struct.unpack_from(">h", self.data, self.o_rot + 2 * tr.first)[0] << 4
+                return ((v + 0x8000) & 0xFFFF) - 0x8000
+            base = self.o_scale if channel < 3 else self.o_trans
+            return struct.unpack_from(">f", self.data, base + 4 * tr.first)[0]
+        keys = self.keys(joint, channel)
+        if rot:
+            return self._rotation(keys, frame)
+        # fn_8005AB04: clamp outside the keys, else the segment with t[k] <= frame < t[k+1]
+        if frame <= keys[0][0]:
+            return keys[0][1]
+        if frame >= keys[-1][0]:
+            return keys[-1][1]
+        k = 0
+        while k + 1 < len(keys) - 1 and frame >= keys[k + 1][0]:
+            k += 1
+        a, b = keys[k], keys[k + 1]
+        return hermite(frame, a[0], a[1], a[-1], b[0], b[1], b[2])
+
+    @staticmethod
+    def _rotation(keys: List[Tuple[float, ...]], frame: float) -> int:
+        # fn_8005AC34 searches from a per-joint cached key; started from key 0 it picks the
+        # first segment with t[k] <= frame <= t[k+1] and holds the end values outside the keys.
+        if frame < keys[0][0]:
+            return ((keys[0][1] << 4) + 0x8000 & 0xFFFF) - 0x8000
+        k = 0
+        while k < len(keys) - 1 and frame > keys[k + 1][0]:
+            k += 1
+        if k == len(keys) - 1:
+            return ((keys[k][1] << 4) + 0x8000 & 0xFFFF) - 0x8000
+        a, b = keys[k], keys[k + 1]
+        if a[0] == b[0]:
+            return 0    # zero-length segment: the game divides by zero and the NaN converts to 0
+        deg = hermite(frame, a[0], a[1] * ANGLE_UNIT, a[-1], b[0], b[1] * ANGLE_UNIT, b[2])
+        return round_angle(deg)
+
+    def local(self, joint: int, frame: float) -> Tuple[Tuple[float, ...], Tuple[int, ...], Tuple[float, ...]]:
+        """(scale, rotation s16 angles, translation) of one joint, as fn_8005AF0C evaluates them."""
+        v = [self.value(joint, c, frame) for c in range(9)]
+        return tuple(v[0:3]), tuple(v[3:6]), tuple(v[6:9])
+
+    def pose(self, model: "Model", frame: float, root: Mtx = IDENTITY) -> List[Mtx]:
+        """Joint world matrices of `model` at `frame`, walking its node tree like fn_8005B660.
+
+        With flags bit 1 the scale is part of each joint's local matrix and is inherited.
+        Without it the scale is kept out of the hierarchy: a joint's translation is
+        multiplied by the accumulated parent scale, and the accumulated scale is applied
+        only to the joint's own (drawing) matrix.
+        """
+        if self.joint_count < model.joint_count:
+            raise ValueError(f"{self.name}: {self.joint_count} joints, model {model.name} has {model.joint_count}")
+        out: List[Mtx] = [IDENTITY] * model.joint_count
+        stack = [(0, root, (1.0, 1.0, 1.0))] if model.nodes else []
+        while stack:
+            n, parent, pscale = stack.pop()
+            node = model.nodes[n]
+            j = node.index
+            s, r, t = self.local(j, frame)
+            if self.flags & KEY_SCALE_SRT:
+                world = mtx_mul(parent, mtx_srt(s, r, t))
+                out[j] = world
+                cscale = pscale
+            else:
+                t = (t[0] * pscale[0], t[1] * pscale[1], t[2] * pscale[2])
+                world = mtx_mul(parent, mtx_srt((1.0, 1.0, 1.0), r, t))
+                cscale = (pscale[0] * s[0], pscale[1] * s[1], pscale[2] * s[2])
+                out[j] = mtx_mul(world, (cscale[0], 0, 0, 0, 0, cscale[1], 0, 0, 0, 0, cscale[2], 0))
+            if node.sibling:
+                stack.append((n + node.sibling, parent, pscale))
+            if node.child:
+                stack.append((n + node.child, world, cscale))
+        return out
+
+
 # -- containers ---------------------------------------------------------------
 
 def load_models(path: Path) -> List[Model]:
@@ -465,6 +684,58 @@ def models_from_bytes(data: bytes, name: str) -> List[Model]:
     raise ValueError(f"{name}: not a model, Yay0 or RARC file")
 
 
+def archive_files(data: bytes, name: str) -> Iterator[Tuple[str, bytes]]:
+    """Every file in a (possibly Yay0-compressed, possibly nested) RARC archive.
+
+    Files inside nested archives are named `outer/path.arc:inner/path`.
+    """
+    if yay0.is_yay0(data):
+        data = yay0.decompress(data)
+    if data[:4] != b"RARC":
+        yield name, data
+        return
+    arc = rarc.Rarc(data)
+    for p, e in arc.walk():
+        blob = arc.read(e)
+        inner = yay0.decompress(blob) if yay0.is_yay0(blob) else blob
+        if inner[:4] == b"RARC":
+            for q, b in archive_files(inner, p):
+                yield f"{p}:{q}", b
+        else:
+            yield p, blob
+
+
+def archive_keys(path: Path) -> List[Tuple[str, bytes]]:
+    """The .key files in an archive (or the file itself if it is a bare .key)."""
+    data = path.read_bytes()
+    if yay0.is_yay0(data):
+        data = yay0.decompress(data)
+    if data[:4] != b"RARC":
+        return [(path.name, data)]
+    return [(p, b) for p, b in archive_files(data, path.name) if p.lower().endswith(".key")]
+
+
+def find_key(spec: str, archive: Path) -> KeyAnim:
+    """Resolve --anim: a .key file on disk, `ARCHIVE:name`, or a name inside `archive`.
+
+    A name matches an archive path exactly, by its tail (`key/wait0.key`), by file name
+    (`wait0.key`) or by stem (`wait0`).
+    """
+    if Path(spec).is_file():
+        return KeyAnim(archive_keys(Path(spec))[0][1], spec)
+    if ":" in spec and Path(spec.split(":", 1)[0]).is_file():
+        archive, spec = Path(spec.split(":", 1)[0]), spec.split(":", 1)[1]
+    keys = archive_keys(archive)
+    want = spec.lower()
+    hits = [(p, b) for p, b in keys
+            if p.lower() == want or p.lower().endswith("/" + want) or Path(p).stem.lower() == want]
+    if not hits:
+        raise ValueError(f"no animation {spec!r} in {archive} (see `mdl.py anims {archive}`)")
+    if len(hits) > 1:
+        raise ValueError(f"{spec!r} is ambiguous in {archive}: " + ", ".join(p for p, _ in hits))
+    return KeyAnim(hits[0][1], hits[0][0])
+
+
 # -- commands -----------------------------------------------------------------
 
 def info(model: Model) -> str:
@@ -488,7 +759,7 @@ def info(model: Model) -> str:
     return "\n".join(lines)
 
 
-def export_obj(model: Model, outdir: Path) -> Path:
+def export_obj(model: Model, outdir: Path, joints: Optional[Sequence[Mtx]] = None) -> Path:
     outdir.mkdir(parents=True, exist_ok=True)
     stem = Path(model.name).stem
     obj, mtl = [f"mtllib {stem}.mtl"], []
@@ -511,7 +782,7 @@ def export_obj(model: Model, outdir: Path) -> Path:
         mtl.append("")
     nv = 0
     cur = None
-    for mesh, tri in model.triangles():
+    for mesh, tri in model.triangles(joints):
         key = (mesh.node, mesh.material)
         if key != cur:
             obj.append(f"o node{mesh.node}_mat{mesh.material}")
@@ -532,11 +803,11 @@ def export_obj(model: Model, outdir: Path) -> Path:
 
 
 def render(model: Model, out: Path, size: int = 512, yaw: float = 35.0, pitch: float = 20.0,
-           textured: bool = True):
+           textured: bool = True, joints: Optional[Sequence[Mtx]] = None):
     """Orthographic z-buffered preview, Y up, seen from the +Z/+X side."""
     import numpy as np
 
-    tris = list(model.triangles())
+    tris = list(model.triangles(joints))
     img = np.zeros((size, size, 3), np.float32)
     img[:] = (0.18, 0.18, 0.22)
     if not tris:
@@ -633,15 +904,37 @@ def wrap(i, n: int, mode: int):
     return np.clip(i, 0, n - 1)
 
 
+def anim_info(key: KeyAnim, joint_counts: Sequence[int] = ()) -> str:
+    """One line per animation for `mdl.py anims`."""
+    animated = sum(1 for j in key.tracks for t in j if t.count > 1)
+    const = sum(1 for j in key.tracks for t in j if t.count == 1)
+    nkeys = sum(t.count for j in key.tracks for t in j if t.count > 1)
+    mode = ("once" if key.flags & KEY_LOOP_ONCE else "loop") + (" srt" if key.flags & KEY_SCALE_SRT else "")
+    line = (f"{key.name}: joints {key.joint_count}  frames {key.length}  flags {key.flags} ({mode})"
+            f"  animated channels {animated}  constant {const}  keys {nkeys}")
+    if joint_counts and key.joint_count not in joint_counts:
+        line += "  [no model in this archive has this joint count]"
+    problems = key.check()
+    if problems:
+        line += "  PROBLEMS: " + "; ".join(problems[:3])
+    return line
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("info")
     sp.add_argument("files", type=Path, nargs="+")
-    sp = sub.add_parser("obj")
+    sp = sub.add_parser("anims", help="list the .key animations of an archive (or describe bare .key files)")
+    sp.add_argument("files", type=Path, nargs="+")
+    posing = argparse.ArgumentParser(add_help=False)
+    posing.add_argument("--anim", help="animation: a .key file, ARCHIVE:NAME, or a name in FILE (e.g. wait0)")
+    posing.add_argument("--frame", type=float, default=0.0, help="frame to pose (default 0)")
+    posing.add_argument("--model", help="pick the model whose archive path contains this text")
+    sp = sub.add_parser("obj", parents=[posing])
     sp.add_argument("file", type=Path)
     sp.add_argument("outdir", type=Path)
-    sp = sub.add_parser("render")
+    sp = sub.add_parser("render", parents=[posing])
     sp.add_argument("file", type=Path)
     sp.add_argument("out", type=Path)
     sp.add_argument("--size", type=int, default=512)
@@ -659,16 +952,49 @@ def main() -> int:
                 print(f"{f}: error: {e}")
                 status = 1
         return status
+    if args.cmd == "anims":
+        status = 0
+        for f in args.files:
+            try:
+                keys = archive_keys(f)
+                try:
+                    counts = sorted({m.joint_count for m in load_models(f)})
+                except ValueError:
+                    counts = []
+                if counts:
+                    print(f"{f}: models with {', '.join(map(str, counts))} joints")
+                for p, b in keys:
+                    print("  " + anim_info(KeyAnim(b, p), counts))
+            except (ValueError, struct.error, IndexError) as e:
+                print(f"{f}: error: {e}")
+                status = 1
+        return status
     models = load_models(args.file)
+    if args.model:
+        models = [m for m in models if args.model.lower() in m.name.lower()]
     if not models:
         print(f"{args.file}: no 04B4 model found", file=sys.stderr)
         return 1
+    joints = None
+    model = models[0]
+    if args.anim:
+        try:
+            key = find_key(args.anim, args.file)
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        fitting = [m for m in models if m.joint_count == key.joint_count]
+        model = fitting[0] if fitting else model
+        if model.joint_count != key.joint_count:
+            print(f"warning: {key.name} has {key.joint_count} joints, {model.name} has {model.joint_count}",
+                  file=sys.stderr)
+        joints = key.pose(model, args.frame)
     if len(models) > 1:
-        print(f"note: {len(models)} models in {args.file}, using {models[0].name}", file=sys.stderr)
+        print(f"note: {len(models)} models in {args.file}, using {model.name}", file=sys.stderr)
     if args.cmd == "obj":
-        print(export_obj(models[0], args.outdir))
+        print(export_obj(model, args.outdir, joints))
     else:
-        n = render(models[0], args.out, args.size, args.yaw, args.pitch, not args.flat)
+        n = render(model, args.out, args.size, args.yaw, args.pitch, not args.flat, joints)
         print(f"{args.out}: {n} triangles")
     return 0
 

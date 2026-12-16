@@ -14,3 +14,26 @@ documented in the tool's own docstring:
 | `801CE798` | `__nw__FUlP7JKRHeapi` | Takes (size, heap, alignment); uses `heap` if non-null, otherwise the current heap. |
 | `804D94F4` | `sCurrentHeap__7JKRHeap` | Heap used by the default `operator new` overloads. |
 | `804D94F8` | `sRootHeap__7JKRHeap` | Heap searched by `operator delete` to find a pointer's owner. |
+| `801E3F90` | `DVDReadAsyncPrio` | Panics with "DVDReadAsync(): specified area is out of the file" and `__FILE__` "dvdfs.c"; takes six arguments (reads `r8`), i.e. the priority variant behind the `DVDReadAsync` macro. |
+| `801E4080` | `DVDReadPrio` | Panics with "DVDRead(): specified area is out of the file"; takes five arguments (reads `r7`, the priority). |
+
+## Source file hints
+
+Functions that pass a `__FILE__` string to a panic/assert call, so they belong to that
+source file. These are evidence for future splits, not exact TU boundaries.
+
+| File | Functions |
+|---|---|
+| `ATestData.cpp` | fn_801249C4 |
+| `J2DScreen.cpp` | fn_801B145C fn_801B1A3C fn_801B1A80 |
+| `JKRAram.cpp` | fn_801D0EE4 fn_801D114C fn_801D123C fn_801D1534 |
+| `JKRAramStream.cpp` | fn_801D2420 |
+| `JKRExpHeap.cpp` | fn_801CFB58 fn_801CFE58 |
+| `JKRHeap.cpp` | fn_801CE6D0 |
+| `Pad.c` | fn_801EA194 |
+| `character.cpp` | fn_80068F04 |
+| `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
+| `dvdfs.c` | fn_801E39A0 fn_801E3F90 fn_801E4080 fn_801E4268 |
+| `mxic.c` | fn_8019EA60 |
+| `readfile.cpp` | fn_80061C94 |
+| `s3dmodel.cpp` | fn_80058398 |

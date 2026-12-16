@@ -60,4 +60,19 @@ source file. These are evidence for future splits, not exact TU boundaries.
 
 | Address | Name | Evidence |
 |---|---|---|
+| `801EA194` | `PADSetSamplingRate` | Panics with `"PADSetSamplingRate: unknown TV format"` in `Pad.c`. |
 | `801E4268` | `DVDPrepareStreamAsync` | References three `"DVDPrepareStreamAsync(): ..."` error strings. |
+
+## C++ runtime exception classes, from vtables
+
+Each `std` exception vtable (named from its RTTI) is laid out as
+{RTTI, 0, destructor, `what`}, the declaration order of `<exception>` and
+`<typeinfo>`. Each destructor stores its own vtable, then `std::exception`'s,
+then optionally calls `__dl__FPv`. Each `what` returns its class-name string.
+
+| Address | Name |
+|---|---|
+| `80200254` | `what__Q23std9exceptionCFv` (returns `"exception"`) |
+| `80200B64` / `80200C68` | `__dt__Q23std8bad_castFv` / `what__Q23std8bad_castCFv` |
+| `80200BE0` / `80200C5C` | `__dt__Q23std10bad_typeidFv` / `what__Q23std10bad_typeidCFv` |
+| `802013F8` / `802020D8` | `__dt__Q23std13bad_exceptionFv` / `what__Q23std13bad_exceptionCFv` |

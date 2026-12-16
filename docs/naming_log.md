@@ -33,7 +33,7 @@ source file. These are evidence for future splits, not exact TU boundaries.
 | `Pad.c` | fn_801EA194 |
 | `character.cpp` | fn_80068F04 |
 | `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
-| `dvdfs.c` | fn_801E39A0 fn_801E3F90 fn_801E4080 fn_801E4268 |
+| `dvdfs.c` | fn_801E39A0 DVDReadAsyncPrio DVDReadPrio fn_801E4268 |
 | `mxic.c` | fn_8019EA60 |
 | `readfile.cpp` | fn_80061C94 |
 | `s3dmodel.cpp` | fn_80058398 |

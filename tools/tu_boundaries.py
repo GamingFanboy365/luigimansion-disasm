@@ -6,11 +6,12 @@ assembly in build/GLME01/asm and config/GLME01/symbols.txt). The method
 relies on how CodeWarrior compiles and links a translation unit (TU):
 
 1. Static initialisers. A TU with global constructors gets one `__sinit_*`
-   function, emitted after the TU's own functions, and one pointer to it in
-   .ctors. .ctors is laid out in link order, so every non-zero .ctors entry
-   marks the (near) end of one TU. A few weak/inline functions can still be
-   emitted after `__sinit`, so the TU ends at the first gap after the
-   `__sinit` that no literal pool links across (see 2).
+   function and one pointer to it in .ctors. .ctors is laid out in link
+   order, so every non-zero .ctors entry marks the end region of one TU.
+   CodeWarrior emits this-adjusting thunks (`subi r3, r3, N; b target`)
+   and out-of-line inline functions after `__sinit`, so the TU is extended
+   over thunks whose target lies in the TU and over functions that share a
+   literal with it (see 2).
 
 2. Literal pools are per TU. Float/double constants (.sdata2, .rodata),
    string literals (.data, .sdata, .sdata2, .rodata) and switch jump tables
@@ -19,47 +20,62 @@ relies on how CodeWarrior compiles and links a translation unit (TU):
    since a TU's .text is contiguous no TU boundary can fall anywhere between
    them ("must-link"). The gaps between consecutive functions that survive
    this test are the only places a boundary may go ("allowed gaps").
+   Strings followed by more zero padding than 4-byte alignment needs are
+   fixed-size char arrays (variables), not literals, and are left out.
 
-3. Duplicate literals force a boundary. Inside one TU identical constants
-   are merged, so the same value stored at two addresses (1.0f twice in
-   .sdata2, "%s" twice in .sdata, ...) belongs to two different TUs. All
-   sections are linked in the same TU order, so the users of the lower copy
-   are in an earlier TU than the users of the higher copy: there is at least
-   one boundary between the last user of copy 1 and the first user of
-   copy 2. The interval is narrowed with the pool order: a function in that
-   interval that uses another literal of the same section below copy 1
-   must still be in copy 1's TU (or earlier), one that uses a literal above
-   copy 2 must already be in copy 2's TU (or later). Floats and doubles only
-   count when every access is an FP load of the right width (lfs/lfd), so
-   const structs and colour tables that happen to hold the same bytes are
-   not mistaken for pooled literals.
+3. Duplicate literals force a boundary. Inside one TU identical float,
+   double and (.data/.rodata) string literals are merged, so the same value
+   stored at two addresses belongs to two different TUs. All sections are
+   linked in the same TU order, so the users of the lower copy are in an
+   earlier TU than the users of the higher copy: there is at least one
+   boundary between the last user of copy 1 and the first user of copy 2.
+   The interval is narrowed with the pool order of every literal section: a
+   function in it that uses a literal below one already owned by copy 1's
+   TU must still be in that TU; one that uses a literal above one owned by
+   copy 2's TU is already in it (repeated until stable). Floats and doubles
+   only count when every access is an FP load of the right width, so const
+   structs that happen to hold the same bytes are not mistaken for pooled
+   literals. Small .sdata/.sdata2 strings are not merged by the compiler (the
+   same function can use two copies), so they only give must-links. Two
+   different `__FILE__` names also force a boundary between their users.
 
-4. Placement. Boundaries are first taken where they are forced: after each
-   `__sinit` (+ tail), and where a duplicate interval contains exactly one
-   allowed gap. Intervals not yet satisfied are then stabbed greedily
-   (earliest right end first); inside such an interval the gap that cuts
-   the fewest call-graph edges between nearby functions is chosen, since
-   static helpers are called from within their own file.
+4. Placement. Fixed first: the ends of objects dtk already splits out
+   (asm files not named auto_*), each `__sinit` end (after its tail), and
+   duplicate intervals that contain a single allowed gap. A run of thunks
+   outside a `__sinit` tail also ends a TU. Intervals not yet satisfied are
+   stabbed greedily (earliest right end first), preferring a gap after a
+   thunk run, then the gap that cuts the fewest call-graph edges nearby.
+   Each such boundary is certain to exist somewhere in its candidate range,
+   which is reported; its exact position is a guess.
 
 5. Hints. Functions that pass a file name string (`__FILE__` for an assert
    or panic) give the TU its name; all users of one such string must land in
    one TU, which is checked.
 
-Confidence of a boundary: high = after a `__sinit` with no tail, or a
-duplicate interval with a single allowed gap (or both kinds agreeing);
-medium = `__sinit` followed by a literal-linked tail, or a duplicate
-interval with 2-3 allowed gaps; low = a wider interval where the position
-is a call-graph guess. A TU's confidence is the lower of its two
-boundaries. A TU between two high-confidence boundaries may still contain
-more than one source file when nothing inside it forces a further split.
+Confidence of a boundary: high = existing dtk split, end of a `__sinit` TU,
+or a duplicate interval with a single allowed gap; medium = end of a thunk
+run, or a duplicate interval with 2-3 allowed gaps; low = a wider interval
+(the boundary exists, but its position is a guess). A TU's confidence is the
+lower of its two boundaries. It says nothing about whether the TU is one
+source file: a TU between two high-confidence boundaries may hold several
+when nothing inside it forces a split (`open_gaps` counts the gaps inside it
+where a further boundary is possible; 0 means it is certainly one TU).
+
+`--validate` runs the self-checks, including a hold-out test that reruns the
+analysis without .ctors and counts how many `__sinit` TU ends the other
+evidence finds on its own.
 
 Usage:
     python3 tools/tu_boundaries.py                       # table for all of .text
     python3 tools/tu_boundaries.py --range 80005760-8019C000
     python3 tools/tu_boundaries.py --markdown -o build/GLME01/tu_boundaries.md
     python3 tools/tu_boundaries.py --json -o build/GLME01/tu_boundaries.json
-    python3 tools/tu_boundaries.py --splits build/GLME01/tu_splits.txt --min-confidence high
+    python3 tools/tu_boundaries.py --splits build/GLME01/tu_splits.txt --min-confidence high [--splits-sdata2]
     python3 tools/tu_boundaries.py --validate            # self-checks only
+
+The --splits fragment names each TU auto/tu_<start>.cpp (or after its
+`__FILE__` hint) and skips TUs that hold a .dtors target, whose .dtors
+entries would also need assigning.
 """
 
 import argparse
@@ -83,6 +99,7 @@ ASM_DIR = ROOT / "build/GLME01/asm"
 
 TEXT_START, TEXT_END = 0x80005760, 0x8020BAC0
 CTORS_START, CTORS_END = 0x8020BAC0, 0x8020BDE0
+DTORS_START, DTORS_END = 0x8020BDE0, 0x8020BE00
 DATA_SECTIONS = (".rodata", ".data", ".sdata", ".sdata2", ".bss", ".sbss")
 LITERAL_SECTIONS = (".rodata", ".data", ".sdata", ".sdata2")
 FLOAD = {"lfs": 4, "lfsu": 4, "lfsx": 4, "lfd": 8, "lfdu": 8, "lfdx": 8}
@@ -115,6 +132,7 @@ class Program:
         self.fp_access = self._fp_access()
         self.ctors = self._ctors()
         self.thunk_target = self._thunks()
+        self.dtors = self._ctors(DTORS_START, DTORS_END)
 
     # -- binary helpers -------------------------------------------------
     def obj_at(self, addr: int):
@@ -141,9 +159,9 @@ class Program:
         i = bisect.bisect_right(self.label_addrs, addr) - 1
         return self.label_secs[i] if i >= 0 else None
 
-    def _ctors(self) -> List[int]:
+    def _ctors(self, start: int = CTORS_START, end: int = CTORS_END) -> List[int]:
         out = []
-        for a in range(CTORS_START, CTORS_END, 4):
+        for a in range(start, end, 4):
             v = self.dol.u32(a)
             if v:
                 out.append(v)
@@ -218,8 +236,9 @@ def classify(prog: Program, addr: int) -> Optional[Literal]:
 
 class Analysis:
     def __init__(self, prog: Program, lo: int, hi: int, use_sinit: bool = True, use_dups: bool = True,
-                 no_dup_kinds=((".sdata", "s"), (".sdata2", "s"))):
+                 no_dup_kinds=((".sdata", "s"), (".sdata2", "s")), asm_dir: Path = ASM_DIR):
         self.prog = prog
+        self.asm_dir = asm_dir
         self.no_dup_kinds = set(no_dup_kinds)
         self.first = bisect.bisect_left(prog.addrs, lo)
         self.last = bisect.bisect_left(prog.addrs, hi)  # exclusive
@@ -408,7 +427,30 @@ class Analysis:
                 out.append(i + 1)
         return out
 
+    def known_splits(self) -> List[Tuple[str, int, int]]:
+        """.text ranges of objects dtk already splits out (asm files not named auto_*)."""
+        out = []
+        for path in sorted(self.asm_dir.glob("*.s")):
+            if path.name.startswith("auto_"):
+                continue
+            pending = None
+            for line in path.read_text().splitlines():
+                m = re.match(r"^# 0x([0-9A-F]+)\.\.0x([0-9A-F]+) \|", line)
+                if m:
+                    pending = (int(m.group(1), 16), int(m.group(2), 16))
+                elif line.strip() == ".text" and pending:
+                    out.append((path.stem, pending[0], pending[1]))
+                elif line.strip():
+                    pending = None if not line.startswith("#") else pending
+        return out
+
     def _place(self):
+        self.existing = {(lo, hi): name for name, lo, hi in self.known_splits()}
+        for name, lo, hi in self.known_splits():
+            for a in (lo, hi):
+                k = bisect.bisect_left(self.prog.addrs, a)
+                if k < self.n and self.prog.addrs[k] == a or k == self.n:
+                    self._add(k, "high", f"existing dtk split {name}")
         self.thunk_ends = set(self._thunk_run_ends())
         self.tail_info = {}
         if self.use_sinit:
@@ -496,6 +538,8 @@ class Analysis:
                 sinit=[hx(p.addrs[i]) for i in range(a, b) if i in sinits],
                 literal_spans={k: [hx(v[0]), hx(v[1])] for k, v in sorted(spans.items())},
                 literal_refs=nlit, files=files, confidence=conf, open_gaps=inner,
+                existing=self.existing.get((p.addrs[a], end_addr)),
+                dtors=sorted({hx(d) for d in p.dtors if p.addrs[a] <= d < end_addr}),
                 start_evidence=start_b["why"], end_evidence=end_b["why"],
                 start_range=self._range(start_b), end_range=self._range(end_b),
             ))
@@ -589,25 +633,29 @@ def sinit_recall(prog: Program, lo: int, hi: int) -> List[str]:
     ends = sorted(k for k, b in full.boundaries.items()
                   if any(w.startswith("sinit") for w in b["why"]) and full.first < k < full.last)
     exact: Dict[str, int] = defaultdict(int)
+    ranged: Dict[str, int] = defaultdict(int)
     placed: Dict[str, int] = defaultdict(int)
-    near = missed = 0
+    missed = 0
     for k in ends:
         b = blind.boundaries.get(k)
         if b is not None:
             exact[b["conf"]] += 1
             continue
-        nb = [x for x in blind.boundaries if abs(x - k) <= 3]
-        if nb:
-            near += 1
+        owners = [o for o in blind.boundaries.values() if k in o["cands"]]
+        if owners:
+            ranged[max((o["conf"] for o in owners), key=lambda c: CONF_ORDER[c])] += 1
         else:
             missed += 1
     for b in blind.boundaries.values():
         placed[b["conf"]] += 1
+    levels = ("high", "medium", "low")
     return [
         f"hold-out without .ctors: {len(ends)} __sinit TU ends (after tails) as ground truth",
-        "  found at exactly the same gap: " + ", ".join(f"{exact[c]} as {c}" for c in ("high", "medium", "low")),
-        f"  a boundary within 3 functions instead: {near}; none nearby: {missed}",
-        "  boundaries the blind run placed: " + ", ".join(f"{placed[c]} {c}" for c in ("high", "medium", "low")),
+        "  placed at exactly that gap: " + ", ".join(f"{exact[c]} {c}" for c in levels),
+        "  inside the candidate range of a boundary placed elsewhere: "
+        + ", ".join(f"{ranged[c]} {c}" for c in levels),
+        f"  not inside any candidate range: {missed}",
+        "  boundaries the blind run placed: " + ", ".join(f"{placed[c]} {c}" for c in levels),
     ]
 
 
@@ -648,14 +696,21 @@ def summary(tus: List[dict]) -> List[str]:
             f"{sum(1 for t in tus if t['files'])}"]
 
 
-def write_splits(tus: List[dict], path: Path, min_conf: str):
+def write_splits(tus: List[dict], path: Path, min_conf: str, sdata2: bool):
     lines = []
     for t in tus:
-        if CONF_ORDER[t["confidence"]] < CONF_ORDER[min_conf]:
+        if CONF_ORDER[t["confidence"]] < CONF_ORDER[min_conf] or t["existing"]:
+            continue
+        if t["dtors"]:
+            # its .dtors entries would need assigning too; dtk's auto split keeps them in place
+            lines.append(f"# skipped {hx(t['start'])}-{hx(t['end'])}: holds .dtors target(s) {' '.join(t['dtors'])}")
+            lines.append("")
             continue
         name = t["files"][0] if len(t["files"]) == 1 else f"tu_{hx(t['start'])}.cpp"
         lines.append(f"auto/{name}:")
         lines.append(f"\t.text       start:0x{hx(t['start'])} end:0x{hx(t['end'])}")
+        if sdata2 and t["sdata2_range"]:
+            lines.append(f"\t.sdata2     start:0x{t['sdata2_range'][0]} end:0x{t['sdata2_range'][1]}")
         lines.append("")
     path.write_text("\n".join(lines))
 
@@ -679,6 +734,7 @@ def main():
     ap.add_argument("--min-confidence", choices=list(CONF_ORDER), default="low",
                     help="only list TUs at or above this confidence")
     ap.add_argument("--splits", type=Path, help="write a draft splits.txt fragment (.text only) here")
+    ap.add_argument("--splits-sdata2", action="store_true", help="also write each TU's proposed .sdata2 range")
     ap.add_argument("-o", "--output", type=Path, help="write the report here instead of stdout")
     args = ap.parse_args()
 
@@ -686,7 +742,7 @@ def main():
     xr = XRefs.load(args.asm, args.symbols)
     prog = Program(Dol(args.dol), st, xr)
     lo, hi = args.range
-    an = Analysis(prog, lo, hi, use_sinit=not args.no_sinit)
+    an = Analysis(prog, lo, hi, use_sinit=not args.no_sinit, asm_dir=args.asm)
     tus = an.tus()
     shown = [t for t in tus if CONF_ORDER[t["confidence"]] >= CONF_ORDER[args.min_confidence]]
 
@@ -709,7 +765,7 @@ def main():
     else:
         sys.stdout.write(text)
     if args.splits:
-        write_splits(shown, args.splits, args.min_confidence)
+        write_splits(shown, args.splits, args.min_confidence, args.splits_sdata2)
 
 
 if __name__ == "__main__":

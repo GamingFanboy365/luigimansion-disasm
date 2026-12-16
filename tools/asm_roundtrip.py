@@ -52,10 +52,19 @@ def main() -> int:
         "--defsym", "BUILD_VERSION=0",
     ]
 
+    def unit_path(obj: str) -> Path:
+        # Units can live in subfolders (e.g. obj/auto/tu_X.o); keep that layout.
+        p = Path(obj)
+        try:
+            return p.relative_to(build / "obj").with_suffix("")
+        except ValueError:
+            return Path(p.stem)
+
     def assemble(obj: str) -> str:
-        name = Path(obj).stem
-        src = asm_dir / f"{name}.s"
-        dst = out_dir / f"{name}.o"
+        rel = unit_path(obj)
+        src = asm_dir / f"{rel}.s"
+        dst = out_dir / f"{rel}.o"
+        dst.parent.mkdir(parents=True, exist_ok=True)
         if not src.exists():
             return f"missing asm for {obj}"
         r = subprocess.run([str(gnu_as), *asflags, "-o", str(dst), str(src)], capture_output=True, text=True)
@@ -75,7 +84,7 @@ def main() -> int:
 
     elf = build / "asm_main.elf"
     dol = build / "asm_main.dol"
-    new_objs = [str(out_dir / f"{Path(o).stem}.o") for o in objs]
+    new_objs = [str(out_dir / f"{unit_path(o)}.o") for o in objs]
     rsp = build / "asm_main.elf.rsp"
     rsp.write_text(" ".join(new_objs))
     link = [

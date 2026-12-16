@@ -34,6 +34,10 @@ the disassembly is complete.
   flashlight, Game Boy Horror) to name the code behind each feature.
 
 ### Naming (main progress metric)
+- **More splits.** 180 high-confidence `.text` TUs from
+  `tools/tu_boundaries.py` are applied. Next: confirm the 35 medium and 151
+  low TUs (pin exact edges, e.g. with call-graph or coverage evidence) and
+  add their `.data`/`.sdata2` ranges.
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a
   class's RTTI record and base-class list in every translation unit that
   needs it (e.g. `EnemyStrategy`, `EnemyStrategyDecorator`,

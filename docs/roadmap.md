@@ -18,7 +18,20 @@ the disassembly is complete.
   checked frame-for-frame against the game's own code run under
   emulation (`tools/hvqm4_verify.py`).
 
+- Dynamic analysis in Dolphin (run as a separate program): headless boot,
+  scripted input (`tools/dolphin_play.py`), executed-function coverage from
+  JIT perf maps (`tools/coverage.py`). Boot to the foyer plus 7 minutes of
+  scripted wandering: 3,477 of 10,988 functions executed (game 2,236/8,420,
+  JAudio/JSystem 815/1,628, SDK 367/659, runtime 53/117, TRK 0/152).
+- Unused content log (`docs/unused.md`) and Japanese text with our own
+  English translations (`docs/japanese_text.md`).
+
 ## Next
+
+### Dynamic analysis
+- Scripted routes deeper into the game (each new area adds coverage).
+- Use the debug-only function set and coverage diffs per action (vacuum,
+  flashlight, Game Boy Horror) to name the code behind each feature.
 
 ### Naming (main progress metric)
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a

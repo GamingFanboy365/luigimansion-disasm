@@ -63,9 +63,12 @@ the disassembly is complete.
   animations, `.prm`, collision `.mp`, J3D (`.bmd`, `.bck`, ...).
 - More JMP field names (evidence only; see docs/formats.md).
 
-### Asset extractor (planned)
-- One Python script that walks a user's own disc image and writes every
-  asset out in open formats: models with properly mapped textures (OBJ/MTL +
-  PNG), textures as PNG, audio as WAV, the movie as video, text as UTF-8.
-  It builds on the per-format decoders in `tools/formats/`. To be designed
-  once the model decoders are done.
+### Asset extractor (first version done)
+- `tools/extract_assets.py` (usage and output layout:
+  `docs/asset_extractor.md`) walks the user's own extracted disc (`files/`),
+  unpacks every Yay0/RARC archive and writes the assets out in open formats:
+  models with mapped textures (OBJ/MTL + PNG), textures as PNG, AFC audio as
+  WAV, the movie as WAV + optional video, text as UTF-8, JMP tables as
+  JSON/TSV, animations as JSON dumps, and a manifest of every file. Files
+  with no decoder are copied raw. Next: AW wave banks once a decoder
+  exists, a disc-image reader, and posed OBJ exports.

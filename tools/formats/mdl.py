@@ -489,12 +489,15 @@ def hermite(frame: float, t0: float, v0: float, out0: float, t1: float, v1: floa
     return v0 * (1 - h01) + v1 * h01 + out0 * s * (1 - u) * (1 - u) + in1 * s * u * (u - 1)
 
 
+def s16(v: int) -> int:
+    v &= 0xFFFF
+    return v - 0x10000 if v & 0x8000 else v
+
+
 def round_angle(deg: float) -> int:
     """Degrees -> signed 16-bit angle: round half away from zero, then truncate to s16."""
     x = deg * DEG_TO_ANGLE16
-    i = int(x + 0.5) if x >= 0 else -int(-x + 0.5)
-    i &= 0xFFFF
-    return i - 0x10000 if i & 0x8000 else i
+    return s16(int(x + 0.5) if x >= 0 else -int(-x + 0.5))
 
 
 def angle_sin_cos(a: int) -> Tuple[float, float]:
@@ -551,6 +554,12 @@ class KeyAnim:
     def loops(self) -> bool:
         return not self.flags & KEY_LOOP_ONCE
 
+    def wrap_frame(self, frame: float) -> float:
+        """What the actor code does past the end (fn_800F2DCC): wrap a loop, hold a play-once."""
+        if frame < self.length or self.length <= 0:
+            return frame
+        return math.fmod(frame, self.length) if self.loops else float(self.length)
+
     def keys(self, joint: int, channel: int) -> List[Tuple[float, ...]]:
         """Raw keys of one channel (time, value, tangent[, out tangent]); rotation values in raw units."""
         tr = self.tracks[joint][channel]
@@ -585,8 +594,7 @@ class KeyAnim:
             return 0 if rot else (1.0 if channel < 3 else 0.0)
         if tr.count == 1:
             if rot:
-                v = struct.unpack_from(">h", self.data, self.o_rot + 2 * tr.first)[0] << 4
-                return ((v + 0x8000) & 0xFFFF) - 0x8000
+                return s16(struct.unpack_from(">h", self.data, self.o_rot + 2 * tr.first)[0] << 4)
             base = self.o_scale if channel < 3 else self.o_trans
             return struct.unpack_from(">f", self.data, base + 4 * tr.first)[0]
         keys = self.keys(joint, channel)
@@ -608,12 +616,12 @@ class KeyAnim:
         # fn_8005AC34 searches from a per-joint cached key; started from key 0 it picks the
         # first segment with t[k] <= frame <= t[k+1] and holds the end values outside the keys.
         if frame < keys[0][0]:
-            return ((keys[0][1] << 4) + 0x8000 & 0xFFFF) - 0x8000
+            return s16(keys[0][1] << 4)
         k = 0
         while k < len(keys) - 1 and frame > keys[k + 1][0]:
             k += 1
         if k == len(keys) - 1:
-            return ((keys[k][1] << 4) + 0x8000 & 0xFFFF) - 0x8000
+            return s16(keys[k][1] << 4)
         a, b = keys[k], keys[k + 1]
         if a[0] == b[0]:
             return 0    # zero-length segment: the game divides by zero and the NaN converts to 0
@@ -633,6 +641,8 @@ class KeyAnim:
         multiplied by the accumulated parent scale, and the accumulated scale is applied
         only to the joint's own (drawing) matrix.
         """
+        # The walk visits the model's nodes only, so a key may have more joints than the
+        # model (the gallery drives 23 one-joint portrait models with one 23-joint key).
         if self.joint_count < model.joint_count:
             raise ValueError(f"{self.name}: {self.joint_count} joints, model {model.name} has {model.joint_count}")
         out: List[Mtx] = [IDENTITY] * model.joint_count
@@ -728,7 +738,7 @@ def find_key(spec: str, archive: Path) -> KeyAnim:
     keys = archive_keys(archive)
     want = spec.lower()
     hits = [(p, b) for p, b in keys
-            if p.lower() == want or p.lower().endswith("/" + want) or Path(p).stem.lower() == want]
+            if p.lower() == want or p.lower().endswith(("/" + want, ":" + want)) or Path(p).stem.lower() == want]
     if not hits:
         raise ValueError(f"no animation {spec!r} in {archive} (see `mdl.py anims {archive}`)")
     if len(hits) > 1:
@@ -912,8 +922,10 @@ def anim_info(key: KeyAnim, joint_counts: Sequence[int] = ()) -> str:
     mode = ("once" if key.flags & KEY_LOOP_ONCE else "loop") + (" srt" if key.flags & KEY_SCALE_SRT else "")
     line = (f"{key.name}: joints {key.joint_count}  frames {key.length}  flags {key.flags} ({mode})"
             f"  animated channels {animated}  constant {const}  keys {nkeys}")
-    if joint_counts and key.joint_count not in joint_counts:
-        line += "  [no model in this archive has this joint count]"
+    if joint_counts and key.joint_count < min(joint_counts):
+        line += "  [fewer joints than every model here]"
+    elif joint_counts and key.joint_count not in joint_counts:
+        line += "  [no model here has exactly this many joints]"
     problems = key.check()
     if problems:
         line += "  PROBLEMS: " + "; ".join(problems[:3])
@@ -929,7 +941,8 @@ def main() -> int:
     sp.add_argument("files", type=Path, nargs="+")
     posing = argparse.ArgumentParser(add_help=False)
     posing.add_argument("--anim", help="animation: a .key file, ARCHIVE:NAME, or a name in FILE (e.g. wait0)")
-    posing.add_argument("--frame", type=float, default=0.0, help="frame to pose (default 0)")
+    posing.add_argument("--frame", type=float, default=0.0,
+                        help="frame to pose (default 0); past the end it wraps (loop) or holds (play once)")
     posing.add_argument("--model", help="pick the model whose archive path contains this text")
     sp = sub.add_parser("obj", parents=[posing])
     sp.add_argument("file", type=Path)
@@ -983,12 +996,21 @@ def main() -> int:
         except ValueError as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
-        fitting = [m for m in models if m.joint_count == key.joint_count]
+        # Prefer a model from the same (sub-)archive as the key, then the joint count.
+
+        def root(name: str) -> str:
+            return name.split(":")[-1].split("/")[0].lower()
+        fitting = sorted((m for m in models if m.joint_count <= key.joint_count),
+                         key=lambda m: (root(m.name) != root(key.name), m.joint_count != key.joint_count))
         model = fitting[0] if fitting else model
         if model.joint_count != key.joint_count:
             print(f"warning: {key.name} has {key.joint_count} joints, {model.name} has {model.joint_count}",
                   file=sys.stderr)
-        joints = key.pose(model, args.frame)
+        try:
+            joints = key.pose(model, key.wrap_frame(args.frame))
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
     if len(models) > 1:
         print(f"note: {len(models)} models in {args.file}, using {model.name}", file=sys.stderr)
     if args.cmd == "obj":

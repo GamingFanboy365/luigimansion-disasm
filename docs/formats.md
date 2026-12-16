@@ -18,7 +18,7 @@ Counts are files on the USA disc, including files inside archives.
 
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
-| H4M / HVQM4 1.3 (`.h4m`) | 1 | Container **done**, audio **done**, video *todo* | `h4m.py info/audio/dump` | `Movie/pikminS.h4m`: 640x480, 3669 frames at 29.97 fps, 123 GOPs (I + 29 P each). Audio format 4 = AFC ADPCM, 32 kHz stereo, 122.42 s (exactly the video length). |
+| H4M / HVQM4 1.3 (`.h4m`) | 1 | **Done** (container, audio, video) | `h4m.py info/audio/video/frames/dump`, `hvqm4.py`, `hvqm4_verify.py` | `Movie/pikminS.h4m`: 640x480, 3669 frames at 29.97 fps, 123 GOPs (I + 29 P each). Audio format 4 = AFC ADPCM, 32 kHz stereo, 122.42 s (exactly the video length). |
 | AFC stream (`.afc`) | 2 | **Done** | `afc.py` | `Stream/TMOpen.afc`, `Stream/TMansion.afc`, 44.1 kHz stereo. |
 | AW wave bank (`.aw`) | 4 | *todo* | | Raw sample data; offsets come from the bank descriptions in `JaiInit.aaf`. |
 | AAF audio init (`.aaf`) | 1 | *todo* | | JAudio init: bank and wave-system tables. |
@@ -53,18 +53,128 @@ Counts are files on the USA disc, including files inside archives.
   lookup tables via `fn_801FA5EC`), `fn_801FF0BC`, `fn_801FF0E0`, and
   `fn_801FF154` (uses the 70x38 basis "nest" dimensions). Four functions
   with no direct callers (`fn_801FC398`, `fn_801FC434`, `fn_801FC5E0`,
-  `fn_801FC77C`) are reached through a pointer table and are probably the
-  motion-compensation procedures. The original names of these library
-  functions are not publicly documented, so they keep their `fn_` names.
-- **I-frame header (from `fn_801FF5B8`):** after the 4-byte display
-  index, 8 bytes of parameters, then 16 `u32` offsets, each relative to
-  header + 0x48. Each points to a sub-stream that starts with a `u32`
-  count/size; the decoder stores a NULL pointer when that word is 0.
-  Example (`pikminS.h4m` frame 0): parameters `00 0a 00 00 00 4c 00 45`,
-  offsets `0x0, 0xcc, 0x130, 0x160, 0x184, 0x4b0, 0x5ec, 0x1004, ...`.
-- **Video (todo):** packets are dumped one file per frame
-  (`h4m.py dump`). Next step: document the I/P bitstream from the
-  routines above and add a frame decoder to `h4m.py`.
+  `fn_801FC77C`) are reached through the pointer table `lbl_803962D0`;
+  they are the 4x4 motion-compensation copies. The original names of
+  these library functions are not publicly documented, so they keep
+  their `fn_` names.
+- **Verification.** `tools/formats/hvqm4.py` is a reimplementation
+  written from the routines below. `tools/hvqm4_verify.py` runs the game's
+  own decoder functions from `main.dol` under the Unicorn CPU emulator and
+  compares every frame byte for byte. All 3669 frames of `pikminS.h4m` are
+  identical.
+
+### HVQM4 video bitstream (from main.dol)
+
+Output is planar YCbCr 4:2:0, the Y plane followed by Cb and Cr
+(`0x70800` bytes per 640x480 frame). The PNG output in `h4m.py frames`
+converts with full-range BT.601 coefficients; the Y4M output leaves the
+conversion to the player.
+
+**Bit reading.** Every sub-stream is read MSB-first from big-endian
+32-bit words (`fn_801FB198`). Huffman trees are sent in-band at the start
+of a stream (`fn_801FAA68`). A `1` bit means an internal node, followed by
+its 0-branch and 1-branch. A `0` bit means a leaf, followed by an 8-bit
+symbol. The leaf value is the symbol, optionally sign-extended, shifted
+left by a per-tree amount and stored as `s16`.
+
+**Block map.** Each plane is cut into 4x4 blocks. The decoder keeps one
+`(dc, type)` byte pair per block, plus a one-block border initialised to
+`(0x7F, 0xFF)`. The three planes' maps are contiguous in the work buffer
+(`ctx+0x6CD8`).
+
+**I frames (`fn_801FF5B8`).** Header: `u8 dc_shift, u8 basis_shift,
+u16 0, u16 nest_x, u16 nest_y`, then 16 `u32` stream offsets relative to
+header + 0x48. Each stream is a `u32` size followed by data.
+
+| Slot | Stream | Tree built from it |
+|---|---|---|
+| 0x08 | luma block types | types (unsigned, shift 0) |
+| 0x0C | luma type zero-runs | runs (unsigned, shift 0); shared by every run reader |
+| 0x10 / 0x14 | chroma types / zero-runs | (shared trees) |
+| 0x18, 0x24, 0x30 | DC, planes 0/1/2 | DC (signed, shift `dc_shift`), from plane 0 |
+| 0x1C, 0x28, 0x34 | basis coefficients, planes 0/1/2 | basis (unsigned, shift 2), from plane 0 |
+| 0x20, 0x2C, 0x38 | byte streams, planes 0/1/2 | none: raw 4x4 blocks and 16-bit basis descriptors |
+| 0x3C, 0x40, 0x44 | DC zero-runs, planes 0/1/2 | (run tree) |
+
+1. Types (`fn_801FAD98`): one code per luma block, raster order. Code 0
+   is followed by a zero-run count of further type-0 blocks. Each chroma
+   code covers both chroma planes (low nibble Cb, high nibble Cr).
+2. DC (`fn_801FB05C`): one delta per block. Codes at or beyond
+   `0x7F << dc_shift` / `-0x80 << dc_shift` are escapes and continue the
+   sum. A zero sum is followed by a zero-run. The prediction starts each
+   row from the block above. After each block it becomes
+   `(dc + dc_above_right + 1) >> 1`. Values wrap to 8 bits.
+3. Nest (`fn_801FB248`): a 70x38 table (38x70 for portrait video) of
+   `dc >> 4` taken from the luma DC map at `(nest_x, nest_y)`. It is
+   mirrored, then zero-padded, when the picture is smaller. Rows are read
+   with the bordered stride and can run past the luma map into the chroma
+   maps, exactly as in the game.
+4. Render (`fn_801FC230` / `fn_801FC018`), per block type:
+   - **0:** smooth DC block (`fn_801FB5EC`). A fixed 4x4 interpolation
+     from the block's DC and its four neighbours' DCs. A neighbour whose
+     type has any bit of `0x77` set counts as the block's own DC.
+   - **8:** flat fill with the DC.
+   - **6:** raw 4x4 block from the plane's byte stream.
+   - **n (other):** n basis vectors (`fn_801FB7CC` / `fn_801FBB9C`). Each
+     vector reads a 16-bit descriptor `v` from the byte stream:
+     - Landscape: `x = v & 63`, `y = (v >> 6) & 31`, x step
+       `1 << ((v >> 11) & 1)`, y step `nest_w << ((v >> 12) & 1)`.
+     - Bit 15 is the sign; `(v >> 13) & 3` is added to the coefficient.
+     - The 4x4 nest samples (and their min/max) are fetched.
+     - A basis code is added to a running per-block sum.
+     - `coef = ±(sum + ((v >> 13) & 3)) * scale[max - min]`, where
+       `scale[d] = (0x1000 / (16 d)) << 4` (`lbl_804CD308`).
+     - The weighted vectors are summed, their mean is replaced by the DC,
+       and the result becomes `clip((acc + (dc << basis_shift) - mean) >> basis_shift)`.
+
+**P / B frames (`fn_801FFAEC`).** Header: `u8 dc_shift, u8 basis_shift`,
+then the MV bit counts `x_fwd, y_fwd, x_bwd, y_bwd`, then 17 `u32` offsets
+relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
+(there are no DC zero-run streams). The extra slots are:
+
+| Slot | Stream |
+|---|---|
+| 0x3C / 0x40 | motion vector x / y (tree from 0x3C: signed, shift 0) |
+| 0x44 | macroblock mode changes (tree: unsigned, shift 0; shared with 0x48) |
+| 0x48 | "no residual" flag changes |
+
+1. Macroblock pass (`fn_801FE830`), 8x8 luma macroblocks in raster order:
+   - Two run-length state machines, each with an escape-summed run
+     (codes of 0xFF continue).
+   - The mode has three states: intra, forward, backward. A mode-change
+     bit moves it by +1 (bit 0) or +2 (bit 1), modulo 3 (`lbl_80217610`).
+   - Intra macroblocks read a DC for each of their blocks (4 luma, 1 per
+     chroma plane), using a running predictor that restarts at 0x7F after
+     every inter macroblock.
+   - Block types are then read as in I frames (`fn_801FD428`) and tagged
+     with `mode << 5 | no_residual << 4`. Macroblocks with no residual
+     read no types at all.
+2. Render (`fn_801FEC60`), per macroblock:
+   - **Intra:** each block is rendered as in I frames (`fn_801FE6D8`),
+     except that type 8 is not special.
+   - **Inter:** a motion vector delta is read per component. It is a tree
+     code shifted left by that component's bit count, plus that many raw
+     low bits.
+     - Deltas add to a running vector that resets whenever the reference
+       changes. The vector wraps to `±(1 << (bits + 5))`, in half-pel
+       luma units.
+     - Chroma uses the same vector halved, but takes its half-pel case
+       from the luma vector's low bits.
+     - The four 4x4 copies are: plain, vertical average, horizontal
+       average, and 2x2 average, each rounded.
+   - **No residual:** the macroblock is predicted only (`fn_801FCA28`).
+   - **With residual** (`fn_801FE574`): per block, type 0 = predicted
+     only, 6 = raw, n = `fn_801FD844`.
+     - The prediction's mean is removed.
+     - Two escape-summed DC codes give the new mean and a gain for the
+       prediction's own shape (`0x1000 / (max - min)`, `lbl_804CD348`).
+     - n - 1 basis vectors are added. Their samples are `pixel >> 4` from
+       a 64x32 window of the luma reference at the motion-compensated
+       position minus (32, 16) (`fn_801FE0B0`).
+     - The result is added to the prediction and clipped.
+
+The player (`fn_801ADDE0`) passes the previous output as the P reference,
+and the two newest I/P outputs as the B references.
 
 ## Textures and models
 

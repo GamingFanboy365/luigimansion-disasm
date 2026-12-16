@@ -54,13 +54,20 @@ truncated to 16 bits (no clamping). This was taken from the game's own
 CPU-side decoder at 0x8019426C in main.dol, and both tables below were read
 from main.dol .data at 0x8038F080 (coefficients) and 0x8038F0C0 (nibbles).
 
-Video: HVQM4 1.3 (Hudson "adaptive orthogonal transform"). Not decoded
-yet; `dump` writes each video packet to its own file for analysis.
+Video: HVQM4 1.3, decoded by hvqm4.py (a reimplementation of the game's own
+decoder, verified byte-for-byte against it; see docs/formats.md). Frames
+come out as planar YCbCr 4:2:0.
 
 Usage:
-  h4m.py info  FILE
-  h4m.py audio FILE OUT.wav
-  h4m.py dump  FILE OUTDIR
+  h4m.py info   FILE
+  h4m.py audio  FILE OUT.wav
+  h4m.py video  FILE OUT.y4m [--start N] [--count N]   (YUV4MPEG2, plays in mpv/ffmpeg)
+  h4m.py frames FILE OUTDIR  [--start N] [--count N]   (one PNG per frame)
+  h4m.py dump   FILE OUTDIR                            (raw packets, for analysis)
+
+To get an ordinary video file with sound:
+  h4m.py video pikminS.h4m pikmin.y4m && h4m.py audio pikminS.h4m pikmin.wav
+  ffmpeg -i pikmin.y4m -i pikmin.wav -c:v libx264 -c:a aac pikmin.mp4
 """
 
 import argparse
@@ -72,6 +79,8 @@ from typing import List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from afc import afc_decode, write_wav  # noqa: E402
+from hvqm4 import decode_frames, yuv_to_rgba  # noqa: E402
+from gxtexture import write_png  # noqa: E402
 
 FRAME_TYPES = {0x10: "I", 0x20: "P", 0x30: "B"}
 
@@ -189,14 +198,49 @@ def cmd_info(m: H4M) -> None:
         print(f"  block {b.index} @ {b.offset:#x}: {b.size} bytes, {kinds}")
 
 
+def cmd_video(m: H4M, args) -> None:
+    h = m.header
+    w, ht = h.width, h.height
+    end = None if args.count is None else args.start + args.count
+    packets = ((b.index, p.type, p.data) for b, p in m.video_packets())
+    if args.cmd == "frames":
+        args.out.mkdir(parents=True, exist_ok=True)
+        f = None
+    else:
+        f = open(args.out, "wb")
+        num, den = 1000000, h.usec_per_frame
+        f.write(f"YUV4MPEG2 W{w} H{ht} F{num}:{den} Ip A1:1 C420jpeg XCOLORRANGE=FULL\n".encode())
+    n = written = 0
+    try:
+        for blk, idx, yuv in decode_frames(packets, w, ht, h.chroma_h, h.chroma_v):
+            if n >= args.start and (end is None or n < end):
+                if f is None:
+                    write_png(args.out / f"frame{n:05d}.png", yuv_to_rgba(yuv, w, ht), w, ht)
+                else:
+                    f.write(b"FRAME\n" + yuv)
+                written += 1
+            n += 1
+            if end is not None and n >= end:
+                break
+            if n % 100 == 0:
+                print(f"  {n}/{h.video_frames} frames", file=sys.stderr)
+    finally:
+        if f is not None:
+            f.close()
+    print(f"wrote {written} frames to {args.out}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("info", "audio", "dump"):
+    for name in ("info", "audio", "dump", "video", "frames"):
         sp = sub.add_parser(name)
         sp.add_argument("file", type=Path)
         if name != "info":
             sp.add_argument("out", type=Path)
+        if name in ("video", "frames"):
+            sp.add_argument("--start", type=int, default=0, help="first frame to write")
+            sp.add_argument("--count", type=int, default=None, help="number of frames to write")
     args = ap.parse_args()
     m = H4M(args.file.read_bytes())
     if args.cmd == "info":
@@ -208,6 +252,8 @@ def main() -> int:
         write_wav(args.out, chans, m.header.sample_rate)
         print(f"wrote {args.out}: {len(chans[0])} samples/channel, "
               f"{len(chans[0]) / m.header.sample_rate:.2f} s")
+    elif args.cmd in ("video", "frames"):
+        cmd_video(m, args)
     elif args.cmd == "dump":
         args.out.mkdir(parents=True, exist_ok=True)
         for b, p in m.video_packets():

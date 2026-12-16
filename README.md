@@ -75,6 +75,7 @@ reverse-engineering notes are in [docs/formats.md](docs/formats.md).
 ```sh
 python3 tools/formats/rarc.py extract files/Map/map2.szp out/
 python3 tools/formats/h4m.py audio files/Movie/pikminS.h4m pikmin.wav
+python3 tools/formats/h4m.py video files/Movie/pikminS.h4m pikmin.y4m
 python3 tools/formats/bti.py png files/Ending/h_P05.bti h_P05.png
 ```
 

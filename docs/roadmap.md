@@ -13,8 +13,10 @@ the disassembly is complete.
 - Clean-room naming passes: vtables/RTTI (430 classes), destructors,
   argument-less constructors, operator new/delete, JKRHeap globals, DVD
   read functions.
-- Format decoders: Yay0, RARC, BTI/GX textures, H4M container and audio,
-  AFC, JMP. See `docs/formats.md`.
+- Format decoders: Yay0, RARC, BTI/GX textures, H4M (container, AFC audio
+  and HVQM4 video), AFC, JMP. See `docs/formats.md`. The HVQM4 decoder is
+  checked frame-for-frame against the game's own code run under
+  emulation (`tools/hvqm4_verify.py`).
 
 ## Next
 
@@ -38,8 +40,6 @@ the disassembly is complete.
   to that class; their names need behavioural evidence.
 
 ### Formats
-- HVQM4 video frame decoder, worked out from the decoder at
-  `0x801FA5EC`-`0x80200094` (I-frame header layout already mapped).
 - AW/AAF wave banks, `.mdl`/room `.bin` models, `.key`/`.bas`/`.anm`
   animations, `.prm`, collision `.mp`, J3D (`.bmd`, `.bck`, ...).
 - More JMP field names (evidence only; see docs/formats.md).

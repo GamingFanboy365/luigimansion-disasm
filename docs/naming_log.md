@@ -37,3 +37,15 @@ source file. These are evidence for future splits, not exact TU boundaries.
 | `mxic.c` | fn_8019EA60 |
 | `readfile.cpp` | fn_80061C94 |
 | `s3dmodel.cpp` | fn_80058398 |
+
+## Dolphin SDK cache functions (OSCache), by instruction signature
+
+| Address | Name | Evidence |
+|---|---|---|
+| `801DB254` | `DCStoreRange` | Range loop of `dcbst` followed by `sc` (sync), between `DCFlushRange` (`dcbf` + `sc`) and `DCFlushRangeNoSync`. |
+| `801DB2B8` | `DCZeroRange` | Range loop of `dcbz`. |
+| `801DB344` | `LCEnable` | Flushes, sets the HID2 locked-cache enable bit, maps DBAT at `0xE0000000`, zeroes the locked cache with `dcbz_l`. |
+| `801DB448` | `LCDisable` | `dcbi` over 0x200 blocks at `0xE0000000`, then clears the HID2 locked-cache bit. |
+| `801DB470` | `LCLoadBlocks` | Writes `DMA_U` = main-memory address (`r4`) and `DMA_L` = locked-cache address (`r3`) with `0x12` (load + trigger). |
+| `801DB494` | `LCStoreBlocks` | `DMA_U` = main-memory address (`r3`), `DMA_L` = locked-cache address (`r4`) with `0x02` (store + trigger). |
+| `801DB4B8` | `LCQueueWait` | Spins until the HID2 DMA queue length is at most the argument. |

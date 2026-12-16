@@ -81,9 +81,26 @@ turns on.
 
 | Gate | Draws | Evidence |
 |---|---|---|
-| bit `0x08` of the u16 at `+0x1324` (`0x800B17E4`) | text overlay (format `%s %d`) | `+0x1324` is set to `0x14` at creation (`0x800ADED8`); the only other writes toggle (`0x800B3158`) or clear (`0x800B76FC`) bit `0x20`. Bit `0x08` is never set. |
+| bit `0x08` of the u16 at `+0x1324` (`0x800B17E4`) | text overlay, see below | `+0x1324` is set to `0x14` at creation (`0x800ADED8`); the only other writes toggle (`0x800B3158`) or clear (`0x800B76FC`) bit `0x20`. Bit `0x08` is never set. |
 | bit `0x40` of the same field (`0x800B17CC`) | calls `fn_8007BDA4` on the object at `+0x7D0` | bit `0x40` is never set either |
 | `+0x1328` > 0 (`0x800B1794`) | a loop over `+0x1328` entries | `+0x1328` is written only once, as 0 (`0x800ADEE4`) |
+
+The text overlay prints four counters with Japanese labels from the string
+pool at `0x80359A68`, each formatted with `sprintf` (`fn_802034F4`) and drawn
+by `fn_8003EF40`:
+
+| Label (format) | Meaning | Source field |
+|---|---|---|
+| `ホコリ %dmg` | dust, milligrams | `+0x11D8` |
+| `れいき %dcc` | "reiki", spirit energy, cubic centimetres | `+0x11DC` |
+| `みず %dml` | water, millilitres | `+0x11E0` |
+| `ハート %d` | heart | `+0x12F0` |
+
+Below them it tallies the type ids stored at `+0x11F0` (count at `+0x11EC`)
+and prints `%s %d` for each of the 381 types with a nonzero count, taking the
+name from the object-type table (`docs/object_table.md`). With the branch
+forced open in Dolphin, the four counters appear at the top left in the foyer
+(all zero at the start of a new game), matching this reading of the code.
 
 ### HUD test switch (likely dead)
 

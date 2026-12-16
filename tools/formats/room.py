@@ -55,7 +55,8 @@ ANIMENTRY_SIZE = 0x30
 PRIMS = {0x80: "quads", 0x90: "triangles", 0x98: "tristrip", 0xA0: "trifan",
          0xA8: "lines", 0xB0: "linestrip", 0xB8: "points"}
 # GX vertex attribute ids used in display lists, in GX order
-GX_POS, GX_NRM, GX_CLR0, GX_TEX0, GX_NBT = 9, 10, 11, 13, 25
+GX_POS, GX_NRM, GX_CLR0, GX_TEX0 = 9, 10, 11, 13
+GX_BINORMAL, GX_TANGENT = 0x19A, 0x19B  # pseudo ids for the NBT3 extra columns
 WRAP = {0: "clamp", 1: "repeat", 2: "mirror"}
 CULL = {0: "none", 1: "front", 2: "back", 3: "all"}
 
@@ -165,9 +166,10 @@ class Batch:
         self.dl_start = base + self.dl_offset
         if self.dl_start + self.dl_size > len(data):
             raise RoomError(f"batch {index} display list outside file")
+        # one u16 index per column; NBT3 sends three normal-array indices (N, B, T)
         self.attrs = [GX_POS]
         if self.nbt:
-            self.attrs.append(GX_NBT)
+            self.attrs += [GX_NRM, GX_BINORMAL, GX_TANGENT]
         elif self.attr_mask & (1 << GX_NRM):
             self.attrs.append(GX_NRM)
         for a in (GX_CLR0, 13, 14, 15, 16):
@@ -178,8 +180,6 @@ class Batch:
     def parse_dl(self, data: bytes):
         """Indexed display list: every attribute in self.attrs is a u16 index."""
         width = len(self.attrs)
-        if GX_NBT in self.attrs:
-            width += 2  # NBT3: separate normal, binormal, tangent indices
         p, end = self.dl_start, self.dl_start + self.dl_size
         prims = []
         while p < end:
@@ -329,7 +329,8 @@ class Room:
     def _check_indices(self):
         pstride = 12 if self.float_positions else 6
         limits = {GX_POS: self._array("positions", pstride), GX_NRM: self._array("normals", 12),
-                  GX_NBT: self._array("normals", 12), GX_CLR0: self._array("colours", 4)}
+                  GX_BINORMAL: self._array("normals", 12), GX_TANGENT: self._array("normals", 12),
+                  GX_CLR0: self._array("colours", 4)}
         for i in range(4):
             limits[13 + i] = self._array(f"texcoord{i}", 8)
         self.counts = {"positions": 0, "normals": 0, "texcoords": 0}
@@ -375,8 +376,8 @@ class Room:
         out = []
         for n, part, batch in self.draw_calls():
             w = n.world
-            has_n = GX_NRM in batch.attrs or GX_NBT in batch.attrs
-            uv_col = batch.attrs.index(13) + (2 if GX_NBT in batch.attrs else 0) if 13 in batch.attrs else None
+            has_n = GX_NRM in batch.attrs
+            uv_col = batch.attrs.index(GX_TEX0) if GX_TEX0 in batch.attrs else None
             tris = []
             for tri in batch.triangles():
                 vv = []
@@ -474,7 +475,7 @@ def render(room: Room, out: Path, size: int = 768, view: str = "oblique") -> Non
         return v
 
     V = project(P)
-    span = max(V[:, 0].ptp(), V[:, 1].ptp()) * 1.04 or 1.0
+    span = max(np.ptp(V[:, 0]), np.ptp(V[:, 1])) * 1.04 or 1.0
     scale = size / span
     W = H = size
     zbuf = np.full((H, W), -np.inf, dtype=np.float32)

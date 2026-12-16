@@ -6,6 +6,11 @@ documented in the tool's own docstring:
 - `tools/rtti_names.py` — `__vt__*` / `__RTTI__*` from in-binary class names
 - `tools/ctor_dtor_names.py` — `__dt__*Fv` / argument-less `__ct__*Fv`
 
+**Sources kept out.** This repo is CC0 and clean-room. Names never come from
+other Luigi's Mansion decompilations, or from GPL sources such as the Dolphin
+emulator's signature database (`totaldb.dsy`) or its code. Running Dolphin to
+watch the game is fine; copying its data or code into the repo is not.
+
 | Address | Name | Evidence |
 |---|---|---|
 | `801CE904` | `__dl__FPv` | Called after the `extsh.` flag test in 188 destructors of unrelated classes. Looks up the owning heap from the root heap and calls its virtual free. |

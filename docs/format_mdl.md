@@ -24,13 +24,12 @@ be checked in `build/GLME01/asm`.
 | `fn_80058B90` | Works out a material's transparency class (0 opaque, 1 alpha test, 2 blended). |
 | `fn_80058A60` | Vertex descriptor for one shape. |
 | `fn_800595B8` | Draws a shape: lighting channels, then its packets. |
-| `fn_80059468` | Draws a packet: loads the matrix slots, sets the cull mode, calls `GXCallDisplayList` (`fn_801F9F94`). |
+| `fn_80059468` | Draws a packet: loads the matrix slots, sets the cull mode, calls `GXCallDisplayList` (`0x801F9F94`). |
 | `fn_8005A280` | Single-colour (silhouette) pass. It moves the packet base past the first *n* packets and draws the same shapes with a position-only vertex. |
 
-In this build, `fn_801F46DC` is `GXSetArray`, `fn_801F3CAC` is
-`GXSetVtxAttrFmt`, and `fn_801F3240` is `GXSetVtxDesc`. All three were
-identified from their position in the GX attribute code and from their
-arguments.
+The GX functions it calls (`GXSetArray`, `GXSetVtxAttrFmt`, `GXSetVtxDesc`,
+`GXCallDisplayList`) are named in `config/GLME01/symbols.txt`; the evidence
+for each is in `docs/naming_log.md`.
 
 ## Header (0x80 bytes, big-endian)
 

@@ -1,7 +1,8 @@
 # Roadmap
 
-Scope: finish **GLME01 (USA)** first. Other releases (JP, PAL, demos) come
-afterwards and only once their discs are supplied. Wiki articles come after
+Scope: finish **GLME01 (USA)** first. The Japanese release comes next (it is
+expected to hold more leftover content), then PAL and demos, each only once
+its disc is supplied. Wiki articles come after
 the disassembly is complete.
 
 ## Done
@@ -48,7 +49,8 @@ the disassembly is complete.
 - **Templated classes** whose RTTI exists only as these local copies
   (e.g. `Koga::Observer<Koga::CharacterEvent, bool>`) still need
   `__RTTI__` names, which needs a policy for duplicate local symbols.
-- **SDK by behaviour:** cache/OS/GX/DVD functions next to the ones dtk
+- **SDK by behaviour:** 45 GX functions are now named this way (see
+  `docs/naming_log.md`); more cache/OS/GX/DVD functions next to the ones dtk
   already named can be identified by their instructions (e.g.
   `fn_801DB254` sits between `DCFlushRange` and `DCFlushRangeNoSync`, so
   it is probably `DCStoreRange`; confirm by checking for `dcbst`).

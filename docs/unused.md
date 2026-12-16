@@ -109,6 +109,21 @@ nonzero, draws extra HUD elements. No instruction stores to that byte, and
 the only nearby indexed store (`0x80043D10`) writes into the 8-byte array at
 `0x804D8540`. Not yet confirmed in the emulator.
 
+## Unused text in `main.dol`
+
+Translations and addresses are in `docs/japanese_text.md`.
+
+- **Font test (confirmed dead in USA):** `fn_8003EBB0` draws 12 rows of kana
+  and kanji only when the u16 at `0x804D8488` is nonzero, and nothing writes
+  that value. A second set of sample strings after its pointer table
+  (`０１２３日本語サンプルです。`, `alphabet 123`, ...) is not referenced at all.
+- **Japanese "Controller 1 is not connected" (confirmed unreferenced):**
+  two strings at `0x80306454`/`0x80306468`. The USA build has no English
+  version of this message.
+- **`パラメータファイル(*.prm)` ("Parameter file (*.prm)") (confirmed
+  unreferenced):** a PC file-dialog filter left in the data after
+  `__vt__6Player`.
+
 ## Game modes (not unused; recorded for reference)
 
 `main.dol` has a table of 8 game modes at `0x8021DB20`. Each entry is a

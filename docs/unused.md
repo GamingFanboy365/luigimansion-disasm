@@ -52,25 +52,30 @@ Not unused, despite no path in `main.dol`:
 ### Files the code names but the disc lacks
 
 Every `/param/...prm` path string in `main.dol` was checked against the disc,
-including archive members (most parameter files live in
-`Game/game.szp` and `Game/game_usa.szp` under `data/param/`). Eleven have no
-file anywhere:
+including archive members (most parameter files live in `Game/game.szp` and
+`Game/game_usa.szp` under `data/param/`). Eleven have no file anywhere:
 
-| Path | Code that uses it ran in Dolphin? |
-|---|---|
-| `/param/AEnDog.prm`, `/param/AEnFamily.prm`, `/param/AEnTwins.prm`, `/param/AEnPoltergeist.prm` | yes (`fn_80109044`, `fn_80105C58`, `fn_8010C03C`, `fn_8010FD0C`) |
-| `/param/Enemy.prm` | yes (`fn_800DA498`) |
-| `/param/th/EnAttackBase.prm` | yes, in some of its 11 users (e.g. `fn_800CE76C`) |
-| `/param/th/EnBasicTsuri.prm` | yes (`fn_800CB7F4`) |
-| `/param/th/EnFrighten.prm` | no |
-| `/param/th/EnFiniteItem.prm`, `/param/th/EnHeartItem.prm`, `/param/th/EnItem.prm` | no |
+`/param/AEnDog.prm`, `/param/AEnFamily.prm`, `/param/AEnTwins.prm`,
+`/param/AEnPoltergeist.prm`, `/param/Enemy.prm`, `/param/th/EnAttackBase.prm`,
+`/param/th/EnBasicTsuri.prm`, `/param/th/EnFrighten.prm`,
+`/param/th/EnFiniteItem.prm`, `/param/th/EnHeartItem.prm`, `/param/th/EnItem.prm`.
 
-Because code naming the first group runs in ordinary play without errors,
-the game evidently tolerates a missing parameter file, presumably keeping
-the defaults built into the code. Several of these are base classes
-(`...Base`, `Enemy`), so the path may only name the parameter set rather
-than a file that was ever shipped. Not yet traced: whether the loader
-actually tries to open these paths.
+How the game copes, from the code:
+
+- Each parameter set is a static object whose static initialiser (e.g.
+  `fn_80109044` for `AEnDog`) stores the path at offset 0, fills in built-in
+  default values and registers each named parameter.
+- `fn_800BA6FC(object, path, archive)` loads it: it asks the archive for the
+  path (archive vtable slot `0x14`). If the archive returns nothing, it returns
+  0 and the object keeps its defaults. Otherwise it reads a count, then for
+  each entry a 16-bit hash, a name of up to 0x50 bytes and the value, matching
+  each entry to a registered parameter by hash and name (`fn_800BA5F0`).
+
+So a missing file silently leaves the defaults compiled into `main.dol`.
+Several of the missing sets are base classes (`...Base`, `Enemy`), so their
+paths may never have had a file behind them. Not checked in Dolphin yet: our
+play sessions did not reach the load calls for these sets (for example
+`fn_80106B7C`, which loads `AEnDog`, never ran).
 
 ## Debug features
 

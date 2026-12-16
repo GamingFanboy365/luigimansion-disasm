@@ -35,9 +35,9 @@ the disassembly is complete.
 
 ### Naming (main progress metric)
 - **More splits.** 215 high/medium `.text` TUs from `tools/tu_boundaries.py`
-  are applied (medium ones reviewed with `tools/tu_confirm.py`). Next: review
-  the 151 low TUs the same way (four of their boundaries are already pinned by
-  variable evidence) and add `.data`/`.bss` ranges.
+  are applied. Data-reference and call evidence failed a self-test
+  (`tools/tu_confirm.py --validate`), so the 151 low TUs wait for better
+  evidence. Also still to do: `.data`/`.bss` ranges per TU.
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a
   class's RTTI record and base-class list in every translation unit that
   needs it (e.g. `EnemyStrategy`, `EnemyStrategyDecorator`,

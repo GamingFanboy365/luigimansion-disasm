@@ -8,8 +8,7 @@ decompilation, symbol map or signature database was used.
 The 180 high- and 35 medium-confidence `.text` TUs are applied in
 `config/GLME01/splits.txt`, each with its `.sdata2` range. Units are named
 `auto/tu_<start>.cpp`, or `auto/<file>` where a `__FILE__` string names the
-file. One medium boundary was moved after review (see "Medium-confidence
-review"). Both the normal build and `tools/asm_roundtrip.py` still produce
+file. Both the normal build and `tools/asm_roundtrip.py` still produce
 the retail `main.dol`. Low TUs remain proposals.
 
 ```sh
@@ -572,27 +571,38 @@ functions from the first to the last address shown.
 
 ## Medium-confidence review
 
-`tools/tu_confirm.py` re-checks every boundary that is only known to within
-a window of functions, using evidence `tu_boundaries.py` does not use:
-variables (outside the literal pools) that only one neighbour's functions
-use (strong), and calls into only one neighbour (weak). The 35 medium TUs
-have 22 such windows, each 1-2 functions wide:
+The 35 medium TUs are applied as `tu_boundaries.py` proposes them. Their
+uncertain edges are 22 windows of 1-2 functions (the literal pools allow any
+gap in a window; the tool picks the gap after a thunk run, or the one cutting
+fewest calls).
 
-| Verdict | Windows | Action |
-|---|---|---|
-| pinned by variables | 3 | `8006775C` and `80194A80` stay where proposed. `8005FD80` reads `lbl_803CFD40`, which only the next TU's functions use, and its own `0x803CFD41` sits in that TU's `.bss`; the boundary moves from `8005FDD4` to `8005FD80`. |
-| pinned by calls only | 7 | Six agree with the proposal. The seventh (`800AD504`/`800AD54C` toward the `Player` TU) is **not** applied: `fn_800AD54C` is called right after `fn_800AD3C0` (which is on the other side) on a struct that `fn_800AD3C0` initialises, so the call evidence points both ways. |
-| unresolved | 12 | Left as proposed. The windows (`8000962C`, `80020790`, `800295D8`, `80030120`, `8005E550`, `8005F098`, `80060200`, `80078CB0`, `800AB6C4`, `80161618`, `801938B8`, `801AE9E4`) hold functions that use no literal, no file-owned variable and have no one-sided calls. |
+We tried to pin those windows with evidence the literal rules do not use, in
+`tools/tu_confirm.py`: variables that only one neighbour's functions use, a
+variable's address inside a neighbour's block of such variables, and calls
+into only one neighbour. Before using it we self-tested it on boundaries that
+are already sure: hide each one inside a window of K functions per side and
+see where the evidence puts it.
 
-So each medium TU's contents are right except possibly for those 1-2
-literal-free functions at 12 edges. Alignment was also tested as a tie-break
-and gives no signal: TU starts are spread over 32-byte offsets like any other
-function, and only 1 of 181 has a zero word before it.
+| Evidence | K | Pinned right | Pinned wrong | True gap excluded (with calls) |
+|---|---|---|---|---|
+| variables used by one side (vtables/RTTI excluded) | 2 | 6 | 4 | 26 |
+| same | 4 | 4 | 2 | 27 |
+| address inside a neighbour's variable block, alone | 2 | 1 | 5 | - |
 
-Across all windows (`--all`), the variable evidence also pins four **low**
-boundaries and moves them: `80028AC0`, `8002F4DC`, `8009CAAC` (and confirms
-`80026F0C`). They are noted here for when the low TUs are reviewed.
+That is no better than chance. The cause is ordinary C++: a global defined in
+one file is often used only by functions in the next file, and inlined
+constructors reference vtables owned elsewhere. So none of this evidence is
+used. A first pass did move one boundary (`8005FDD4` to `8005FD80`) on it;
+that move has been reverted. Alignment gives no signal either: TU starts are
+spread over 32-byte offsets like any other function, and only 1 of 181 has a
+zero word before it.
 
-`tu_boundaries.py --splits` does not know about the moved boundary; when
-regenerating the fragment, end `tu_8005F280` at `0x8005FD80` and start the next
-unit (`auto/tu_8005FD80.cpp`) there.
+What this means for the splits: each medium TU's contents are right except
+possibly for 1-2 literal-free functions at up to 22 edges.
+
+The low TUs (151, 4,863 functions) are not applied. 92 of them have
+uncertain windows at both ends, and 82 windows are 5 functions or wider; with
+no evidence that passes the self-test, applying them would mostly move
+functions by guesswork. They stay as proposals until better evidence exists
+(for example the real source-file names and orders that `__FILE__` strings,
+assert messages or debug data might provide).

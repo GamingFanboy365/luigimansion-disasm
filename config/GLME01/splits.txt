@@ -189,11 +189,11 @@ auto/tu_8005EF84.cpp:
 	.sdata2     start:0x804DA610 end:0x804DA628
 
 auto/tu_8005F280.cpp:
-	.text       start:0x8005F280 end:0x8005FD80
+	.text       start:0x8005F280 end:0x8005FDD4
 	.sdata2     start:0x804DA628 end:0x804DA638
 
-auto/tu_8005FD80.cpp:
-	.text       start:0x8005FD80 end:0x80060254
+auto/tu_8005FDD4.cpp:
+	.text       start:0x8005FDD4 end:0x80060254
 	.sdata2     start:0x804DA638 end:0x804DA650
 
 auto/tu_80066DB8.cpp:

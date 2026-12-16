@@ -45,7 +45,7 @@ class Function:
 
 
 def iter_functions(asm_dir: Path) -> Iterator[Function]:
-    for path in sorted(Path(asm_dir).glob("*.s")):
+    for path in sorted(Path(asm_dir).rglob("*.s")):  # units may sit in subfolders
         cur: Optional[Function] = None
         with path.open() as fh:
             for line in fh:

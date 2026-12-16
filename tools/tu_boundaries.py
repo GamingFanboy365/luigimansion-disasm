@@ -430,8 +430,9 @@ class Analysis:
     def known_splits(self) -> List[Tuple[str, int, int]]:
         """.text ranges of objects dtk already splits out (asm files not named auto_*)."""
         out = []
-        for path in sorted(self.asm_dir.glob("*.s")):
-            if path.name.startswith("auto_"):
+        for path in sorted(self.asm_dir.rglob("*.s")):
+            # auto_* are dtk's own chunks; auto/ holds TUs this tool proposed itself
+            if path.name.startswith("auto_") or path.relative_to(self.asm_dir).parts[0] == "auto":
                 continue
             pending = None
             for line in path.read_text().splitlines():

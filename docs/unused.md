@@ -41,6 +41,8 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Effect/` (whole folder) | confirmed unreferenced | No string contains `Effect/`. It holds early copies of assets that ship elsewhere in other forms: `door.mdl` (100,468 bytes; the shipped `model/door.szp:door/model/door.mdl` is 16,852), `door.key` (642 vs 226 bytes), `door.bmd`/`door.bck`, `effect.bmd`/`effect.btk` (CVS r1.1, Feb 2001), and `hakko.bti`. The loose `hakko.bti` is a smooth radial glow; the shipped `Game/game*.szp:data/hakko.bti` is the same size but noise-textured. |
 | `Iwamoto/map1/h_01.bin`, `Iwamoto/map1/h_02.bin` | candidate | `main.dol` names only `/Iwamoto/map1/hakase.arc` in map1. `h_02.bin` exists for map4/map12 (431,328 bytes, and those are referenced); the map1 copy is different (450,208 bytes). |
 | `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The fonts the game does use come from other archives (`Kawano/res_slct.szp`, `res_save.szp`, ...). |
+| `Event/event26.szp` | candidate | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are picked by number (`/Event/event%02d.szp`); no map's `eventinfo` table lists 26. The code that starts events has not been traced yet, so another route is not ruled out. Text and translation: `docs/japanese_text_disc.md`. |
+| `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
 
 Not unused, despite no path in `main.dol`:
 - `AudioRes/Banks/*.aw`, `AudioRes/Seqs/JaiArcS.arc` and `AudioRes/Stream/*.afc`

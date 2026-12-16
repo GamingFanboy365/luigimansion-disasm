@@ -34,7 +34,7 @@ def main() -> int:
 
     ninja = Path("build.ninja").read_text()
     m = re.search(
-        rf"build {re.escape(str(build))}/main\.elf: link \$\n(.*?)\n\s*ldflags",
+        rf"build {re.escape(str(build))}/main\.elf: link (.*?)\n\s*ldflags",
         ninja,
         re.S,
     )

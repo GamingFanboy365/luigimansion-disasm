@@ -181,8 +181,8 @@ and the two newest I/P outputs as the B references.
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
 | BTI (`.bti`) | 1342 | **Done** | `bti.py info/png`, `gxtexture.py` | All GX formats: I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, C14X2, CMPR. Checked visually. |
-| J3D model (`.bmd`, `J3D2bmd2/3`) | 110 | **Done** (animations todo) | `j3d.py info/obj/textures/render` | All 110 parse; OBJ+MTL+PNG export. See `docs/format_j3d.md`. |
-| J3D animations (`.bck`, `.btk`, `.bpk`, `.brk`) | 137 | *todo* | | JSystem chunked animations. |
+| J3D model (`.bmd`, `J3D2bmd2/3`) | 110 | **Done** | `j3d.py info/obj/textures/render` (animations: `--anim`) | All 110 parse; OBJ+MTL+PNG export. See `docs/format_j3d.md`. |
+| J3D animations (`.bck`, `.btk`, `.bpk`, `.brk`) | 139 | **Done** | `j3d.py anim-info`, `render/obj --anim A --frame N [--wrap]`; `j3d_anim.py` | All 139 parse (88 distinct); joint, texture-matrix, colour and TEV-register tracks. See `docs/format_j3d_anim.md`. |
 | LM model (`.mdl`, magic `04 B4`) | 718 | Done | `tools/formats/mdl.py` (`info`/`obj`/`render`) | Game-specific model format; all 718 parse, textures decode. Skeletal `.key` animations pose it (`mdl.py anims`, `--anim/--frame`); `/sls`, `/slk`, `/txp` not yet. See `docs/format_mdl.md`. |
 | Room model (`.bin`, starts `02 "room"`) | 630 | **Done** | `room.py info/obj/render/scan` | All 630 parse; loader `fn_8001D3F4`. See `docs/format_room.md`. Game-specific scene-graph format. |
 | Texture palette (`.txp`) | 109 | *todo* | | |

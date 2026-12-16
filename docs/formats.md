@@ -214,3 +214,19 @@ modulus is only ~2^25), so matches from them are **not** accepted.
 Structural hints are recorded without guessing names. For example, room
 fields `0x040B0C9 / 0x040B0BE / 0x040B0B9` differ by `'r'-'g'` and
 `'g'-'b'`, so they are an `...r / ...g / ...b` colour triple.
+
+The field lookup is `fn_800BCD5C`: it hashes the name with the same
+function (signed bytes, modulus `0x2000000 - 0x27`) and scans the table's
+field list. Every ASCII and Shift-JIS string in `main.dol`, and every tail
+of one, was hashed against the 181 unknown fields: none match, so the
+remaining names are not stored in the executable.
+
+The map event loader `fn_8002DA34` reads `eventinfo` with `pos_x/y/z` (all
+present) and then asks for `EventNo`, `EventIf`, `EventArea`,
+`EventTime`…`EventTime4`, `EventLoad`, `EventFlag`, `EventLock`,
+`PlayerStop`, `CharacterName`, `disappear_flag` and `event_parameter`. None
+of these hashes occurs in any table on the disc, so on the shipped data
+those lookups fail and the loader keeps its defaults. The event number the
+game uses therefore comes from a field under another name (hash
+`0x1796DED`, read as the event number in `docs/japanese_text_disc.md`).
+How that field reaches the loader is not traced yet.

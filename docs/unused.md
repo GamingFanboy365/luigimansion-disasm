@@ -78,6 +78,25 @@ paths may never have had a file behind them. Not checked in Dolphin yet: our
 play sessions did not reach the load calls for these sets (for example
 `fn_80106B7C`, which loads `AEnDog`, never ran).
 
+## Leftovers inside animation data
+
+Found while decoding the animation formats (`docs/format_lm_anim.md`).
+
+- **Unused morph data.** Every `.sls` vertex-morph file carries per-vector
+  normals that no code reads, and each group has an extra shape at offset
+  `+0x04` that the blend routine (`fn_8005C464`) never uses. Applied to
+  Luigi's face, the extra shape gives a shifted, distorted face, so it does not
+  match the shipped model.
+- **Texture patterns that point past their model** (candidates):
+  `model/bat.szp` holds `bat3.txp` and `bat4.txp`, which select samplers the
+  bat model does not have (it has 7). `model/situji.szp` (the butler) holds
+  `rousoku.txp` ("candle"), a 21-frame pattern in the cutscene layout that
+  names material 15 of a 14-material model. Whether the game ever loads these
+  three is not checked yet.
+- **A track that starts late.** In `room_50/trick_0.anm` the keys start at
+  frame 1, so at frame 0 the game evaluates before the first key (it holds
+  the first value).
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

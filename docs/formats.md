@@ -183,9 +183,11 @@ and the two newest I/P outputs as the B references.
 | BTI (`.bti`) | 1342 | **Done** | `bti.py info/png`, `gxtexture.py` | All GX formats: I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, C4, C8, C14X2, CMPR. Checked visually. |
 | J3D model (`.bmd`, `J3D2bmd2/3`) | 110 | **Done** | `j3d.py info/obj/textures/render` (animations: `--anim`) | All 110 parse; OBJ+MTL+PNG export. See `docs/format_j3d.md`. |
 | J3D animations (`.bck`, `.btk`, `.bpk`, `.brk`) | 139 | **Done** | `j3d.py anim-info`, `render/obj --anim A --frame N [--wrap]`; `j3d_anim.py` | All 139 parse (88 distinct); joint, texture-matrix, colour and TEV-register tracks. See `docs/format_j3d_anim.md`. |
-| LM model (`.mdl`, magic `04 B4`) | 718 | Done | `tools/formats/mdl.py` (`info`/`obj`/`render`) | Game-specific model format; all 718 parse, textures decode. Skeletal `.key` animations pose it (`mdl.py anims`, `--anim/--frame`); `/sls`, `/slk`, `/txp` not yet. See `docs/format_mdl.md`. |
+| LM model (`.mdl`, magic `04 B4`) | 718 | Done | `tools/formats/mdl.py` (`info`/`obj`/`render`) | Game-specific model format; all 718 parse, textures decode. Skeletal `.key` animations pose it (`mdl.py anims`, `--anim/--frame`); `/txp`, `/sls`+`/slk`, `/clk` in `docs/format_lm_anim.md`. See `docs/format_mdl.md`. |
 | Room model (`.bin`, starts `02 "room"`) | 630 | **Done** | `room.py info/obj/render/scan` | All 630 parse; loader `fn_8001D3F4`. See `docs/format_room.md`. Game-specific scene-graph format. |
-| Texture palette (`.txp`) | 109 | *todo* | | |
+| Texture pattern (`.txp`) | 143 | **Done** | `txp.py info/dump/stats` | Per-frame sampler swaps (eye blinks, mouths). All 143 parse. See `docs/format_lm_anim.md`. |
+| Vertex morph (`.sls` + `.slk`) | 70 pairs | **Done** | `sls.py info/dump/stats` | Facial blend shapes: weighted absolute vertex positions per group. See `docs/format_lm_anim.md`. |
+| Material colour animation (`.clk`) | 18 | **Done** | `lmanim.py info/dump/plot` | RGBA Hermite tracks per material. See `docs/format_lm_anim.md`. |
 | Collision (`.mp`, `col.mp`) | 14 | *todo* | | |
 
 ## Game data
@@ -194,9 +196,11 @@ and the two newest I/P outputs as the B references.
 |---|---|---|---|---|
 | JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `fn_800BCD5C` computes it. 133 of 226 field hashes named. |
 | Skeletal animation (`.key`) | 2015 | **Done** | `mdl.py anims`, `render/obj --anim NAME --frame N` | All 2015 parse; cubic Hermite keys per joint channel. See `docs/format_mdl_anim.md`. |
-| Other animation (`.bas`, `.anm`) | 301 | *todo* | | |
+| Room object animation (`.anm`) | 165 | **Done** | `lmanim.py info/dump/plot/stats` | Furniture, drawers and doors; per-node SRT Hermite tracks matching the room `.bin` nodes. See `docs/format_lm_anim.md`. |
+| Timing curves (`.tmb`) | 335 | **Done** | `lmanim.py info/dump/plot` | Named curves (footsteps, breathing, effects) looked up beside character motions. See `docs/format_lm_anim.md`. |
+| Sound/animation link (`.bas`) | 785 | *todo* | | |
 | Parameters (`.prm`) | 378 | *todo* | | |
-| Cutscene (`.scd`, `.sco`, `.pcr`, `.tmb`, `.cmn`) | ~1000 | *todo* | | |
+| Cutscene (`.scd`, `.sco`, `.pcr`, `.cmn`) | ~760 | *todo* | | |
 | Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `fn_8006385C`; 131 tags. See `docs/event_scripts.md`. |
 | Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
 | 2D layout (`.blo`, `SCRN`), font (`.bfn`, `FONT`) | 29 | *todo* | | JSystem J2D. |

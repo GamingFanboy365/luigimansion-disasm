@@ -44,7 +44,7 @@ class Sls:
       +0x20 position codes (u16)     +0x24 (empty on the disc)
       +0x28 shape list (u16, one per (group, key))
       +0x2C vertex list (u16 model position indices, per group)
-    Group: u16 index, u16 0, u16 rest shape, 10 bytes 0, u16 key count K,
+    Group: u16 index, u16 0, u16 extra shape (not read by the game), 10 bytes 0, u16 key count K,
       u16 vertex count N.
     Shape: u16 position count, u16 first position code, u16 normal count,
       u16 first normal code.
@@ -244,7 +244,7 @@ def describe(sls: Optional[Sls], slk: Optional[Slk], full: bool = False) -> str:
                    f"{sls.nnrm} normal vectors, {len(sls.pos_codes)} position codes, "
                    f"{len(sls.vert_list)} morphed vertices")
         for gi, (g, shapes) in enumerate(zip(sls.groups, sls.group_shapes())):
-            out.append(f"  group {gi}: {g['verts']} vertices, shapes {list(shapes)} (rest shape {g['rest']})")
+            out.append(f"  group {gi}: {g['verts']} vertices, shapes {list(shapes)} (extra shape {g['rest']}, not read)")
         if full:
             for i, s in enumerate(sls.shapes):
                 out.append(f"  shape {i}: {s[0]} positions from code {s[1]}, {s[2]} normals from code {s[3]}")

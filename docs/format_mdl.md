@@ -248,7 +248,9 @@ header pointers.
 - Node flag modes 1-3 in `fn_80059068`.
 - What `fn_8005DC80` selects (it switches the texture-matrix index
   attributes between TEX0/1 and TEX6/7).
-- The `/key` joint animations (`fn_8005B660` / `fn_8005AF0C`) are
-  described in [format_mdl_anim.md](format_mdl_anim.md). `mdl.py` can pose a
-  model with them (`--anim`). The `/sls`, `/slk` and `/txp` files that sit
-  next to the model are not decoded here.
+- The `/key` joint animations (`fn_8005B660`, which calls the per-joint
+  evaluator `fn_8005AF0C`) are described in
+  [format_mdl_anim.md](format_mdl_anim.md). `mdl.py` can pose a model with
+  them (`--anim`). The `/txp` texture patterns (`fn_8005C9E4`), `/sls`+`/slk`
+  vertex morphs (`fn_8005C464`) and `/clk` colour animations (`fn_8005C7AC`)
+  are described in [format_lm_anim.md](format_lm_anim.md).

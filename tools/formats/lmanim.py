@@ -393,6 +393,8 @@ class Clk:
         for i, (frames, mat, tracks, ptr) in enumerate(self.entries):
             if ptr:
                 bad.append(f"entry {i}: pool pointer {ptr:#x} not 0")
+            if frames != self.frames:
+                bad.append(f"entry {i}: {frames} frames, header {self.frames}")
             for c, tr in enumerate(tracks):
                 if tr.stride not in (1, 3, 4) or tr.count < 1 or tr.end() > len(self.values):
                     bad.append(f"entry {i} channel {'RGBA'[c]}: out of range")

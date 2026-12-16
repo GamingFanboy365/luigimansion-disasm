@@ -271,11 +271,13 @@ def stats(root: Path) -> int:
     failed = []
     for name, data in iter_disc(root):
         n = name.lower()
+        # pair by archive and file stem: `arc:x/sls/a.sls` goes with `arc:x/slk/a.slk`
+        key = (name.rsplit(":", 1)[0] if ":" in name else "") + ":" + n.rsplit("/", 1)[-1][:-4]
         try:
             if n.endswith(".sls"):
-                sls[name[:-4]] = Sls(data, name)
+                sls[key] = Sls(data, name)
             elif n.endswith(".slk"):
-                slk[name[:-4]] = Slk(data, name)
+                slk[key] = Slk(data, name)
         except (AnimError, struct.error) as e:
             failed.append(f"{name}: {e}")
     paired = 0

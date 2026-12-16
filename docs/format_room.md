@@ -16,23 +16,23 @@ Everything here comes from the game data and the loader and renderer in
 
 | Function | What it shows |
 |---|---|
-| `fn_80011E68` | Opens `/room.bin` inside a room archive and hands the buffer to `fn_8001D3F4`. |
-| `fn_8001D300` / `fn_8001D2AC` | Load by path. If the name ends in `.bin`, a DVD read whose callback (`fn_8001D2AC`) calls `fn_8001D3F4`. |
-| `fn_8001F848`, `fn_8001F8D8` | Other loaders (furniture/doors) that also end in `fn_8001D3F4`. The runtime objects are 0x7C bytes each. |
-| `fn_8001D3F4` | Load: relocates the offsets (`fn_8001D150`), builds node world matrices from node 0 (`fn_8001CFB4`), then calls `DCFlushRange`. |
-| `fn_8001D150` | Turns header words into pointers. 0x0C, 0x10, 0x14 and 0x34..0x44 are always added to the base. 0x18, 0x1C, 0x24, 0x28, 0x2C and 0x30 are added only when nonzero. 0x20 is never read. |
-| `fn_8001D4C0` | `GXSetArray` for each vertex array and its stride. Header word 0x48 bit 1 selects f32 positions (stride 12) over s16 positions (stride 6). |
+| `RoomArc_OpenRoomBin` (`80011E68`) | Opens `/room.bin` inside a room archive and hands the buffer to `RoomBin_Load` (`8001D3F4`). |
+| `RoomBin_LoadPath` (`8001D300`) / `RoomBin_ReadCallback` (`8001D2AC`) | Load by path. If the name ends in `.bin`, a DVD read whose callback (`RoomBin_ReadCallback` (`8001D2AC`)) calls `RoomBin_Load` (`8001D3F4`). |
+| `fn_8001F848`, `fn_8001F8D8` | Other loaders (furniture/doors) that also end in `RoomBin_Load` (`8001D3F4`). The runtime objects are 0x7C bytes each. |
+| `RoomBin_Load` (`8001D3F4`) | Load: relocates the offsets (`RoomBin_Relocate` (`8001D150`)), builds node world matrices from node 0 (`RoomBin_CalcNodeTree` (`8001CFB4`)), then calls `DCFlushRange`. |
+| `RoomBin_Relocate` (`8001D150`) | Turns header words into pointers. 0x0C, 0x10, 0x14 and 0x34..0x44 are always added to the base. 0x18, 0x1C, 0x24, 0x28, 0x2C and 0x30 are added only when nonzero. 0x20 is never read. |
+| `RoomBin_SetArrays` (`8001D4C0`) | `GXSetArray` for each vertex array and its stride. Header word 0x48 bit 1 selects f32 positions (stride 12) over s16 positions (stride 6). |
 | `lbl_802FFB50` | The vertex-format list given to `GXSetVtxAttrFmtv`: POS xyz s16 (no fraction bits), NRM xyz f32, CLR0 RGBA8, TEX0..TEX7 st f32. |
-| `fn_8001D5B8` | Batch vertex descriptor. POS, NRM, CLR0 and TEX0..3 are `GX_INDEX16`, enabled by bits 9..16 of the batch attribute mask. A nonzero batch byte 0x0B switches to NBT (attribute 25, format NBT3, f32). |
-| `fn_8001D92C` | `GXCallDisplayList(batches + dl_offset, dl_blocks * 32)`. |
-| `fn_8001D894` | `GXSetCullMode(batch[0x09])`. |
-| `fn_8001D6E0` | Material to `GXInitTexObj`/`GXInitTexObjLOD`. Reads texture width, height, format and offset, and the material's wrap S/T, mip flag and LOD bias. |
+| `RoomBin_SetBatchVtxDesc` (`8001D5B8`) | Batch vertex descriptor. POS, NRM, CLR0 and TEX0..3 are `GX_INDEX16`, enabled by bits 9..16 of the batch attribute mask. A nonzero batch byte 0x0B switches to NBT (attribute 25, format NBT3, f32). |
+| `RoomBin_CallBatchDL` (`8001D92C`) | `GXCallDisplayList(batches + dl_offset, dl_blocks * 32)`. |
+| `RoomBin_SetBatchCullMode` (`8001D894`) | `GXSetCullMode(batch[0x09])`. |
+| `RoomBin_InitTexObj` (`8001D6E0`) | Material to `GXInitTexObj`/`GXInitTexObjLOD`. Reads texture width, height, format and offset, and the material's wrap S/T, mip flag and LOD bias. |
 | `fn_8001D7FC`, `fn_8001D854` | Read part byte 0x02, or else material byte 0x06 (the render pass), and material byte 0x0A. |
-| `fn_8001DB4C` | Part RGBA at 0x03..0x06, the lighting material colour (`GXSetChanMatColor`). |
-| `fn_80014C78` | Channel setup. Batch byte 0x08 enables lighting. Part byte 0x00 == 1 takes the material colour from a register rather than from vertices. |
+| `RoomBin_SetPartMatColor` (`8001DB4C`) | Part RGBA at 0x03..0x06, the lighting material colour (`GXSetChanMatColor`). |
+| `RoomBin_SetupChannels` (`80014C78`) | Channel setup. Batch byte 0x08 enables lighting. Part byte 0x00 == 1 takes the material colour from a register rather than from vertices. |
 | `fn_80015350`, `fn_80014E68`, `fn_80015058` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
 | `fn_8001DBF8`, `fn_8001DC6C` | Texture-matrix animation. Header 0x48 bit 0 turns it on. |
-| `fn_8001CFB4`, `fn_8001D96C` | Node tree walk and node local matrix. |
+| `RoomBin_CalcNodeTree` (`8001CFB4`), `RoomBin_CalcNodeLocal` (`8001D96C`) | Node tree walk and node local matrix. |
 | `fn_80015844`, `fn_8001566C` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |
 
 ## Header (0x60 bytes)
@@ -159,11 +159,11 @@ from the normal. The OBJ exporter therefore reverses the winding.
 | 0x54 | 0x30 | runtime world matrix, filled at load (zero in the file) |
 | 0x84 | 8 | 0 |
 
-`fn_8001D96C` builds the local matrix as `T * Rz * Ry * Rx * S`:
+`RoomBin_CalcNodeLocal` (`8001D96C`) builds the local matrix as `T * Rz * Ry * Rx * S`:
 - Each angle is multiplied by 65536/360 and rounded.
 - The result is looked up in 4096-entry sine and cosine tables at `0x80218238` and `0x80219238`.
 
-`fn_8001CFB4` then computes `world = parent_world * local`, walking down
+`RoomBin_CalcNodeTree` (`8001CFB4`) then computes `world = parent_world * local`, walking down
 children (+2) and across siblings (+4), with node 0 under the identity.
 
 Node 0 is an empty root. In room shells its children are the shell pieces, which are drawn
@@ -213,7 +213,7 @@ fields but does not apply them.
 
 The formats are unrelated apart from both using indexed GX display lists:
 - `.mdl` keeps counts in its header, maps its own texture-format codes and has skinning envelopes.
-- Room files store no counts, use GX format numbers directly, have no skinning, and are drawn by separate code (`fn_80014C78`..`fn_8001DF3C`).
+- Room files store no counts, use GX format numbers directly, have no skinning, and are drawn by separate code (`RoomBin_SetupChannels` (`80014C78`)..`Anm_Hermite` (`8001DF3C`)).
 
 No room file is an `.mdl` or the reverse.
 

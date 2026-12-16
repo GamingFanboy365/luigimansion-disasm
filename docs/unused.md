@@ -42,7 +42,7 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Iwamoto/map1/h_01.bin` | confirmed unreferenced | The Professor's lab, matching the `room.bin` loaded from `map1/hakase.arc` (all 26 textures, 44 batches and node transforms byte-identical) except that the archive copy has one extra node: a small floor prop with its own 32x32 texture. Looks like an export from before that prop was added. Rendered with `room.py`. |
 | `Iwamoto/map1/h_02.bin` | confirmed unreferenced | An alternate version of the `h_02.bin` that map4 and map12 load (those two are identical): same 6-node layout, but 59 parts / 63 batches against 65 / 69, the outer shell reaching 48 units further along +z, about a dozen props and wall pieces different, and textures unique to each side (8 vs 12). See `docs/format_room.md`. |
 | `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The fonts the game does use come from other archives (`Kawano/res_slct.szp`, `res_save.szp`, ...). |
-| `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `fn_8002B7BC` (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`fn_8002BD00`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
+| `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `EventMgr_Update` (`8002B7BC`) (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`fn_8002BD00`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
 | `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
 
 Not unused, despite no path in `main.dol`:
@@ -70,7 +70,7 @@ How the game copes, from the code:
   path (archive vtable slot `0x14`). If the archive returns nothing, it returns
   0 and the object keeps its defaults. Otherwise it reads a count, then for
   each entry a 16-bit hash, a name of up to 0x50 bytes and the value, matching
-  each entry to a registered parameter by hash and name (`fn_800BA5F0`).
+  each entry to a registered parameter by hash and name (`Param_ParseEntries` (`800BA5F0`)).
 
 So a missing file silently leaves the defaults compiled into `main.dol`.
 Several of the missing sets are base classes (`...Base`, `Enemy`), so their
@@ -84,7 +84,7 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
 
 - **Unused morph data.** Every `.sls` vertex-morph file carries per-vector
   normals that no code reads, and each group has an extra shape at offset
-  `+0x04` that the blend routine (`fn_8005C464`) never uses. Applied to
+  `+0x04` that the blend routine (`Morph_Blend` (`8005C464`)) never uses. Applied to
   Luigi's face, the extra shape gives a shifted, distorted face, so it does not
   match the shipped model.
 - **Texture patterns that point past their model** (candidates):
@@ -101,12 +101,12 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
 
 ### Hidden crash screen (confirmed, reachable in retail)
 
-At boot the game registers `fn_80005898` as its crash callback
+At boot the game registers `CrashScreen_Callback` (`80005898`) as its crash callback
 (`0x80005BB8`, passed to `fn_801D9520`). After a crash the callback:
 
 1. waits about 3 seconds;
 2. loops every 50 ms, feeding the pad's newly pressed buttons to a sequence
-   matcher (`fn_8000AEF8`, initialised by `fn_8000AED8`);
+   matcher (`CrashScreen_CheckButtonSequence` (`8000AEF8`), initialised by `CrashScreen_InitButtonSequence` (`8000AED8`));
 3. once the sequence is entered, leaves the loop and draws a crash screen,
    starting with the program build date `Sep 24 2001` / `14:49:49` (strings at
    `0x80218158`/`0x80218164`, format `%s %s`) via `fn_801D9C60`.
@@ -125,7 +125,7 @@ In a control run without the sequence, none of those blocks ran.
 
 ### Player debug overlays (confirmed never enabled)
 
-`fn_800B172C` (a draw routine for the object built by `fn_800AD5AC`) has three
+`Player_DrawDebugInfo` (`800B172C`) (a draw routine for the object built by `fn_800AD5AC`) has three
 debug branches. Each is gated by state that no code in the retail build ever
 turns on.
 

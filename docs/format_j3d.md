@@ -35,20 +35,20 @@ No file has `MDL3`, which is only used by `bdl` files.
 
 | Address | Role (our names) | Evidence |
 |---|---|---|
-| `fn_801C3CC0` | Chooses the loader from the magic. `J3D1bmd1` gets null, `J3D2bmd2` gets `__vt__18J3DModelLoader_v21`, `J3D2bmd3` gets `__vt__18J3DModelLoader_v26`. | Compares against `0x4A334432`/`0x626D6432`/`0x626D6433`. |
-| `fn_801C3DC4` | Shared `load`. Starts at file+0x20 and loops over `count` (file+0x0C) chunks, stepping by the chunk size at +4. It dispatches on the tag. | Immediates for INF1 VTX1 EVP1 DRW1 JNT1 SHP1 TEX1 MAT2 MAT3. MAT3 goes through vtable slot +0x10 and MAT2 through slot +0x14. |
-| `fn_801C3FD4` | INF1 | flags u16 at +8. The low nibble selects the matrix calculator: 0 `J3DMtxCalcBasic`, 1 `J3DMtxCalcSoftimage`, 2 `J3DMtxCalcMaya`. Packet count at +0xC, vertex count at +0x10, hierarchy offset at +0x14. |
-| `fn_801C4198` | VTX1 | Reads offsets +8 (format), +0xC pos, +0x10 nrm, +0x14 nbt, +0x18 two colours, +0x20 eight texcoords. The normal count is `(next_nonzero_offset - nrm)/12 + 1`. |
-| `fn_801C4320` | EVP1 | count u16 +8, then offsets at +0xC/+0x10/+0x14/+0x18. |
-| `fn_801C43B0` | DRW1 | count u16 +8, then offsets at +0xC (flags) and +0x10 (indices). |
+| `J3DModelLoader_SelectByMagic` (`801C3CC0`) | Chooses the loader from the magic. `J3D1bmd1` gets null, `J3D2bmd2` gets `__vt__18J3DModelLoader_v21`, `J3D2bmd3` gets `__vt__18J3DModelLoader_v26`. | Compares against `0x4A334432`/`0x626D6432`/`0x626D6433`. |
+| `J3DModelLoader_Load` (`801C3DC4`) | Shared `load`. Starts at file+0x20 and loops over `count` (file+0x0C) chunks, stepping by the chunk size at +4. It dispatches on the tag. | Immediates for INF1 VTX1 EVP1 DRW1 JNT1 SHP1 TEX1 MAT2 MAT3. MAT3 goes through vtable slot +0x10 and MAT2 through slot +0x14. |
+| `J3DModelLoader_ReadINF1` (`801C3FD4`) | INF1 | flags u16 at +8. The low nibble selects the matrix calculator: 0 `J3DMtxCalcBasic`, 1 `J3DMtxCalcSoftimage`, 2 `J3DMtxCalcMaya`. Packet count at +0xC, vertex count at +0x10, hierarchy offset at +0x14. |
+| `J3DModelLoader_ReadVTX1` (`801C4198`) | VTX1 | Reads offsets +8 (format), +0xC pos, +0x10 nrm, +0x14 nbt, +0x18 two colours, +0x20 eight texcoords. The normal count is `(next_nonzero_offset - nrm)/12 + 1`. |
+| `J3DModelLoader_ReadEVP1` (`801C4320`) | EVP1 | count u16 +8, then offsets at +0xC/+0x10/+0x14/+0x18. |
+| `J3DModelLoader_ReadDRW1` (`801C43B0`) | DRW1 | count u16 +8, then offsets at +0xC (flags) and +0x10 (indices). |
 | `fn_801C4410`, `fn_801C4F00` | JNT1 | count +8, entries +0xC, remap +0x10, names +0x14. Each joint is a 0x40-byte entry. A byte value of 0xFF at +2 is turned into 0. |
 | `fn_801C49E4`, `fn_801C50D4`, `fn_801C517C`, `fn_801C52FC`, `fn_801C5468` | SHP1 | Shapes are created by walking the INF1 hierarchy for node type 0x12. The shape entry stride is 0x28. Matrix type 0/1/2/3 creates `J3DShapeMtx`, `…BBoard`, `…YBBoard` or `…Multi`. MtxInit and DrawInit entries are 8 bytes each. |
 | `fn_801C4504` + `fn_801C0660` | MAT3 (v26) | The factory ctor stores all 30 table offsets (see below). Material entries are 0x14C bytes. |
 | `fn_801C4774` + `fn_801C249C` | MAT2 (v21) | 27 table offsets. Material entries are 0x138 bytes. |
-| `fn_801C4B30` | TEX1 | count +8, BTI headers +0xC, names +0x10. |
-| `fn_801C0894` | Counts the distinct material entries: the first index `i` where `remap[i] < i`. | |
+| `J3DModelLoader_ReadTEX1` (`801C4B30`) | TEX1 | count +8, BTI headers +0xC, names +0x10. |
+| `J3DMat_CountUniqueEntries` (`801C0894`) | Counts the distinct material entries: the first index `i` where `remap[i] < i`. | |
 | `fn_801C176C`, `fn_801C13CC`, `fn_801C14A0`, `fn_801C14D8`, `fn_801C1404`, `fn_801C133C`, `fn_801C17AC` | MAT3 field accessors | Read cull index at +1, numChans at +2, numTexGens at +3, texcoord gens at +0x28 (4-byte table entries), colour channels at +0xC (8-byte entries; byte 5 = 0xFF is turned into 0), mat colours at +8 (RGBA8), texNo at +0x84 (u16 table). |
-| `fn_801C3444` | MAT2 texNo accessor | entry stride 0x138, texNo at +0x70, table at MAT2+0x3C. |
+| `J3DMat2_GetTexNo` (`801C3444`) | MAT2 texNo accessor | entry stride 0x138, texNo at +0x70, table at MAT2+0x3C. |
 | `fn_801C051C` etc. (`lbl_80392EF8`, `lbl_80392F34`) | J3D draw-buffer sort/draw method tables | Not decoded further. See "Unknowns". |
 
 ## Common conventions
@@ -213,7 +213,7 @@ MAT3 has 30 table offsets starting at +0x0C. These were confirmed against `fn_80
 | 13 | 0x40 | texture matrices (0x64 bytes) | 28 | 0x7C | dither (u8) |
 | 14 | 0x44 | post texture matrices | 29 | 0x80 | NBT scale |
 
-MAT2 (`fn_801C249C`) is the same list without indirect, ambient and lights (27 offsets: 0x0C…0x74). Its material entries are 0x138 bytes because the ambient[2] and light[8] index fields are dropped. The texNo field moves from +0x84 to +0x70, which `fn_801C3444` confirms.
+MAT2 (`fn_801C249C`) is the same list without indirect, ambient and lights (27 offsets: 0x0C…0x74). Its material entries are 0x138 bytes because the ambient[2] and light[8] index fields are dropped. The texNo field moves from +0x84 to +0x70, which `J3DMat2_GetTexNo` (`801C3444`) confirms.
 
 Material entry (MAT3; the offsets used by the decoder):
 

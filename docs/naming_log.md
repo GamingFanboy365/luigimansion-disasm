@@ -24,6 +24,144 @@ watch the game is fine; copying its data or code into the repo is not.
 | `801E39A0` | `DVDConvertPathToEntrynum` | Takes a path string and returns an index into the FST (`lbl_804D9664`, 12-byte entries), or a negative value; `DVDOpen` uses the result as that index. Shares `dvdfs.c` assert strings. |
 | `801E3C80` | `DVDOpen` | Takes (path, file info): on a negative entry number prints "Warning: DVDOpen(): file '%s' was not found under %s." and returns 0; rejects directories; otherwise stores the file's disc offset and length at +0x30/+0x34 and returns 1. Called by game file loaders. |
 
+## Descriptive names (ours, not the original names)
+
+The game's own function names are not in the binary. For game and JSystem
+functions whose purpose is established, we use **descriptive names of our own**
+in a `Subsystem_Action` style (for example `Txp_Play`, `RoomBin_Load`,
+`J3DAnmKeyLoader_ReadANK1`). They are not the original names and must not be
+cited as such. Each one points to the document holding the evidence for what
+the function does. Names proven to be original (SDK headers, RTTI, strings)
+are listed in the sections above.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8002B7BC` | `EventMgr_Update` | event_scripts.md: builds /Event/event%02d.szp from the event number, mounts it, loads it and runs the script each frame |
+| `80065DDC` | `EvtScr_Load` | event_scripts.md: takes the first /text file as the script and the first /message file as messages |
+| `80065F7C` | `EvtScr_Run` | event_scripts.md: runs the interpreter on the global context; returns 1 when the script ends |
+| `8006385C` | `EvtScr_Interpret` | event_scripts.md: the tag interpreter (131 tags), one call per frame |
+| `80063688` | `EvtScr_ResetContext` | event_scripts.md: resets window, states, cancel flag and the 256 script flags |
+| `80065DA4` | `EvtScr_Clear` | event_scripts.md: clears the script and message pointers at event teardown |
+| `801C3CC0` | `J3DModelLoader_SelectByMagic` | format_j3d.md: picks the v21/v26 loader vtable from the J3D2bmd2/bmd3 magic |
+| `801C3DC4` | `J3DModelLoader_Load` | format_j3d.md: shared load loop over the chunks, dispatching on the tag |
+| `801C3FD4` | `J3DModelLoader_ReadINF1` | format_j3d.md: INF1 chunk (flags, matrix calculator type, hierarchy) |
+| `801C4198` | `J3DModelLoader_ReadVTX1` | format_j3d.md: VTX1 chunk (vertex format and arrays) |
+| `801C4320` | `J3DModelLoader_ReadEVP1` | format_j3d.md: EVP1 chunk (envelopes) |
+| `801C43B0` | `J3DModelLoader_ReadDRW1` | format_j3d.md: DRW1 chunk (draw matrix table) |
+| `801C4B30` | `J3DModelLoader_ReadTEX1` | format_j3d.md: TEX1 chunk (BTI headers and names) |
+| `801C0894` | `J3DMat_CountUniqueEntries` | format_j3d.md: counts distinct material entries (first i with remap[i] < i) |
+| `801C3444` | `J3DMat2_GetTexNo` | format_j3d.md: MAT2 texture-number accessor (stride 0x138) |
+| `801C5574` | `J3DAnmLoader_Load` | format_j3d_anim.md: checks J3D1 and dispatches on bck1/bpk1/btk1/brk1 (key) or bca1/bpa1/btp1/bla1 (full) |
+| `801C5F84` | `J3DAnmKeyLoader_v15_Load` | format_j3d_anim.md: slot 2 of __vt__19J3DAnmKeyLoader_v15; chunk loop on ANK1/TTK1/PAK1/CLK1/TRK1 |
+| `801C5BF8` | `J3DAnmFullLoader_v15_Load` | format_j3d_anim.md: slot 2 of __vt__20J3DAnmFullLoader_v15 |
+| `801C608C` | `J3DAnmKeyLoader_ReadANK1` | format_j3d_anim.md: ANK1 header into J3DAnmTransformKey |
+| `801C6128` | `J3DAnmKeyLoader_ReadTTK1` | format_j3d_anim.md: TTK1 header into J3DAnmTextureSRTKey |
+| `801C631C` | `J3DAnmKeyLoader_ReadPAK1` | format_j3d_anim.md: PAK1 header into J3DAnmColorKey |
+| `801C6424` | `J3DAnmKeyLoader_ReadCLK1` | format_j3d_anim.md: CLK1 (cluster) header |
+| `801C6490` | `J3DAnmKeyLoader_ReadTRK1` | format_j3d_anim.md: TRK1 header into J3DAnmTevRegKey |
+| `801C84BC` | `J3DAnmTransformKey_CalcTransform` | format_j3d_anim.md: joint transform at a frame (virtual slot 4) |
+| `801CA69C` | `J3DAnmTransform_GetTransform` | format_j3d_anim.md: calls the transform slot with the current frame |
+| `801CA398` | `J3DAnm_InterpKeyF32` | format_j3d_anim.md: binary key search and Hermite on f32 tables |
+| `801CA06C` | `J3DAnm_InterpKeyS16` | format_j3d_anim.md: the same on s16 tables |
+| `801CDF34` | `J3D_Hermite` | format_j3d_anim.md: cubic Hermite (constants 1, 2, 3, -2) |
+| `801C89A8` | `J3DAnmTextureSRTKey_CalcTransform` | format_j3d_anim.md: texture-matrix SRT at a frame |
+| `801C8C6C` | `J3DAnmTextureSRTKey_CalcPostTransform` | format_j3d_anim.md: post texture-matrix SRT at a frame |
+| `801C9460` | `J3DAnmColorKey_GetColor` | format_j3d_anim.md: material colour at a frame, clamped 0..255 |
+| `801C98D0` | `J3DAnmTevRegKey_GetTevColor` | format_j3d_anim.md: TEV colour register at a frame, clamped -1024..1023 |
+| `801C9C2C` | `J3DAnmTevRegKey_GetKColor` | format_j3d_anim.md: konst colour at a frame, clamped 0..255 |
+| `801C97AC` | `J3DAnmTextureSRTKey_BindByName` | format_j3d_anim.md: btk material lookup by name |
+| `801C9080` | `J3DAnmColorKey_BindByName` | format_j3d_anim.md: bpk material lookup by name |
+| `801C9F78` | `J3DAnmTevRegKey_BindByName` | format_j3d_anim.md: brk material lookup by name |
+| `801C6E54` | `J3DMatAnm_AttachTexSRT` | format_j3d_anim.md: attaches btk entries to texture-matrix slots |
+| `801C6DB0` | `J3DMatAnm_AttachColor` | format_j3d_anim.md: attaches bpk entries to the material-colour slot |
+| `801C7058` | `J3DMatAnm_AttachTevReg` | format_j3d_anim.md: attaches brk entries to TEV and konst colour slots |
+| `801CC844` | `J3DMtxCalcAnm_Create` | format_j3d_anim.md: creates J3DMtxCalc{Basic,Softimage,Maya}Anm from the INF1 calc type |
+| `801730C4` | `MapEffect_Load` | format_j3d_anim.md: loads a map effect's model, bck, btk, bpk and brk |
+| `801736E4` | `MapEffect_StepFrames` | format_j3d_anim.md: advances the effect's frame counters with wrap |
+| `801734A8` | `MapEffect_SetFrame` | format_j3d_anim.md: writes the counters into each animation's frame |
+| `8002F4DC` | `SkyBox_Load` | format_j3d_anim.md: sky-box loader using the config table at 0x80300C7C |
+| `8002F924` | `SkyBox_Init` | format_j3d_anim.md: sky-box init (per-sky frame step at config +0x48) |
+| `800F1C58` | `KeyEval_F32` | format_lm_anim.md: Hermite on f32 keys, time scale 1/30 (tmb, clk, cutscene data) |
+| `800F1E1C` | `KeyEval_S16` | format_lm_anim.md: the same on s16 keys |
+| `800F2090` | `KeyEval_RGBA` | format_lm_anim.md: four s16 channels truncated to bytes |
+| `800F2124` | `KeyEval_PeakInRange` | format_lm_anim.md: largest key value with time in [f0, f1) |
+| `8001DE90` | `Anm_InitState` | format_lm_anim.md: builds the 0x24-byte .anm playback state |
+| `8001E04C` | `Anm_CalcNodeMatrix` | format_lm_anim.md: evaluates a node's 9 tracks into S*Rx*Ry*Rz plus translation |
+| `8001DF3C` | `Anm_Hermite` | format_lm_anim.md: Hermite between two .anm keys, time scale 1/60 |
+| `8001EC34` | `Furniture_SetAnmFrameClamp` | format_lm_anim.md: poses a furniture object, clamping the frame |
+| `8001EE28` | `Furniture_SetAnmFrame` | format_lm_anim.md: poses a furniture object, looping when the loop byte is set |
+| `8001E9B4` | `Room_CalcAnimNodeTree` | format_lm_anim.md: recursive room-node walk using .anm local matrices when present |
+| `800311B0` | `RoomArc_LoadAnms` | format_lm_anim.md: walks the room archive's /Anm folder and loads each .anm with its .bas |
+| `80187D68` | `ObjArc_LoadTxps` | format_lm_anim.md: loads every /txp of an object archive into the table at 0x80389B68 |
+| `8000F3F4` | `StaffRoll_LoadResources` | format_lm_anim.md: staff roll loads /mdl, /key, /clk, /txp, /scd, /sco |
+| `8005C8E4` | `Txp_Relocate` | format_lm_anim.md: adds the file base to each entry's +0x08 offset |
+| `8005C9E4` | `Txp_Play` | format_lm_anim.md: model-layout texture-pattern player, 16 slots, frame += 1 with wrap |
+| `8005CBBC` | `Txp_Apply` | format_lm_anim.md: the same without stepping the frame |
+| `8005C9BC` | `Mat_SetLayerSampler` | format_lm_anim.md: sets material m, layer l, sampler v (+0x22 + 0x20*l) |
+| `800F32BC` | `DemoTxp_Relocate` | format_lm_anim.md: demo-layout txp: relocates the value pool |
+| `800F3304` | `DemoTxp_Play` | format_lm_anim.md: demo-layout texture-pattern player (hold / stop / loop) |
+| `800F347C` | `DemoTxpColor_Play` | format_lm_anim.md: demo player for type 2 (colour) patterns |
+| `800F31C4` | `Demo_FindTxp` | format_lm_anim.md: looks up a .txp resource inside the cutscene archive |
+| `80187FDC` | `Tmb_Load` | format_lm_anim.md: loads and relocates a .tmb |
+| `800F4184` | `Tmb_GetValue` | format_lm_anim.md: finds a named curve for the motion and returns its value at a frame |
+| `800F4270` | `Tmb_GetPeak` | format_lm_anim.md: largest key value between two frames (footstep and effect triggers) |
+| `80069CF4` | `Morph_SelectForMotion` | format_lm_anim.md: picks the sls/slk pair for the current motion and advances its frame |
+| `8005C760` | `Morph_UpdateAll` | format_lm_anim.md: runs the blend for the 8 morph slots |
+| `8005C464` | `Morph_Blend` | format_lm_anim.md: weighted blend of absolute vertex shapes into the model positions |
+| `8005C374` | `Slk_EvalWeight` | format_lm_anim.md: slk key evaluation |
+| `8005C2D4` | `Slk_Hermite` | format_lm_anim.md: slk Hermite, time scale 1/60 |
+| `800F2600` | `DemoActor_LoadMorph` | format_lm_anim.md: demo actor loads an sls/slk pair by name |
+| `8005C920` | `Clk_Relocate` | format_lm_anim.md: writes base + header[0x08] into each entry |
+| `8005C7AC` | `Clk_Play` | format_lm_anim.md: material colour animation player (hold or loop) |
+| `80061C94` | `CharArc_Load` | format_mdl.md: character archive loader for /key, /sls, /slk, /txp and /model |
+| `80061B40` | `Mdl_Relocate` | format_mdl.md: adds the base address to the header pointers and texture offsets |
+| `80058850` | `MdlInst_CalcEnvelopes` | format_mdl.md: weighted envelope matrices from joint and inverse-bind matrices |
+| `80059C54` | `Mdl_DrawOpa` | format_mdl.md: opaque-pass draw entry point |
+| `80059F6C` | `Mdl_DrawXlu` | format_mdl.md: translucent-pass draw entry point |
+| `80059AE8` | `Mdl_DrawNodeTree` | format_mdl.md: recursive node walk for drawing |
+| `800597C0` | `Mdl_DrawNodeOpa` | format_mdl.md: draws a node's elements, skipping translucent materials |
+| `800598E0` | `Mdl_DrawNodeXlu` | format_mdl.md: draws only a node's translucent elements |
+| `80058C30` | `Mdl_SetupMaterial` | format_mdl.md: material colour, texture objects, TEV and texgen setup |
+| `80058B90` | `Mdl_GetMaterialBlendClass` | format_mdl.md: 0 opaque, 1 alpha test, 2 blended |
+| `80058A60` | `Mdl_SetShapeVtxDesc` | format_mdl.md: vertex descriptor for one shape |
+| `800595B8` | `Mdl_DrawShape` | format_mdl.md: lighting channels, then the shape's packets |
+| `80059468` | `Mdl_DrawPacket` | format_mdl.md: loads matrix slots, sets cull mode, calls the display list |
+| `8005A280` | `Mdl_DrawSilhouette` | format_mdl.md: single-colour pass with a position-only vertex |
+| `80061A24` | `Key_Relocate` | format_mdl_anim.md: adds the base to the five header pointers, with alignment asserts |
+| `8005AA3C` | `MdlInst_SetKey` | format_mdl_anim.md: sets the instance's animation and clears the rotation caches on change |
+| `8005A978` | `MdlInst_ResetKeyCache` | format_mdl_anim.md: clears the per-joint rotation caches |
+| `8005AA34` | `MdlInst_SetFrame` | format_mdl_anim.md: stores the frame at instance +0x0C |
+| `80058918` | `MdlInst_CalcJoints` | format_mdl_anim.md: runs the joint tree walk from the root |
+| `800589B0` | `MdlInst_Calc` | format_mdl_anim.md: joint tree walk, then envelope matrices |
+| `8005B660` | `Key_CalcJointTree` | format_mdl_anim.md: recursive joint walk composing each joint with its parent |
+| `8005AF0C` | `Key_CalcJointLocal` | format_mdl_anim.md: evaluates the nine channels of one joint into its local matrix |
+| `8005AB04` | `Key_EvalF32` | format_mdl_anim.md: Hermite on a scale or translation channel |
+| `8005AC34` | `Key_EvalAngle` | format_mdl_anim.md: Hermite on a rotation channel with a cached key index |
+| `8000A40C` | `Mtx_MakeSRT_S16` | format_mdl_anim.md: T*Rz*Ry*Rx*S from 16-bit angles |
+| `8000A330` | `Mtx_MakeRT_S16` | format_mdl_anim.md: T*Rz*Ry*Rx from 16-bit angles |
+| `80011E68` | `RoomArc_OpenRoomBin` | format_room.md: opens /room.bin in a room archive and loads it |
+| `8001D300` | `RoomBin_LoadPath` | format_room.md: load by path; .bin files are read from DVD with a callback |
+| `8001D2AC` | `RoomBin_ReadCallback` | format_room.md: DVD read callback that loads the buffer |
+| `8001D3F4` | `RoomBin_Load` | format_room.md: relocates, builds node world matrices, flushes the cache |
+| `8001D150` | `RoomBin_Relocate` | format_room.md: turns header words into pointers |
+| `8001D4C0` | `RoomBin_SetArrays` | format_room.md: GXSetArray for each vertex array |
+| `8001D5B8` | `RoomBin_SetBatchVtxDesc` | format_room.md: batch vertex descriptor from the attribute mask |
+| `8001D92C` | `RoomBin_CallBatchDL` | format_room.md: calls a batch's display list |
+| `8001D894` | `RoomBin_SetBatchCullMode` | format_room.md: GXSetCullMode from batch byte 0x09 |
+| `8001D6E0` | `RoomBin_InitTexObj` | format_room.md: material to GXInitTexObj/GXInitTexObjLOD |
+| `8001DB4C` | `RoomBin_SetPartMatColor` | format_room.md: part RGBA as the lighting material colour |
+| `80014C78` | `RoomBin_SetupChannels` | format_room.md: lighting channel setup from batch and part bytes |
+| `8001CFB4` | `RoomBin_CalcNodeTree` | format_room.md: node tree walk |
+| `8001D96C` | `RoomBin_CalcNodeLocal` | format_room.md: node local matrix |
+| `800BCD5C` | `Jmp_HashName` | formats.md: JMP field-name hash h = ((h << 8) + byte) mod 2^32 mod 33554393 |
+| `800BA6FC` | `Param_Load` | unused.md: loads a /param file for a parameter set, keeping defaults if the archive lacks it |
+| `800BA5F0` | `Param_ParseEntries` | unused.md: matches each file entry to a registered parameter by hash and name |
+| `8006A3A4` | `ObjType_GetName` | object_table.md: returns the name pointer of an object-type table entry |
+| `800B172C` | `Player_DrawDebugInfo` | unused.md: draws the unused player debug overlays |
+| `8000AEF8` | `CrashScreen_CheckButtonSequence` | unused.md: matches pad input against the crash-screen button sequence |
+| `8000AED8` | `CrashScreen_InitButtonSequence` | unused.md: initialises the crash-screen sequence matcher |
+| `80005898` | `CrashScreen_Callback` | unused.md: crash callback registered at boot; waits for the button sequence |
+
 ## SDK functions (OS, DVD, CARD, AI, MTX, VI, PAD, EXI, AR, DSP, ARQ), by behaviour
 
 Identified from the hardware registers each function touches, OS globals,

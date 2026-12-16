@@ -184,7 +184,7 @@ and the two newest I/P outputs as the B references.
 | J3D model (`.bmd`, `J3D2bmd2/3`) | 110 | **Done** | `j3d.py info/obj/textures/render` (animations: `--anim`) | All 110 parse; OBJ+MTL+PNG export. See `docs/format_j3d.md`. |
 | J3D animations (`.bck`, `.btk`, `.bpk`, `.brk`) | 139 | **Done** | `j3d.py anim-info`, `render/obj --anim A --frame N [--wrap]`; `j3d_anim.py` | All 139 parse (88 distinct); joint, texture-matrix, colour and TEV-register tracks. See `docs/format_j3d_anim.md`. |
 | LM model (`.mdl`, magic `04 B4`) | 718 | Done | `tools/formats/mdl.py` (`info`/`obj`/`render`) | Game-specific model format; all 718 parse, textures decode. Skeletal `.key` animations pose it (`mdl.py anims`, `--anim/--frame`); `/txp`, `/sls`+`/slk`, `/clk` in `docs/format_lm_anim.md`. See `docs/format_mdl.md`. |
-| Room model (`.bin`, starts `02 "room"`) | 630 | **Done** | `room.py info/obj/render/scan` | All 630 parse; loader `fn_8001D3F4`. See `docs/format_room.md`. Game-specific scene-graph format. |
+| Room model (`.bin`, starts `02 "room"`) | 630 | **Done** | `room.py info/obj/render/scan` | All 630 parse; loader `RoomBin_Load` (`8001D3F4`). See `docs/format_room.md`. Game-specific scene-graph format. |
 | Texture pattern (`.txp`) | 143 | **Done** | `txp.py info/dump/stats` | Per-frame sampler swaps (eye blinks, mouths). All 143 parse. See `docs/format_lm_anim.md`. |
 | Vertex morph (`.sls` + `.slk`) | 70 pairs | **Done** | `sls.py info/dump/stats` | Facial blend shapes: weighted absolute vertex positions per group. See `docs/format_lm_anim.md`. |
 | Material colour animation (`.clk`) | 18 | **Done** | `lmanim.py info/dump/plot` | RGBA Hermite tracks per material. See `docs/format_lm_anim.md`. |
@@ -194,14 +194,14 @@ and the two newest I/P outputs as the B references.
 
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
-| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `fn_800BCD5C` computes it. 133 of 226 field hashes named. |
+| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `Jmp_HashName` (`800BCD5C`) computes it. 133 of 226 field hashes named. |
 | Skeletal animation (`.key`) | 2015 | **Done** | `mdl.py anims`, `render/obj --anim NAME --frame N` | All 2015 parse; cubic Hermite keys per joint channel. See `docs/format_mdl_anim.md`. |
 | Room object animation (`.anm`) | 165 | **Done** | `lmanim.py info/dump/plot/stats` | Furniture, drawers and doors; per-node SRT Hermite tracks matching the room `.bin` nodes. See `docs/format_lm_anim.md`. |
 | Timing curves (`.tmb`) | 335 | **Done** | `lmanim.py info/dump/plot` | Named curves (footsteps, breathing, effects) looked up beside character motions. See `docs/format_lm_anim.md`. |
 | `.bas` | 785 | *todo* | | Purpose not yet known. |
 | Parameters (`.prm`) | 378 | *todo* | | |
 | Cutscene (`.scd`, `.sco`, `.pcr`, `.cmn`) | ~760 | *todo* | | |
-| Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `fn_8006385C`; 131 tags. See `docs/event_scripts.md`. |
+| Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `EvtScr_Interpret` (`8006385C`); 131 tags. See `docs/event_scripts.md`. |
 | Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
 | 2D layout (`.blo`, `SCRN`), font (`.bfn`, `FONT`) | 29 | *todo* | | JSystem J2D. |
 
@@ -222,7 +222,7 @@ fields `0x040B0C9 / 0x040B0BE / 0x040B0B9` differ by `'r'-'g'` and
 `'g'-'b'`, so they are an `...r / ...g / ...b` colour triple (since
 confirmed as `LightColorR/G/B`, below).
 
-The field lookup is `fn_800BCD5C`. It hashes the requested name and scans
+The field lookup is `Jmp_HashName` (`800BCD5C`). It hashes the requested name and scans
 the table's field list. Each step runs in 32-bit registers: the shifted
 value wraps at 2^32 before the modulo, and bytes are sign-extended. An
 earlier version of `jmp_hash` skipped the wrap, which gave wrong hashes for
@@ -236,5 +236,5 @@ executable as whole strings.
 `eventinfo` (read by `fn_8002DA34`) is now named except for two fields
 whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
 `scale_z`, which the code never asks for by name). `EventNo` is the event archive number
-(`/Event/event%02d.szp`, opened by `fn_8002B7BC`), and the event-entry array
+(`/Event/event%02d.szp`, opened by `EventMgr_Update` (`8002B7BC`)), and the event-entry array
 at `lbl_804D8370` is written only by `fn_8002BD00` from those records.

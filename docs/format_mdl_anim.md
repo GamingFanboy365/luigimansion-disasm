@@ -18,18 +18,18 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 
 | Address | Role |
 |---|---|
-| `fn_80061C94` | Character archive loader. It reads every file in `/key` and passes each one to `fn_80061A24`. |
-| `fn_80061A24` | **Relocator.** It adds the file's base address to the five pointers at 0x0C-0x1C. It asserts that 0x0C, 0x14 and 0x18 are 4-aligned and 0x10 and 0x1C are 2-aligned. If the top bit of 0x0C is already set, the file was relocated before and it returns. The gallery (`fn_80186B40`) calls it directly on `/keyd/oba.key`. |
-| `fn_8005AA3C` | Sets the instance's animation (instance +0x08). When the animation changes, it clears the per-joint rotation search caches. |
-| `fn_8005A978` | Clears the same caches without changing the animation. |
-| `fn_8005AA34` | Sets the instance's frame (instance +0x0C, f32). |
-| `fn_80058918`, `fn_800589B0` | Compute the joint matrices. Both call `fn_8005B660` on the first node, with the given root matrix (or identity at `0x8021DA4C`) and scale (1, 1, 1) from `0x8020C1C8`. `fn_800589B0` then builds the envelope matrices (`fn_80058850`). |
-| `fn_8005B660` | **Joint tree walk** (recursive: child first, then sibling). It evaluates each node's joint and composes it with its parent. See *Hierarchy*. |
-| `fn_8005AF0C` | **Evaluates one joint's local matrix.** It reads the nine channels and builds the matrix with `fn_8000A40C` (flags bit 1 set) or `fn_8000A330` (bit 1 clear). It leaves the scale in the global `lbl_803CFAF0`. |
-| `fn_8005AB04` | Evaluates a float (scale or translation) channel with at least two keys: a Hermite curve. |
-| `fn_8005AC34` | Evaluates a rotation channel with at least two keys: a Hermite curve on s16 keys, with a per-joint cache of the last key index. It returns a 16-bit angle. |
-| `fn_8000A40C` | Builds `T · Rz · Ry · Rx · S` from three 16-bit angles, a scale and a translation. |
-| `fn_8000A330` | Builds `T · Rz · Ry · Rx` from three 16-bit angles and a translation. |
+| `CharArc_Load` (`80061C94`) | Character archive loader. It reads every file in `/key` and passes each one to `Key_Relocate` (`80061A24`). |
+| `Key_Relocate` (`80061A24`) | **Relocator.** It adds the file's base address to the five pointers at 0x0C-0x1C. It asserts that 0x0C, 0x14 and 0x18 are 4-aligned and 0x10 and 0x1C are 2-aligned. If the top bit of 0x0C is already set, the file was relocated before and it returns. The gallery (`fn_80186B40`) calls it directly on `/keyd/oba.key`. |
+| `MdlInst_SetKey` (`8005AA3C`) | Sets the instance's animation (instance +0x08). When the animation changes, it clears the per-joint rotation search caches. |
+| `MdlInst_ResetKeyCache` (`8005A978`) | Clears the same caches without changing the animation. |
+| `MdlInst_SetFrame` (`8005AA34`) | Sets the instance's frame (instance +0x0C, f32). |
+| `MdlInst_CalcJoints` (`80058918`), `MdlInst_Calc` (`800589B0`) | Compute the joint matrices. Both call `Key_CalcJointTree` (`8005B660`) on the first node, with the given root matrix (or identity at `0x8021DA4C`) and scale (1, 1, 1) from `0x8020C1C8`. `MdlInst_Calc` (`800589B0`) then builds the envelope matrices (`MdlInst_CalcEnvelopes` (`80058850`)). |
+| `Key_CalcJointTree` (`8005B660`) | **Joint tree walk** (recursive: child first, then sibling). It evaluates each node's joint and composes it with its parent. See *Hierarchy*. |
+| `Key_CalcJointLocal` (`8005AF0C`) | **Evaluates one joint's local matrix.** It reads the nine channels and builds the matrix with `Mtx_MakeSRT_S16` (`8000A40C`) (flags bit 1 set) or `Mtx_MakeRT_S16` (`8000A330`) (bit 1 clear). It leaves the scale in the global `lbl_803CFAF0`. |
+| `Key_EvalF32` (`8005AB04`) | Evaluates a float (scale or translation) channel with at least two keys: a Hermite curve. |
+| `Key_EvalAngle` (`8005AC34`) | Evaluates a rotation channel with at least two keys: a Hermite curve on s16 keys, with a per-joint cache of the last key index. It returns a 16-bit angle. |
+| `Mtx_MakeSRT_S16` (`8000A40C`) | Builds `T · Rz · Ry · Rx · S` from three 16-bit angles, a scale and a translation. |
+| `Mtx_MakeRT_S16` (`8000A330`) | Builds `T · Rz · Ry · Rx` from three 16-bit angles and a translation. |
 | `fn_800F2DCC`, `fn_800605BC`, `fn_8000F874`, `fn_800493E8` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
 
 The sine and cosine tables used by the matrix builders are at `0x80218238`.
@@ -44,7 +44,7 @@ Model instance fields used here (layout from `fn_80058398`): +0x04 model,
 +0x28 one 12-byte record per joint. That record holds three u16 rotation
 search caches (X, Y, Z) and, at +0x08, a pointer to an optional runtime
 override block. The override block is not file data. Its flags make
-`fn_8005B660` use another animation and frame for that joint and its
+`Key_CalcJointTree` (`8005B660`) use another animation and frame for that joint and its
 children (bit 0). They also apply extra rotations (bits 1 and 2:
 `fn_8005B420`, `fn_8005B2C4`), a quaternion (bits 3 and 8: `fn_8005B57C`
 builds a matrix from the quaternion at +0x34) or a further SRT (bits 4 and 5).
@@ -59,12 +59,12 @@ and the joint's matrix slot. The world matrix is copied to +0x44.
 | 0x02 | u16 | joint count | per-joint tables below; equals the model's joint count |
 | 0x04 | u16 | length in frames | frame wrap/hold in `fn_800F2DCC`, `fn_800605BC`; equals the last key time in nearly every track |
 | 0x06 | u16 | length + joint count | 2015/2015 files; no reader found |
-| 0x08 | u32 | flags: bit 0 play once, bit 1 scale in SRT | bit 0: `fn_800F2DCC`; bit 1: `fn_8005AF0C`, `fn_8005B660` |
-| 0x0C | ptr | scale value pool, f32 | `fn_8005AF0C` |
-| 0x10 | ptr | rotation value pool, s16 | `fn_8005AF0C` |
-| 0x14 | ptr | translation value pool, f32 | `fn_8005AF0C` |
-| 0x18 | ptr | first-element table: 9 × u32 per joint (0x24 bytes) | `fn_8005AF0C` (`joint * 0x24`) |
-| 0x1C | ptr | key-count table: 9 × u16 per joint (0x12 bytes) | `fn_8005AF0C` (`joint * 0x12`) |
+| 0x08 | u32 | flags: bit 0 play once, bit 1 scale in SRT | bit 0: `fn_800F2DCC`; bit 1: `Key_CalcJointLocal` (`8005AF0C`), `Key_CalcJointTree` (`8005B660`) |
+| 0x0C | ptr | scale value pool, f32 | `Key_CalcJointLocal` (`8005AF0C`) |
+| 0x10 | ptr | rotation value pool, s16 | `Key_CalcJointLocal` (`8005AF0C`) |
+| 0x14 | ptr | translation value pool, f32 | `Key_CalcJointLocal` (`8005AF0C`) |
+| 0x18 | ptr | first-element table: 9 × u32 per joint (0x24 bytes) | `Key_CalcJointLocal` (`8005AF0C`) (`joint * 0x24`) |
+| 0x1C | ptr | key-count table: 9 × u16 per joint (0x12 bytes) | `Key_CalcJointLocal` (`8005AF0C`) (`joint * 0x12`) |
 
 Pointers are offsets from the file start. The game relocates them in place.
 On the disc 0x0C is always 0x20, and the sections follow in header order. The
@@ -103,7 +103,7 @@ Pools are shared: many constants point at the same element (for example
 
 ## Evaluation
 
-### Float channels (`fn_8005AB04`)
+### Float channels (`Key_EvalF32` (`8005AB04`))
 
 1. If `frame ≤ t[0]`, return `v[0]`. If `frame ≥ t[n-1]`, return `v[n-1]`.
 2. Otherwise, take the segment `k` with `t[k] ≤ frame < t[k+1]`.
@@ -119,7 +119,7 @@ Pools are shared: many constants point at the same element (for example
    `m1` is key *k+1*'s in-tangent (field +2). Tangents are therefore in
    units per second.
 
-### Rotation channels (`fn_8005AC34`)
+### Rotation channels (`Key_EvalAngle` (`8005AC34`))
 
 The same curve is used, with these differences:
 
@@ -140,17 +140,17 @@ The same curve is used, with these differences:
   tracks), and the stateless search never lands on them except at frame 0
   of one track, where both values are 0.
 
-### Joint local matrix (`fn_8005AF0C`)
+### Joint local matrix (`Key_CalcJointLocal` (`8005AF0C`))
 
-- `L = T · Rz · Ry · Rx · S` if flags bit 1 is set (`fn_8000A40C`).
-- `L = T · Rz · Ry · Rx` otherwise (`fn_8000A330`). The scale is handled
+- `L = T · Rz · Ry · Rx · S` if flags bit 1 is set (`Mtx_MakeSRT_S16` (`8000A40C`)).
+- `L = T · Rz · Ry · Rx` otherwise (`Mtx_MakeRT_S16` (`8000A330`)). The scale is handled
   by the walk below.
 
 Here `Rx` is the rotation about X by the X angle, and so on. Because of the
 order, X is applied to the vertex first. The builders take sine and cosine
 from the 4096-entry tables.
 
-### Hierarchy (`fn_8005B660`)
+### Hierarchy (`Key_CalcJointTree` (`8005B660`))
 
 The walk follows the model's node tree (first child, then next sibling, both
 relative). It uses each node's own index (node +0x0) as the joint index into
@@ -174,7 +174,7 @@ envelopes use `Σ w·J[j]·IB[j]`.
 ### Matching an animation to a model
 
 Nothing in the file names its model. The game simply sets an archive's key
-on that archive's model instance (`fn_8005AA3C`). The walk only visits the
+on that archive's model instance (`MdlInst_SetKey` (`8005AA3C`)). The walk only visits the
 model's nodes, so the key needs at least the model's joint count:
 
 - 2013 of the 2015 files have the same joint count as a model in the same

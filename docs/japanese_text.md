@@ -6,7 +6,7 @@ in the disc's data files is covered in `docs/japanese_text_disc.md`.
 
 ## Strings in `main.dol`
 
-### Player debug overlay (`fn_800B172C`, unused; see `unused.md`)
+### Player debug overlay (`Player_DrawDebugInfo` (`800B172C`), unused; see `unused.md`)
 
 | Address | Japanese | English |
 |---|---|---|

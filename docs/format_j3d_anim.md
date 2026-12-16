@@ -55,9 +55,9 @@ always identify the model, and all 139 files bind. The game's own data confirms 
   - `vrball_B/vrb_mb.bmd`: 4 btk and `vrb_mb.brk`, step 1.0
   - `vrball_M/vrball01.bmd`: 1 btk, step 0.01
 
-  `fn_8002F4DC` loads them.
+  `SkyBox_Load` (`8002F4DC`) loads them.
 - **Map J3D effects** (`map*/j3d_effect/*`): the file names are in main.dol, for example
-  `kun_g.bck kun_g1.btk kun_g2.btk kun_g3.btk kun_g.bpk`. `fn_801730C4` loads them in the order
+  `kun_g.bck kun_g1.btk kun_g2.btk kun_g3.btk kun_g.bpk`. `MapEffect_Load` (`801730C4`) loads them in the order
   model, optional bck, then each btk, bpk and brk.
 - **`kt_static` props:** the names are in main.dol too (`warp.bck warp01.btk warp02.btk
   warp.brk`, `suikom_new1.btk/.bpk`, …).
@@ -78,7 +78,7 @@ The single chunk starts at 0x20: a 4-byte tag, then a u32 size that includes the
 header. Every offset inside the chunk is relative to the chunk start, and 0 means "absent".
 Unused space is filled with the `This is padding data to align` text, as in `.bmd` files.
 
-`fn_801C5574` reads the magic (`J3D1`) and the type at +4, and picks a loader and an object:
+`J3DAnmLoader_Load` (`801C5574`) reads the magic (`J3D1`) and the type at +4, and picks a loader and an object:
 
 | Type | Loader | Object (RTTI name in main.dol) | Object size | Kind at +8 |
 |---|---|---|---|---|
@@ -92,9 +92,9 @@ Unused space is filled with the `This is padding data to align` text, as in `.bm
 | `btp1` | full | `J3DAnmTexPattern` | 0x24 | 2 |
 | `bla1` | full | `J3DAnmClusterFull` | 0x18 | 3 |
 
-The key loader (`J3DAnmKeyLoader_v15`, load method `fn_801C5F84`) walks `count` chunks from
-file+0x20. It dispatches `ANK1` to `fn_801C608C`, `TTK1` to `fn_801C6128`, `PAK1` to
-`fn_801C631C`, `CLK1` to `fn_801C6424` and `TRK1` to `fn_801C6490`. The loaders copy header
+The key loader (`J3DAnmKeyLoader_v15`, load method `J3DAnmKeyLoader_v15_Load` (`801C5F84`)) walks `count` chunks from
+file+0x20. It dispatches `ANK1` to `J3DAnmKeyLoader_ReadANK1` (`801C608C`), `TTK1` to `J3DAnmKeyLoader_ReadTTK1` (`801C6128`), `PAK1` to
+`J3DAnmKeyLoader_ReadPAK1` (`801C631C`), `CLK1` to `J3DAnmKeyLoader_ReadCLK1` (`801C6424`) and `TRK1` to `J3DAnmKeyLoader_ReadTRK1` (`801C6490`). The loaders copy header
 fields into the object and turn table offsets into pointers that point into the file.
 
 Every animation object starts with the same `J3DAnmBase` fields:
@@ -131,7 +131,7 @@ Key times are stored in the same table as the values. That makes them f32 in the
 (scale, translation) and s16 in the s16 tables (rotation, colour). The value-table sizes in the
 headers are exact: in every file, the tracks use precisely the stated number of entries.
 
-### Evaluation (`fn_801CA398` for f32 tables, `fn_801CA06C` for s16 tables)
+### Evaluation (`J3DAnm_InterpKeyF32` (`801CA398`) for f32 tables, `J3DAnm_InterpKeyS16` (`801CA06C`) for s16 tables)
 
 1. If `frame < key[0].time`, the result is `key[0].value`.
 2. If `key[n-1].time <= frame`, the result is `key[n-1].value`.
@@ -139,7 +139,7 @@ headers are exact: in every file, the tracks use precisely the stated number of 
    count; while count > 1, step to base + count/2 if that key's time ≤ frame). The result is a
    cubic Hermite between that key and the next.
 
-The Hermite is `fn_801CDF34`. It takes f1 = frame, then f2–f4 = (t0, v0, out0) and f5–f7 =
+The Hermite is `J3D_Hermite` (`801CDF34`). It takes f1 = frame, then f2–f4 = (t0, v0, out0) and f5–f7 =
 (t1, v1, in1). With `x = frame − t0`, `d = t1 − t0` and `u = x/d`:
 
 ```
@@ -155,16 +155,16 @@ multiplied by `d`. The constants 1, 2, 3 and −2 are at `lbl_804DD658..664`.
   (`fctiwz`). It is then shifted left by the header's rotation shift and sign-extended to s16,
   where 0x8000 = 180°. A constant goes through the same shift and wrap. Values are therefore
   stored at 1/2^shift of their real size.
-- **Material colour (PAK1, `fn_801C9460`):** a keyed result is clamped to 0..255 and truncated
+- **Material colour (PAK1, `J3DAnmColorKey_GetColor` (`801C9460`)):** a keyed result is clamped to 0..255 and truncated
   to a u8.
-- **TEV colour register (TRK1, `fn_801C98D0`):** a keyed result is clamped to −1024..1023 (the
+- **TEV colour register (TRK1, `J3DAnmTevRegKey_GetTevColor` (`801C98D0`)):** a keyed result is clamped to −1024..1023 (the
   signed 10-bit TEV range, `lbl_804DD5FC`/`lbl_804DD600`) and stored as s16.
-- **Konst colour (TRK1, `fn_801C9C2C`):** a keyed result is clamped to 0..255.
+- **Konst colour (TRK1, `J3DAnmTevRegKey_GetKColor` (`801C9C2C`)):** a keyed result is clamped to 0..255.
 - **Constant colours (all three colour kinds):** the code keeps only the low byte of the stored
   s16 (`clrlwi r0, r0, 24`). For TEV registers, that means a negative constant would not survive.
   No constant in the game's files is negative.
 
-## ANK1 (`.bck`, `fn_801C608C`, evaluated by `fn_801C84BC`)
+## ANK1 (`.bck`, `J3DAnmKeyLoader_ReadANK1` (`801C608C`), evaluated by `J3DAnmTransformKey_CalcTransform` (`801C84BC`))
 
 | Off | Type | Field | Stored in object |
 |---|---|---|---|
@@ -192,15 +192,15 @@ Joints are indexed by JNT1 joint number.
 | 0x0C | s16 rot[3] |
 | 0x14 | f32 trans[3] |
 
-`fn_801CA69C` is the plain `getTransform(joint, info)`, which calls it with the object's
+`J3DAnmTransform_GetTransform` (`801CA69C`) is the plain `getTransform(joint, info)`, which calls it with the object's
 current frame (+4).
 
-The result replaces the joint's bind S/R/T. `fn_801CC844` builds the animated matrix calculator
+The result replaces the joint's bind S/R/T. `J3DMtxCalcAnm_Create` (`801CC844`) builds the animated matrix calculator
 from the INF1 calc type: `J3DMtxCalcBasicAnm`, `J3DMtxCalcSoftimageAnm` or
 `J3DMtxCalcMayaAnm`. The decoder builds the local matrix the same way as the bind matrix,
 `T·Rz·Ry·Rx·S`, and ignores the Softimage/Maya scale-compensation differences.
 
-## TTK1 (`.btk`, `fn_801C6128`, evaluated by `fn_801C89A8`)
+## TTK1 (`.btk`, `J3DAnmKeyLoader_ReadTTK1` (`801C6128`), evaluated by `J3DAnmTextureSRTKey_CalcTransform` (`801C89A8`))
 
 | Off | Type | Field | Stored in object |
 |---|---|---|---|
@@ -219,7 +219,7 @@ from the INF1 calc type: `J3DMtxCalcBasicAnm`, `J3DMtxCalcSoftimageAnm` or
 
 Notes:
 
-- **Entry count:** the count at +0x0C is per axis. `fn_801C97AC` and `fn_801C6E54` divide it by
+- **Entry count:** the count at +0x0C is per axis. `J3DAnmTextureSRTKey_BindByName` (`801C97AC`) and `J3DMatAnm_AttachTexSRT` (`801C6E54`) divide it by
   3 (`mulhw` by 0x55555556).
 - **What the game reads:** `fn_801C89A8(this, frame, entry, J3DTextureSRTInfo*)` uses only five
   of the nine tracks:
@@ -229,11 +229,11 @@ Notes:
   - X translation → U translation (output +0xC)
   - Y translation → V translation (output +0x10)
 
-  `fn_801C8C6C` does the same for post matrices from the +0x58 table.
+  `J3DAnmTextureSRTKey_CalcPostTransform` (`801C8C6C`) does the same for post matrices from the +0x58 table.
 - **Post texture matrices:** none of the game's files have post-texture-matrix entries.
 - **Slot ids:** the slot ids used are 0–4.
 
-## PAK1 (`.bpk`, `fn_801C631C`, evaluated by `fn_801C9460`)
+## PAK1 (`.bpk`, `J3DAnmKeyLoader_ReadPAK1` (`801C631C`), evaluated by `J3DAnmColorKey_GetColor` (`801C9460`))
 
 | Off | Type | Field | Stored in object |
 |---|---|---|---|
@@ -247,9 +247,9 @@ Notes:
 | 0x20 | u32 | material name table | +0x20 |
 | 0x24 / 0x28 / 0x2C / 0x30 | u32 | R / G / B / A values (s16) | +0x24…+0x30 |
 
-`fn_801C6DB0` attaches each entry to material-animation slot +0x00, which is material colour 0.
+`J3DMatAnm_AttachColor` (`801C6DB0`) attaches each entry to material-animation slot +0x00, which is material colour 0.
 
-## TRK1 (`.brk`, `fn_801C6490`, evaluated by `fn_801C98D0` / `fn_801C9C2C`)
+## TRK1 (`.brk`, `J3DAnmKeyLoader_ReadTRK1` (`801C6490`), evaluated by `J3DAnmTevRegKey_GetTevColor` (`801C98D0`) / `J3DAnmTevRegKey_GetKColor` (`801C9C2C`))
 
 | Off | Type | Field | Stored in object |
 |---|---|---|---|
@@ -270,13 +270,13 @@ Notes:
 A 0x1C entry holds four tracks (R, G, B, A, 0x18 bytes), then a u8 register index at +0x18,
 then 3 bytes of 0xFF.
 
-`fn_801C7058` attaches register entry *i* to material-animation slot `0xA0 + 4·reg`, which is
+`J3DMatAnm_AttachTevReg` (`801C7058`) attaches register entry *i* to material-animation slot `0xA0 + 4·reg`, which is
 `tevColor[reg]`. Konst entries go to slot `0xB0 + 4·reg`, which is `kColor[reg]`.
 
 ## Binding to the model
 
-- **Lookup by name.** The `…searchUpdateMaterialID` functions (`fn_801C97AC` for btk,
-  `fn_801C9080` for bpk, `fn_801C9F78` for brk) look up each entry's material name in the
+- **Lookup by name.** The `…searchUpdateMaterialID` functions (`J3DAnmTextureSRTKey_BindByName` (`801C97AC`) for btk,
+  `J3DAnmColorKey_BindByName` (`801C9080`) for bpk, `J3DAnmTevRegKey_BindByName` (`801C9F78`) for brk) look up each entry's material name in the
   model's material name table (`J3DModelData+0xA8`, searched by `fn_801D5DA4`). They then write
   the material index, or 0xFFFF, into the u16 index table. That table lives inside the file
   data. In the files, those tables always hold 0..n−1, so they are only placeholders.
@@ -288,7 +288,7 @@ then 3 bytes of 0xFF.
   - +0x80: 8 texture numbers
   - +0xA0: 4 TEV colours
   - +0xB0: 4 konst colours
-- **Texture-matrix entries.** `fn_801C6E54` attaches each texture-matrix entry to its
+- **Texture-matrix entries.** `J3DMatAnm_AttachTexSRT` (`801C6E54`) attaches each texture-matrix entry to its
   material's slot `0x08 + 4·slot`. Slot id 0xFF skips the entry. It also copies the entry's
   centre into the material's `J3DTexMtx` (+4..+0xC), so the animation's centre replaces the
   centre from MAT3.
@@ -299,8 +299,8 @@ then 3 bytes of 0xFF.
 The loop-mode byte is copied to the animation object, but neither of the two managers found
 reads it. Both wrap their counters:
 
-- **Map J3D effects:** `fn_801736E4` adds 1 to an integer counter per animation and resets it
-  to 0 when it reaches the frame count. `fn_801734A8` then stores the counter as the float frame
+- **Map J3D effects:** `MapEffect_StepFrames` (`801736E4`) adds 1 to an integer counter per animation and resets it
+  to 0 when it reaches the frame count. `MapEffect_SetFrame` (`801734A8`) then stores the counter as the float frame
   (`anm+4`) before the model is calculated. The frames used are therefore 0…frameCount−1.
 - **Sky boxes:** the update around `0x8002FC68` adds the config's f32 step (+0x48) to a float
   counter per animation. It resets the counter to 0.0 (`lbl_804DA110`) when the counter is
@@ -335,34 +335,34 @@ function does.
 
 | Address | Role | Evidence |
 |---|---|---|
-| `fn_801C5574` | Animation file loader: checks `J3D1` and dispatches on `bck1/bpk1/blk1/btk1/brk1` (key loader) or `bca1/bpa1/btp1/bla1` (full loader) | Magic immediates. Allocates each object and sets its vtable (`__vt__18J3DAnmTransformKey` etc.). Called by the sky loader (`fn_8002F4DC`) and the effect loader (`fn_801730C4`). |
-| `fn_801C5F84` | `J3DAnmKeyLoader_v15` load: loops over the chunks and dispatches on the tag | Slot 2 of `__vt__19J3DAnmKeyLoader_v15`. Immediates `ANK1 TTK1 PAK1 CLK1 TRK1`. |
-| `fn_801C5BF8` | `J3DAnmFullLoader_v15` load | Slot 2 of `__vt__20J3DAnmFullLoader_v15`. Not used by any file in the game. |
-| `fn_801C608C` | ANK1 header → `J3DAnmTransformKey` | Field copies in the ANK1 table above |
-| `fn_801C6128` | TTK1 header → `J3DAnmTextureSRTKey` | Field copies in the TTK1 table above. Creates two name tables (`fn_801D5D80`). |
-| `fn_801C631C` | PAK1 header → `J3DAnmColorKey` | Field copies in the PAK1 table above |
-| `fn_801C6424` | CLK1 header (cluster, no files) | +0x0A frames, +0x10 entry table, +0x14 f32 values |
-| `fn_801C6490` | TRK1 header → `J3DAnmTevRegKey` | Field copies in the TRK1 table above |
+| `J3DAnmLoader_Load` (`801C5574`) | Animation file loader: checks `J3D1` and dispatches on `bck1/bpk1/blk1/btk1/brk1` (key loader) or `bca1/bpa1/btp1/bla1` (full loader) | Magic immediates. Allocates each object and sets its vtable (`__vt__18J3DAnmTransformKey` etc.). Called by the sky loader (`SkyBox_Load` (`8002F4DC`)) and the effect loader (`MapEffect_Load` (`801730C4`)). |
+| `J3DAnmKeyLoader_v15_Load` (`801C5F84`) | `J3DAnmKeyLoader_v15` load: loops over the chunks and dispatches on the tag | Slot 2 of `__vt__19J3DAnmKeyLoader_v15`. Immediates `ANK1 TTK1 PAK1 CLK1 TRK1`. |
+| `J3DAnmFullLoader_v15_Load` (`801C5BF8`) | `J3DAnmFullLoader_v15` load | Slot 2 of `__vt__20J3DAnmFullLoader_v15`. Not used by any file in the game. |
+| `J3DAnmKeyLoader_ReadANK1` (`801C608C`) | ANK1 header → `J3DAnmTransformKey` | Field copies in the ANK1 table above |
+| `J3DAnmKeyLoader_ReadTTK1` (`801C6128`) | TTK1 header → `J3DAnmTextureSRTKey` | Field copies in the TTK1 table above. Creates two name tables (`fn_801D5D80`). |
+| `J3DAnmKeyLoader_ReadPAK1` (`801C631C`) | PAK1 header → `J3DAnmColorKey` | Field copies in the PAK1 table above |
+| `J3DAnmKeyLoader_ReadCLK1` (`801C6424`) | CLK1 header (cluster, no files) | +0x0A frames, +0x10 entry table, +0x14 f32 values |
+| `J3DAnmKeyLoader_ReadTRK1` (`801C6490`) | TRK1 header → `J3DAnmTevRegKey` | Field copies in the TRK1 table above |
 | `fn_801C69DC`, `fn_801C3C90`, `fn_801C6A3C`, `fn_801C246C`, … | `offset ? base + offset : NULL` helpers | |
-| `fn_801C84BC` | `J3DAnmTransformKey` transform at a frame (virtual, slot 4) | Stride 0x36. Defaults 1.0/0/0. Rotation `<< (+0x24)`. |
-| `fn_801CA69C` | `getTransform`: calls the slot above with the current frame (+4) | |
-| `fn_801CA398` | Key search and interpolation for f32 tables | Key stride 12 (mode 0) or 16 (mode 1). Clamps before the first key and after the last. Binary search. |
-| `fn_801CA06C` | The same for s16 tables | Stride 6 or 8. Converts s16 to float through the 0x43300000 trick. |
-| `fn_801CDF34` | Cubic Hermite | See the formula above |
-| `fn_801C89A8` | Texture-matrix SRT at a frame | Stride 0x36: X/Y scale, Z rotation `<< (+0x10)`, X/Y translation |
-| `fn_801C8C6C` | The same for post texture matrices | Uses the +0x58 table |
-| `fn_801C9460` | Material colour at a frame | Stride 0x18. Clamps to 0..255 (`lbl_804DD5F8` = 255). |
-| `fn_801C98D0` | TEV colour register at a frame | Stride 0x1C. Clamps to −1024..1023. |
-| `fn_801C9C2C` | Konst colour at a frame | Stride 0x1C, konst table (+0x38). Clamps to 0..255. |
-| `fn_801C97AC` | btk: material lookup by name | Divides the count by 3. Covers both the normal and post blocks. |
-| `fn_801C9080`, `fn_801C9F78` | bpk / brk: material lookup by name | Called next to the matching attach function in `fn_801730C4` |
-| `fn_801C6E54` | Attaches btk entries to material-animation texture-matrix slots and copies the centres | |
-| `fn_801C6DB0` | Attaches bpk entries to material-animation slot 0 (material colour) | |
-| `fn_801C7058` | Attaches brk entries to the TEV-colour (+0xA0) and konst (+0xB0) slots by register index | |
-| `fn_801CC844` | Creates `J3DMtxCalc{Basic,Softimage,Maya}Anm` from the INF1 calc type for a bck | Vtables |
-| `fn_801730C4` | Map J3D-effect loader: model, then bck, btk, bpk, brk | Calls `fn_801C5574` and the bind and attach functions above |
-| `fn_801736E4` / `fn_801734A8` | Effect update: advances the integer counters with a wrap, then sets `anm->frame` | |
-| `fn_8002F4DC`, `fn_8002F924` | Sky-box loader and init: config table `lbl_80300C7C`, f32 frame step at config +0x48 | |
+| `J3DAnmTransformKey_CalcTransform` (`801C84BC`) | `J3DAnmTransformKey` transform at a frame (virtual, slot 4) | Stride 0x36. Defaults 1.0/0/0. Rotation `<< (+0x24)`. |
+| `J3DAnmTransform_GetTransform` (`801CA69C`) | `getTransform`: calls the slot above with the current frame (+4) | |
+| `J3DAnm_InterpKeyF32` (`801CA398`) | Key search and interpolation for f32 tables | Key stride 12 (mode 0) or 16 (mode 1). Clamps before the first key and after the last. Binary search. |
+| `J3DAnm_InterpKeyS16` (`801CA06C`) | The same for s16 tables | Stride 6 or 8. Converts s16 to float through the 0x43300000 trick. |
+| `J3D_Hermite` (`801CDF34`) | Cubic Hermite | See the formula above |
+| `J3DAnmTextureSRTKey_CalcTransform` (`801C89A8`) | Texture-matrix SRT at a frame | Stride 0x36: X/Y scale, Z rotation `<< (+0x10)`, X/Y translation |
+| `J3DAnmTextureSRTKey_CalcPostTransform` (`801C8C6C`) | The same for post texture matrices | Uses the +0x58 table |
+| `J3DAnmColorKey_GetColor` (`801C9460`) | Material colour at a frame | Stride 0x18. Clamps to 0..255 (`lbl_804DD5F8` = 255). |
+| `J3DAnmTevRegKey_GetTevColor` (`801C98D0`) | TEV colour register at a frame | Stride 0x1C. Clamps to −1024..1023. |
+| `J3DAnmTevRegKey_GetKColor` (`801C9C2C`) | Konst colour at a frame | Stride 0x1C, konst table (+0x38). Clamps to 0..255. |
+| `J3DAnmTextureSRTKey_BindByName` (`801C97AC`) | btk: material lookup by name | Divides the count by 3. Covers both the normal and post blocks. |
+| `J3DAnmColorKey_BindByName` (`801C9080`), `J3DAnmTevRegKey_BindByName` (`801C9F78`) | bpk / brk: material lookup by name | Called next to the matching attach function in `MapEffect_Load` (`801730C4`) |
+| `J3DMatAnm_AttachTexSRT` (`801C6E54`) | Attaches btk entries to material-animation texture-matrix slots and copies the centres | |
+| `J3DMatAnm_AttachColor` (`801C6DB0`) | Attaches bpk entries to material-animation slot 0 (material colour) | |
+| `J3DMatAnm_AttachTevReg` (`801C7058`) | Attaches brk entries to the TEV-colour (+0xA0) and konst (+0xB0) slots by register index | |
+| `J3DMtxCalcAnm_Create` (`801CC844`) | Creates `J3DMtxCalc{Basic,Softimage,Maya}Anm` from the INF1 calc type for a bck | Vtables |
+| `MapEffect_Load` (`801730C4`) | Map J3D-effect loader: model, then bck, btk, bpk, brk | Calls `J3DAnmLoader_Load` (`801C5574`) and the bind and attach functions above |
+| `MapEffect_StepFrames` (`801736E4`) / `MapEffect_SetFrame` (`801734A8`) | Effect update: advances the integer counters with a wrap, then sets `anm->frame` | |
+| `SkyBox_Load` (`8002F4DC`), `SkyBox_Init` (`8002F924`) | Sky-box loader and init: config table `lbl_80300C7C`, f32 frame step at config +0x48 | |
 
 ## Validation
 

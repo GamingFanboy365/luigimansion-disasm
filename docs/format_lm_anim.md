@@ -38,9 +38,9 @@ The evaluators differ in how they find the segment and handle its ends:
 
 | Evaluator | Used by | Segment search | Before first / after last key |
 |---|---|---|---|
-| `fn_800F1C58` (f32), `fn_800F1E1C` (s16) | `.tmb`, `.clk`, other cutscene data | first key with `time >= f` | value of the first / last key |
-| `fn_8001E04C` + `fn_8001DF3C` | `.anm` | first key with `time > f` | **not handled** (reads key -1, or stale registers) |
-| `fn_8005C374` + `fn_8005C2D4` | `.slk` | linear, `f >= next time` | value of the first / last key |
+| `KeyEval_F32` (`800F1C58`) (f32), `KeyEval_S16` (`800F1E1C`) (s16) | `.tmb`, `.clk`, other cutscene data | first key with `time >= f` | value of the first / last key |
+| `Anm_CalcNodeMatrix` (`8001E04C`) + `Anm_Hermite` (`8001DF3C`) | `.anm` | first key with `time > f` | **not handled** (reads key -1, or stale registers) |
+| `Slk_EvalWeight` (`8005C374`) + `Slk_Hermite` (`8005C2D4`) | `.slk` | linear, `f >= next time` | value of the first / last key |
 
 Track descriptors are three 16-bit words. Their exact meaning differs per
 format (see each section).
@@ -52,13 +52,13 @@ Several fields of the 0x114-byte 04B4 model instance (constructor
 
 | Offset | Meaning | Written / read by |
 |---|---|---|
-| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`fn_80067F84`, `fn_80187974`), played by `fn_8005C9E4` / `fn_8005CBBC` |
-| `+0xAC + 0xC·i`, `+0xB0`, `+0xB4` (i < 8) | morph frame, sls pointer, slk pointer | `fn_80069CF4` (slot 0), `fn_8005C760` → `fn_8005C464` |
-| `+0x10C`, `+0x110` | clk frame, clk pointer | `fn_8000F3F4`, `fn_80067F84`; played by `fn_8005C7AC` |
+| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`fn_80067F84`, `fn_80187974`), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
+| `+0xAC + 0xC·i`, `+0xB0`, `+0xB4` (i < 8) | morph frame, sls pointer, slk pointer | `Morph_SelectForMotion` (`80069CF4`) (slot 0), `Morph_UpdateAll` (`8005C760`) → `Morph_Blend` (`8005C464`) |
+| `+0x10C`, `+0x110` | clk frame, clk pointer | `StaffRoll_LoadResources` (`8000F3F4`), `fn_80067F84`; played by `Clk_Play` (`8005C7AC`) |
 
-Note: `docs/format_mdl.md` says the txp is read through `fn_8005AF0C`.
+Note: `docs/format_mdl.md` says the txp is read through `Key_CalcJointLocal` (`8005AF0C`).
 That function is actually the per-joint evaluator of the `/key` animation,
-called from `fn_8005B660`. It reads scale, s16 rotation and translation
+called from `Key_CalcJointTree` (`8005B660`). It reads scale, s16 rotation and translation
 tracks, not txp data.
 
 ---
@@ -78,20 +78,20 @@ staff-roll archives (`Kawano/res_stf*.szp`, 4 files) and the
 
 | Function | Role |
 |---|---|
-| `fn_80061C94` | Character archive loader. It walks `/txp` (string `0x804D082C`) but keeps no pointers. |
-| `fn_80187D68` | Loads every `/txp` file of an object archive (string `0x804DD038`) into the table `lbl_80389B68` (0x40 bytes per archive, txp count at +0x20, array at +0x24), and relocates each one with `fn_8005C8E4`. `fn_80187974` returns one by index. |
-| `fn_8000F3F4` | Staff roll: loads `/mdl`, `/key`, `/clk`, `/txp`, `/scd`, `/sco`. The txp goes to model+0x2C (slot 0). |
-| `fn_8005C8E4` | Relocator (model layout): adds the file base to each entry's +0x08 offset. Skips the work if the top bit is already set. |
-| `fn_8005C9E4` | **Player (model layout)**, 16 slots. `frame += 1.0`. If `frame >= frames - 1`, then `frame = 0`. Then for each entry, `material[m].layer[l].sampler = list[int(frame)]`. |
-| `fn_8005CBBC` | The same without the frame step (the caller sets the frame). Called from `fn_80060E70`. |
-| `fn_8005C9BC` | Helper that sets material *m*, layer *l*, sampler *v* (`+0x22 + 0x20·l` in the 0x120-byte material). |
-| `fn_800F2AD8` → `fn_800F32BC` | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
-| `fn_800F2ECC` → `fn_800F3304` | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
-| `fn_800F2ECC` → `fn_800F347C` | Demo player for **type 2** files (material colour, see below). There are none on the disc. |
-| `fn_800F31C4` | Demo resource lookup by extension `.txp` (`0x804D4090`) inside the cutscene archive. |
+| `CharArc_Load` (`80061C94`) | Character archive loader. It walks `/txp` (string `0x804D082C`) but keeps no pointers. |
+| `ObjArc_LoadTxps` (`80187D68`) | Loads every `/txp` file of an object archive (string `0x804DD038`) into the table `lbl_80389B68` (0x40 bytes per archive, txp count at +0x20, array at +0x24), and relocates each one with `Txp_Relocate` (`8005C8E4`). `fn_80187974` returns one by index. |
+| `StaffRoll_LoadResources` (`8000F3F4`) | Staff roll: loads `/mdl`, `/key`, `/clk`, `/txp`, `/scd`, `/sco`. The txp goes to model+0x2C (slot 0). |
+| `Txp_Relocate` (`8005C8E4`) | Relocator (model layout): adds the file base to each entry's +0x08 offset. Skips the work if the top bit is already set. |
+| `Txp_Play` (`8005C9E4`) | **Player (model layout)**, 16 slots. `frame += 1.0`. If `frame >= frames - 1`, then `frame = 0`. Then for each entry, `material[m].layer[l].sampler = list[int(frame)]`. |
+| `Txp_Apply` (`8005CBBC`) | The same without the frame step (the caller sets the frame). Called from `fn_80060E70`. |
+| `Mat_SetLayerSampler` (`8005C9BC`) | Helper that sets material *m*, layer *l*, sampler *v* (`+0x22 + 0x20·l` in the 0x120-byte material). |
+| `fn_800F2AD8` → `DemoTxp_Relocate` (`800F32BC`) | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
+| `fn_800F2ECC` → `DemoTxp_Play` (`800F3304`) | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
+| `fn_800F2ECC` → `DemoTxpColor_Play` (`800F347C`) | Demo player for **type 2** files (material colour, see below). There are none on the disc. |
+| `Demo_FindTxp` (`800F31C4`) | Demo resource lookup by extension `.txp` (`0x804D4090`) inside the cutscene archive. |
 
 The value is written to the material layer's sampler index
-(`fn_8005C9BC`, `fn_8005C9E4`: `mulli 0x120` + `0x20·layer` + `0x22`). That
+(`Mat_SetLayerSampler` (`8005C9BC`), `Txp_Play` (`8005C9E4`): `mulli 0x120` + `0x20·layer` + `0x22`). That
 index is the `s16` at layer +0x02 in `docs/format_mdl.md`. The texture then
 follows from the sampler's texture index.
 
@@ -128,7 +128,7 @@ Demo layout entry (8 bytes):
 | 0x2 | u16 | layer index |
 | 0x4 | u32 | index of the entry's first value in the `s16` pool at header+0x08. The entry has `frame count` values. |
 
-Type 2 (colour; demo player `fn_800F347C`, no files on the disc): the
+Type 2 (colour; demo player `DemoTxpColor_Play` (`800F347C`), no files on the disc): the
 entries are 0x1C bytes. +0x2 is the material and +0x4 holds four 6-byte
 `s16` tracks (R, G, B, A, the same as `.clk`) with the pool at header+0x08.
 The result is written to the material colour.
@@ -149,7 +149,7 @@ resets once `frame >= frames-1`. A loop therefore shows frames
   - `model/situji.szp:situji/txp/rousoku.txp` (the butler's candle) is in
     the **demo layout** inside a character archive. Material 15 and
     samplers up to 36 do not exist in `situji.mdl` (14 materials). Loaded
-    through `fn_80187D68`/`fn_8005C8E4`, its first value would be taken as
+    through `ObjArc_LoadTxps` (`80187D68`)/`Txp_Relocate` (`8005C8E4`), its first value would be taken as
     a list pointer. It appears to be a leftover for another model.
   - `model/bat.szp:bat/txp/bat3.txp` and `bat4.txp` select samplers 7 and
     8, but `bat.mdl` has 7 samplers.
@@ -177,13 +177,13 @@ anm `X_0.anm` / `X_1.anm` belongs to `X.bin` in the same archive. Its
 
 | Function | Role |
 |---|---|
-| `fn_800311B0` | Room archive loader. It walks `/Anm` (`0x804D01BC`), allocates 0x24-byte states (`fn_8001F9D0`), and loads each `.anm` with its `.bas` (`fn_8001FA44`, extension built from `0x804D01DC` "bas"). |
+| `RoomArc_LoadAnms` (`800311B0`) | Room archive loader. It walks `/Anm` (`0x804D01BC`), allocates 0x24-byte states (`fn_8001F9D0`), and loads each `.anm` with its `.bas` (`fn_8001FA44`, extension built from `0x804D01DC` "bas"). |
 | `fn_80030368` / `fn_8003026C` | Attach `<name>_0.anm` / `<name>_1.anm` (`0x804D01C4`, `0x804D01CC`), and `kabe14_1.anm` by name, to the furniture objects (`fn_8001E908`: object +0x44[i] = state). |
-| `fn_8001DE90` | **Builds the 0x24-byte state:** +0x04 data, +0x0C version (byte 0), +0x0D loop (byte 1), +0x10 frame count, +0x14/+0x18/+0x1C scale/rotation/translation pools, +0x20 track table. Then calls `DCFlushRange`. |
-| `fn_8001EC34`, `fn_8001EE28` | Pose a furniture object at a frame. `fn_8001EC34` clamps the frame to `frames-1`. `fn_8001EE28` uses the loop byte: 0 clamps to `frames-1`, non-zero restarts at 0. |
-| `fn_8001E9B4` | Recursive node walk (child +2, sibling +4 of the room node). With an anm it calls `fn_8001E04C` for the local matrix, otherwise the node's own SRT (`fn_8001D96C`). |
-| `fn_8001E04C` | Evaluates the 9 tracks of a node (0x36 bytes each, `mulli 0x36`) and builds `S · Rx · Ry · Rz` plus the translation. This is the same composition as the room node matrix. |
-| `fn_8001DF3C` | Hermite between two keys, time scale 1/60. |
+| `Anm_InitState` (`8001DE90`) | **Builds the 0x24-byte state:** +0x04 data, +0x0C version (byte 0), +0x0D loop (byte 1), +0x10 frame count, +0x14/+0x18/+0x1C scale/rotation/translation pools, +0x20 track table. Then calls `DCFlushRange`. |
+| `Furniture_SetAnmFrameClamp` (`8001EC34`), `Furniture_SetAnmFrame` (`8001EE28`) | Pose a furniture object at a frame. `Furniture_SetAnmFrameClamp` (`8001EC34`) clamps the frame to `frames-1`. `Furniture_SetAnmFrame` (`8001EE28`) uses the loop byte: 0 clamps to `frames-1`, non-zero restarts at 0. |
+| `Room_CalcAnimNodeTree` (`8001E9B4`) | Recursive node walk (child +2, sibling +4 of the room node). With an anm it calls `Anm_CalcNodeMatrix` (`8001E04C`) for the local matrix, otherwise the node's own SRT (`RoomBin_CalcNodeLocal` (`8001D96C`)). |
+| `Anm_CalcNodeMatrix` (`8001E04C`) | Evaluates the 9 tracks of a node (0x36 bytes each, `mulli 0x36`) and builds `S · Rx · Ry · Rz` plus the translation. This is the same composition as the room node matrix. |
+| `Anm_Hermite` (`8001DF3C`) | Hermite between two keys, time scale 1/60. |
 
 Rotation is in **degrees**. It is converted with `×182.04444` (65536/360),
 `+0.5`, then `>>4 & 0xFFF`, as an index into 4096-entry sine/cosine tables
@@ -196,7 +196,7 @@ Header (0x18):
 | Off | Type | Meaning |
 |---|---|---|
 | 0x00 | u8 | version: 2 for room anms, 1 for door anms. The layout is the same and the evaluator does not check it. |
-| 0x01 | u8 | loop flag (`fn_8001EE28`): 1 in 54 files, 0 in 111 |
+| 0x01 | u8 | loop flag (`Furniture_SetAnmFrame` (`8001EE28`)): 1 in 54 files, 0 in 111 |
 | 0x02 | u16 | 0 |
 | 0x04 | u32 | frame count |
 | 0x08 | u32 | offset of the scale pool (f32) |
@@ -253,14 +253,14 @@ itself. In-game names found in the DOL include `Lfoot_timing`,
 `death_timing`, `alfa1_timing`, `attack_timing` and `tai10`..`tai12`.
 
 **Where:** `tmb/` in character archives (335 files). They are loaded per
-archive by `fn_80187FDC` (`/tmb`, `0x804DD048`) into `lbl_80389B68`
+archive by `Tmb_Load` (`80187FDC`) (`/tmb`, `0x804DD048`) into `lbl_80389B68`
 (+0x28 count, +0x2C array), and `fn_80187A70` returns one by index.
 
 | Function | Role |
 |---|---|
-| `fn_80187FDC` | Load and relocate: if `0 < +0x04 < 0x80000000`, it adds the base. |
-| `fn_800F4184` | Look up a tmb by motion (through `fn_801884E8`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`fn_800F1C58`, on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
-| `fn_800F4270` → `fn_800F2124` | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `fn_800982A0`. |
+| `Tmb_Load` (`80187FDC`) | Load and relocate: if `0 < +0x04 < 0x80000000`, it adds the base. |
+| `Tmb_GetValue` (`800F4184`) | Look up a tmb by motion (through `fn_801884E8`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`KeyEval_F32` (`800F1C58`), on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
+| `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `fn_800982A0`. |
 
 ### Layout
 
@@ -312,12 +312,12 @@ cutscenes, loaded there by name (`.sls` `0x804D4080`, `.slk` `0x804D4088`).
 
 | Function | Role |
 |---|---|
-| `fn_80061C94` | Character archive loader. Pairs of (`/sls` file, `/slk` file) go to the archive record +0x18 (8 bytes per pair), and the count to +0x14. |
-| `fn_80069CF4` | For the character's current motion (+0xF8 index), puts the pair in model slot 0 (+0xB0 sls, +0xB4 slk) and resets the frame when the pair changes. Then `frame += 1`. Past `slk.frames`, a hold value of 1 parks the frame at `frames`, a hold value of 0 subtracts `frames`. It then calls `fn_8005C760`. |
-| `fn_8005C760` | Runs `fn_8005C464` for the 8 morph slots. |
-| `fn_8005C464` | **Blend**, described below. It writes the model's position array (model +0x48) in place, then calls `DCStoreRange`. |
-| `fn_8005C374` / `fn_8005C2D4` | slk key evaluation and Hermite (1/60). |
-| `fn_800F2600` | Demo actor: loads the pair by name. The demo code found so far does not play it. |
+| `CharArc_Load` (`80061C94`) | Character archive loader. Pairs of (`/sls` file, `/slk` file) go to the archive record +0x18 (8 bytes per pair), and the count to +0x14. |
+| `Morph_SelectForMotion` (`80069CF4`) | For the character's current motion (+0xF8 index), puts the pair in model slot 0 (+0xB0 sls, +0xB4 slk) and resets the frame when the pair changes. Then `frame += 1`. Past `slk.frames`, a hold value of 1 parks the frame at `frames`, a hold value of 0 subtracts `frames`. It then calls `Morph_UpdateAll` (`8005C760`). |
+| `Morph_UpdateAll` (`8005C760`) | Runs `Morph_Blend` (`8005C464`) for the 8 morph slots. |
+| `Morph_Blend` (`8005C464`) | **Blend**, described below. It writes the model's position array (model +0x48) in place, then calls `DCStoreRange`. |
+| `Slk_EvalWeight` (`8005C374`) / `Slk_Hermite` (`8005C2D4`) | slk key evaluation and Hermite (1/60). |
+| `DemoActor_LoadMorph` (`800F2600`) | Demo actor: loads the pair by name. The demo code found so far does not play it. |
 
 The blend, per group:
 
@@ -399,7 +399,7 @@ Groups with K = 1 still get a track, but the game never reads it. It is a
   the model's position count, for all 70 files.
 - Normals: 69 files carry normal vectors and per-shape normal code
   ranges, but no normal code array exists (the 0x24 section is empty).
-  `fn_8005C464` never touches normals. The normal data is dead.
+  `Morph_Blend` (`8005C464`) never touches normals. The normal data is dead.
 - **Visual check:** Luigi with `biku_01` (startled) at frames 0, 6, 13, 22
   and 30. Groups 1-4 cross-fade through 6 mouth and cheek shapes, from a
   clenched grin to a wide-open scream and back (`sls_luige_biku_01.png`).
@@ -419,14 +419,14 @@ fade-outs, Bowser's bomb `danger.clk` (red blink), `kopakage`,
 
 **Where:** `clk/` in the character archives (`fn_8018810C`, `/clk`
 `0x804DD050` → `lbl_80389B68` +0x30/+0x34, `fn_80187AAC`), and the
-staff-roll and select-screen archives (`fn_8000F3F4`, `/clk` `0x804CFFC8`).
+staff-roll and select-screen archives (`StaffRoll_LoadResources` (`8000F3F4`), `/clk` `0x804CFFC8`).
 18 files.
 
 | Function | Role |
 |---|---|
-| `fn_8005C920` | Relocator: writes `base + header[0x08]` into each entry's +0x1C (stride 0x20). |
-| `fn_8005C7AC` | **Player:** for each entry, `material[m].colour = fn_800F2090(pool, entry+4, frame)`. Then `frame += 1`. Past `frames`: hold 1 → `frames - 1`, hold 0 → `frame - frames` (loop). |
-| `fn_800F2090` | Four channel evaluations (`fn_800F1E1C`, s16 pool, time scale 1/30). Each result is truncated to an int and stored as one byte. There is **no clamping**, so out-of-range values wrap. |
+| `Clk_Relocate` (`8005C920`) | Relocator: writes `base + header[0x08]` into each entry's +0x1C (stride 0x20). |
+| `Clk_Play` (`8005C7AC`) | **Player:** for each entry, `material[m].colour = KeyEval_RGBA(pool, entry+4, frame)`. Then `frame += 1`. Past `frames`: hold 1 → `frames - 1`, hold 0 → `frame - frames` (loop). |
+| `KeyEval_RGBA` (`800F2090`) | Four channel evaluations (`KeyEval_S16` (`800F1E1C`), s16 pool, time scale 1/30). Each result is truncated to an int and stored as one byte. There is **no clamping**, so out-of-range values wrap. |
 
 ### Layout
 
@@ -470,7 +470,7 @@ Entry (0x20):
 - Demo-layout txp in a character archive (`situji/rousoku.txp`) and the
   out-of-range samplers in `bat3`/`bat4.txp`: whether the game ever loads
   them was not traced.
-- The cutscene actor (`fn_800F2600`) loads `.sls`/`.slk` pairs, but no demo
+- The cutscene actor (`DemoActor_LoadMorph` (`800F2600`)) loads `.sls`/`.slk` pairs, but no demo
   code that plays them was found.
 - The `.bas` files loaded next to room anims, and the `/pth`, `/geb` and
   `/bas` folders handled beside `/tmb` (`fn_80187E7C`, `fn_80188220`,

@@ -20,7 +20,7 @@ Lister and checker: [`tools/formats/event_script.py`](../tools/formats/event_scr
    immediately followed by two jump tables (`0x8033ACE4`, 115 entries;
    `0x8033AEB0`, 131 entries) and an 11-entry state table (`0x8033B0BC`).
 2. The readers of the name table are `fn_800627E8` (find next tag),
-   `fn_80062EE8` (the `ACTOR` command) and `fn_8006385C` (the interpreter).
+   `fn_80062EE8` (the `ACTOR` command) and `EvtScr_Interpret` (`8006385C`) (the interpreter).
    They copy the text between `<` and `>` and compare it with each entry in
    turn (`strcmp`, `fn_80205214`). The match index selects the handler.
 3. Each handler was read in the disassembly. The table in this page was
@@ -33,12 +33,12 @@ Lister and checker: [`tools/formats/event_script.py`](../tools/formats/event_scr
 
 | Function | Role |
 |---|---|
-| `fn_8002B7BC` | Event manager: builds `/Event/event%02d.szp` from the event number (event object `+0x38`), mounts it, calls the loader, then calls the runner once per frame. |
-| `fn_80065DDC` | Loader. Takes the **first file** of the archive's `/text` directory as the script and the first file of `/message` as the message file. File names are not checked. Stores the event number at context `+0x0`, clears the `CANCEL` flag, and sets state 1 if the state was 0. |
-| `fn_80065F7C` | Runner: `fn_8006385C(&ctx)` with the context at `0x803D2D40` (`lbl_803D1D40 + 0x1000`). Returns 1 when the script has ended. |
-| `fn_8006385C` | The interpreter (one call per frame). |
-| `fn_80063688` | Resets the context: window 0, states, cancel flag, and all 256 script flags. |
-| `fn_80065DA4` | Clears the script and message pointers (called at event teardown). |
+| `EventMgr_Update` (`8002B7BC`) | Event manager: builds `/Event/event%02d.szp` from the event number (event object `+0x38`), mounts it, calls the loader, then calls the runner once per frame. |
+| `EvtScr_Load` (`80065DDC`) | Loader. Takes the **first file** of the archive's `/text` directory as the script and the first file of `/message` as the message file. File names are not checked. Stores the event number at context `+0x0`, clears the `CANCEL` flag, and sets state 1 if the state was 0. |
+| `EvtScr_Run` (`80065F7C`) | Runner: `fn_8006385C(&ctx)` with the context at `0x803D2D40` (`lbl_803D1D40 + 0x1000`). Returns 1 when the script has ended. |
+| `EvtScr_Interpret` (`8006385C`) | The interpreter (one call per frame). |
+| `EvtScr_ResetContext` (`80063688`) | Resets the context: window 0, states, cancel flag, and all 256 script flags. |
+| `EvtScr_Clear` (`80065DA4`) | Clears the script and message pointers (called at event teardown). |
 
 Context fields used by the interpreter (offsets from `0x803D2D40`):
 
@@ -88,7 +88,7 @@ block do not stop it; the wait starts on the next frame. Unknown tags and
 
 ## Grammar (as read by the code)
 
-The interpreter never tokenises lines. Its main loop (`fn_8006385C`
+The interpreter never tokenises lines. Its main loop (`EvtScr_Interpret` (`8006385C`)
 `0x80063C3C`) is:
 
 1. Skip bytes until a `<` (no end-of-buffer check).

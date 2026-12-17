@@ -52,9 +52,9 @@ Several fields of the 0x114-byte 04B4 model instance (constructor
 
 | Offset | Meaning | Written / read by |
 |---|---|---|
-| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`fn_80067F84`, `ObjArc_GetTxp` (`80187974`)), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
+| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`Character_ApplyAction`, `ObjArc_GetTxp` (`80187974`)), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
 | `+0xAC + 0xC·i`, `+0xB0`, `+0xB4` (i < 8) | morph frame, sls pointer, slk pointer | `Morph_SelectForMotion` (`80069CF4`) (slot 0), `Morph_UpdateAll` (`8005C760`) → `Morph_Blend` (`8005C464`) |
-| `+0x10C`, `+0x110` | clk frame, clk pointer | `StaffRoll_LoadResources` (`8000F3F4`), `fn_80067F84`; played by `Clk_Play` (`8005C7AC`) |
+| `+0x10C`, `+0x110` | clk frame, clk pointer | `StaffRoll_LoadResources` (`8000F3F4`), `Character_ApplyAction`; played by `Clk_Play` (`8005C7AC`) |
 
 Note: `docs/format_mdl.md` says the txp is read through `Key_CalcJointLocal` (`8005AF0C`).
 That function is actually the per-joint evaluator of the `/key` animation,

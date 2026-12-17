@@ -42,7 +42,7 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Iwamoto/map1/h_01.bin` | confirmed unreferenced | The Professor's lab, matching the `room.bin` loaded from `map1/hakase.arc` (all 26 textures, 44 batches and node transforms byte-identical) except that the archive copy has one extra node: a small floor prop with its own 32x32 texture. Looks like an export from before that prop was added. Rendered with `room.py`. |
 | `Iwamoto/map1/h_02.bin` | confirmed unreferenced | An alternate version of the `h_02.bin` that map4 and map12 load (those two are identical): same 6-node layout, but 59 parts / 63 batches against 65 / 69, the outer shell reaching 48 units further along +z, about a dozen props and wall pieces different, and textures unique to each side (8 vs 12). See `docs/format_room.md`. |
 | `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The fonts the game does use come from other archives (`Kawano/res_slct.szp`, `res_save.szp`, ...). |
-| `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `EventMgr_Update` (`8002B7BC`) (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`fn_8002BD00`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
+| `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `EventMgr_Update` (`8002B7BC`) (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`EventMgr_AddEvent`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
 | `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
 
 Not unused, despite no path in `main.dol`:
@@ -121,7 +121,7 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   factory entry (`TestGenerator_Create`, `800EEEC8`, slot 22 of the strategy
   factory table at `0x80365A60`). Whether any map data selects slot 22 has
   not been checked.
-- **Random-byte buffer with no reader found.** `fn_8005FD80`, called from
+- **Random-byte buffer with no reader found.** `NoiseBytes_Fill`, called from
   `SceneBoot_Init`, fills the 0x2000-byte `NoiseBytes_Buffer` (`0x803CFD40`)
   with random 4-bit values at boot. No code addresses the buffer directly
   apart from that fill loop. It could still be reached through a pointer
@@ -167,7 +167,7 @@ turns on.
 
 The text overlay prints four counters with Japanese labels from the string
 pool at `0x80359A68`, each formatted with `sprintf` (`fn_802034F4`) and drawn
-by `fn_8003EF40`:
+by `SysText_PrintAt`:
 
 | Label (format) | Meaning | Source field |
 |---|---|---|
@@ -197,8 +197,8 @@ translucent orange boxes over the examinable furniture in the foyer (lamp,
 curtains, door).
 
 Functions that ran only in these debug sessions, and never in normal play
-from boot to the first room: `fn_8003EF40` (overlay text at x,y),
-`fn_8003EC7C`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
+from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
+`SysText_Print`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
 `fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
 `fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
@@ -226,7 +226,7 @@ message lines 140-143, past the end of its 140-line message file.
 
 Translations and addresses are in `docs/japanese_text.md`.
 
-- **Font test (confirmed dead in USA):** `fn_8003EBB0` draws 12 rows of kana
+- **Font test (confirmed dead in USA):** `FontTest_Draw` draws 12 rows of kana
   and kanji only when the u16 at `0x804D8488` is nonzero, and nothing writes
   that value. A second set of sample strings after its pointer table
   (`０１２３日本語サンプルです。`, `alphabet 123`, ...) is not referenced at all.

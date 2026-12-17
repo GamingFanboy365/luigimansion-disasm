@@ -30,7 +30,7 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 | `Key_EvalAngle` (`8005AC34`) | Evaluates a rotation channel with at least two keys: a Hermite curve on s16 keys, with a per-joint cache of the last key index. It returns a 16-bit angle. |
 | `Mtx_MakeSRT_S16` (`8000A40C`) | Builds `T · Rz · Ry · Rx · S` from three 16-bit angles, a scale and a translation. |
 | `Mtx_MakeRT_S16` (`8000A330`) | Builds `T · Rz · Ry · Rx` from three 16-bit angles and a translation. |
-| `fn_800F2DCC`, `fn_800605BC`, `fn_8000F874`, `fn_800493E8` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
+| `fn_800F2DCC`, `fn_800605BC`, `StaffRoll_Run`, `fn_800493E8` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
 
 The sine and cosine tables used by the matrix builders are at `0x80218238`.
 Both are indexed by `(angle >> 4) & 0xFFF`, so a full turn has 4096 steps.
@@ -95,7 +95,7 @@ channel's pool:
 - `n ≥ 2`: `n` keys stored from `pool[i]`. Each key is `(time, value,
   tangent)`, or `(time, value, in-tangent, out-tangent)` when the wide flag
   is set. Rotation keys are s16 throughout. Their time and tangent are
-  read through GQR5, which `fn_80005760` sets to signed 16-bit with no
+  read through GQR5, which `Boot_InitSystem` sets to signed 16-bit with no
   scale.
 
 Pools are shared: many constants point at the same element (for example

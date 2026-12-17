@@ -15,9 +15,9 @@ in the disc's data files is covered in `docs/japanese_text_disc.md`.
 | `80359C38` | `みず %dml` | Water: %d ml |
 | `80359C44` | `ハート %d` | Heart: %d |
 
-### Font test (`fn_8003EBB0`)
+### Font test (`FontTest_Draw`)
 
-`fn_8003EBB0` prints the 12 strings listed through the pointer table at
+`FontTest_Draw` prints the 12 strings listed through the pointer table at
 `0x80304BEC`, one row every 32 pixels, using `J2DPrint`. It only does this when
 the u16 at `0x804D8488` is nonzero, and no code in this build ever writes that
 value, so the test never shows in retail. The rows are character sets for
@@ -65,7 +65,7 @@ of sample strings. Nothing in this build references them:
 The two halves sit directly after the 3-entry pointer table at `0x80306448`.
 That table points to the English fatal-error message, "An error has occurred.
 Turn the power OFF / and check the NINTENDO GAMECUBE(TM) / Instruction
-Booklet...", which `fn_8004696C` draws. No pointer or instruction references
+Booklet...", which `SysMsg_DrawFatalError` draws. No pointer or instruction references
 the Japanese lines, and the USA build has no English "controller not
 connected" message.
 

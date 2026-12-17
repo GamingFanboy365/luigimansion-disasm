@@ -44,10 +44,10 @@ Context fields used by the interpreter (offsets from `0x803D2D40`):
 
 | Offset | Size | Use |
 |---|---|---|
-| `0x00` | s16 | Event number at load. The interpreter does nothing while the current event number (`fn_8002BF68`) differs. |
+| `0x00` | s16 | Event number at load. The interpreter does nothing while the current event number (`EventMgr_GetCurrentEventNo`) differs. |
 | `0x04` | s32 | Index of the tag being executed. |
 | `0x08` | u8 | Current window (`WINDOW`). |
-| `0x09` | u8[] | Counters. `CLEARCOUNT`/`COUNTUP`/`COUNTJMP`/`CHECKTELESA` use counter 0; `COUNTJMP2(n)` reads counter n. Game code sets them with `fn_80066494(n, value)`. |
+| `0x09` | u8[] | Counters. `CLEARCOUNT`/`COUNTUP`/`COUNTJMP`/`CHECKTELESA` use counter 0; `COUNTJMP2(n)` reads counter n. Game code sets them with `EvtScr_SetCounter(n, value)`. |
 | `0x0C` | ptr | Script read position. |
 | `0x10` | ptr | Message file. |
 | `0x1C` | s32 | Wait state (below). |
@@ -69,14 +69,14 @@ On each call the interpreter first looks at the state (`+0x1C`):
 |---|---|---|
 | 0 | state 9 | Finish: release Luigi, clear the script pointer, return 1. |
 | 1 | load; every command | Run. |
-| 2 | `SPEAK` | Run (same as 1 here; game code can read the state with `fn_8006605C`). |
+| 2 | `SPEAK` | Run (same as 1 here; game code can read the state with `EvtScr_GetState`). |
 | 3 | `ANYKEY` | Wait for A or B (`pad+0x1C & 0x300`). If a text window has finished printing, play sound `0x380B` and run; otherwise finish the text at once and keep waiting. |
 | 4 | `WAIT(n)` | Decrement the counter; run when it reaches 0. `WAIT(0)` would wait about 2^32 frames (no script uses it). |
 | 5 | `CAMERAWAIT` | Run when the camera animation reports done (`fn_800245CC`). |
 | 6 | `EVENTWAIT(n)` | Run when flag n has been cleared. |
-| 7 | `CHOICE` | Wait for a choice (`fn_800441C4` returns -1 until then), copy that choice's label and jump to it. |
-| 8 | `WARPMOVE` | Finish the warp (`fn_800080DC`), then run. |
-| 9 | `END` | Wait until `fn_80044058()` returns 0 and `lbl_803A3810` is 0 (apparently the windows closing), then go to state 0. |
+| 7 | `CHOICE` | Wait for a choice (`MsgWindow_GetChoice` returns -1 until then), copy that choice's label and jump to it. |
+| 8 | `WARPMOVE` | Finish the warp (`Wipe_StartIn`), then run. |
+| 9 | `END` | Wait until `MsgWindow_IsAnyActive()` returns 0 and `lbl_803A3810` is 0 (apparently the windows closing), then go to state 0. |
 | 10 | `ENDLESS` | Never run again. |
 
 In the run state the interpreter executes **one command per frame**: after
@@ -233,7 +233,7 @@ flag" means a bit in `actor+0x40`.
 | 3 | `COLOR` | `(c)` | `80063DFC` | | 968 | Store c as the window's colour and pass it to `MsgWindow_SetColor`, which keeps 0-20 per window (others become 0). Disc values 0-20; likely the speaker/window style. | M |
 | 4 | `CLOSEWINDOW` | `(w)` | `80063E74` | | 353 | Close window w (`MsgWindow_Close`). | M |
 | 5 | `WAIT` | `(n)` | `80063ED4` | | 938 | Wait n frames (state 4). | H |
-| 6 | `LUIGISTOP` | | `80063F3C` | | 84 | Set Luigi's actor flag `0x10`, reset his action (`fn_80067C30`, `fn_80068238`). | M |
+| 6 | `LUIGISTOP` | | `80063F3C` | | 84 | Set Luigi's actor flag `0x10`, reset his action (`Character_SetVelocity`, `Character_SetAction`). | M |
 | 7 | `LUIGIFREE` | | `80063F74` | | 137 | Clear Luigi's actor flag `0x10`. | M |
 | 8 | `HP` | `(n)` | `80063FF8` | `8006364C` | 4 | Top: player message `0x0E` with n. Actor: store n as the actor's s16 at `+0xFC`. Disc uses only the actor form. | M |
 | 9 | `HPMAX` | `(n)` | `80064070` | - | 0 | Player message `0x0F` with n. | M |
@@ -308,14 +308,14 @@ flag" means a bit in `actor+0x40`.
 | 78 | `HLIGHTOFF` | | `80064CE8` | - | 67 | Player message `0x1E`. | L |
 | 79 | `ALLSTOP` | | `80065308` | - | 24 | Set actor flag `0x40` on every actor (`Character_StopAll`). | M |
 | 80 | `ALLSTART` | | `80065310` | - | 76 | Clear it on every actor (`Character_StartAll`). | M |
-| 81 | `TIMESTOP` | | `80065328` | - | 11 | `lbl_804D0840 = 0`: stops the play-time counter (`fn_800626CC`). | M |
+| 81 | `TIMESTOP` | | `80065328` | - | 11 | `lbl_804D0840 = 0`: stops the play-time counter (`PlayTime_Update`). | M |
 | 82 | `TIMEACTIVE` | | `80065334` | - | 30 | `lbl_804D0840 = 1`. | M |
 | 83 | `ACTIVE` | | - | `80063258` | 63 | Clear actor flag `0x40` on one actor and re-init it (`fn_80097F00`, `fn_800BF66C`). | M |
 | 84 | `COUNTJMP2` | `(c)"l"...` | `80064B24` | - | 39 | Jump by counter c. | H |
 | 85 | `DISPOFF` | | - | `800631F8` | 52 | Set actor flags `0xC000` (hide). | M |
 | 86 | `DISPON` | | - | `80063208` | 53 | Clear actor flags `0xC000`. | M |
-| 87 | `ACCOUNT` | | `80065340` | - | 2 | `fn_8000F094`. | L |
-| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `lbl_804D872C = n`, read once by `fn_800627D8` (caller `fn_800E52BC`); used before `WARP`. | L |
+| 87 | `ACCOUNT` | | `80065340` | - | 2 | `EvtAccount_Start`. | L |
+| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `lbl_804D872C = n`, read once by `StartPoint_Take` (caller `fn_800E52BC`); used before `WARP`. | L |
 | 89 | `ALLNOCONTROL` | | `80065318` | - | 7 | Set actor flag `0x10` on every actor and reset actions. | M |
 | 90 | `ALLCONTROL` | | `80065320` | - | 7 | Clear actor flag `0x10` on every actor. | M |
 | 91 | `WARPMOVE` | `(n)` | `800647D4` | - | 18 | Look up position n (`fn_800E95C0`), move Luigi there, then state 8. | M |
@@ -353,8 +353,8 @@ flag" means a bit in `actor+0x40`.
 | 123 | `MANLIGHT` | | `80065D0C` | | 2 | `fn_800AB3A8(..., 7)`. | L |
 | 124 | `GAMEBOYOFF` | | `80065D20` | | 2 | Player message `0x3F`. | L |
 | 125 | `GAMEBOYON` | | `80065D34` | | 1 | Player message `0x40`. | L |
-| 126 | `CANCEL` | | `80065D48` | | 8 | Set `+0x24`. At teardown (`fn_8002BA54`, `fn_8002CB28`, via `fn_80066D74`), Luigi's actor flags `0xC00` (`MASKOFF`/`SHADOWOFF`) are cleared only if it is **not** set. A note beside it in event64 says it skips the shadow reset when the event is released. | H |
-| 127 | `LUIGISTOP3` | | `80063FC0` | | 21 | Player message 4 and reset action, without `LUIGISTOP2`'s `fn_80068238`. | M |
+| 126 | `CANCEL` | | `80065D48` | | 8 | Set `+0x24`. At teardown (`Event_Finish`, `Event_ForceEnd`, via `EvtScr_IsCancelled`), Luigi's actor flags `0xC00` (`MASKOFF`/`SHADOWOFF`) are cleared only if it is **not** set. A note beside it in event64 says it skips the shadow reset when the event is released. | H |
+| 127 | `LUIGISTOP3` | | `80063FC0` | | 21 | Player message 4 and reset action, without `LUIGISTOP2`'s `Character_SetAction`. | M |
 | 128 | `URALUIGI` | | `80065D54` | | 2 | `lbl_804D80C0 = 1` (*ura*, the hidden mansion). | M |
 | 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `lbl_804D80C0 = 0` (*omote*, the normal mansion). | M |
 | 130 | `END` | | `80065D6C` | | 362 | Close windows (`MsgWindow_CloseAll`) and end (state 9). | H |
@@ -403,7 +403,7 @@ would reach `+0x648`).
 ## Open questions
 
 - The state 2 value is set only by `SPEAK`; who reads it (`MsgWindow_Run` (`8004225C`),
-  `MsgWindow_Render` (`800433B4`) via `fn_8006605C`) and why was not traced.
+  `MsgWindow_Render` (`800433B4`) via `EvtScr_GetState`) and why was not traced.
 - Many player messages (`0x19`-`0x40`) and the scene-request variables
   (`lbl_804D8728`, `lbl_804D80C4`) are named only by their tags.
 - The values compared by `GHOSTTOTAL` (`+0x6C0`) and `CHECKTELESA` (`+0x74`)

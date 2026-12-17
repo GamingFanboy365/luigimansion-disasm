@@ -269,4 +269,4 @@ executable as whole strings.
 whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
 `scale_z`, which the code never asks for by name). `EventNo` is the event archive number
 (`/Event/event%02d.szp`, opened by `EventMgr_Update` (`8002B7BC`)), and the event-entry array
-at `lbl_804D8370` is written only by `fn_8002BD00` from those records.
+at `lbl_804D8370` is written only by `EventMgr_AddEvent` from those records.

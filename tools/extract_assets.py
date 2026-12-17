@@ -445,6 +445,35 @@ def disc_items(root: Path, limit: Optional[int]) -> List[Item]:
             for p in files]
 
 
+def dol_items(root: Path) -> List[Item]:
+    """RARC archives embedded in the game's main.dol (sys/ next to files/).
+
+    GLME01 links a 0xDD380-byte archive into .data at 0x8021E000 and mounts it at
+    boot as a memory archive (see docs/formats.md, "Data embedded in main.dol").
+    """
+    dol_path = root.parent / "sys" / "main.dol"
+    if not dol_path.is_file():
+        return []
+    dol = dol_path.read_bytes()
+    items: List[Item] = []
+    # DOL header: 7 text + 11 data section file offsets, then addresses, then sizes.
+    offs = [int.from_bytes(dol[i * 4:i * 4 + 4], "big") for i in range(18)]
+    sizes = [int.from_bytes(dol[0x90 + i * 4:0x94 + i * 4], "big") for i in range(18)]
+    addrs = [int.from_bytes(dol[0x48 + i * 4:0x4C + i * 4], "big") for i in range(18)]
+    for off, size, addr in zip(offs[7:], sizes[7:], addrs[7:]):
+        sec = dol[off:off + size]
+        pos = sec.find(b"RARC")
+        while pos >= 0:
+            arc_size = int.from_bytes(sec[pos + 4:pos + 8], "big")
+            if int.from_bytes(sec[pos + 8:pos + 12], "big") == 0x20 and pos + arc_size <= len(sec):
+                name = f"main.dol/rarc_{addr + pos:08X}.arc"
+                items.append(Item(name, f"sys/main.dol@{addr + pos:08X}", data=sec[pos:pos + arc_size]))
+                pos = sec.find(b"RARC", pos + arc_size)
+            else:
+                pos = sec.find(b"RARC", pos + 4)
+    return items
+
+
 def run(items: List[Item], opts: Opts, jobs: int) -> List[dict]:
     rows: List[dict] = []
     done_count = 0
@@ -550,7 +579,7 @@ def main() -> int:
         return 1
     out.mkdir(parents=True, exist_ok=True)
     opts = Opts(str(out), only, args.video, args.raw)
-    items = disc_items(root, args.limit)
+    items = disc_items(root, args.limit) + dol_items(root)
     print(f"{len(items)} disc files from {root} -> {out} ({args.jobs} jobs)", file=sys.stderr)
     t0 = time.time()
     rows = run(items, opts, args.jobs)

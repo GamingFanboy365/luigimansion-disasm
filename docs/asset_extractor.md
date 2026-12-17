@@ -103,3 +103,11 @@ bytes are still copied, and the run goes on. A model whose MTL names a texture
 that was not written is also reported as an error. The run ends with counts
 per category and status, the errors, the number and size of the output files
 and the run time.
+
+## Archives inside main.dol
+
+If the disc folder has `sys/main.dol` next to `files/`, the extractor also
+scans the DOL's data sections for RARC archives and extracts each one as
+`main.dol/rarc_<address>.arc/`. In the USA release this is the boot archive at
+`0x8021E000` (title, pause, list and map screens; see
+[formats.md](formats.md#data-embedded-in-maindol)).

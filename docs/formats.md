@@ -176,6 +176,38 @@ relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
 The player (`fn_801ADDE0`) passes the previous output as the P reference,
 and the two newest I/P outputs as the B references.
 
+## Data embedded in main.dol
+
+Two resources are linked straight into `main.dol`'s `.data` section. Each is
+one object in `config/GLME01/symbols.txt`, marked `noreloc` so decomp-toolkit
+does not read pointers out of its bytes. (Before this, random words inside
+them had produced about 160 fake labels across `.data` and `.bss`.)
+
+| Object | Address | Size | Contents |
+|---|---|---|---|
+| `StaticDataArc` | `0x8021E000` | `0xDD380` | RARC archive with one folder, `staticdata_usa` (below) |
+| `StaticDataArc_Padding` | `0x802FB380` | `0x3C80` | zeros up to `0x802FF000` |
+| `SystemFontData` | `0x80306560` | `0x2D780` | `FONTbfn1` resource font; `SystemFont_Init` (`8003EB44`) builds the boot font from it |
+
+`SceneBoot_Init` (`8000E824`) mounts `StaticDataArc` with `JKRMemArchive_Ctor`
+(`801D3E14`) and loads `/nintendo.szp` from it. `SceneBoot_LoadJob`
+(`8000E7A4`) reads the rest through the path list at `0x802FF024`. Because
+these files live in RAM from boot, the title, pause and list screens never
+wait on the disc.
+
+| File | Stored | Unpacked | Contents |
+|---|---|---|---|
+| `nintendo.szp` | 13,248 | 614,432 | Yay0; the boot logo screen data |
+| `ninlogo.pcm` | 127,680 | | raw big-endian 16-bit mono PCM (sample rate not yet traced) |
+| `res_titl.szp` | 171,968 | 366,208 | Yay0 RARC `tim_title`: title logo, background, "Press Start" |
+| `gameboy.szp` | 90,848 | 135,104 | Yay0 RARC: Game Boy Horror model; differs from both disc copies (`model/`, `Ajioka/ADemo/`) |
+| `guidemap.szp` | 264,640 | 477,696 | Yay0 RARC: the map screen |
+| `res_paus.szp` | 122,528 | 289,440 | Yay0 RARC `pause_new`: pause menu |
+| `res_list.szp` | 114,784 | 218,720 | Yay0 RARC `list`: ghost and treasure lists |
+
+`tools/extract_assets.py` finds RARC archives in `sys/main.dol` (next to the
+disc's `files/` folder) and extracts them under `main.dol/`.
+
 ## Textures and models
 
 | Format | Files | Status | Tool | Notes |

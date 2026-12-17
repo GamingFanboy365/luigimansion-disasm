@@ -315,10 +315,10 @@ flag" means a bit in `actor+0x40`.
 | 85 | `DISPOFF` | | - | `800631F8` | 52 | Set actor flags `0xC000` (hide). | M |
 | 86 | `DISPON` | | - | `80063208` | 53 | Clear actor flags `0xC000`. | M |
 | 87 | `ACCOUNT` | | `80065340` | - | 2 | `EvtAccount_Start`. | L |
-| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `lbl_804D872C = n`, read once by `StartPoint_Take` (caller `fn_800E52BC`); used before `WARP`. | L |
+| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `lbl_804D872C = n`, read once by `StartPoint_Take` (caller `EnManager_InitPlayerStartPoints`); used before `WARP`. | L |
 | 89 | `ALLNOCONTROL` | | `80065318` | - | 7 | Set actor flag `0x10` on every actor and reset actions. | M |
 | 90 | `ALLCONTROL` | | `80065320` | - | 7 | Clear actor flag `0x10` on every actor. | M |
-| 91 | `WARPMOVE` | `(n)` | `800647D4` | - | 18 | Look up position n (`fn_800E95C0`), move Luigi there, then state 8. | M |
+| 91 | `WARPMOVE` | `(n)` | `800647D4` | - | 18 | Look up position n (`Mission_GetLuigiAppearPoint`), move Luigi there, then state 8. | M |
 | 92 | `KILL` | | - | `80063660` | 12 | Remove the actor (`Character_Remove`). | M |
 | 93 | `THUNDERN` | `(x)(y)(z)` | `800653B0` | - | 5 | Lightning at a position (`Thunder_Strike`). | L |
 | 94 | `MENUON` | | `8006577C` | - | 154 | `lbl_804D8088 = 0`. | M |
@@ -407,7 +407,7 @@ would reach `+0x648`).
 - Many player messages (`0x19`-`0x40`) and the scene-request variables
   (`lbl_804D8728`, `lbl_804D80C4`) are named only by their tags.
 - The values compared by `GHOSTTOTAL` (`+0x6C0`) and `CHECKTELESA` (`+0x74`)
-  are fields of the object returned by `fn_800AD39C(0)`; which counts they
+  are fields of the object returned by `Player_GetDataByIndex(0)`; which counts they
   are was inferred from tag names and comments, not traced.
 - The difference between `CAMERA` and `GCAMERA`, and between `PATHLIGHT` and
   `GPATHLIGHT`, is only the function called.

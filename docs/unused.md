@@ -106,9 +106,9 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
 - **Rail debug overlay.** `RailInfo_DebugDraw` (`80092C98`) draws each rail's
   points, the lines between them (with `DebugDraw_Line`, `80093DF0`) and their
   normals scaled by 100. Its only route in is `RailInfo_DebugDrawAll`
-  (`8007B158`), which the draw dispatcher `fn_800729A0` calls when bit `0x02`
+  (`8007B158`), which the draw dispatcher `MainGameMgr_Draw` calls when bit `0x02`
   of the halfword at `+0x40` of a 0x44-byte manager object is set. That
-  object is created by `fn_8007214C` and held only in `lbl_804D8BF0`. Its
+  object is created by `MainGameMgr_Create` and held only in `lbl_804D8BF0`. Its
   `+0x40` halfword is written in one place, the initialiser at `80072394`,
   which stores 0. No code copies the pointer or returns it from a getter, so
   the bit is never set and the overlay never draws in the retail game.
@@ -119,7 +119,9 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
 - **`TestGenerator` (not yet confirmed).** A class with this RTTI name has a
   constructor (`TestGenerator_Ctor`, `800C32B8`), state functions and a
   factory entry (`TestGenerator_Create`, `800EEEC8`, slot 22 of the strategy
-  factory table at `0x80365A60`). Whether any map data selects slot 22 has
+  factory table at `0x80365A60`). Its state handlers make it a minimal
+  one-shot spawner: the start state spawns one enemy and the others are stubs
+  or go straight to the stop state. Whether any map data selects slot 22 has
   not been checked.
 - **Random-byte buffer with no reader found.** `NoiseBytes_Fill`, called from
   `SceneBoot_Init`, fills the 0x2000-byte `NoiseBytes_Buffer` (`0x803CFD40`)
@@ -155,7 +157,7 @@ In a control run without the sequence, none of those blocks ran.
 
 ### Player debug overlays (confirmed never enabled)
 
-`Player_DrawDebugInfo` (`800B172C`) (a draw routine for the object built by `fn_800AD5AC`) has three
+`Player_DrawDebugInfo` (`800B172C`) (a draw routine for the object built by `Player_Ctor`) has three
 debug branches. Each is gated by state that no code in the retail build ever
 turns on.
 

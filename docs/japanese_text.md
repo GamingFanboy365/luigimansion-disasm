@@ -74,7 +74,7 @@ connected" message.
 | Address | Japanese | English | Notes |
 |---|---|---|---|
 | `80359DA8` | `パラメータファイル(*.prm)` | "Parameter file (*.prm)" | A Windows-style file-dialog filter, apparently left over from a PC-side parameter editor (the game loads `.prm` files such as `/param/ctp/%s.prm`). It sits in the data after `__vt__6Player`; nothing references it. |
-| `80394188` | `　！”＃＄％＆’（）…ｚ｛｜｝〜` | full-width ASCII (U+0020–U+007E) | A conversion table read by `fn_801D6D8C` (JSystem text code), not text. |
+| `80394188` | `　！”＃＄％＆’（）…ｚ｛｜｝〜` | full-width ASCII (U+0020–U+007E) | A conversion table read by `JUTResFont_GetFontCode` (JSystem text code), not text. |
 
 ## Ending textures (`Ending/*.bti`, not loaded by the USA build)
 

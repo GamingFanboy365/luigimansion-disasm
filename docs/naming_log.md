@@ -678,8 +678,8 @@ stores or occupies. The rules, applied mechanically:
 | `80071EE4` | `AILamp_ExecState` | vtable slot 7 of AILamp (AILamp); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `80072094` | `AILamp_Dtor` | destructor shape (null check, stores __vt__6AILamp first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `80073570` | `KtKagi_Dtor` | destructor shape (null check, stores __vt__6KtKagi first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `8008B8F0` | `KtHimo_Ctor` | constructor: calls base constructor(s) fn_801CE804, then stores __vt__KtHimo as the final vtable at this+0x00 |
-| `8008C85C` | `KtInaduma_Ctor` | constructor: calls base constructor(s) fn_801CE804, then stores __vt__KtInaduma as the final vtable at this+0x00 |
+| `8008B8F0` | `KtHimo_Ctor` | constructor: calls base constructor(s) JKRHeap_AllocCurrent, then stores __vt__KtHimo as the final vtable at this+0x00 |
+| `8008C85C` | `KtInaduma_Ctor` | constructor: calls base constructor(s) JKRHeap_AllocCurrent, then stores __vt__KtInaduma as the final vtable at this+0x00 |
 | `80098778` | `KtEnTsuri_Dtor` | destructor shape (null check, stores __vt__9KtEnTsuri first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800987FC` | `KtEnTsuri_ExecState` | vtable slot 7 of KtEnTsuri (KtEnTsuri, KtEnTsuriKaiten, KtEnTsuriKihon, KtEnTsuriKoe, KtEnTsuriTako, KtEnTsuriYoko); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the ent |
 | `80098888` | `KtEnTsuri_EnterState` | vtable slot 8 of KtEnTsuri (KtEnTsuri, KtEnTsuriKaiten, KtEnTsuriKihon, KtEnTsuriKoe, KtEnTsuriTako, KtEnTsuriYoko); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the ent |
@@ -739,7 +739,7 @@ stores or occupies. The rules, applied mechanically:
 | `800A9D7C` | `KtEnPillar_EnterState` | vtable slot 8 of KtEnPillar (KtEnPillar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800A9FFC` | `KtEnPillar_Dtor` | destructor shape (null check, stores __vt__10KtEnPillar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800ADFA8` | `Player_Dtor` | destructor shape (null check, stores __vt__6Player first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `800BE860` | `CharacterColManager_Ctor` | constructor: calls base constructor(s) fn_800BE700, fn_801CE804, fn_8020050C, then stores __vt__CharacterColManager as the final vtable at this+0x00 |
+| `800BE860` | `CharacterColManager_Ctor` | constructor: calls base constructor(s) fn_800BE700, JKRHeap_AllocCurrent, fn_8020050C, then stores __vt__CharacterColManager as the final vtable at this+0x00 |
 | `800C230C` | `EnemyStrategy_ExecState` | vtable slot 7 of EnemyStrategy (CondCountObject, CondEventFlag, EnAttackBase, EnChangeMotion, EnDoLightOn, EnDoUnlockDoors, EnFallChandelier, EnSetEvent); EnemyStrategy slot 7 (per-frame execute, call |
 | `800C2310` | `EnemyStrategy_EnterState` | vtable slot 8 of EnemyStrategy (CondAlphaValue, CondAlwaysTrue, CondCandleAllOff, CondCandleAllOn, CondCountObject, CondEnemyDie, CondEnemyGroupDie, Con); EnemyStrategy slot 8 (state entry, called on  |
 | `800C32B8` | `TestGenerator_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__TestGenerator as the final vtable at this+0x00 |
@@ -1463,6 +1463,877 @@ stores or occupies. The rules, applied mechanically:
 
 </details>
 
+### JSystem and JAudio functions, by behaviour
+
+Descriptive names (ours) for the JSystem libraries (J2D, J3D, JKR, JSU, JUT)
+and the JAudio code in `0x8019C000`-`0x801D9F7C`. The class part comes from the
+RTTI class name of the vtable a function sits in or stores; where there is no
+RTTI (the ARAM DMA pieces, JAudio, a rectangle type in JUT) the prefix is our own.
+The method part describes what the code does, from its strings, SDK calls,
+chunk magics (`JNT1`, `MAT3`, `SCRN`, `INF1`, ...) and data access.
+
+Virtual-slot names were only kept when the code behind the slot was read. A
+batch of material-block slot names (Tev/Color/TexGen/Ind/PE blocks) was
+rejected because its slot-to-method table did not come from this binary.
+
+849 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8019C0C0` | `AudioMix_MonoWide` | mixes the DSP output buffer into the DAC buffer in mono-wide mode (profiler label 'MONO(W)-MIX') |
+| `8019C1A0` | `AudioMix_DspMix` | mixes the DSP output buffer into the DAC buffer (profiler labels 'DSPMIX'/'MIXING') |
+| `8019C360` | `AudioDac_MixNextBuffer` | selects the next DAC buffer, runs the mix function for the output mode and DCStoreRange |
+| `8019C500` | `AudioDac_Update` | starts the next AI DMA (AIInitDMA) with the mixed buffer and updates the DVD stream |
+| `8019CA80` | `AudioDsp_OnFrameDone` | sends a message to the audio thread queue, or syncs the DSP mailbox when the thread is not running |
+| `8019CAE0` | `AudioDac_DmaCallback` | AI DMA callback registered by AudioThread_Main (label 'UPDATE-DAC'); sends a message to the audio thread |
+| `8019CB60` | `AudioDsp_InterruptHandler` | DSP interrupt handler: acknowledges the DSP interrupt bit at 0xCC00500A and calls AudioDsp_OnFrameDone in a clean context |
+| `8019CBE0` | `AudioDsp_InstallInterruptHandler` | __OSSetInterruptHandler(7, AudioDsp_InterruptHandler) with interrupts disabled |
+| `8019CC40` | `AudioThread_Main` | audio thread: initialises mixer, DSP (boot), AI sample rate and DMA callback, then loops on DAC/DSP messages |
+| `8019CDC0` | `AudioThread_Create` | computes priorities from the current thread, sets up heaps and ARAM, creates and resumes the audio and DVD loader threads |
+| `8019CEC0` | `AudioStream_Update` | streams "/stream00.adp" through DVD/AI streaming (DVDPrepareStreamAsync, AISetStreamPlayState/volume) |
+| `8019D260` | `AudioDsp_RunFrame` | per-frame DSP update (label 'DSP-MAIN'): flushes channel data and sends the DSP commands |
+| `8019D4C0` | `AudioDsp_SfrUpdate` | sound-frame update (label 'SFR-UPDATE'): syncs the DSP, updates channels and invalidates the DSP buffers |
+| `8019DAA0` | `AudioDvd_ReadPrio` | DVDReadPrio that sleeps while loading is paused and retries on error |
+| `8019DB40` | `AudioDvd_MakePath` | prefixes the audio root directory to a path (strcpy/strcat) |
+| `8019DBC0` | `AudioDvd_SendCommand` | copies a command into the loader ring buffer and sends it to the loader message queue |
+| `8019DCA0` | `AudioDvd_InitQueue` | OSInitMessageQueue for the audio DVD loader |
+| `8019DCE0` | `AudioDvd_ThreadMain` | DVD loader thread: receives commands and runs their callbacks |
+| `8019DE80` | `AudioDvd_LoadToRamCmd` | loader command: DVDOpen, reads the whole file into RAM, DCInvalidateRange |
+| `8019DF40` | `AudioDvd_LoadToRamAsync` | builds the path and queues AudioDvd_LoadToRamCmd |
+| `8019E0C0` | `AudioDvd_LoadToAramCmd` | loader command: DVDOpen and reads the file in chunks, posting each to ARAM with ARQPostRequest |
+| `8019E2E0` | `AudioDvd_LoadToAramAsync` | builds the path and queues AudioDvd_LoadToAramCmd |
+| `8019E380` | `AudioDvd_GetFileSize` | builds the path, DVDOpen and returns the file length |
+| `8019E480` | `AudioDvd_QueueCallback` | queues a loader command that only calls a user callback |
+| `8019E4C0` | `AudioDvd_GetFileSizeRaw` | DVDOpen of an unprefixed path and returns the file length |
+| `8019E540` | `AudioDvd_ReadFileSync` | DVDOpen and DVDReadPrio of a whole unprefixed file into a buffer |
+| `8019E600` | `AudioDvd_Pause` | sets the loader pause flag (0x804D93B8) |
+| `8019E620` | `AudioDvd_Resume` | clears the pause flag and OSWakeupThread for the sleeping loader |
+| `8019E740` | `AudioDsp_Boot` | builds the DSP task descriptor for the audio microcode (0x17E0 bytes), boots it and sends the start mail |
+| `8019E7C0` | `AudioDsp_UploadMicrocode` | mailbox handshake that transfers the microcode and task parameters to the DSP |
+| `8019EA60` | `AudioDsp_Init` | boots the DSP via the mailbox; panics "DSPInit(): MXIC Boot failed." (mxic.c) |
+| `8019EB00` | `AudioDsp_SendMailBlock` | sends n words with DSPSendMailToDSP when both mailboxes are idle, -1 if busy |
+| `8019EBA0` | `AudioDsp_SyncMail` | sends a 0 mail and consumes a pending reply |
+| `8019EC00` | `AudioDsp_WaitAck` | spins on DSPReadMailFromDSP until the acknowledge word 0x88881357 |
+| `8019EC40` | `AudioDsp_SendCmd81` | sends command 0x8100xxxx with four parameter words and waits for the ack |
+| `8019ECE0` | `AudioDsp_SendCmd82` | sends command 0x82xx0000\|volume with two parameter words and waits for the ack |
+| `8019ED40` | `AudioDsp_SendCmd80` | sends command 0x80000000 and waits for the ack |
+| `8019ED80` | `AudioDsp_SendCmd8B` | sends command 0x8B000008 with one parameter and waits for the ack |
+| `8019EDC0` | `AudioDsp_FlushPendingCmd8B` | sends a pending 0x8B command and calls its completion callback |
+| `8019EF40` | `DspCardUnlock_ExiTransfer` | EXISelect/EXIImmEx/EXIDeselect transfer for the card unlock sequence; asserts the channel (dsp_cardunlock.c) |
+| `8019F1C0` | `DspCardUnlock_Start` | builds the DSP card-unlock task with random values and starts it; called from the CARD mount code |
+| `8019F480` | `DspCardUnlock_DspDone` | DSP completion callback of the card unlock: EXI transfer, EXIUnlock and continues the mount (dsp_cardunlock.c) |
+| `801A35E0` | `AudioRand_Next` | byte-state pseudo-random generator mixing the state at 0x804D7930/0x804D7934 |
+| `801A37A0` | `AudioRand_NextPositive` | AudioRand_Next with the sign bit cleared; used by game sound code |
+| `801A37E0` | `AudioRand_NextFloat` | AudioRand_Next converted to a signed float in [-1,1] |
+| `801A3940` | `AudioBank_SetDirectory` | strcpy of the bank directory name (default '/Banks/') |
+| `801A3980` | `AudioBank_LoadWaveBank` | builds a '/Banks/' path and loads a wave bank to RAM or ARAM |
+| `801A3B60` | `AudioMath_InitSinTable` | fills a 257-entry float table (0x804588A0) with sin over a quarter period |
+| `801A3C00` | `AudioMath_SinLookup` | scales the argument to an index into the sine table and returns the entry |
+| `801A3EC0` | `AudioSeqData_GetPagedPtr` | maps a page id and offset through the page table at 0x80458CA8 to a pointer (0 if not resident) |
+| `801A3F20` | `AudioSeqData_ReadPagedByte` | byte at a paged address, 0 if not resident |
+| `801A4040` | `AudioCallbackList_Register` | AudioCallbackList_Append on the list at 0x804D9420 |
+| `801A4080` | `AudioCallbackNode_Init` | stores the callback and argument and clears the list link |
+| `801A40A0` | `AudioCallbackList_Append` | appends a node to a callback list with interrupts disabled; fails if the node is already linked |
+| `801A4B40` | `AudioSeqTrack_GetDataPtr` | pointer into the track's sequence data (direct or paged by mode +0x3D) |
+| `801A4BA0` | `AudioSeqTrack_ReadByteAt` | sequence byte at an offset (direct or paged) |
+| `801A4C00` | `AudioSeqTrack_ReadU16At` | big-endian u16 at an offset via AudioSeqTrack_ReadByteAt |
+| `801A4C60` | `AudioSeqTrack_ReadU24At` | big-endian 24-bit value at an offset |
+| `801A4CE0` | `AudioSeqTrack_ReadU32At` | big-endian u32 at an offset via two u16 reads |
+| `801A4D40` | `AudioSeqTrack_ReadByte` | reads the next sequence byte and advances the cursor (+4) |
+| `801A4DC0` | `AudioSeqTrack_ReadU16` | reads the next big-endian u16 |
+| `801A4E20` | `AudioSeqTrack_ReadU24` | reads the next big-endian 24-bit value |
+| `801A6240` | `AudioSeqTrack_ReadRegister32` | combines registers 5 and 4 into a 32-bit value |
+| `801A62A0` | `AudioSeqTrack_ReadRegister` | track register read: 0x28-0x2B from +0x1E8 table, 0x23 as 32-bit pair, others via the register switch |
+| `801A6360` | `AudioSeqTrack_ReadRegOrPort` | register (<0x40) or port value (+0x1EE table) |
+| `801A76A0` | `AudioSeq_CmdC1` | handler for sequence opcode 0xC1 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A76E0` | `AudioSeq_CmdC2` | handler for sequence opcode 0xC2 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7740` | `AudioSeq_CmdC3` | handler for sequence opcode 0xC3 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7780` | `AudioSeq_CmdC4` | handler for sequence opcode 0xC4 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7880` | `AudioSeq_CmdC5` | handler for sequence opcode 0xC5 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A78C0` | `AudioSeq_CmdC6` | handler for sequence opcode 0xC6 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7920` | `AudioSeq_CmdC7` | handler for sequence opcode 0xC7 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7940` | `AudioSeq_CmdC8` | handler for sequence opcode 0xC8 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7960` | `AudioSeq_CmdC9` | handler for sequence opcode 0xC9 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A79C0` | `AudioSeq_CmdCA` | handler for sequence opcode 0xCA in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7A40` | `AudioSeq_CmdCB` | handler for sequence opcode 0xCB in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7AA0` | `AudioSeq_CmdCC` | handler for sequence opcode 0xCC in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7AE0` | `AudioSeq_CmdCD` | handler for sequence opcode 0xCD in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7B40` | `AudioSeq_CmdCE` | handler for sequence opcode 0xCE in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7BA0` | `AudioSeq_CmdCF` | handler for sequence opcode 0xCF in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7BE0` | `AudioSeq_CmdD0` | handler for sequence opcode 0xD0 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7C20` | `AudioSeq_CmdD1` | handler for sequence opcode 0xD1 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7C60` | `AudioSeq_CmdD2` | handler for sequence opcode 0xD2 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7CC0` | `AudioSeq_CmdD4` | handler for sequence opcode 0xD4 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7D00` | `AudioSeq_CmdD5` | handler for sequence opcode 0xD5 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7D20` | `AudioSeq_CmdD6` | handler for sequence opcode 0xD6 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7D60` | `AudioSeq_CmdD7` | handler for sequence opcode 0xD7 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7DA0` | `AudioSeq_CmdD8` | handler for sequence opcode 0xD8 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7E20` | `AudioSeq_CmdD9` | handler for sequence opcode 0xD9 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7E80` | `AudioSeq_CmdDA` | handler for sequence opcode 0xDA in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7F00` | `AudioSeq_CmdDB` | handler for sequence opcode 0xDB in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7F40` | `AudioSeq_CmdDC` | handler for sequence opcode 0xDC in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7F80` | `AudioSeq_CmdDD` | handler for sequence opcode 0xDD in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7FC0` | `AudioSeq_CmdDE` | handler for sequence opcode 0xDE in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A7FE0` | `AudioSeq_CmdDF` | handler for sequence opcode 0xDF in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8040` | `AudioSeq_CmdE0` | handler for sequence opcode 0xE0 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8080` | `AudioSeq_CmdE1` | handler for sequence opcode 0xE1 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A80A0` | `AudioSeq_CmdE2` | handler for sequence opcode 0xE2 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A80C0` | `AudioSeq_CmdE3` | handler for sequence opcode 0xE3 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8100` | `AudioSeq_CmdE4` | handler for sequence opcode 0xE4 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8140` | `AudioSeq_CmdE5` | handler for sequence opcode 0xE5 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8180` | `AudioSeq_CmdE6` | handler for sequence opcode 0xE6 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A81C0` | `AudioSeq_CmdE7` | handler for sequence opcode 0xE7 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8220` | `AudioSeq_CmdE8` | handler for sequence opcode 0xE8 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8260` | `AudioSeq_CmdE9` | handler for sequence opcode 0xE9 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A82A0` | `AudioSeq_CmdEA` | handler for sequence opcode 0xEA in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A82E0` | `AudioSeq_CmdFE` | handler for sequence opcode 0xFE in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8340` | `AudioSeq_CmdFD` | handler for sequence opcode 0xFD in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A83A0` | `AudioSeq_CmdFF` | handler for sequence opcode 0xFF in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8480` | `AudioSeq_CmdFC` | handler for sequence opcode 0xFC in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A84A0` | `AudioSeq_CmdEB` | handler for sequence opcode 0xEB in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8560` | `AudioSeq_CmdEC` | handler for sequence opcode 0xEC in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8600` | `AudioSeq_CmdED` | handler for sequence opcode 0xED in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8660` | `AudioSeq_CmdEE` | handler for sequence opcode 0xEE in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A86C0` | `AudioSeq_CmdEF` | handler for sequence opcode 0xEF in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A87A0` | `AudioSeq_CmdF0` | handler for sequence opcode 0xF0 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A87E0` | `AudioSeq_CmdF1` | handler for sequence opcode 0xF1 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8880` | `AudioSeq_CmdF2` | handler for sequence opcode 0xF2 in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A88C0` | `AudioSeq_CmdFB` | handler for sequence opcode 0xFB in the dispatch table at 0x80391444 (index = opcode-0xC0), called by AudioSeq_ExecCommand |
+| `801A8AA0` | `AudioSeq_ExecCommand` | reads the arguments of an 0xC0-0xFF opcode by its format table (0x80391344) and calls its handler from 0x80391444 |
+| `801A8BE0` | `AudioSeq_ExecCommandRegArgs` | reads an opcode and a register-argument mask, then AudioSeq_ExecCommand |
+| `801ADEE4` | `J2DGrafContext_Ctor` | sets __vt__14J2DGrafContext, bounds and scissor rectangles from x,y,w,h, white colours and line width 6 |
+| `801ADFB8` | `J2DGrafContext_SetPort` | slot 0x14 of __vt__14J2DGrafContext; GXSetViewport from the bounds rectangle |
+| `801AE084` | `J2DGrafContext_Setup2D` | slot 0x18 of __vt__14J2DGrafContext; identity position matrix and GX vertex/TEV/channel/Z state for flat 2D drawing |
+| `801AE1F8` | `J2DGrafContext_SetScissor` | slot 0x1C of __vt__14J2DGrafContext; normalises and clips the scissor rectangle then GXSetScissor |
+| `801AE298` | `J2DGrafContext_SetScissorRect` | copies a rectangle into the scissor bounds (+0x18) |
+| `801AE2BC` | `J2DGrafContext_Place` | slot 0x0C of __vt__14J2DGrafContext; sets both the bounds (+0x8) and scissor (+0x18) rectangles |
+| `801AE300` | `J2DGrafContext_SetColor` | stores four corner colours and picks blend modes from their alpha values |
+| `801AE3BC` | `J2DGrafContext_SetLineWidth` | stores the line width and GXSetLineWidth |
+| `801AE3E8` | `J2DGrafContext_FillBox` | GXSetBlendMode, GXLoadPosMtxImm and one GXBegin quad with the four corner colours |
+| `801AE510` | `J2DGrafContext_PlaceXYWH` | slot 0x10 of __vt__14J2DGrafContext; builds a rectangle from x,y,w,h and calls the place slot |
+| `801AE564` | `J2DOrthoGraph_Ctor` | J2DGrafContext_Ctor, __vt__13J2DOrthoGraph, ortho rectangle with near -1/far 1, then the set-lookat slot; 19 callers |
+| `801AE638` | `J2DOrthoGraph_SetPort` | slot 0x14 of __vt__13J2DOrthoGraph; viewport then an orthographic projection (GXSetProjection) |
+| `801AE718` | `J2DOrthoGraph_SetOrtho` | stores the ortho rectangle (+0xD8) and the negated near/far values; 13 callers |
+| `801AE74C` | `J2DOrthoGraph_SetLookat` | slot 0x20 of __vt__13J2DOrthoGraph; PSMTXIdentity and GXLoadPosMtxImm |
+| `801AE788` | `J2DOrthoGraph_CalcScreenRect` | maps a rectangle from ortho coordinates to screen coordinates using the bounds and ortho rectangle; used by J2DPane_Draw |
+| `801AE9E4` | `J2D_FillBoxXYWH` | fills a box given by x,y,w,h and a colour (wrapper of J2D_FillBox) |
+| `801AEA48` | `J2D_FillBox` | constructs a temporary J2DOrthoGraph, sets the colour and fills a rectangle |
+| `801AEB28` | `J2DPrint_PrintImpl` | vsnprintf into the shared text buffer under the mutex, then parses and draws the text |
+| `801AEBE8` | `J2DPrint_Ctor` | sets __vt__8J2DPrint and white colours, then J2DPrint_Initiate with the font and default spacing |
+| `801AEC5C` | `J2DPrint_CtorWithSpacing` | like J2DPrint_Ctor but passes the caller's spacing argument through to J2DPrint_Initiate |
+| `801AECCC` | `J2DPrint_CtorWithColors` | like J2DPrint_Ctor but with caller-supplied top/bottom colours; used by J2DTextBox_DrawSelfMtx |
+| `801AED88` | `J2DPrint_Initiate` | creates the 0x400 shared text buffer and mutex on first use, stores font, spacing and line height (font slots) and resets state |
+| `801AEEE0` | `J2DPrint_SetBuffer` | (re)allocates the shared text buffer on the system heap and records its size |
+| `801AEF4C` | `J2DPrint_SetFontSize` | reads the glyph width and height from the font (slots 0x28/0x24) |
+| `801AEFAC` | `J2DPrint_Locate` | sets the integer and float cursor positions and clears the line advance |
+| `801AF000` | `J2DPrint_Print` | printf-style print at x,y (locate then J2DPrint_PrintImpl) |
+| `801AF0D4` | `J2DPrint_PrintfGetWidth` | printf-style print at the cursor under the mutex; returns the drawn width |
+| `801AF1E0` | `J2DPrint_PrintfGetHeight` | same as J2DPrint_PrintfGetWidth but returns the drawn height |
+| `801AF2EC` | `J2DPrint_PrintBox` | draws a string inside a box with horizontal/vertical alignment; used by J2DTextBox |
+| `801AF530` | `J2DPrint_ParseAndDraw` | walks the text handling control and escape codes, measuring or drawing each glyph with the font |
+| `801AFD60` | `J2DPrint_DoCtrlCode` | jump table for control characters 0x08-0x1F (backspace, tab, newline, ...) |
+| `801AFED4` | `J2DPrint_DoEscapeCode` | handles ESC sequences (colour, gradient, size, position) using J2DPrint_GetNumber |
+| `801B0440` | `J2DPrint_ResetState` | copies the initial colours, spacing and size into the current drawing state |
+| `801B0484` | `J2DPrint_GetNumber` | parses a bracketed decimal or hex number from an escape sequence |
+| `801B058C` | `J2DPane_CtorDefault` | sets __vt__7J2DPane, JSULink/JSUList and an empty rectangle |
+| `801B06B8` | `J2DPane_Ctor` | sets __vt__7J2DPane, tag, rectangle and appends to the parent pane; 10 game callers |
+| `801B0810` | `J2DPane_CtorFromStream` | reads pane tag, visibility, anchor and rectangle from a screen stream and appends to the parent |
+| `801B0CB0` | `J2DPane_Draw` | clips against the parent, builds the matrix, calls the draw-self slot and recurses into children |
+| `801B1094` | `J2DPane_CalcClippedBounds` | pane rectangle moved by the global offset and intersected with the clip rectangle |
+| `801B10E0` | `J2DPane_Search` | slot 0x24 of __vt__7J2DPane; returns the pane with a tag, searching children recursively |
+| `801B1174` | `J2DPane_MakeMatrix` | slot 0x28 of __vt__7J2DPane; rotation about the anchor point and translation concatenated with the parent matrix |
+| `801B12F0` | `J2DPane_SetBasePosition` | stores the anchor (0-8) and derives the x/y anchor offsets from the width and height |
+| `801B1424` | `J2DScreen_Set` | loads a screen from a resource stream (J2DScreen_MakeHierarchy with default flags); 10 game callers |
+| `801B145C` | `J2DScreen_MakeHierarchy` | parses SCRN blocks, constructing panes, windows, pictures and text boxes; asserts in J2DScreen.cpp |
+| `801B1A3C` | `J2DScreen_CreateUserPane` | slot 0x2C of __vt__9J2DScreen; panics "There is a unknown pane in SCRN resource" |
+| `801B1A80` | `J2DScreen_PanicUnknownPane` | panics "There is a unknown pane in SCRN resource" (J2DScreen.cpp); called by the hierarchy parser |
+| `801B1ABC` | `J2DScreen_Draw` | sets ortho/GX state and draws the pane tree; 12 game callers |
+| `801B1D64` | `J2DScreen_Search` | slot 0x24 of __vt__9J2DScreen; returns 0 for tag 0, else J2DPane_Search |
+| `801B1D94` | `J2DScreen_DrawSelfMtx` | slot 0x20 of __vt__9J2DScreen; fills the screen background with a GXBegin quad |
+| `801B1EC0` | `J2DWindow_CtorFromStream` | J2DPane_CtorFromStream, __vt__9J2DWindow and four frame textures plus palette from the stream |
+| `801B26F0` | `J2DWindow_DrawFrame` | draws the contents then the four corner textures and edges |
+| `801B2B84` | `J2DWindow_Resize` | slot 0x14 of __vt__9J2DWindow; resizes and keeps the content rectangle inside the frame |
+| `801B2C64` | `J2DWindow_DrawSelf` | slot 0x1C of __vt__9J2DWindow; identity matrix then the matrix draw slot |
+| `801B2CCC` | `J2DWindow_DrawSelfMtx` | slot 0x20 of __vt__9J2DWindow; computes the clipped bounds and draws the frame |
+| `801B2D64` | `J2DWindow_DrawContents` | fills the content rectangle (texture or colour quad) |
+| `801B303C` | `J2DWindow_DrawFrameTexture` | loads one frame texture and draws it as a quad |
+| `801B3218` | `J2DWindow_DrawContentsTexture` | loads the content texture and draws it with GXBegin |
+| `801B3400` | `J2DWindow_SetTevMode` | texture coordinate generation, channel colour and TEV setup for window drawing |
+| `801B37BC` | `J2DPicture_CtorDefault` | J2DPane_CtorDefault, __vt__10J2DPicture and texture array construction |
+| `801B3850` | `J2DPicture_CtorFromStream` | J2DPane_CtorFromStream, __vt__10J2DPicture, textures and palette from the stream |
+| `801B3C3C` | `J2DPicture_Ctor` | J2DPane_CtorDefault, __vt__10J2DPicture and a texture from a BTI image; 6 game callers |
+| `801B3D00` | `J2DPicture_InitBlend` | resets the blend colour/alpha ratios and normalises them |
+| `801B3ECC` | `J2DPicture_InsertTexture` | creates a JUTTexture from a BTI image and inserts it at an index (max 4) |
+| `801B4048` | `J2DPicture_DrawSelf` | slot 0x1C of __vt__10J2DPicture; identity matrix then the matrix draw slot |
+| `801B40B0` | `J2DPicture_DrawSelfMtx` | slot 0x20 of __vt__10J2DPicture; draws the picture with its matrix |
+| `801B4128` | `J2DPicture_DrawFullSet` | computes texture coordinates for the binding/mirror flags and draws |
+| `801B47E4` | `J2DPicture_Draw` | immediate textured quad at x,y,w,h with identity matrix; 6 game callers |
+| `801B4BE4` | `J2DPicture_DrawTexCoord` | loads the textures and draws a quad with explicit texture coordinates |
+| `801B4DE4` | `J2DPicture_SetTevMode` | texture coordinate generation, channel and multi-texture TEV blend setup |
+| `801B5228` | `J2D_SwapFloats` | swaps two floats through pointers |
+| `801B523C` | `J2DPicture_NormalizeBlendColorRatio` | normalises the per-texture colour blend ratios (+0x104) |
+| `801B5380` | `J2DPicture_NormalizeBlendAlphaRatio` | normalises the per-texture alpha blend ratios (+0x114) |
+| `801B54C4` | `J2DTextBox_CtorFromStream` | J2DPane_CtorFromStream, __vt__10J2DTextBox, font (JUTResFont_Ctor), colours and string from the stream |
+| `801B596C` | `J2DTextBox_SetFont` | replaces the font, deleting the old one if owned |
+| `801B59DC` | `J2DTextBox_SetString` | printf-style: formats into a temporary buffer and copies into a newly allocated string |
+| `801B5AE4` | `J2DTextBox_DrawSelf` | slot 0x1C of __vt__10J2DTextBox; identity matrix then the matrix draw slot |
+| `801B5B4C` | `J2DTextBox_DrawSelfMtx` | slot 0x20 of __vt__10J2DTextBox; loads the matrix and prints the string with a J2DPrint |
+| `801B5C68` | `J2DTextBox_Resize` | slot 0x14 of __vt__10J2DTextBox; JUTRect_Resize of the box |
+| `801B5D64` | `J3DSys_Ctor` | only caller is the static initializer fn_801B66A0 which passes the J3D system global 0x804C8898; sets identity matrices and calls sub-object ctors |
+| `801B5DF4` | `J3D_NextMtxBufIndex` | function-local static counter incremented and wrapped modulo 10; used by the shape-matrix load routines |
+| `801B5E4C` | `J3DSys_LoadPosMtx` | GXLoadPosMtxImm(mtx, slot*3) |
+| `801B5E74` | `J3DSys_LoadPosMtxIndexed` | GXLoadPosMtxImm of entry n (0x30 stride) of the matrix array at +0x104 of the J3D system object |
+| `801B5EA8` | `J3DSys_LoadNrmMtx` | GXLoadNrmMtxImm(mtx, slot*3) |
+| `801B5ED0` | `J3DSys_LoadNrmMtx33` | calls the 3x3 normal-matrix loader fn_801FA20C with slot*3 |
+| `801B5EF8` | `J3DSys_LoadNrmMtx33Indexed` | 3x3 normal-matrix load of entry n (0x24 stride) of the array at +0x108 of the J3D system object |
+| `801B5F2C` | `J3DSys_InitGXState` | resets GX to J3D defaults: vertex formats, texgens, chan ctrl, TEV, indirect, cull, tex cache regions |
+| `801B66A0` | `J3DSys_StaticInit` | listed in the static constructor table (__init_cpp_exceptions_reference area); constructs the global at 0x804C8898 |
+| `801B679C` | `J3D_MtxTransformZ` | returns m[2][0]*x + m[2][1]*y + m[2][2]*z + m[2][3] (view-space depth of a point) |
+| `801B67D4` | `J3D_PSMtx34InvXpose` | 3x4 inverse-transpose via determinant (returns 0 if singular), translation column set to 0 |
+| `801B69B0` | `J3D_PSMtx34InvXposeTo33` | same determinant-based inverse-transpose but writes a 3x3 result |
+| `801B6B80` | `J3D_MtxFromTransformInfoRT` | builds a 3x4 matrix from s16 rotation (+0xC) via sin/cos tables and translation (+0x14) of a transform record |
+| `801B6C5C` | `J3D_MtxFromRotXYZTrans` | builds a 3x4 matrix from three s16 angles (sin/cos tables) and a translation |
+| `801B6D3C` | `J3D_CalcTexSRTMtx` | builds a texture matrix from scale, s16 rotation (+8) and translation of a texture-SRT record |
+| `801B6E9C` | `J3D_Mtx34ScaleCols` | multiplies each 3x4 matrix column by the x/y/z of a scale vector |
+| `801B6F68` | `J3D_Mtx33ScaleCols` | multiplies each 3x3 matrix column by the x/y/z of a scale vector |
+| `801B7034` | `J3D_Mtx44Concat` | 4x4 matrix multiply (16 dot products) |
+| `801B7338` | `J3D_PSMtx34Copy` | paired-single copy of a 3x4 matrix (6 psq_l/psq_st) |
+| `801B736C` | `J3D_PSMtx33Copy` | paired-single copy of a 3x3 matrix |
+| `801B7398` | `J3D_PSMtx34To33` | copies the rotation part of a 3x4 matrix into a 3x3 matrix |
+| `801B7484` | `J3DCallBackPacket_AddPacket` | pushes a packet onto the list at +0x10 that J3DCallBackPacket_Draw walks |
+| `801B74A4` | `J3DCallBackPacket_Draw` | slot 0x10 of __vt__17J3DCallBackPacket; calls the callback (arg 0), draws the child packets, calls the callback (arg 1) |
+| `801B7590` | `J3DDrawPacket_Draw` | slot 0x10 of __vt__13J3DDrawPacket; calls its display list |
+| `801B75B0` | `J3DDrawPacket_CallDL` | GXCallDisplayList(+0x10, +0x18) |
+| `801B75DC` | `J3DDrawPacket_NewDL` | rounds size up to 32 and allocates two 32-aligned display-list buffers (+0x10, +0x14) |
+| `801B7638` | `J3DDrawPacket_BeginDL` | disables interrupts and GXBeginDisplayList into the packet buffer |
+| `801B7684` | `J3DDrawPacket_EndDL` | GXEndDisplayList, DCFlushRange, restores interrupts |
+| `801B7790` | `J3DMatPacket_AddShapePacket` | pushes a packet onto the shape-packet list at +0x2C |
+| `801B77B0` | `J3DMatPacket_IsSame` | slot 0x08 of __vt__12J3DMatPacket; compares the +0x34 keys of two packets |
+| `801B77D4` | `J3DMatPacket_Draw` | slot 0x10 of __vt__12J3DMatPacket; loads material display list then draws the shape packets, GXFlush |
+| `801B791C` | `J3DShapePacket_Draw` | slot 0x10 of __vt__14J3DShapePacket; calls the shape draw fn_801B87B4 |
+| `801B7980` | `J3DPacket_ResetLink` | slot 0x14 of __vt__9J3DPacket; clears the next-packet link at +4 |
+| `801B798C` | `J3DMatPacket_Entry` | slot 0x0C of __vt__12J3DMatPacket; calls the draw-buffer insert method chosen from the table at 0x80392F34 by sort type |
+| `801B79EC` | `J3DCallBackPacket_ResetLink` | slot 0x14 of __vt__17J3DCallBackPacket; clears +4 and +0x10 |
+| `801B79FC` | `J3DShapeMtx_LoadPosNrmIndexed` | pointer-to-member table entry at 0x80392168; loads indexed position and 3x3 normal matrices from the J3D system arrays |
+| `801B7A58` | `J3DShapeMtx_LoadPosImmNrmIndexed` | table entry at 0x80392168; immediate position matrix, indexed 3x3 normal matrix |
+| `801B7AB8` | `J3DShapeMtx_LoadPosIndexedNrmImm` | table entry at 0x80392168; indexed position matrix, immediate normal matrix |
+| `801B7B08` | `J3DShapeMtx_LoadPosNrmImm` | table entry at 0x80392168; immediate position and normal matrices |
+| `801B7B5C` | `J3DShapeMtx_Load` | slot 0x18 of __vt__11J3DShapeMtx; loads the single position/normal matrix and sets the current matrix |
+| `801B7C50` | `J3DShapeMtxBBoard_Load` | slot 0x18 of __vt__17J3DShapeMtxBBoard; billboard matrix built from the view matrix then loaded |
+| `801B7F80` | `J3DShapeMtxYBBoard_Load` | slot 0x18 of __vt__18J3DShapeMtxYBBoard; Y-axis billboard (cross products, normalize) then loaded |
+| `801B8370` | `J3DShapeMtxMulti_Load` | slot 0x18 of __vt__16J3DShapeMtxMulti; loads each used matrix slot from the index table |
+| `801B8484` | `J3DShapeDraw_Ctor` | stores __vt__12J3DShapeDraw and the display-list pointer/size |
+| `801B849C` | `J3DShape_Init` | clears a shape record: index 0xFFFF, bbox floats, pointer fields; called by the SHP1 shape factory |
+| `801B84FC` | `J3DShape_SetVtxArrays` | GXSetVtxAttrFmt/GXSetVtxAttrFmtv and GXSetArray for the shape's vertex attributes |
+| `801B87B4` | `J3DShape_Draw` | sets vertex arrays and descriptors, then calls each matrix group's display list |
+| `801B8954` | `J3DShapeMtx_StaticInit` | static constructor table entry; copies the 0x80392168 load-function table into its second half |
+| `801B8A68` | `J3DShapeMtxMulti_GetType` | slot 0x0C of __vt__16J3DShapeMtxMulti; returns 'SMML' |
+| `801B8A74` | `J3DShapeMtxMulti_GetUseMtxNum` | slot 0x10 of __vt__16J3DShapeMtxMulti; returns the u16 count at +8 |
+| `801B8A7C` | `J3DShapeMtxMulti_GetUseMtxIndex` | slot 0x14 of __vt__16J3DShapeMtxMulti; returns entry i of the u16 table at +0xC |
+| `801B8A8C` | `J3DShapeMtxYBBoard_GetType` | slot 0x0C of __vt__18J3DShapeMtxYBBoard; returns 'SMYB' |
+| `801B8A98` | `J3DShapeMtx_GetUseMtxNum` | slot 0x10 of __vt__11J3DShapeMtx; returns 1 |
+| `801B8AA0` | `J3DShapeMtx_GetUseMtxIndex` | slot 0x14 of __vt__11J3DShapeMtx; returns the u16 at +4 |
+| `801B8AA8` | `J3DShapeMtxBBoard_GetType` | slot 0x0C of __vt__17J3DShapeMtxBBoard; returns 'SMBB' |
+| `801B8B00` | `J3DShapeMtx_GetType` | slot 0x0C of __vt__11J3DShapeMtx; returns 'SMTX' |
+| `801B8B0C` | `J3DColorBlockLightOff_Ctor` | called by J3DMat_NewColorBlock; initializes the LightOff colour block fields |
+| `801B8B78` | `J3DColorBlockLightOn_Ctor` | called by J3DMat_NewColorBlock; initializes the LightOn colour block fields |
+| `801B8C4C` | `J3DTexGenBlockFull_Ctor` | called by J3DMat_NewTexGenBlock; initializes the texgen block fields |
+| `801B8D20` | `J3DTevBlock2_Ctor` | called by J3DMat_NewTevBlock; initializes a TEV block |
+| `801B8E50` | `J3DTevBlock4_Ctor` | called by J3DMat_NewTevBlock; initializes a TEV block |
+| `801B8F98` | `J3DTevBlock16_Ctor` | called by J3DMat_NewTevBlock; initializes a TEV block |
+| `801B9150` | `J3DMat_NewColorBlock` | allocates J3DColorBlockLightOn/LightOff/base by flag |
+| `801B9294` | `J3DMat_NewTexGenBlock` | allocates J3DTexGenBlockFull/Basic/base by flag |
+| `801B943C` | `J3DMat_NewTevBlock` | allocates J3DTevBlock1/2/4/16 by TEV stage count |
+| `801B97E4` | `J3DMat_NewIndBlock` | allocates J3DIndBlockFull or the null block by flag |
+| `801B98DC` | `J3DMat_NewPEBlock` | allocates J3DPEBlockOpa/TexEdge/Xlu/Full by the material flag byte |
+| `801B9A24` | `J3DMat_Init` | clears a 0x34-byte material record (index 0xFFFF at +0xC); called by both material factories before filling blocks |
+| `801B9AE0` | `J3DMat_CountDLSize` | sums the CountDLSize virtuals of the material's colour/texgen/TEV/ind/PE blocks |
+| `801BC154` | `J3DMat_MakeDisplayList` | J3DDrawPacket_BeginDL, then each block's Load virtual (TEV slot 0x98 etc.), then J3DDrawPacket_EndDL |
+| `801BC230` | `J3DMat_Load` | sets the J3D system current material, calls the material display list, then sets the NBT scale from the texgen block |
+| `801BC2C8` | `J3DMat_LoadImmediate` | same as J3DMat_Load but calls each block's Load virtual directly instead of the display list |
+| `801BC7A4` | `J3DMat_CalcTexMtx` | calls the texgen block's CalcTexMtx virtual (slot 0x0C) |
+| `801BC80C` | `J3DColorChan_Ctor` | array-element ctor used by J3DMat_NewColorBlock; packs the default channel at 0x804D7B30 |
+| `801BC870` | `J3DPostTexCoord_Ctor` | array-element ctor used by J3DMat_NewTexGenBlock; 3 bytes from default 0x80392D14 plus u16 0x100 (6-byte entry) |
+| `801BC8B4` | `J3DTexCoord_Ctor` | array-element ctor used by J3DMat_NewTexGenBlock; 3 bytes from default 0x80392D14 |
+| `801BC8D4` | `J3DTevBlock_KSelElemCtor` | array-element ctor used by J3DMat_NewTevBlock; one byte from default 0x804D7B38 |
+| `801BC8E0` | `J3DIndTevStage_Ctor` | array-element ctor used by J3DMat_NewTevBlock; 9 bytes from default 0x80392E58 (same default as the MAT3 indirect-stage accessor) |
+| `801BC930` | `J3DTevStage_Ctor` | array-element ctor used by J3DMat_NewTevBlock; packs the default TEV stage at 0x80392E44 through the colour/alpha op setters |
+| `801BCA64` | `J3DTevStage_SetAlphaOp` | packs op/bias/scale into byte 4 of a packed TEV stage (compare ops handled separately) |
+| `801BCAF4` | `J3DTevStage_SetColorOp` | packs op/bias/scale into byte 0 of a packed TEV stage (compare ops handled separately) |
+| `801BCB84` | `J3DTevOrder_Ctor` | array-element ctor used by J3DMat_NewTevBlock; 3 bytes from the TEV-order default 0x80392DD8 |
+| `801BCBA4` | `J3DIndBlock_ElemDtorA` | array-element destructor referenced by J3DMat_NewIndBlock (frees when flag > 0) |
+| `801BCBE4` | `J3DIndTexCoordScale_Ctor` | array-element ctor used by J3DMat_NewIndBlock; 2 bytes from default 0x804D7B1C (same default as the MAT3 coord-scale accessor) |
+| `801BCBFC` | `J3DIndBlock_ElemDtorB` | array-element destructor referenced by J3DMat_NewIndBlock (frees when flag > 0) |
+| `801BCC3C` | `J3DIndTexMtx_Ctor` | array-element ctor used by J3DMat_NewIndBlock; 2x3 floats and scale byte from default 0x80392E28 |
+| `801BCC7C` | `J3DIndTexOrder_Ctor` | array-element ctor used by J3DMat_NewIndBlock; 2 bytes from default 0x80392E18 |
+| `801BCCE4` | `J3DColorChan_Pack` | packs enable/mat-src/light-mask/diffuse/attn/amb-src into the u16 channel control word |
+| `801BCE60` | `J3D_EmptyElemCtorA` | empty array-element ctor referenced by J3DMat_NewColorBlock and J3DMat_NewTevBlock |
+| `801BCE64` | `J3D_EmptyElemCtorB` | empty array-element ctor referenced by J3DMat_NewTevBlock |
+| `801BCE68` | `J3DLightObj_Copy` | copies a light object (floats, colour bytes, attenuation) for J3DColorBlockLightOn_CopyFrom |
+| `801BCEEC` | `J3DTexMtxInfo_Copy` | copies texture-matrix info (projection, SRT, effect matrix); used when creating J3DTexMtx objects |
+| `801BCFC8` | `J3DIndTexMtx_Copy` | copies 2x3 float indirect matrix and scale byte |
+| `801BD004` | `J3DFogInfo_Copy` | copies fog type, range, colour and adjustment table |
+| `801BE964` | `__dt__20J3DColorBlockLightOnFv` | destructor slot 0x5C of __vt__20J3DColorBlockLightOn; resets vtable to J3DColorBlockLightOn then J3DColorBlock and frees |
+| `801BED54` | `J3D_LoadCullMode` | wrapper around GXSetCullMode used by colour-block Load |
+| `801BED78` | `J3D_LoadMatColor` | wrapper around GXSetChanMatColor used by colour-block Load |
+| `801BEDAC` | `J3D_LoadAmbColor` | wrapper around GXSetChanAmbColor used by J3DColorBlockLightOn_Load |
+| `801BEDE0` | `J3D_LoadNumChans` | wrapper around GXSetNumChans |
+| `801BEE00` | `J3D_LoadColorChan` | unpacks the u16 channel word and calls GXSetChanCtrl |
+| `801BEE88` | `J3D_LoadLight` | GXInitLightPos/Attn/Color/Dir then GXLoadLightObjImm |
+| `801BEF2C` | `J3D_LoadNumTexGens` | wrapper around GXSetNumTexGens |
+| `801BEF4C` | `J3D_LoadTexCoordGen` | GXSetTexCoordGen2 from a 3-byte texcoord entry |
+| `801BEF88` | `J3D_LoadPostTexCoordGen` | GXSetTexCoordGen2 from a 6-byte entry including post matrix (skipped when 0xFFFF) |
+| `801BEFD4` | `J3DTexMtx_Calc` | slot 0x0C of __vt__9J3DTexMtx; computes the texture matrix from SRT info and effect matrix (PSMTXConcat) |
+| `801BF250` | `J3DTexMtx_Load` | slot 0x10 of __vt__9J3DTexMtx; GXLoadTexMtxImm at TEXMTX0 + 3*i |
+| `801BF284` | `J3DTexMtx_LoadPost` | slot 0x14 of __vt__9J3DTexMtx; GXLoadTexMtxImm at the post-transform matrix base 0x40 + 3*i |
+| `801BF2B8` | `J3D_LoadTexture` | GXInitTexObj/GXInitTexObjCI/LOD/GXLoadTexObj and TLUT for a TEX1 texture index |
+| `801BF430` | `J3D_LoadTevOrder` | wrapper around GXSetTevOrder |
+| `801BF464` | `J3D_LoadIndTexOrder` | wrapper around GXSetIndTexOrder |
+| `801BF494` | `J3D_LoadIndTevStage` | wrapper around GXSetTevIndirect |
+| `801BF4E8` | `J3D_LoadIndTexCoordScale` | wrapper around GXSetIndTexCoordScale |
+| `801BF518` | `J3D_LoadIndTexMtx` | wrapper around GXSetIndTexMtx |
+| `801BF548` | `J3D_LoadTevColor` | wrapper around GXSetTevColorS10 |
+| `801BF584` | `J3D_LoadTevKColor` | wrapper around GXSetTevKColor |
+| `801BF5B4` | `J3D_LoadTevKColorSel` | wrapper around GXSetTevKColorSel |
+| `801BF5DC` | `J3D_LoadTevKAlphaSel` | wrapper around GXSetTevKAlphaSel |
+| `801BF604` | `J3D_LoadTevSwapModeTable` | GXSetTevSwapModeTable from the swap table at 0x804CA7C8 |
+| `801BF64C` | `J3D_LoadNumTevStages` | wrapper around GXSetNumTevStages |
+| `801BF66C` | `J3D_LoadNumIndStages` | wrapper around GXSetNumIndStages |
+| `801BF68C` | `J3D_LoadTevStage` | unpacks a TEV stage and calls GXSetTevColorIn/AlphaIn/ColorOp/AlphaOp/SwapMode |
+| `801BF7AC` | `J3D_LoadFog` | GXSetFog and GXSetFogRangeAdj |
+| `801BF808` | `J3D_LoadAlphaComp` | GXSetAlphaCompare from the table at 0x804CABC8 |
+| `801BF850` | `J3D_LoadBlend` | wrapper around GXSetBlendMode |
+| `801BF884` | `J3D_LoadZMode` | GXSetZMode from the table at 0x804CAEC8 |
+| `801BF8C4` | `J3D_LoadZCompLoc` | wrapper around GXSetZCompLoc |
+| `801BF8E4` | `J3D_LoadDither` | wrapper around GXSetDither |
+| `801BF904` | `J3DSys_SetNBTScale` | stores the NBT scale pointer (or 0) at +0x11C of the J3D system object |
+| `801BFB38` | `J3D_InitAlphaCompTable` | called by J3DSys_Ctor; fills the 3-byte alpha-compare table at 0x804CABC8 read by J3D_LoadAlphaComp |
+| `801BFC5C` | `J3D_InitZModeTable` | called by J3DSys_Ctor; fills the 3-byte Z-mode table at 0x804CAEC8 read by J3D_LoadZMode |
+| `801BFD90` | `J3D_InitSwapModeTable` | called by J3DSys_Ctor; fills the 4-byte swap table at 0x804CA7C8 read by J3D_LoadTevSwapModeTable |
+| `801BFF44` | `J3DDrawBuf_Ctor` | allocates a 32-aligned bucket array of n pointers and sets default sort/zoom values |
+| `801BFFEC` | `J3DDrawBuf_Dtor` | clears the buckets, frees the array, optionally deletes itself |
+| `801C0050` | `J3DDrawBuf_Clear` | zeroes every bucket pointer |
+| `801C0080` | `J3DDrawBuf_EntryMatSort` | entry routine in the table at 0x80392EF8; inserts a material packet merging equal materials (J3DMatPacket_AddShapePacket) |
+| `801C01C0` | `J3DDrawBuf_EntryZSort` | entry routine in the table at 0x80392EF8; bucket chosen from view depth via J3D_MtxTransformZ |
+| `801C02D0` | `J3DDrawBuf_EntryToCallBack` | entry routine in the table at 0x80392EF8; adds the packet to the callback packet at +0x20 |
+| `801C034C` | `J3DDrawBuf_EntryShapeToCallBack` | entry routine in the table at 0x80392EF8; adds the packet's shape list to the callback packet at +0x20 |
+| `801C03C8` | `J3DDrawBuf_EntryUnsorted` | entry routine in the table at 0x80392EF8; pushes onto bucket 0 |
+| `801C043C` | `J3DDrawBuf_Draw` | calls the draw routine from the table at 0x80392F88 selected by the mode at +8 |
+| `801C0490` | `J3DDrawBuf_DrawForward` | draw table entry; walks buckets 0..n-1 calling each packet's Draw |
+| `801C051C` | `J3DDrawBuf_DrawReverse` | draw table entry; walks buckets n-1..0 calling each packet's Draw |
+| `801C05AC` | `J3DDrawBuf_StaticInit` | static constructor table entry; copies the 0x80392EF8 entry table |
+| `801C0660` | `J3DMat3_FactoryCtor` | called by the v26 MAT3 reader fn_801C4504; stores count and the 30 MAT3 table pointers |
+| `801C08D4` | `J3DMat3_CalcTevStageNum` | reads the TEV-count and texNo fields of a MAT3 entry to size the TEV block; result compared with the requested count by J3DMat3_CreateMaterial |
+| `801C09D0` | `J3DMat3_CreateMaterial` | creates a material (J3DMat_Init + J3DMat_New*Block) and fills each block through its vtable from the MAT3 accessors |
+| `801C133C` | `J3DMat3_GetMatColor` | MAT3 material accessor called by J3DMat3_CreateMaterial; matColor index at entry+8 |
+| `801C13CC` | `J3DMat3_GetColorChanNum` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+2 index into channel-count table (factory +0x14) |
+| `801C1404` | `J3DMat3_GetColorChan` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0xC index into colour-channel table, packed with J3DColorChan_Pack |
+| `801C14A0` | `J3DMat3_GetTexGenNum` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+3 index into texgen-count table |
+| `801C14D8` | `J3DMat3_GetTexCoord` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x28 index into texcoord table, default 0x80392D14 |
+| `801C154C` | `J3DMat3_GetPostTexCoord` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x38 index into post-texcoord table |
+| `801C162C` | `J3DMat3_NewTexMtx` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x48 index; allocates a J3DTexMtx from the texture-matrix table |
+| `801C16CC` | `J3DMat3_NewPostTexMtx` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x5C index; allocates a J3DTexMtx from the post-matrix table |
+| `801C176C` | `J3DMat3_GetCullMode` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+1 index into cull-mode table (factory +0x3C), 0xFF if none |
+| `801C17AC` | `J3DMat3_GetTexNo` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x84 index into the u16 texNo table |
+| `801C17F4` | `J3DMat3_GetTevOrder` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0xBC index into TEV-order table, default 0x80392DD8 |
+| `801C1868` | `J3DMat3_GetTevColor` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0xDC index into s16 TEV colour table |
+| `801C1900` | `J3DMat3_GetKColor` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x94 index into konst colour table |
+| `801C1990` | `J3DMat3_GetTevStageNum` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+4 index into TEV-count table |
+| `801C19C8` | `J3DMat3_GetTevStage` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0xE4 index into 0x14-byte TEV stage table, packed with J3DTevStage_SetColorOp/SetAlphaOp |
+| `801C1C34` | `J3DMat3_GetTevSwapModeTable` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x124 index into swap-table table |
+| `801C1CD0` | `J3DMat3_GetIndTexStageNum` | MAT3 material accessor called by J3DMat3_CreateMaterial; indirect entry (0x138 stride at factory +0xC): stage count when enabled |
+| `801C1CF8` | `J3DMat3_GetIndTexOrder` | MAT3 material accessor called by J3DMat3_CreateMaterial; indirect entry order fields, default 0x80392E18 |
+| `801C1D6C` | `J3DMat3_GetIndTexMtx` | MAT3 material accessor called by J3DMat3_CreateMaterial; indirect entry matrix, default 0x80392E28 |
+| `801C1E34` | `J3DMat3_GetIndTevStage` | MAT3 material accessor called by J3DMat3_CreateMaterial; indirect entry TEV-stage fields, default 0x80392E58 |
+| `801C1F18` | `J3DMat3_GetIndTexCoordScale` | MAT3 material accessor called by J3DMat3_CreateMaterial; indirect entry +0x68 coord scale, default 0x804D7B1C |
+| `801C1F78` | `J3DMat3_NewFog` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x144 index; allocates a J3DFog from the fog table |
+| `801C2010` | `J3DMat3_GetAlphaComp` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x146 index into alpha-compare table |
+| `801C2090` | `J3DMat3_GetBlend` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x148 index into blend table |
+| `801C210C` | `J3DMat3_GetZMode` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+6 index into Z-mode table |
+| `801C2170` | `J3DMat3_GetZCompLoc` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+5 index into Z-compare-location table |
+| `801C21A8` | `J3DMat3_GetDither` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+7 index into dither table |
+| `801C21E0` | `J3DMat3_GetNBTScale` | MAT3 material accessor called by J3DMat3_CreateMaterial; entry+0x14A index into NBT-scale table |
+| `801C2288` | `J3DTexCoord_Copy` | copies a 3-byte texcoord entry; used by both post-texcoord accessors |
+| `801C22A4` | `J3D_OffsetToPtr_NBTScale` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the NBT-scale table |
+| `801C22BC` | `J3D_OffsetToPtr_ZMode` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the Z-mode table |
+| `801C22D4` | `J3D_OffsetToPtr_Blend` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the blend table |
+| `801C22EC` | `J3D_OffsetToPtr_AlphaComp` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the alpha-compare table |
+| `801C2304` | `J3D_OffsetToPtr_Fog` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the fog table |
+| `801C231C` | `J3D_OffsetToPtr_TevSwapTable` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the swap-table table |
+| `801C2334` | `J3D_OffsetToPtr_TevSwapMode` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the swap-mode table |
+| `801C234C` | `J3D_OffsetToPtr_TevStage` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the TEV-stage table |
+| `801C2364` | `J3D_OffsetToPtr_TevColor` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the s16 TEV colour table |
+| `801C237C` | `J3D_OffsetToPtr_TevOrder` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the TEV-order table |
+| `801C2394` | `J3D_OffsetToPtr_TexMtx` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the texture-matrix tables |
+| `801C23AC` | `J3D_OffsetToPtr_PostTexCoord` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the post-texcoord table |
+| `801C23C4` | `J3D_OffsetToPtr_TexCoord` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the texcoord table |
+| `801C23DC` | `J3D_OffsetToPtr_Light` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the light table |
+| `801C23F4` | `J3D_OffsetToPtr_ColorChan` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the colour-channel table |
+| `801C240C` | `J3D_OffsetToPtr_U8` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the u8 tables (counts, Z-comp-loc, dither; also EVP1/DRW1) |
+| `801C2424` | `J3D_OffsetToPtr_Color` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the RGBA8 colour tables (matColor, ambColor, kColor) |
+| `801C243C` | `J3D_OffsetToPtr_CullMode` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the cull-mode table |
+| `801C2454` | `J3D_OffsetToPtr_IndInit` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the indirect table (factory +0xC) |
+| `801C246C` | `J3D_OffsetToPtr_U16` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the u16 tables (remap, texNo; also EVP1/DRW1) |
+| `801C2484` | `J3D_OffsetToPtr_MatInit` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the material entry table (factory +4) |
+| `801C249C` | `J3DMat2_FactoryCtor` | called by the v21 MAT2 reader fn_801C4774; stores the 27 MAT2 table pointers |
+| `801C267C` | `J3DMat2_CountUniqueEntries` | used by the MAT2 reader where the MAT3 reader uses J3DMat_CountUniqueEntries (result stored at +0x2C) |
+| `801C26E8` | `J3DMat2_CalcTevStageNum` | MAT2 twin of J3DMat3_CalcTevStageNum |
+| `801C27E4` | `J3DMat2_CreateMaterial` | MAT2 twin of J3DMat3_CreateMaterial using the 0x138-byte entries |
+| `801C2FD4` | `J3DMat2_GetMatColor` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+8 |
+| `801C3064` | `J3DMat2_GetColorChanNum` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+2 |
+| `801C309C` | `J3DMat2_GetColorChan` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0xC |
+| `801C3138` | `J3DMat2_GetTexGenNum` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+3 |
+| `801C3170` | `J3DMat2_GetTexCoord` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x14 |
+| `801C31E4` | `J3DMat2_GetPostTexCoord` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x24 |
+| `801C32C4` | `J3DMat2_NewTexMtx` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x34, allocates J3DTexMtx |
+| `801C3364` | `J3DMat2_NewPostTexMtx` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x48, allocates J3DTexMtx |
+| `801C3404` | `J3DMat2_GetCullMode` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+1 |
+| `801C348C` | `J3DMat2_GetTevOrder` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0xA8 |
+| `801C3500` | `J3DMat2_GetTevColor` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0xC8 |
+| `801C3598` | `J3DMat2_GetKColor` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x80 |
+| `801C3628` | `J3DMat2_GetTevStageNum` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+4 |
+| `801C3660` | `J3DMat2_GetTevStage` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0xD0 |
+| `801C38CC` | `J3DMat2_GetTevSwapModeTable` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x110 |
+| `801C3968` | `J3DMat2_NewFog` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x130, allocates J3DFog |
+| `801C3A00` | `J3DMat2_GetAlphaComp` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x132 |
+| `801C3A80` | `J3DMat2_GetBlend` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x134 |
+| `801C3AFC` | `J3DMat2_GetZMode` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+6 |
+| `801C3B60` | `J3DMat2_GetZCompLoc` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+5 |
+| `801C3B98` | `J3DMat2_GetDither` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+7 |
+| `801C3BD0` | `J3DMat2_GetNBTScale` | MAT2 (0x138-byte entry) accessor called by J3DMat2_CreateMaterial and fed to the same block slot as its MAT3 twin; entry+0x136 |
+| `801C3C78` | `J3D_OffsetToPtr_Mat2Init` | returns base+offset or 0 when offset is 0; the instance the material factory ctor uses for the MAT2 material entry table |
+| `801C3C90` | `J3D_OffsetToPtr_F32` | returns base+offset or 0 when offset is 0; instance used for f32 tables: EVP1 weights, ANK1/TTK1/ANF1/CLF1 value tables |
+| `801C3CA8` | `J3D_OffsetToPtr_NameTab` | returns base+offset or 0 when offset is 0; instance used for name tables passed to the name-table ctor fn_801D5D80 (JNT1, MAT, SHP1, TEX1, anims) |
+| `801C4410` | `J3DModelLoader_ReadJNT1` | JNT1 chunk: count +8, joint factory, joint table, name table (format_j3d.md) |
+| `801C4504` | `J3DModelLoader_v26_ReadMAT3` | slot 0x10 of __vt__18J3DModelLoader_v26; builds the MAT3 factory and creates every material |
+| `801C4774` | `J3DModelLoader_v21_ReadMAT2` | slot 0x14 of __vt__18J3DModelLoader_v21; MAT2 twin of the MAT3 reader |
+| `801C49E4` | `J3DModelLoader_ReadSHP1` | SHP1 chunk: shape factory, then a shape per hierarchy node of type 0x12 (format_j3d.md) |
+| `801C4D5C` | `J3DMtxCalc_Init` | first virtual of __vt__10J3DMtxCalc (empty); the derived Init lands in this slot |
+| `801C4D60` | `J3DMtxCalc_RecursiveCalc` | second virtual of __vt__10J3DMtxCalc (empty) |
+| `801C4D64` | `J3DMtxCalc_RecursiveCalcMtxOnly` | third virtual of __vt__10J3DMtxCalc (empty) |
+| `801C4D68` | `J3DMtxCalc_RecursiveUpdateMaterials` | fourth virtual of __vt__10J3DMtxCalc (empty) |
+| `801C4D6C` | `J3DMtxCalc_Calc` | fifth virtual of __vt__10J3DMtxCalc (empty) |
+| `801C4D70` | `J3DMtxCalc_CalcJoint` | sixth virtual of __vt__10J3DMtxCalc (empty) |
+| `801C4D74` | `J3DMat_ElemDtor` | array-element destructor passed with J3DMat_ElemCtor by both material readers |
+| `801C4DB4` | `J3DMat_ElemCtor` | array-element ctor passed by both material readers; calls J3DMat_Init |
+| `801C4E30` | `J3D_OffsetToPtr_TexImage` | returns base+offset or 0 when offset is 0; instance used for TEX1 texture header array |
+| `801C4E48` | `J3D_OffsetToPtr_BindMtx` | returns base+offset or 0 when offset is 0; instance used for EVP1 inverse bind matrices |
+| `801C4E60` | `J3D_OffsetToPtr_VtxArray` | returns base+offset or 0 when offset is 0; instance used for VTX1 vertex arrays |
+| `801C4E78` | `J3D_OffsetToPtr_VtxFmtList` | returns base+offset or 0 when offset is 0; instance used for VTX1 vertex format list |
+| `801C4E90` | `J3D_OffsetToPtr_Hierarchy` | returns base+offset or 0 when offset is 0; instance used for INF1 hierarchy |
+| `801C4EA8` | `J3DJointFactory_Ctor` | stores the JNT1 entry and remap table pointers |
+| `801C4F00` | `J3DJointFactory_CreateJoint` | allocates 0x64 bytes, J3DNode ctor, sets __vt__8J3DJoint and copies the JNT1 entry |
+| `801C50A4` | `J3D_OffsetToPtr_IndexTable` | returns base+offset or 0 when offset is 0; instance used for JNT1/SHP1 u16 remap and matrix tables |
+| `801C50BC` | `J3D_OffsetToPtr_JointInit` | returns base+offset or 0 when offset is 0; instance used for JNT1 joint entries |
+| `801C50D4` | `J3DShapeFactory_Ctor` | stores the seven SHP1 table pointers |
+| `801C517C` | `J3DShapeFactory_CreateShape` | allocates a 0x48-byte shape, J3DShape_Init, fills from the 0x28-byte SHP1 entry and creates its matrix and draw objects |
+| `801C52FC` | `J3DShapeFactory_NewShapeMtx` | creates J3DShapeMtx/BBoard/YBBoard/Multi from the SHP1 matrix type |
+| `801C5468` | `J3DShapeFactory_NewShapeDraw` | allocates 0xC bytes and calls J3DShapeDraw_Ctor with the display-list pointer and size |
+| `801C54FC` | `J3D_OffsetToPtr_ShapeDrawInit` | returns base+offset or 0 when offset is 0; instance used for SHP1 DrawInit entries |
+| `801C5514` | `J3D_OffsetToPtr_ShapeMtxInit` | returns base+offset or 0 when offset is 0; instance used for SHP1 MtxInit entries |
+| `801C552C` | `J3D_OffsetToPtr_DisplayList` | returns base+offset or 0 when offset is 0; instance used for SHP1 display-list data |
+| `801C5544` | `J3D_OffsetToPtr_VtxDescList` | returns base+offset or 0 when offset is 0; instance used for SHP1 vertex descriptor lists |
+| `801C555C` | `J3D_OffsetToPtr_ShapeInit` | returns base+offset or 0 when offset is 0; instance used for SHP1 shape entries |
+| `801C5CDC` | `J3DAnmFullLoader_ReadANF1` | dispatched for ANF1 by J3DAnmFullLoader_v15_Load; frame count, entry and value tables into the transform-full object |
+| `801C5D70` | `J3DAnmFullLoader_ReadPAF1` | dispatched for PAF1; colour-full tables and material name table |
+| `801C5E58` | `J3DAnmFullLoader_ReadTPT1` | dispatched for TPT1; texture-pattern entries, u16 texture indices and name table |
+| `801C5F18` | `J3DAnmFullLoader_ReadCLF1` | dispatched for CLF1; cluster-full entry and value tables |
+| `801C6714` | `J3DAnmColor_Ctor` | J3DAnmBase ctor, __vt__11J3DAnmColor, kind 1 (format_j3d_anim.md) |
+| `801C67DC` | `J3DAnmColor_GetColorStub` | slot 0x0C of __vt__11J3DAnmColor (empty); J3DAnmColorKey_GetColor overrides it |
+| `801C690C` | `J3DAnmCluster_GetWeightStub` | slot 0x0C of __vt__13J3DAnmCluster; returns a constant |
+| `801C6918` | `J3DAnmLoader_Dtor` | destructor for the vtable at 0x803930F4 next to the J3DAnm*Loader_v15 vtables (base loader) |
+| `801C6964` | `J3D_OffsetToPtr_TevKRegTable` | returns base+offset or 0 when offset is 0; instance used for TRK1 konst-register entry table (+0x24) |
+| `801C697C` | `J3D_OffsetToPtr_TevCRegTable` | returns base+offset or 0 when offset is 0; instance used for TRK1 colour-register entry table (+0x20) |
+| `801C6994` | `J3D_OffsetToPtr_ClusterKeyTable` | returns base+offset or 0 when offset is 0; instance used for CLK1 entry table |
+| `801C69AC` | `J3D_OffsetToPtr_ColorKeyTable` | returns base+offset or 0 when offset is 0; instance used for PAK1 entry table |
+| `801C69C4` | `J3D_OffsetToPtr_TexMtxIdTable` | returns base+offset or 0 when offset is 0; instance used for TTK1 u8 texture-matrix id tables |
+| `801C69DC` | `J3D_OffsetToPtr_AnmKeyTable` | returns base+offset or 0 when offset is 0; instance used for ANK1/TTK1 entry tables |
+| `801C69F4` | `J3D_OffsetToPtr_ClusterFullTable` | returns base+offset or 0 when offset is 0; instance used for CLF1 entry table |
+| `801C6A0C` | `J3D_OffsetToPtr_TexPatternTable` | returns base+offset or 0 when offset is 0; instance used for TPT1 entry table |
+| `801C6A24` | `J3D_OffsetToPtr_ColorFullTable` | returns base+offset or 0 when offset is 0; instance used for PAF1 entry table |
+| `801C6A3C` | `J3D_OffsetToPtr_S16` | returns base+offset or 0 when offset is 0; instance used for s16 value tables (rotations, colours) |
+| `801C6A54` | `J3D_OffsetToPtr_TransformFullTable` | returns base+offset or 0 when offset is 0; instance used for ANF1 entry table |
+| `801C6A6C` | `J3DModelData_Clear` | zeroes the J3DModelData fields; also called by J3DModelLoader_Load |
+| `801C6ADC` | `J3DModelData_Ctor` | sets __vt__12J3DModelData at +0xB0, initializes the sub-objects at +0x34 and +0x8C and clears the fields |
+| `801C6BA0` | `J3DModelData_MakeHierarchy` | walks the INF1 hierarchy (jump table on node types 0x10/0x11/0x12) linking joints, materials and shapes |
+| `801C71A4` | `J3DModel_Ctor` | sets __vt__8J3DModel at +0x9C, then J3DModel_Init and J3DModel_Setup; 25 game callers |
+| `801C7254` | `J3DModel_Init` | clears the model, base scale 1.0 and PSMTXIdentity base matrix |
+| `801C72FC` | `J3DModel_Setup` | allocates matrix buffers, material and shape packets and per-material display lists from the model data |
+| `801C7594` | `J3DModel_CalcWeightEnvelopeMtx` | builds envelope matrices as weighted sums of joint matrices times inverse bind matrices (EVP1 data at +0x80/+0x84) |
+| `801C7814` | `J3DModel_Calc` | per-frame model update: sets the J3D current model, runs the matrix calc and envelope/normal matrices; 20 game callers |
+| `801C79F0` | `J3DModel_ViewCalc` | concatenates joint matrices with the view matrix and computes normal matrices for the draw |
+| `801C7B34` | `J3DModel_CalcNrmMtx` | 3x3 inverse-transpose of each draw matrix (J3D_PSMtx34InvXposeTo33) |
+| `801C7D34` | `J3DNode_GetType` | slot 0x20 of __vt__7J3DNode; returns NNON |
+| `801C7D60` | `J3DAnmBase_CtorFrames` | sets __vt__10J3DAnmBase, frame 0.0 and the frame count |
+| `801CA4EC` | `__dt__14J3DAnmColorKeyFv` | slot 0x08 of __vt__14J3DAnmColorKey; resets vtable to J3DAnmColorKey then J3DAnmColor |
+| `801CA558` | `__dt__15J3DAnmColorFullFv` | slot 0x08 of __vt__15J3DAnmColorFull |
+| `801CA5C4` | `__dt__16J3DAnmClusterKeyFv` | slot 0x08 of __vt__16J3DAnmClusterKey |
+| `801CA630` | `__dt__17J3DAnmClusterFullFv` | slot 0x08 of __vt__17J3DAnmClusterFull |
+| `801CA6CC` | `__dt__18J3DAnmTransformKeyFv` | slot 0x08 of __vt__18J3DAnmTransformKey |
+| `801CA738` | `__dt__19J3DAnmTransformFullFv` | slot 0x08 of __vt__19J3DAnmTransformFull |
+| `801CA7A4` | `J3DMatAnm_Init` | clears the 0xC0-byte material-animation block (colour, 10+20 texture-matrix, 8 texNo, TEV and konst slots; format_j3d_anim.md) |
+| `801CA8BC` | `J3DMatAnm_Calc` | applies a material-animation block: texture SRT (J3DAnmTextureSRTKey_CalcTransform/CalcPostTransform), TEV and konst colours; called by J3DJoint_CalcIn/UpdateMaterials |
+| `801CAB50` | `J3DDeform_CalcModel` | called by J3DModel_Calc; swaps the vertex buffers at +0x74/+0x78, runs the cluster deform and DCStoreRange |
+| `801CAC28` | `J3DDeform_CalcCluster` | per-cluster loop calling J3DDeform_Deform with the cluster weights |
+| `801CADAC` | `J3DDeform_Deform` | blends cluster key shapes by weight into positions/normals; normalizes the results |
+| `801CB54C` | `J3DDeform_NormalizeVec` | normalizes a 3-float vector with frsqrte refinement (zero-length guard) |
+| `801CB608` | `J3DDeform_NormalizeWeights` | divides n weights by their sum |
+| `801CBBFC` | `J3DMtxCalcAnm_CalcJoint` | slot 0x0C of __vt__13J3DMtxCalcAnm; animated or rest transform of the joint passed to the J3DMtxCalc Calc slot |
+| `801CBCE8` | `J3DMtxCalcBasic_Ctor` | sets __vt__15J3DMtxCalcBasic and the J3DMtxCalc virtual-base pointer (+0x50); called by J3DModelLoader_ReadINF1 and J3DMtxCalcAnm_Create |
+| `801CBD30` | `J3DMtxCalcBasic_RecursiveCalc` | slot 0x10 of all J3DMtxCalc* vtables; walks the joint tree calling node slots 0x0C/0x10 and recursing into child (+0x10) and sibling (+0x14) |
+| `801CBEEC` | `J3DMtxCalcBasic_RecursiveCalcMtxOnly` | slot 0x14 of all J3DMtxCalc* vtables; same walk using node slots 0x18/0x1C |
+| `801CC0A8` | `J3DMtxCalcBasic_RecursiveUpdateMaterials` | slot 0x18 of all J3DMtxCalc* vtables; calls node slot 0x14 and recurses into child and sibling |
+| `801CC124` | `J3DMtxCalcBasic_Calc` | slot 0x1C of __vt__15J3DMtxCalcBasic; joint matrix from J3D_MtxFromTransformInfoRT with scale, concatenated with the parent |
+| `801CC310` | `J3DMtxCalcBasic_CalcJoint` | slot 0x20 of the non-animated calc vtables; passes the joint's rest transform (+0x1C) to the Calc slot |
+| `801CC370` | `J3DMtxCalcSoftimage_Calc` | slot 0x1C of __vt__19J3DMtxCalcSoftimage; Softimage scale-compensation variant |
+| `801CC5D4` | `J3DMtxCalcMaya_Calc` | slot 0x1C of __vt__14J3DMtxCalcMaya; Maya variant (uses the joint no-inherit-scale flag) |
+| `801CCBD4` | `J3DJoint_Init` | called by J3DJointFactory_CreateJoint right after the J3DNode ctor; sets the default transform from 0x80391FF8, scale flag and bounding values |
+| `801CCCC8` | `J3DJoint_AddMaterial` | pushes a material onto the joint material list at +0x60; called while building the hierarchy |
+| `801CCCE8` | `J3DJoint_CalcIn` | slot 0x0C of __vt__8J3DJoint; saves the current-matrix pointer, calls the matrix calc (+0x58) Calc slot, then the joint materials (J3DMat_CalcTexMtx, J3DMat_MakeDisplayList) |
+| `801CCECC` | `J3DJoint_CalcOut` | slot 0x10 of __vt__8J3DJoint; restores the J3D system matrix pointer saved at +0x5C |
+| `801CCEF0` | `J3DJoint_CalcInMtxOnly` | slot 0x18 of __vt__8J3DJoint; matrix calc only |
+| `801CCF70` | `J3DJoint_CalcOutMtxOnly` | slot 0x1C of __vt__8J3DJoint; restores the saved matrix pointer |
+| `801CCF94` | `J3DJoint_UpdateMaterials` | slot 0x14 of __vt__8J3DJoint; material texture matrices and display lists for the joint material list (+0x60) |
+| `801CD414` | `J3DMtxCalcAnm_CalcJoint_Thunk` | this-adjusting thunk in the J3DMtxCalc sub-vtable of __vt__13J3DMtxCalcAnm |
+| `801CD428` | `J3DMtxCalcBasic_Calc_Thunk` | this-adjusting thunk in __vt__15J3DMtxCalcBasic |
+| `801CD43C` | `J3DMtxCalcBasic_Init_Thunk` | this-adjusting thunk in the J3DMtxCalc sub-vtable of __vt__15J3DMtxCalcBasic; calls J3DMtxCalcBasic_Init |
+| `801CD450` | `J3DMtxCalcSoftimage_Calc_Thunk` | this-adjusting thunk in __vt__19J3DMtxCalcSoftimage |
+| `801CD464` | `J3DMtxCalcSoftimage_Init_Thunk` | this-adjusting thunk in __vt__19J3DMtxCalcSoftimage |
+| `801CD478` | `J3DMtxCalcBasic_CalcJoint_Thunk` | this-adjusting thunk shared by the Basic/Softimage/Maya sub-vtables |
+| `801CD48C` | `J3DMtxCalcMaya_Calc_Thunk` | this-adjusting thunk in __vt__14J3DMtxCalcMaya |
+| `801CD4A0` | `J3DMtxCalcBasic_RecursiveUpdateMaterials_Thunk` | this-adjusting thunk shared by the Basic/Softimage/Maya sub-vtables |
+| `801CD4B4` | `J3DMtxCalcBasic_RecursiveCalcMtxOnly_Thunk` | this-adjusting thunk shared by the Basic/Softimage/Maya sub-vtables |
+| `801CD4C8` | `J3DMtxCalcBasic_RecursiveCalc_Thunk` | this-adjusting thunk shared by the Basic/Softimage/Maya sub-vtables |
+| `801CD4DC` | `J3DMtxCalcMaya_Init_Thunk` | this-adjusting thunk in __vt__14J3DMtxCalcMaya |
+| `801CD4F0` | `J3DMtxCalcBasicAnm_CalcJoint_Thunk` | this-adjusting thunk in the J3DMtxCalc sub-vtable of __vt__18J3DMtxCalcBasicAnm |
+| `801CD504` | `J3DMtxCalcBasicAnm_Calc_Thunk` | this-adjusting thunk to J3DMtxCalcBasic_Calc |
+| `801CD518` | `J3DMtxCalcBasicAnm_Init_Thunk` | this-adjusting thunk to J3DMtxCalcBasic_Init |
+| `801CD52C` | `J3DMtxCalcBasicAnm_CalcJoint_ThunkAnm` | this-adjusting thunk in the J3DMtxCalcAnm sub-vtable of __vt__18J3DMtxCalcBasicAnm |
+| `801CD534` | `J3DMtxCalcBasicAnm_Dtor_Thunk` | this-adjusting thunk to __dt__18J3DMtxCalcBasicAnmFv |
+| `801CD53C` | `J3DMtxCalcSoftimageAnm_CalcJoint_Thunk` | this-adjusting thunk in the J3DMtxCalc sub-vtable |
+| `801CD550` | `J3DMtxCalcSoftimageAnm_Calc_Thunk` | this-adjusting thunk to J3DMtxCalcSoftimage_Calc |
+| `801CD564` | `J3DMtxCalcSoftimageAnm_Init_Thunk` | this-adjusting thunk to J3DMtxCalcSoftimage_Init |
+| `801CD578` | `J3DMtxCalcSoftimageAnm_CalcJoint_ThunkAnm` | this-adjusting thunk in the J3DMtxCalcAnm sub-vtable |
+| `801CD580` | `J3DMtxCalcSoftimageAnm_Dtor_Thunk` | this-adjusting thunk to __dt__22J3DMtxCalcSoftimageAnmFv |
+| `801CD588` | `J3DMtxCalcMayaAnm_CalcJoint_Thunk` | this-adjusting thunk in the J3DMtxCalc sub-vtable |
+| `801CD59C` | `J3DMtxCalcMayaAnm_Calc_Thunk` | this-adjusting thunk to J3DMtxCalcMaya_Calc |
+| `801CD5B0` | `J3DMtxCalcAnmBase_RecursiveUpdateMaterials_Thunk` | this-adjusting thunk shared by the three *Anm sub-vtables |
+| `801CD5C4` | `J3DMtxCalcAnmBase_RecursiveCalcMtxOnly_Thunk` | this-adjusting thunk shared by the three *Anm sub-vtables |
+| `801CD5D8` | `J3DMtxCalcAnmBase_RecursiveCalc_Thunk` | this-adjusting thunk shared by the three *Anm sub-vtables |
+| `801CD5EC` | `J3DMtxCalcMayaAnm_Init_Thunk` | this-adjusting thunk to J3DMtxCalcMaya_Init |
+| `801CD600` | `J3DMtxCalcMayaAnm_CalcJoint_ThunkAnm` | this-adjusting thunk in the J3DMtxCalcAnm sub-vtable |
+| `801CD608` | `J3DMtxCalcMayaAnm_Dtor_Thunk` | this-adjusting thunk to __dt__17J3DMtxCalcMayaAnmFv |
+| `801CD690` | `J3DMtxCalcAnm_Ctor` | sets __vt__13J3DMtxCalcAnm and the J3DMtxCalc virtual base (+0x18), stores the animation pointer and weights 1.0 |
+| `801CD6F4` | `J3DJoint_GetType` | slot 0x20 of __vt__8J3DJoint; returns NJNT |
+| `801CD87C` | `J3DMtxCalcMayaAnm_CalcJoint` | slot 0x20 of __vt__17J3DMtxCalcMayaAnm; animated transform then Calc |
+| `801CD96C` | `J3DMtxCalcSoftimage_Init` | slot 0x0C of __vt__19J3DMtxCalcSoftimage; PSMTXCopy of the root matrix |
+| `801CD9BC` | `J3DMtxCalcSoftimageAnm_CalcJoint` | slot 0x20 of __vt__22J3DMtxCalcSoftimageAnm; animated transform then Calc |
+| `801CDAAC` | `J3DMtxCalcBasic_Init` | slot 0x0C of __vt__15J3DMtxCalcBasic; stores the root scale and builds the scaled root matrix in the calc globals at 0x804C89B8 |
+| `801CDBC4` | `J3DMtxCalcBasicAnm_CalcJoint` | slot 0x20 of __vt__18J3DMtxCalcBasicAnm; asks the attached animation (+0x58) for the transform, else uses the rest transform, then Calc |
+| `801CDCB8` | `J3DNode_CalcIn` | slot 0x0C of __vt__7J3DNode (empty); J3DJoint override computes the joint matrix and updates its materials |
+| `801CDCC8` | `J3DNode_EmptyVirtual08` | slot 0x08 of __vt__7J3DNode, inherited by J3DJoint (empty) |
+| `801CDD3C` | `J3DNode_AppendChild` | sets child (+0x10) if empty, else walks siblings (+0x14) and appends |
+| `801CDD70` | `J3D_InitSinCosTable` | allocates and fills the sin/cos lookup tables (0x804D94E8/0x804D94EC) and the angle shift used by the J3D matrix builders |
+| `801CDFBC` | `JKRHeap_Ctor` | sets __vt__7JKRHeap, OSInitMutex, links into the parent heap tree, installs the default error handler JKRHeap_DefaultErrorHandler and root/current heap globals |
+| `801CE1F4` | `JKRHeap_InitArena` | OSGetArenaLo/Hi, OSInitAlloc and OSSetArenaLo/Hi to claim the whole arena for the root heap |
+| `801CE280` | `JKRHeap_SetSystemHeap` | swaps the heap pointer at 0x804D94F0 (read by JKRHeap_Ctor and JKRThread_Ctor) and returns the old one |
+| `801CE290` | `JKRHeap_SetCurrentHeap` | swaps sCurrentHeap__7JKRHeap and returns the old one; 21 callers |
+| `801CE2A0` | `JKRHeap_AllocFrom` | static alloc(size, align, heap): calls heap slot 0x0C, or the current heap when heap is 0 |
+| `801CE318` | `JKRHeap_FreeFrom` | static free(ptr, heap): when heap is 0 finds the owning heap from the root, then calls its free slot |
+| `801CE370` | `JKRHeap_FreeAll` | slot 0x14 of __vt__7JKRHeap; destroys every disposer on the list at +0x58 |
+| `801CE3C0` | `JKRHeap_FindFromRoot` | JKRHeap_Find starting at sRootHeap__7JKRHeap |
+| `801CE3FC` | `JKRHeap_Find` | recursive search of the heap tree for the heap whose [start,end] (+0x30/+0x34) contains a pointer |
+| `801CE508` | `JKRHeap_DisposeRange` | walks the disposer list (+0x58) and destroys each disposer whose address lies in [start,end) |
+| `801CE5AC` | `JKRHeap_DisposeBlock` | JKRHeap_DisposeRange(ptr, ptr+size); used by the ExpHeap free paths |
+| `801CE5D4` | `JKRHeap_DisposeBetween` | JKRHeap_DisposeRange(start, end); used by JKRSolidHeap_FreeTail |
+| `801CE5F4` | `JKRHeap_DisposeAll` | same disposer loop as JKRHeap_FreeAll; called from the ExpHeap and SolidHeap destructors |
+| `801CE644` | `JKR_CopyWords` | copies (size+3)/4 words, unrolled by 8; used by the memory archive |
+| `801CE6D0` | `JKRHeap_DefaultErrorHandler` | OSPanic("JKRHeap.cpp", 0x275, "abort"); installed by JKRHeap_Ctor |
+| `801CE804` | `JKRHeap_AllocCurrent` | alloc(size, 4) on sCurrentHeap__7JKRHeap; 73 callers |
+| `801CE84C` | `JKRHeap_AllocCurrentAligned` | alloc(size, align) on sCurrentHeap__7JKRHeap |
+| `801CE898` | `JKRHeap_AllocOn` | alloc(size) on a given heap, falling back to the current heap |
+| `801CE968` | `JKRHeap_Free` | finds the owning heap from the root and frees the pointer; 32 callers |
+| `801CE9D4` | `JKRHeap_GetCurrentGroupId` | slot 0x3C of __vt__7JKRHeap; returns 0 |
+| `801CE9DC` | `JKRExpHeap_CreateRoot` | creates the root JKRExpHeap over the arena (JKRHeap_InitArena) once |
+| `801CEA5C` | `JKRExpHeap_Create` | allocates a child heap block from the parent (root by default) and constructs a JKRExpHeap in it |
+| `801CEAF0` | `JKRExpHeap_Destroy` | destroys a JKRExpHeap and frees its block in the parent unless it is the root |
+| `801CEB80` | `JKRExpHeap_Ctor` | JKRHeap_Ctor, __vt__10JKRExpHeap, one free block covering the heap (JKRExpHeapBlock_Init) |
+| `801CEC90` | `JKRExpHeap_ChangeGroupId` | under the heap mutex sets the group byte +0x69 and returns the old value |
+| `801CECE8` | `JKRExpHeap_Alloc` | slot 0x0C of __vt__10JKRExpHeap; chooses head or tail allocation from the sign of the alignment |
+| `801CEE28` | `JKRExpHeap_AllocFromHeadAligned` | searches the free list (+0x74) for an aligned fit and splits it |
+| `801CF10C` | `JKRExpHeap_AllocFromHead` | first fit from the head of the free list, 4-byte aligned |
+| `801CF238` | `JKRExpHeap_AllocFromTailAligned` | searches from the free-list tail (+0x78) for an aligned fit |
+| `801CF390` | `JKRExpHeap_AllocFromTail` | allocates from the tail of the last fitting free block |
+| `801CF470` | `JKRExpHeap_FreeImpl` | slot 0x10 of __vt__10JKRExpHeap; range check, block header lookup and JKRExpHeapBlock_Free |
+| `801CF4E4` | `JKRExpHeap_FreeGroup` | frees every used block (+0x7C list) whose group byte +3 matches |
+| `801CF578` | `JKRExpHeap_FreeAll` | slot 0x14 of __vt__10JKRExpHeap; disposes and rebuilds one free block |
+| `801CF5F4` | `JKRExpHeap_FreeTail` | slot 0x18 of __vt__10JKRExpHeap; frees used blocks flagged as tail allocations (bit 0x80) |
+| `801CF684` | `JKRExpHeap_Resize` | slot 0x1C of __vt__10JKRExpHeap; grows into the following free block or shrinks a used block |
+| `801CF844` | `JKRExpHeap_GetSize` | slot 0x20 of __vt__10JKRExpHeap; size from the block header |
+| `801CF8CC` | `JKRExpHeap_GetFreeSize` | slot 0x24 of __vt__10JKRExpHeap; largest free block |
+| `801CF938` | `JKRExpHeap_GetTotalFreeSize` | slot 0x28 of __vt__10JKRExpHeap; sum of free blocks |
+| `801CF99C` | `JKRExpHeap_GetUsedSizeOfGroup` | sums used blocks whose group byte matches |
+| `801CFA18` | `JKRExpHeap_Check` | slot 0x30 of __vt__10JKRExpHeap; validates the used and free lists, returns ok |
+| `801CFB58` | `JKRExpHeap_AppendUsedList` | asserts ":::ERROR! appendUsedList" (JKRExpHeap.cpp) on a null block, links at the used-list tail |
+| `801CFBF0` | `JKRExpHeap_SetFreeBlock` | links a block between prev and next on the free list (+0x74/+0x78) |
+| `801CFC3C` | `JKRExpHeap_RemoveFreeBlock` | unlinks a block from the free list |
+| `801CFC70` | `JKRExpHeap_RecycleFreeBlock` | returns a block to the free list, merging with neighbours |
+| `801CFE58` | `JKRExpHeap_JoinTwoBlocks` | merges adjacent free blocks; asserts ":::: Bad Block" (JKRExpHeap.cpp) |
+| `801CFF50` | `JKRExpHeap_Dump` | slot 0x34 of __vt__10JKRExpHeap; runs Check and walks the lists |
+| `801D0084` | `JKRExpHeapBlock_Init` | writes the 0x10-byte header: magic HM (0x484D), flags, group, size, prev, next |
+| `801D00A4` | `JKRExpHeapBlock_AllocFore` | splits a free block, keeping the front part |
+| `801D00E8` | `JKRExpHeapBlock_AllocBack` | splits a free block, keeping the back part flagged 0x80 (tail) |
+| `801D0140` | `JKRExpHeapBlock_Free` | unlinks from the used list (+0x7C/+0x80) and recycles the block |
+| `801D01A0` | `JKRExpHeapBlock_GetHeader` | returns ptr-0x10 if the header magic is HM, else 0 |
+| `801D01BC` | `JKRExpHeap_GetHeapType` | slot 0x2C of __vt__10JKRExpHeap; returns EXPH |
+| `801D01D0` | `JKRExpHeap_GetCurrentGroupId` | slot 0x3C of __vt__10JKRExpHeap; returns the group byte +0x69 |
+| `801D01D8` | `JKRSolidHeap_Create` | allocates a block from the parent (root by default) and constructs a JKRSolidHeap |
+| `801D024C` | `JKRSolidHeap_Destroy` | destroys a JKRSolidHeap and frees its block in the parent |
+| `801D02B4` | `JKRSolidHeap_Ctor` | JKRHeap_Ctor, __vt__12JKRSolidHeap, head/tail pointers from the heap range |
+| `801D037C` | `JKRSolidHeap_AdjustSize` | under the mutex shrinks the heap to its used size and resizes the block in the parent |
+| `801D0450` | `JKRSolidHeap_Alloc` | slot 0x0C of __vt__12JKRSolidHeap; head or tail by alignment sign |
+| `801D0504` | `JKRSolidHeap_AllocFromHead` | bumps the head pointer (+0x6C) with alignment |
+| `801D05A8` | `JKRSolidHeap_AllocFromTail` | lowers the tail pointer (+0x70) with alignment |
+| `801D0644` | `JKRSolidHeap_FreeAll` | slot 0x14 of __vt__12JKRSolidHeap; disposes and resets head and tail |
+| `801D06A4` | `JKRSolidHeap_FreeTail` | slot 0x18 of __vt__12JKRSolidHeap; disposes the tail region and resets the tail |
+| `801D0730` | `JKRSolidHeap_Resize` | slot 0x1C of __vt__12JKRSolidHeap; returns -1 |
+| `801D0738` | `JKRSolidHeap_GetSize` | slot 0x20 of __vt__12JKRSolidHeap; returns -1 |
+| `801D0740` | `JKRSolidHeap_Check` | slot 0x30 of __vt__12JKRSolidHeap; checks head/tail against the heap range |
+| `801D07BC` | `JKRSolidHeap_Dump` | slot 0x34 of __vt__12JKRSolidHeap; runs Check |
+| `801D0814` | `JKRSolidHeap_GetTotalFreeSize` | slot 0x28 of __vt__12JKRSolidHeap; calls the GetFreeSize slot |
+| `801D0840` | `JKRSolidHeap_GetHeapType` | slot 0x2C of __vt__12JKRSolidHeap; returns SLID |
+| `801D084C` | `JKRDisposer_Ctor` | sets __vt__11JKRDisposer, finds the heap that owns the object and appends itself to its disposer list |
+| `801D0948` | `JKRThread_Ctor` | JKRDisposer_Ctor, __vt__9JKRThread, allocates a stack, OSInitMessageQueue and OSCreateThread with the thread entry fn_801D0B50 |
+| `801D0B50` | `JKRThread_Entry` | OSCreateThread entry passed by JKRThread_Ctor; calls the object's run slot (0x0C) |
+| `801D0B7C` | `JKRThread_StaticInit` | static initializer (ctor table) that initialises the global thread JSUList at 0x804CAF34 and registers its destructor |
+| `801D0BD0` | `JKRThread_ListDtor` | destructor registered by JKRThread_StaticInit: JSUList_Dtor and optional delete |
+| `801D0C28` | `JKRThread_Run` | slot 0x0C of __vt__9JKRThread; base implementation returns 0 |
+| `801D0C30` | `JKRAram_Create` | creates the JKRAram singleton (0x804D9520), the ARAM stream and decompressor threads, then OSResumeThread |
+| `801D0CC0` | `JKRAram_Ctor` | JKRThread_Ctor, __vt__7JKRAram, ARInit/ARQInit/ARGetSize/ARAlloc and creates the JKRAramHeap |
+| `801D0E7C` | `JKRAram_Run` | slot 0x0C of __vt__7JKRAram; thread loop receiving DMA commands and posting them |
+| `801D0EE4` | `JKRAram_MainRamToAram` | asserts ":::address not 32Byte aligned." (JKRAram.cpp), allocates ARAM from the ARAM heap, optionally decodes Yay0 data, transfers by ARAM DMA |
+| `801D114C` | `JKRAram_MainRamToAramBlock` | transfer into an existing JKRAramBlock (clamps size to the block), else JKRAram_MainRamToAram |
+| `801D123C` | `JKRAram_AramToMainRam` | asserts 32-byte alignment (JKRAram.cpp); DMA from ARAM to main RAM with optional Yay0 decode; used by the ARAM archive loaders |
+| `801D1534` | `JKRAram_Sync` | waits for an ARAM DMA command; panics "BAD SYNC. you'd set callback, but now call sync" when a callback was set |
+| `801D15EC` | `JKRAram_StaticInit` | static initializer for the ARAM command JSUList at 0x804CAF4C |
+| `801D1640` | `JKRAram_ListDtor` | destructor registered for the ARAM command lists: JSUList_Dtor and optional delete |
+| `801D1698` | `JKRAramHeap_Ctor` | JKRDisposer_Ctor, __vt__11JKRAramHeap, OSInitMutex and the first free JKRAramBlock covering the ARAM range |
+| `801D1824` | `JKRAramHeap_Alloc` | under the heap mutex allocates from head or tail depending on the mode argument |
+| `801D18A4` | `JKRAramHeap_AllocFromHead` | first free JKRAramBlock large enough for the 32-byte-rounded size, split from its head |
+| `801D1930` | `JKRAramHeap_AllocFromTail` | searches from the last block and splits from the tail |
+| `801D19A8` | `JKRAramHeap_StaticInit` | static initializer for the ARAM block JSUList at 0x804CAF64 |
+| `801D19FC` | `JKRAramHeap_ListDtor` | destructor registered by JKRAramHeap_StaticInit |
+| `801D1A54` | `JKRAramBlock_Ctor` | sets __vt__12JKRAramBlock, JSULink_Ctor, stores address, size, free size, group and temporary flag |
+| `801D1B7C` | `JKRAramBlock_AllocHead` | creates a new JKRAramBlock in this block's free space after its used part and inserts it into the list |
+| `801D1C18` | `JKRAramBlock_AllocTail` | creates a new JKRAramBlock at the end of this block's free space |
+| `801D1CBC` | `JKRAramPiece_Prepare` | allocates a 0x98-byte ARAM command (JKRAramCommand_Ctor) and fills direction, addresses, size and callback |
+| `801D1D28` | `JKRAramPiece_Start` | wrapper around JKRAramPiece_PostRequest |
+| `801D1D48` | `JKRAramPiece_OrderAsync` | under the mutex creates a command and sends it to the JKRAram thread message queue; tracks it in the command list when a callback is set |
+| `801D1E1C` | `JKRAramPiece_WaitDone` | under the mutex receives from the command's message queue (+0x68), blocking or not, and unlinks it |
+| `801D1EDC` | `JKRAramPiece_OrderSync` | sends a command to the JKRAram thread and blocks on its completion message |
+| `801D1FF8` | `JKRAramPiece_PostRequest` | DCInvalidateRange or DCStoreRange then ARQPostRequest with JKRAramPiece_DoneCallback |
+| `801D2070` | `JKRAramPiece_DoneCallback` | ARQ callback: invalidates the destination, forwards to the decompressor or sends the completion message |
+| `801D2118` | `JKRAramCommand_Ctor` | initialises two JSULinks (+0x20, +0x30) and the completion message queue (+0x68) |
+| `801D218C` | `JKRAramCommand_Dtor` | frees the command's buffers and unlinks it, optional delete |
+| `801D2234` | `JKRAramPiece_StaticInit` | static initializer for the ARAM piece list at 0x804CAF7C |
+| `801D2288` | `JKRAramStream_Create` | creates the JKRAramStream singleton (0x804D9528) with JKRAramStream_SetTransferBuffer |
+| `801D22F4` | `JKRAramStream_Ctor` | JKRThread_Ctor, __vt__13JKRAramStream, OSResumeThread |
+| `801D23B0` | `JKRAramStream_Run` | slot 0x0C of __vt__13JKRAramStream; receives stream commands and dispatches type 1 and 2 |
+| `801D2418` | `JKRAramStream_ReadFromAram` | stream command type 1 handler; only returns 1 (stub) |
+| `801D2420` | `JKRAramStream_WriteToAram` | reads a file stream in transfer-buffer chunks and sends each piece to ARAM by JKRAramPiece_OrderSync (JKRAramStream.cpp) |
+| `801D25E0` | `JKRAramStream_SetTransferBuffer` | stores the 32-byte-aligned transfer buffer, size (default 0x8000) and heap |
+| `801D2634` | `JSURandomInputStream_GetAvailable` | slot 0x0C of __vt__20JSURandomInputStream; length (slot 0x18) minus position (slot 0x1C) |
+| `801D2690` | `JKRFileLoader_Ctor` | JKRDisposer_Ctor, __vt__13JKRFileLoader, JSULink to itself, clears name and mount count |
+| `801D277C` | `JKRFileLoader_Unmount` | slot 0x0C of __vt__13JKRFileLoader; decrements the mount count (+0x34) and deletes the loader at 0 |
+| `801D27CC` | `JKRFileLoader_GetGlbResourceByPath` | finds the mounted volume from the path and calls its get-resource-by-path slot |
+| `801D2824` | `JKRFileLoader_GetGlbResource` | get resource by name from a given loader, or from each mounted volume in turn; 10 game callers |
+| `801D28BC` | `JKRFileLoader_GetGlbResSize` | resource size from a given loader, or the first mounted volume that knows the pointer |
+| `801D294C` | `JKRFileLoader_FindVolume` | parses the volume name out of a path and searches the volume list (0x804CAFAC) |
+| `801D29D8` | `JKRFileLoader_FetchVolumeName` | copies the first path component (lower-cased) into a buffer and returns the rest of the path |
+| `801D2AA0` | `JKRFileLoader_StaticInit` | static initializer for the volume JSUList at 0x804CAFAC |
+| `801D2AF4` | `JKRFileLoader_VolumeListDtor` | destructor registered by JKRFileLoader_StaticInit |
+| `801D2B4C` | `JKRArcFinder_Ctor` | sets __vt__12JKRArcFinder over a directory's file range and fetches the first entry |
+| `801D2BE8` | `JKRArcFinder_FindNextFile` | slot 0x0C of __vt__12JKRArcFinder; advances the index and fills name/type info via JKRArchive_GetDirEntry |
+| `801D2CA0` | `JKRDvdFinder_Dtor` | slot 0x08 of __vt__12JKRDvdFinder; DVDCloseDir and optional delete |
+| `801D2D20` | `JKRDvdFinder_FindNextFile` | slot 0x0C of __vt__12JKRDvdFinder; DVDReadDir into the finder fields |
+| `801D2DC8` | `JKRArcFinder_Dtor` | slot 0x08 of __vt__12JKRArcFinder; resets vtables and optional delete |
+| `801D2E24` | `JKRArchive_FindMountedBuffer` | searches the volume list for a RARC archive mounted from the given buffer and bumps its mount count |
+| `801D2E78` | `JKRMemArchive_Mount` | returns an already mounted archive for the buffer or allocates a 0x68-byte JKRMemArchive on the heap |
+| `801D2F34` | `JKRArchive_ChangeDir` | slot 0x10 of __vt__10JKRArchive; resolves a directory path and stores it as the current directory (0x804D9538/0x804D9540) |
+| `801D2FD4` | `JKRArchive_GetDirEntry` | fills a directory-entry record for a file index (name, flags, id) |
+| `801D304C` | `JKRArchive_GetGlbResource` | get resource by type/name from a given archive or from every mounted RARC volume |
+| `801D3104` | `JKRArchive_GetResourceByPath` | slot 0x14 of __vt__10JKRArchive; path lookup then the fetch-resource slot (0x3C) |
+| `801D319C` | `JKRArchive_GetResourceByType` | slot 0x18 of __vt__10JKRArchive; lookup by type (???? wildcard) and name, then fetch-resource slot |
+| `801D3220` | `JKRArchive_ReadResourceByType` | slot 0x20 of __vt__10JKRArchive; lookup by type/name then the fetch-into-buffer slot (0x40) |
+| `801D32D0` | `JKRArchive_ReadResourceByPath` | slot 0x1C of __vt__10JKRArchive; path lookup then the fetch-into-buffer slot (0x40) |
+| `801D3390` | `JKRArchive_RemoveResourceAll` | slot 0x24 of __vt__10JKRArchive; frees every loaded file buffer unless the archive is in memory |
+| `801D3428` | `JKRArchive_RemoveResource` | slot 0x28 of __vt__10JKRArchive; finds the file by data pointer, clears it and frees the buffer |
+| `801D3488` | `JKRArchive_DetachResource` | slot 0x2C of __vt__10JKRArchive; finds the file by data pointer and clears it without freeing |
+| `801D34C4` | `JKRArchive_GetResSize` | slot 0x30 of __vt__10JKRArchive; size field of the file found by data pointer, -1 if none |
+| `801D34F8` | `JKRArchive_CountFiles` | slot 0x34 of __vt__10JKRArchive; file count (+0xA) of the directory named by a path |
+| `801D3570` | `JKRArchive_OpenFinder` | slot 0x38 of __vt__10JKRArchive; resolves a directory and allocates a JKRArcFinder over it |
+| `801D3628` | `JKRArchive_CtorDefault` | JKRFileLoader_Ctor and __vt__10JKRArchive with no data |
+| `801D3674` | `JKRArchive_Ctor` | JKRFileLoader_Ctor, __vt__10JKRArchive, mount mode, heap (found or current), entry, and sets the current directory if none |
+| `801D3790` | `JKRArchive_FindDirectory` | walks a slash-separated path through the directory table using hashed names |
+| `801D3950` | `JKRArchive_FindTypeResource` | searches the directory whose type matches for a file of the given name |
+| `801D3A48` | `JKRArchive_FindFsResource` | resolves a path relative to a directory to a file entry |
+| `801D3B4C` | `JKRArchive_FindIdxResource` | file entry by index, 0 when out of range |
+| `801D3B74` | `JKRArchive_FindNameResource` | searches all file entries for a name (hash then strcmp) |
+| `801D3C34` | `JKRArchive_FindPtrResource` | file entry whose loaded data pointer (+0x10) equals the argument |
+| `801D3C68` | `JKRArchive_HashName` | builds a hashed name record (hash = hash*3 + lowercase char, length, up to 32 chars) |
+| `801D3D08` | `JKRArchive_HashPathElement` | same hash as JKRArchive_HashName up to a delimiter; returns the rest of the path |
+| `801D3DD8` | `JKRMemArchive_CtorDefault` | JKRArchive_CtorDefault then __vt__13JKRMemArchive |
+| `801D3E14` | `JKRMemArchive_Ctor` | JKRArchive_Ctor, __vt__13JKRMemArchive, sets up from a RARC buffer, tags the volume RARC and prepends it to the volume list |
+| `801D3F74` | `JKRMemArchive_MountBuffer` | fails if the buffer is already mounted; otherwise sets up from the buffer and adds the archive to the volume list |
+| `801D4084` | `JKRMemArchive_SetupFromBuffer` | sets the header, info, directory, file, string table and data pointers (+0x5C..+0x60) from a RARC image and the owns-buffer flag |
+| `801D4130` | `JKRMemArchive_FetchResource` | slot 0x3C of __vt__13JKRMemArchive; data pointer = archive data + file offset, size out |
+| `801D4164` | `JKRMemArchive_FetchResourceToBuffer` | slot 0x40 of __vt__13JKRMemArchive; copies the file into a caller buffer with JKR_CopyWords |
+| `801D4204` | `JKRMemArchive_RemoveResourceAll` | slot 0x24 of __vt__13JKRMemArchive; clears all file data pointers |
+| `801D4254` | `JKRMemArchive_RemoveResource` | slot 0x28 of __vt__13JKRMemArchive; clears the data pointer of the file found by pointer |
+| `801D4290` | `JKRDecomp_Create` | creates the JKRDecomp singleton (0x804D9548) |
+| `801D42EC` | `JKRDecomp_Ctor` | JKRThread_Ctor, __vt__9JKRDecomp, OSResumeThread |
+| `801D43A8` | `JKRDecomp_Run` | slot 0x0C of __vt__9JKRDecomp; receives decode commands, decodes and signals or chains an ARAM transfer |
+| `801D4464` | `JKRDecomp_OrderAsync` | allocates a decode command (JKRDecompCommand_Ctor) and queues it |
+| `801D44C4` | `JKRDecomp_SendCommand` | OSSendMessage of a command to the decompressor queue |
+| `801D44F4` | `JKRDecomp_OrderSync` | queues a decode command and blocks on its completion message, then deletes it |
+| `801D45A0` | `JKRDecomp_DecodeYay0` | Yay0 decoder: reads link/chunk offsets from the header and expands into the destination |
+| `801D4798` | `JKRDecomp_IsYay0` | returns 1 when the buffer starts with Yay0 |
+| `801D47D8` | `JKRDecompCommand_Ctor` | OSInitMessageQueue for the completion queue and clears the fields |
+| `801D4828` | `JKRDecompCommand_Dtor` | optional delete |
+| `801D4868` | `JSULink_Ctor` | stores the object pointer, clears list, prev and next |
+| `801D4880` | `JSULink_Dtor` | removes the link from its list, optional delete; used by many JSystem destructors |
+| `801D48E0` | `JSUList_Ctor` | initialises the list when the flag argument is set |
+| `801D491C` | `JSUList_Dtor` | detaches all links, optional delete |
+| `801D4984` | `JSUList_Init` | clears head, tail and count |
+| `801D4998` | `JSUList_Append` | removes the link from any list then links it at the tail (+4) and increments the count |
+| `801D4A54` | `JSUList_Prepend` | removes the link from any list then links it at the head (+0) |
+| `801D4B10` | `JSUList_Insert` | inserts a link before another link (append or prepend at the ends) |
+| `801D4CEC` | `JSUList_Remove` | unlinks a link from the list, fixing head/tail and the count |
+| `801D4D9C` | `JSUInputStream_Dtor` | slot 0x08 of __vt__14JSUInputStream; resets __vt__14JSUInputStream/__vt__10JSUIosBase and optional delete |
+| `801D4DF8` | `JSUInputStream_Read` | calls the read-data slot (0x14) and sets the error bit (+4 bit 0) on a short read; 15 callers |
+| `801D4E50` | `JSUInputStream_ReadString` | reads a u16 length then up to bufsize-1 characters, NUL-terminates, skips the excess |
+| `801D4F70` | `JSUInputStream_Skip` | slot 0x10 of __vt__14JSUInputStream; reads and discards bytes one at a time |
+| `801D4FF8` | `JSURandomInputStream_Align` | rounds the current position (slot 0x1C) up to an alignment and seeks there |
+| `801D5088` | `JSURandomInputStream_Skip` | slot 0x10 of __vt__20JSURandomInputStream; seek relative to the current position, error bit if short |
+| `801D50E4` | `JSURandomInputStream_Peek` | reads data then seeks back to the original position |
+| `801D51A0` | `JSURandomInputStream_Seek` | calls the seek-position slot (0x20) and clears the error bit |
+| `801D51E4` | `JSUOutputStream_Dtor` | slot 0x08 of __vt__15JSUOutputStream; resets vtables and optional delete |
+| `801D5240` | `JSUOutputStream_Skip` | slot 0x0C of __vt__15JSUOutputStream; writes a filler byte n times via the write-data slot |
+| `801D52CC` | `JSURandomOutputStream_Seek` | slot 0x1C of __vt__21JSURandomOutputStream; calls the seek-position slot (0x24) and clears the error bit |
+| `801D5310` | `JSURandomOutputStream_Dtor` | slot 0x08 of __vt__21JSURandomOutputStream; resets vtables and optional delete |
+| `801D537C` | `JSURandomOutputStream_GetAvailable` | slot 0x20 of __vt__21JSURandomOutputStream; length minus position |
+| `801D53D8` | `JSUMemoryInputStream_SetBuffer` | stores buffer pointer (+8), length (+0xC) and resets position (+0x10); 11 callers |
+| `801D53EC` | `JSUMemoryInputStream_ReadData` | slot 0x14 of __vt__20JSUMemoryInputStream; memcpy clamped to the remaining length |
+| `801D5464` | `JSUMemoryInputStream_SeekPos` | slot 0x20 of __vt__20JSUMemoryInputStream; seek from begin/current/end, clamped to the buffer |
+| `801D54E0` | `JSUMemoryOutputStream_WriteData` | slot 0x10 of __vt__21JSUMemoryOutputStream; memcpy clamped to the remaining length |
+| `801D5554` | `JSUMemoryOutputStream_SeekPos` | slot 0x24 of __vt__21JSUMemoryOutputStream; seek from begin/current/end, clamped |
+| `801D55D0` | `JSUMemoryOutputStream_Dtor` | slot 0x08 of __vt__21JSUMemoryOutputStream; resets vtables, JSUOutputStream_Dtor, optional delete |
+| `801D5644` | `JSUMemoryOutputStream_GetLength` | slot 0x14 of __vt__21JSUMemoryOutputStream; returns +0xC |
+| `801D564C` | `JSUMemoryOutputStream_GetPosition` | slot 0x18 of __vt__21JSUMemoryOutputStream; returns +0x10 |
+| `801D5654` | `JSUMemoryInputStream_GetLength` | slot 0x18 of __vt__20JSUMemoryInputStream; returns +0xC |
+| `801D565C` | `JSUMemoryInputStream_GetPosition` | slot 0x1C of __vt__20JSUMemoryInputStream; returns +0x10 |
+| `801D5664` | `JUTResReference_ReadFromStream` | reads a type byte, length byte and name from a stream into a reference record, then resolves it with JUTResReference_GetResource |
+| `801D571C` | `JUTResReference_GetResource` | resolves a resource reference record by its type byte: 2 by name, 3 by path, 4 by archive (JKRFileLoader/JKRArchive global lookups) |
+| `801D5794` | `JUTTexture_Dtor` | frees the owned palette/image (JKRHeap_Free) and optional delete; called by the J2DPicture and J2DWindow texture destructors |
+| `801D5804` | `JUTTexture_StoreTIMG` | takes a BTI image header, creates or replaces its JUTPalette and initialises the GX texture object; 15 callers |
+| `801D598C` | `JUTTexture_AttachPalette` | sets the texture's palette (or its own) and re-initialises the CI texture object |
+| `801D59F8` | `JUTTexture_InitTexObj` | GXInitTexObj and GXInitTexObjLOD from the BTI header fields |
+| `801D5AF4` | `JUTTexture_InitTexObjCI` | GXInitTexObjCI and GXInitTexObjLOD for colour-indexed images |
+| `801D5C00` | `JUTTexture_Load` | loads the palette when present, then GXLoadTexObj |
+| `801D5C50` | `JUTPalette_StoreTLUT` | asserts in "JUTPalette.cpp" on a bad TLUT, stores palette data and GXInitTlutObj |
+| `801D5CE8` | `JUTPalette_Init` | stores TLUT name, format, count and data then GXInitTlutObj |
+| `801D5D38` | `JUTPalette_Load` | GXLoadTlut when the palette has entries |
+| `801D5D80` | `JUTNameTab_SetResource` | stores a name-table pointer, the string area after count*4+4 entries, and the count |
+| `801D5DA4` | `JUTNameTab_GetIndex` | looks up a name by key code then strcmp; used by the J3D anim BindByName functions |
+| `801D5E44` | `JUTNameTab_GetName` | returns the string for an index, 0 if out of range |
+| `801D5E74` | `JUTNameTab_CalcKeyCode` | name hash: key = key*3 + char |
+| `801D5EA4` | `JUTRect_Set` | stores x1, y1, x2, y2; 42 callers |
+| `801D5EB8` | `JUTRect_Copy` | copies four words from another rectangle |
+| `801D5EDC` | `JUTRect_Move` | adds dx to x1/x2 and dy to y1/y2 |
+| `801D5F10` | `JUTRect_Intersect` | clips a rectangle to another (max of mins, min of maxes) and returns whether it is still valid |
+| `801D5F90` | `JUTRect_MoveTo` | sets x1/y1 and keeps the width and height |
+| `801D5FCC` | `JUTRect_Resize` | sets x2/y2 from x1/y1 plus width/height |
+| `801D5FE8` | `JUTRect_AddEdges` | adds four deltas to x1, y1, x2 and y2 |
+| `801D601C` | `JUTRect_Normalize` | swaps x1/x2 and y1/y2 so that x1<=x2, y1<=y2 |
+| `801D6050` | `JUTRect_IsValid` | returns x1<x2 && y1<y2 |
+| `801D6080` | `JUTFont_Ctor` | sets __vt__7JUTFont, clears state and sets all four gradient colours from one colour |
+| `801D60F0` | `JUTFont_SetColor` | copies one colour into the four gradient colour fields (+0xC..+0x18) |
+| `801D6114` | `JUTFont_SetGradColor` | top colour into +0xC/+0x10 and bottom colour into +0x14/+0x18 |
+| `801D6138` | `JUTResFont_CtorDefault` | JUTFont_Ctor, __vt__10JUTResFont and cleared resource fields |
+| `801D6198` | `JUTResFont_Ctor` | JUTFont_Ctor, __vt__10JUTResFont then JUTResFont_InitFromResource with a font resource and heap |
+| `801D6214` | `JUTResFont_Dtor` | slot 0x08 of __vt__10JUTResFont; frees the owned memory blocks, optional delete |
+| `801D62B0` | `JUTResFont_InitFromResource` | frees previous blocks then parses a BFN font resource; used by SystemFont_Init |
+| `801D633C` | `JUTResFont_Setup` | counts the font blocks, allocates block pointer tables on the current heap and fills them |
+| `801D63EC` | `JUTResFont_CountBlocks` | walks the font blocks counting INF1/WID1/GLY1/MAP1 by magic |
+| `801D64AC` | `JUTResFont_SetBlocks` | walks the font blocks storing INF1/WID1/GLY1/MAP1 pointers and the code range |
+| `801D65A8` | `JUTResFont_SetGX` | slot 0x0C of __vt__10JUTResFont; GX vertex format, one channel, one TEV stage, blend mode for text |
+| `801D6680` | `JUTResFont_DrawChar` | slot 0x10 of __vt__10JUTResFont; loads the glyph texture and draws one textured quad with GXBegin |
+| `801D6A9C` | `JUTFont_DrawString` | slot 0x14 of __vt__10JUTResFont; draws n characters through the draw-char slot, joining two-byte codes by the font-type slot, returns the width |
+| `801D6BD0` | `JUTResFont_LoadFont` | converts a character to a glyph index and loads the glyph sheet texture |
+| `801D6CDC` | `JUTResFont_GetWidthEntry` | slot 0x2C of __vt__10JUTResFont; finds the WID1 block covering the glyph and returns its width entry |
+| `801D6D8C` | `JUTResFont_GetFontCode` | maps a character code to a glyph index through the MAP1 blocks (linear, Shift-JIS, table or map) |
+| `801D6ECC` | `JUTResFont_LoadGlyphSheet` | GXInitTexObj/GXInitTexObjLOD/GXLoadTexObj for the GLY1 sheet that holds a glyph |
+| `801D704C` | `JUTResFont_ConvertSjis` | converts a Shift-JIS code to a linear index (skips 0x7F and the lead-byte gaps) |
+| `801D707C` | `JUTResFont_GetDescent` | slot 0x20 of __vt__10JUTResFont; INF1 +0xC |
+| `801D7088` | `JUTResFont_GetHeight` | slot 0x24 of __vt__10JUTResFont; ascent slot + descent slot |
+| `801D70E4` | `JUTResFont_GetAscent` | slot 0x1C of __vt__10JUTResFont; INF1 +0xA |
+| `801D70F0` | `JUTResFont_GetWidth` | slot 0x28 of __vt__10JUTResFont; INF1 +0xE |
+| `801D70FC` | `JUTResFont_GetFontType` | slot 0x30 of __vt__10JUTResFont; INF1 +0x8 (1-byte/2-byte encoding) |
+| `801D7108` | `JUTResFont_GetLeading` | slot 0x18 of __vt__10JUTResFont; INF1 +0x10 |
+| `801D7114` | `JUTDbPrint_Enter` | allocates a message record on the system heap with position, duration and text and links it into the list |
+| `801D71B0` | `JUTDbPrint_Print` | printf-style: vsnprintf into a 256-byte buffer and JUTDbPrint_Enter; used by ParticleMgr_Update |
+| `801D7298` | `JUTGamePad_Ctor` | JKRDisposer_Ctor, __vt__10JUTGamePad, clears buttons/stick/rumble, appends to the pad list and assigns a port |
+| `801D7420` | `JUTGamePad_InitPadList` | initialises the static gamepad JSUList once (flag 0x804D9558) |
+| `801D745C` | `JUTGamePad_Init` | PADSetSpec(5), PADInit and PADSetAnalogMode |
+| `801D7494` | `JUTGamePad_Read` | PADRead and PADClamp, updates every pad in the list, handles reset and disconnected ports with PADReset |
+| `801D7628` | `JUTGamePad_AssignPort` | assigns the first connected, unused port to the pad and resets its repeat settings and rumble |
+| `801D76D4` | `JUTGamePad_Update` | updates the buttons, main stick, sub stick and rumble of one pad from the PAD status |
+| `801D7858` | `JUTGamePadButton_Clear` | clears all button state fields |
+| `801D7898` | `JUTGamePadButton_Update` | computes held, triggered, released and auto-repeat masks and analog values |
+| `801D79EC` | `JUTGamePadStick_Clear` | zeroes x, y, magnitude and angle |
+| `801D7A08` | `JUTGamePadStick_Update` | normalises the stick, computes magnitude and angle (atan2) and returns direction bits |
+| `801D7BB0` | `JUTGamePadStick_GetDirectionBits` | derives up/down/left/right bits from the stick position thresholds |
+| `801D7C5C` | `JUTGamePadRumble_Clear` | stops the motor hard and clears the rumble state of the pad's port |
+| `801D7CC8` | `JUTGamePadRumble_StartMotor` | PADControlMotor(port, 1) when rumble is enabled for the port |
+| `801D7D28` | `JUTGamePadRumble_StopMotor` | PADControlMotor(port, 0) when rumble is enabled for the port |
+| `801D7D88` | `JUTGamePadRumble_StopMotorHard` | PADControlMotor(port, 2) when rumble is enabled for the port |
+| `801D7DE8` | `JUTGamePadRumble_Update` | steps the rumble pattern and starts or stops the motor |
+| `801D7FB4` | `JUTGamePadRumble_SetEnabled` | sets the rumble-enabled port mask and stops motors of disabled ports |
+| `801D80B4` | `JUTGamePadButton_SetRepeat` | clears the repeat counters and stores repeat mask, delay and rate |
+| `801D80D0` | `JUTGamePad_SetButtonRepeat` | stores repeat mask, delay and rate on the pad and on the static button record of its port |
+| `801D811C` | `JUTGamePad_Recalibrate` | PADRecalibrate for the requested ports that are connected |
+| `801D81DC` | `JUTGamePad_StaticInit` | static initializer for the pad list and the per-port button/stick arrays |
+| `801D8288` | `JUTGamePad_ListDtor` | destructor registered by JUTGamePad_StaticInit |
+| `801D82E0` | `JUTGamePadStick_Ctor` | array element constructor: zeroes the stick (same code as JUTGamePadStick_Clear) |
+| `801D82FC` | `JUTGamePadButton_Ctor` | array element constructor: zeroes the buttons (same code as JUTGamePadButton_Clear) |
+| `801D833C` | `JUTException_Create` | creates the JUTException thread singleton (0x804D9570) and resumes it |
+| `801D83A0` | `JUTException_Run` | slot 0x0C of __vt__12JUTException; waits for an exception message, sets up a frame buffer and prints the context |
+| `801D8448` | `JUTException_Ctor` | JKRThread_Ctor, __vt__12JUTException and OSSetErrorHandler for errors 2, 3, 5, 6, 7 |
+| `801D84FC` | `JUTException_ErrorHandler` | OS error handler: enables FP, saves FPSCR and FPU context and sends the context to the exception thread |
+| `801D8594` | `JUTException_ShowFloatPage` | prints FPRs for the paged crash screen (Nan/+Inf/-Inf/0.0 cases) |
+| `801D8714` | `JUTException_ShowFloat` | prints all FPRs with F%02d formats, special-casing NaN/Inf/zero |
+| `801D8BF8` | `JUTException_ShowStack` | prints "Address: Back Chain LR Save" and walks up to 16 stack frames |
+| `801D8CC0` | `JUTException_ShowGPR` | prints R%02d register rows plus LR and CR |
+| `801D8DB4` | `JUTException_ShowPage` | prints one page (context, GPR, float or stack) of the exception info; used by CrashScreen_Callback |
+| `801D9160` | `JUTException_PrintContext` | prints the CONTEXT/SRR0/SRR1/DSISR/DAR/MSR/FPSCR header then GPRs, floats and stack |
+| `801D93A0` | `JUTException_WaitMs` | busy-waits a number of milliseconds using OSGetTime and the bus clock |
+| `801D9428` | `JUTException_CreateFrameBuffer` | places a frame buffer below the arena top, points the direct printer at it and VIConfigure/VISetNextFrameBuffer/VIFlush |
+| `801D94EC` | `JUTException_SaveFPSCR` | mffs and stores the FPSCR |
+| `801D9520` | `JUTException_SetUserCallback` | swaps the callback at 0x804D9574 that is sent with each exception message |
+| `801D9530` | `JUTException_ClassifyFloat` | classifies a float: 1 NaN, 2 Inf, 3 normal, 4 zero, 5 denormal |
+| `801D9598` | `JUTException_Dtor` | slot 0x08 of __vt__12JUTException; JKRThread destructor and optional delete |
+| `801D9604` | `JUTDirectPrint_Create` | creates the direct-print singleton (0x804D9588) |
+| `801D9654` | `JUTDirectPrint_Ctor` | JUTDirectPrint_ChangeFrameBuffer(0, 0, 0) |
+| `801D9690` | `JUTDirectPrint_EraseRect` | darkens a rectangle of the YUV frame buffer (halves luma and chroma) |
+| `801D9920` | `JUTDirectPrint_DrawChar` | draws a 5x7 glyph from the built-in font tables into the frame buffer |
+| `801D9C2C` | `JUTDirectPrint_ChangeFrameBuffer` | stores the frame buffer, width, height, 16-aligned stride and buffer size |
+| `801D9C60` | `JUTDirectPrint_PrintfBoxed` | vsnprintf, erases a background box, draws the characters and DCFlushRange; used by CrashScreen_Callback |
+| `801D9DF4` | `JUTDirectPrint_Printf` | vsnprintf, draws the characters (newline/tab handling) into the frame buffer and DCFlushRange |
+
+</details>
+
 ## SDK functions (OS, DVD, CARD, AI, MTX, VI, PAD, EXI, AR, DSP, ARQ), by behaviour
 
 Identified from the hardware registers each function touches, OS globals,
@@ -1750,19 +2621,19 @@ source file. See `docs/tu_boundaries.md` for the TU ranges they fall in.
 | File | Functions |
 |---|---|
 | `ATestData.cpp` | fn_801249C4 |
-| `J2DScreen.cpp` | fn_801B145C fn_801B1A3C fn_801B1A80 |
-| `JKRAram.cpp` | fn_801D0EE4 fn_801D114C fn_801D123C fn_801D1534 |
-| `JKRAramStream.cpp` | fn_801D2420 |
-| `JUTPalette.cpp` | fn_801D5C50 |
-| `JKRExpHeap.cpp` | fn_801CFB58 fn_801CFE58 |
-| `JKRHeap.cpp` | fn_801CE6D0 |
+| `J2DScreen.cpp` | J2DScreen_MakeHierarchy J2DScreen_CreateUserPane J2DScreen_PanicUnknownPane |
+| `JKRAram.cpp` | JKRAram_MainRamToAram JKRAram_MainRamToAramBlock JKRAram_AramToMainRam JKRAram_Sync |
+| `JKRAramStream.cpp` | JKRAramStream_WriteToAram |
+| `JUTPalette.cpp` | JUTPalette_StoreTLUT |
+| `JKRExpHeap.cpp` | JKRExpHeap_AppendUsedList JKRExpHeap_JoinTwoBlocks |
+| `JKRHeap.cpp` | JKRHeap_DefaultErrorHandler |
 | `Pad.c` | PADSetSamplingRate |
 | `character.cpp` | Character_Create |
 | `dataselect.cpp` | fn_80049184 |
-| `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
+| `dsp_cardunlock.c` | DspCardUnlock_ExiTransfer DspCardUnlock_DspDone |
 | `dvdfs.c` | DVDConvertPathToEntrynum DVDReadAsyncPrio DVDReadPrio DVDPrepareStreamAsync |
 | `keyframe.cpp` | Key_AimJointZKeepY Key_AimJointZKeepX |
-| `mxic.c` | fn_8019EA60 |
+| `mxic.c` | AudioDsp_Init |
 | `readfile.cpp` | fn_80061C94 |
 | `s3dmodel.cpp` | MdlInst_Init |
 | `spark_hmachine.cpp` | fn_80170374 |

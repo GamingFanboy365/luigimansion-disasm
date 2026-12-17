@@ -83,7 +83,7 @@ Unused space is filled with the `This is padding data to align` text, as in `.bm
 | Type | Loader | Object (RTTI name in main.dol) | Object size | Kind at +8 |
 |---|---|---|---|---|
 | `bck1` | key | `J3DAnmTransformKey` | 0x2C | 0 |
-| `bpk1` | key | `J3DAnmColorKey` | 0x38 | 1 (set by `fn_801C6714`) |
+| `bpk1` | key | `J3DAnmColorKey` | 0x38 | 1 (set by `J3DAnmColor_Ctor`) |
 | `blk1` | key | `J3DAnmClusterKey` | 0x18 | 3 |
 | `btk1` | key | `J3DAnmTextureSRTKey` | 0x6C | 4 |
 | `brk1` | key | `J3DAnmTevRegKey` | 0x5C | 5 |
@@ -277,11 +277,11 @@ then 3 bytes of 0xFF.
 
 - **Lookup by name.** The `…searchUpdateMaterialID` functions (`J3DAnmTextureSRTKey_BindByName` (`801C97AC`) for btk,
   `J3DAnmColorKey_BindByName` (`801C9080`) for bpk, `J3DAnmTevRegKey_BindByName` (`801C9F78`) for brk) look up each entry's material name in the
-  model's material name table (`J3DModelData+0xA8`, searched by `fn_801D5DA4`). They then write
+  model's material name table (`J3DModelData+0xA8`, searched by `JUTNameTab_GetIndex`). They then write
   the material index, or 0xFFFF, into the u16 index table. That table lives inside the file
   data. In the files, those tables always hold 0..n−1, so they are only placeholders.
 - **Material animation block.** The game allocates a 0xC0-byte material-animation block per
-  material (`fn_801CA7A4`). Its slots are:
+  material (`J3DMatAnm_Init`). Its slots are:
   - +0x00: material colour
   - +0x08: 10 texture matrices
   - +0x30: 20 post texture matrices
@@ -339,11 +339,11 @@ function does.
 | `J3DAnmKeyLoader_v15_Load` (`801C5F84`) | `J3DAnmKeyLoader_v15` load: loops over the chunks and dispatches on the tag | Slot 2 of `__vt__19J3DAnmKeyLoader_v15`. Immediates `ANK1 TTK1 PAK1 CLK1 TRK1`. |
 | `J3DAnmFullLoader_v15_Load` (`801C5BF8`) | `J3DAnmFullLoader_v15` load | Slot 2 of `__vt__20J3DAnmFullLoader_v15`. Not used by any file in the game. |
 | `J3DAnmKeyLoader_ReadANK1` (`801C608C`) | ANK1 header → `J3DAnmTransformKey` | Field copies in the ANK1 table above |
-| `J3DAnmKeyLoader_ReadTTK1` (`801C6128`) | TTK1 header → `J3DAnmTextureSRTKey` | Field copies in the TTK1 table above. Creates two name tables (`fn_801D5D80`). |
+| `J3DAnmKeyLoader_ReadTTK1` (`801C6128`) | TTK1 header → `J3DAnmTextureSRTKey` | Field copies in the TTK1 table above. Creates two name tables (`JUTNameTab_SetResource`). |
 | `J3DAnmKeyLoader_ReadPAK1` (`801C631C`) | PAK1 header → `J3DAnmColorKey` | Field copies in the PAK1 table above |
 | `J3DAnmKeyLoader_ReadCLK1` (`801C6424`) | CLK1 header (cluster, no files) | +0x0A frames, +0x10 entry table, +0x14 f32 values |
 | `J3DAnmKeyLoader_ReadTRK1` (`801C6490`) | TRK1 header → `J3DAnmTevRegKey` | Field copies in the TRK1 table above |
-| `fn_801C69DC`, `fn_801C3C90`, `fn_801C6A3C`, `fn_801C246C`, … | `offset ? base + offset : NULL` helpers | |
+| `J3D_OffsetToPtr_AnmKeyTable`, `J3D_OffsetToPtr_F32`, `J3D_OffsetToPtr_S16`, `J3D_OffsetToPtr_U16`, … | `offset ? base + offset : NULL` helpers | |
 | `J3DAnmTransformKey_CalcTransform` (`801C84BC`) | `J3DAnmTransformKey` transform at a frame (virtual, slot 4) | Stride 0x36. Defaults 1.0/0/0. Rotation `<< (+0x24)`. |
 | `J3DAnmTransform_GetTransform` (`801CA69C`) | `getTransform`: calls the slot above with the current frame (+4) | |
 | `J3DAnm_InterpKeyF32` (`801CA398`) | Key search and interpolation for f32 tables | Key stride 12 (mode 0) or 16 (mode 1). Clamps before the first key and after the last. Binary search. |

@@ -127,14 +127,14 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
 ### Hidden crash screen (confirmed, reachable in retail)
 
 At boot the game registers `CrashScreen_Callback` (`80005898`) as its crash callback
-(`0x80005BB8`, passed to `fn_801D9520`). After a crash the callback:
+(`0x80005BB8`, passed to `JUTException_SetUserCallback`). After a crash the callback:
 
 1. waits about 3 seconds;
 2. loops every 50 ms, feeding the pad's newly pressed buttons to a sequence
    matcher (`CrashScreen_CheckButtonSequence` (`8000AEF8`), initialised by `CrashScreen_InitButtonSequence` (`8000AED8`));
 3. once the sequence is entered, leaves the loop and draws a crash screen,
    starting with the program build date `Sep 24 2001` / `14:49:49` (strings at
-   `0x80218158`/`0x80218164`, format `%s %s`) via `fn_801D9C60`.
+   `0x80218158`/`0x80218164`, format `%s %s`) via `JUTDirectPrint_PrintfBoxed`.
 
 The sequence is a zero-terminated table at `0x80218138`:
 `0x0400 0x0400 0x0800 0x0800 0x0100 0x0200 0x0004`, which is
@@ -196,7 +196,7 @@ from boot to the first room: `fn_8003EF40` (overlay text at x,y),
 `fn_8003EC7C`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
 `fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
 `fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
-(`fn_801AEB28`, `fn_801AF000`, `fn_801AFED4`, `fn_801D6680`, ...,
+(`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
 `fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.
 
 ### Event script commands no script uses

@@ -48,7 +48,7 @@ format (see each section).
 ## Where model animation state lives
 
 Several fields of the 0x114-byte 04B4 model instance (constructor
-`fn_80058368`) hold this animation state:
+`MdlInst_Ctor`) hold this animation state:
 
 | Offset | Meaning | Written / read by |
 |---|---|---|

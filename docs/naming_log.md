@@ -482,6 +482,987 @@ at +0x14..+0x20), and on their direct callers and callees.
 | `80196058` | `AudioSys_LoadSoundInfo` | loads Seqs/JaiSeInf.bst, Seqs/JaiSqInf.bst and Seqs/JaiStInf.bst (sound-effect, sequence and stream info tables) |
 | `80196BB0` | `AudioSys_FileExists` | builds the audio path and returns DVDConvertPathToEntrynum != -1 |
 
+### Game classes: constructors, destructors, factories and strategy states
+
+Descriptive names (ours) from C++ class structure. The class part of each name
+comes from the class's own RTTI name, found through the vtable the function
+stores or occupies. The rules, applied mechanically:
+
+- `_Ctor`: stores the class vtable at `this+0x00` after calling base constructors.
+- `_Dtor`: null check, stores the class vtable first, tests the "delete" flag, and is slot 2 of that vtable. `_DtorThunk` adjusts `this` and jumps to it.
+- `_Create`: entry in the enemy/strategy factory table at `0x80365A60`; placement-new of the class size, then its `_Ctor`.
+- `_ExecState` / `_EnterState`: vtable slots 7 and 8 of strategy classes, which index the class's state table by the current state number at `+0x0E`. `_...Thunk` variants adjust `this` for a secondary vtable.
+
+824 names follow these rules; 134 more were checked by hand and are listed with their evidence below.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `800083A4` | `Wipe_SetKind` | event_scripts.md: WIPEKIND stores the screen wipe type at 0x803A3810+4 |
+| `800083B4` | `Wipe_SetTime` | event_scripts.md: WIPETIME stores the wipe time at 0x803A3810+8 |
+| `8001B3D4` | `Door_SetLocked` | event_scripts.md: KEYLOCK/KEYUNLOCK call it with (door, 1/0) |
+| `800203D4` | `Camera_Shake` | event_scripts.md: CAMSHAKE calls it on the camera with a constant; also used by boss attacks |
+| `8002459C` | `EvtCamera_EndFast` | event_scripts.md: CAMENDFAST ends the event camera immediately |
+| `80024774` | `EvtCamera_SetTarget` | event_scripts.md: CAMTARGET/CAMTARGET2 point the camera at a position (mode 0/1) |
+| `8003CDC0` | `GameHud_SetFullScreen` | event_scripts.md: FULLSCREEN sets the flag at 0x804D8432 to 1 |
+| `8003CDCC` | `GameHud_SetNormalScreen` | event_scripts.md: NORMALSCREEN clears the flag at 0x804D8432 |
+| `80043BD4` | `MsgWindow_SetText` | event_scripts.md: shows the built message/script text in the selected window (SAY, SPEAK) |
+| `80043DBC` | `MsgWindow_Close` | event_scripts.md: CLOSEWINDOW closes window w |
+| `80043E04` | `MsgWindow_CloseAll` | event_scripts.md: END closes the windows with it |
+| `80043EAC` | `MsgWindow_SetColor` | event_scripts.md: COLOR keeps 0-20 per window |
+| `80043F14` | `MsgWindow_SetChoice` | event_scripts.md: registers a choice line (four slots of 128 bytes) |
+| `80058368` | `MdlInst_Ctor` | returns this after MdlInst_Init; called by every .mdl user (StaffRoll_LoadResources, DataSelect_LoadSceneEnv, UpModel loaders) |
+| `80058398` | `MdlInst_Init` | format_mdl.md: model instance set-up with s3dmodel.cpp asserts (lines 0x77/0x82); allocates the joint/envelope matrix arrays |
+| `800587FC` | `MdlInst_Dtor` | deletes the matrix buffer at +0x14, then this when the flag argument is > 0 (destructor shape) |
+| `8005B2C4` | `Key_AimJointZKeepY` | format_mdl_anim.md override bit 2: points a joint matrix's Z axis at a target, rebuilding X = Y x Z and Y = Z x X; keyframe.cpp "key gaiseki error" (cross product) asserts |
+| `8005B420` | `Key_AimJointZKeepX` | override bit 1: points the Z axis at a target keeping X as reference (Y = Z x X, then X); same keyframe.cpp asserts |
+| `8005B57C` | `Key_MtxFromOverrideQuat` | format_mdl_anim.md: builds the joint matrix from the override quaternion at +0x34 (bits 3 and 8); only caller Key_CalcJointTree |
+| `80061814` | `Character_NoControlAll` | event_scripts.md: ALLNOCONTROL sets flag 0x10 on every actor and resets actions |
+| `8006188C` | `Character_ControlAll` | event_scripts.md: ALLCONTROL clears flag 0x10 on every actor |
+| `800618C4` | `Character_StopAll` | event_scripts.md: ALLSTOP sets actor flag 0x40 on every actor (34 callers) |
+| `8006191C` | `Character_StartAll` | event_scripts.md: ALLSTART clears actor flag 0x40 on every actor |
+| `800627E8` | `EvtScr_FindNextTag` | event_scripts.md: reader of the tag-name table that finds the next tag from the current position (used by jumps and CASE search) |
+| `800628AC` | `EvtScr_CopyLineToWindow` | event_scripts.md: SAY copies the rest of the script line into the current window |
+| `80062A64` | `EvtScr_BuildMessage` | event_scripts.md: SPEAK walks the message file to line n and builds the window text with colour escapes |
+| `80062C38` | `EvtScr_CopyChoiceLine` | event_scripts.md: CHOICE copies a line to a choice slot |
+| `80062D68` | `EvtScr_ReadIntArg` | event_scripts.md out-of-line integer reader: skip one byte, copy up to ')' and atoi |
+| `80062DFC` | `EvtScr_ReadParenInt` | integer reader used by the message builder: checks for '(' then copies to ')' and atoi (colour codes) |
+| `80062E84` | `EvtScr_ReadStringArg` | event_scripts.md out-of-line string reader: skip one byte, copy up to the next '"' |
+| `80062EE8` | `EvtScr_RunActorCommand` | event_scripts.md: the ACTOR command; reads the actor name and one sub-tag and runs its actor handler |
+| `80065FA4` | `EvtScr_GetFlag` | returns bit (n & 7) of byte (n >> 3) of the 256 script flags at context +0x659 (event_scripts.md) |
+| `80065FDC` | `EvtScr_SetFlag` | sets bit n of the script flags at context +0x659 (67 callers test the same array via EvtScr_GetFlag) |
+| `8006601C` | `EvtScr_ClearFlag` | clears bit n of the script flags at context +0x659 |
+| `80066FBC` | `SaveSlot_Init` | memset of a 0x3B0-byte save slot to 0 followed by default values; used when resetting, clearing or failing to read a slot |
+| `80067108` | `SaveSlot_StoreGame` | copies the running game's progress tables (0x2D and 0x44-entry loops over 0x803CDEB0 data) into a save slot; only caller SaveData_StoreCurrentGame |
+| `80067CB0` | `Character_SetPos` | event_scripts.md: POS sets the actor's position |
+| `800681E8` | `Character_SetActionByName` | event_scripts.md: ACT sets the actor's action/animation by name |
+| `80068F04` | `Character_Create` | character.cpp "Character init failed": type 1 -> 0x13A4-byte Player (fn_800AD5AC), 0xB3 -> 0x1458-byte KtOyadama (fn_800AB71C), else 0x790-byte Character_Ctor |
+| `80069148` | `Character_Ctor` | calls MoveObj_Ctor, stores __vt__9Character, loads the character's model instance (MdlInst_Ctor) |
+| `800781F8` | `Vec_Normalize` | PSVECMag; writes the zero vector when the length is below 1e-4, otherwise scales by 1/length into the output |
+| `8007B158` | `RailInfo_DebugDrawAll` | calls RailInfo_DebugDraw for each of RailInfo_CountUsed rails; reached from fn_800729A0 only when bit 0x02 of the u16 at +0x40 is set |
+| `800874EC` | `Thunder_Strike` | event_scripts.md: THUNDERN/THUNDERN2 lightning at a position |
+| `80092568` | `RailInfo_CountUsed` | reads the RailInfo tool data (Mission_FindToolData "RailInfo") and counts entries whose "use" field is 1 |
+| `80092608` | `RailInfo_GetName` | returns the "name" string of the n-th RailInfo entry with use==1 |
+| `800926BC` | `RailInfo_GetTotalLength` | sums RailInfo_GetSegmentLength over nodes 0..count-2, returning -1 on failure |
+| `80092748` | `RailInfo_CalcPosAtDistance` | RailInfo_FindSegmentAtDistance, then lerps node centres and builds a basis from node normal and segment direction (cross products, fn_80095634) |
+| `80092884` | `RailInfo_CalcFrameAtDistance` | splits a distance along the rail into a segment and fraction (RailInfo_GetSegmentLength loop), interpolates node centres, normals and directions, and builds an orientation (fn_80095634, fn_80096800) |
+| `80092B88` | `RailInfo_GetStart` | node-0 centre and node-0 normal of a rail (RailInfo_GetNodeCenter/GetNodeNormal with index 0) |
+| `80092BFC` | `RailInfo_GetEnd` | last-node centre and normal (index RailInfo_GetNodeCount-1) |
+| `80092C98` | `RailInfo_DebugDraw` | draws every point pair, node-to-node lines and node normals scaled by 100 with DebugDraw_Line |
+| `80092E04` | `RailInfo_FindSegmentAtDistance` | walks RailInfo_GetSegmentLength until the accumulated length passes the distance, returning segment and fraction; only caller is RailInfo_CalcPosAtDistance |
+| `80092F60` | `RailInfo_GetNodeCenter` | midpoint (sum * 0.5) of points 2i and 2i+1 of a rail via RailInfo_GetPoint |
+| `80093000` | `RailInfo_GetSegmentDir` | normalised vector from point 2i to point 2(i+1), zero when shorter than 1e-4 |
+| `800930E8` | `RailInfo_GetNodeNormal` | normalised cross product of (p[2i+1]-p[2i]) and (p[2i+2]-p[2i]) (falls back to the previous point at the end) |
+| `80093220` | `RailInfo_GetSegmentLength` | PSVECDistance between the centres of nodes i and i+1 (each the 0.5 midpoint of a point pair) |
+| `80093334` | `RailInfo_GetNodeCount` | opens the n-th used rail's named tool data and returns its entry count >> 1 (points are stored in pairs) |
+| `80093424` | `RailInfo_GetPoint` | reads pnt0_x/pnt0_y/pnt0_z of point idx of the n-th used rail into a vector, failing past the point count |
+| `80093DF0` | `DebugDraw_Line` | GXSetLineWidth, then GXBegin(0xA8 lines, 2 vertices) with direct f32 positions; caller passes a colour (also used for the rail debug display) |
+| `80094F94` | `Quat_FromEulerS16` | Mtx_MakeRotS16 into a temporary, then Quat_FromMtx |
+| `80094FD0` | `Mtx_MakeRotS16` | Mtx_MakeSRT_S16 with scale 1 and zero translation (rotation from three s16 angles) |
+| `80095008` | `EulerS16_ToDir` | Mtx_MakeRotS16 into a temporary, then Mtx_GetZAxis: forward vector of three s16 angles |
+| `8009505C` | `Mtx_ToEulerS16` | extracts three s16 angles from a rotation matrix with Math_Atan2S16 and the sin/cos tables (gimbal cases when \|m20\| is near 1) |
+| `80095214` | `Quat_ToEulerS16` | Mtx_FromQuat into a temporary, then Mtx_ToEulerS16 |
+| `80095274` | `Vec_DirToEulerS16` | Mtx_MakeLookDir into a temporary, then Mtx_ToEulerS16 |
+| `800952D8` | `Mtx_FromQuat` | rotation matrix from a quaternion using s = 2/\|q\|^2, translation cleared |
+| `800953CC` | `Quat_FromMtx` | trace-based quaternion from a rotation matrix (m00+m11+m22 branch, sqrt via frsqrte) |
+| `800957F8` | `Mtx_MakeLookDir` | rotation matrix whose Z axis is the normalised direction, X and Y from cross products with up (0, +-1, 0) (flag picks -1) |
+| `80095980` | `Quat_FromLookDir` | Mtx_MakeLookDir into a temporary, then Quat_FromMtx |
+| `80095B0C` | `Mtx_GetZAxis` | copies column 2 (m02, m12, m22) of a matrix and normalises it (zero below 1e-4) |
+| `80095BD8` | `Quat_GetZAxis` | Mtx_FromQuat into a temporary, then the normalised Z column via Vec_Normalize |
+| `80095C64` | `Quat_Lerp` | (1-t)*a + t*b per component, negating t when dot(a, b) < 0 |
+| `80095EB0` | `Quat_RotateVec` | Mtx_FromQuat into a temporary, then PSMTXMultVec on the vector |
+| `80095EFC` | `Vec_ClampLength` | if \|v\|^2 exceeds max^2 scales v to length max (frsqrte refinement), else copies it |
+| `80095FE0` | `Vec_DirectionTo` | PSVECSubtract(to, from) then Vec_Normalize: unit vector from the second argument to the third |
+| `800966A4` | `Mtx_ApplyScale` | builds a scale matrix (fn_801E20E8) from three floats and PSMTXConcat(mtx, scale) |
+| `800966E4` | `Mtx_ApplyUniformScale` | same as Mtx_ApplyScale with one float used for x, y and z |
+| `80096AA0` | `Quat_Identity` | stores (0, 0, 0, 1) |
+| `80096ABC` | `Quat_Inverse` | conjugate divided by the squared norm (-x, -y, -z, w)/\|q\|^2; identity when the norm is 0 |
+| `80096B48` | `Quat_FromAngleY` | (0, sin(a/2), 0, cos(a/2)) from an angle in degrees via the sin/cos tables at 0x80218238/0x80219238 (65536/360 scaling) |
+| `80096BB0` | `Quat_FromAngleZ` | (0, 0, sin(a/2), cos(a/2)) from an angle in degrees via the sin/cos tables |
+| `80096C18` | `Quat_FromAxisAngle` | (axis*sin(a/2), cos(a/2)) from an axis and an angle in degrees via the sin/cos tables |
+| `80096C94` | `Quat_Mul` | Hamilton product of two quaternions (16 multiplies) through a temporary |
+| `80096D70` | `Quat_Normalize` | divides the four components by sqrt(x^2+y^2+z^2+w^2) (frsqrte with Newton steps) |
+| `800971DC` | `Math_Atan2Deg` | Math_Atan2S16 converted to degrees (x 360/65536), shifted by -360 when >= 180 |
+| `800AB250` | `KtOyadama_SetCleaner` | event_scripts.md: SETCLEANER gives the Professor a vacuum made of two actors; in the KtOyadama code next to its constructor |
+| `800AB334` | `KtOyadama_StartBeam` | event_scripts.md: BEAM starts the vacuum beam on the actor |
+| `800AB3D4` | `KtOyadama_StopBeam` | event_scripts.md: BEAMCUT stops the vacuum beam |
+| `800AC164` | `Player_Get` | event_scripts.md: looks up player n for Player_SendMessage |
+| `800AD54C` | `Player_SendMessage` | event_scripts.md: "player message m" looks up player n (fn_800AC164) and passes m to its handler (fn_800AEEA8); 120 callers |
+| `800AEEA8` | `Player_HandleMessage` | event_scripts.md: the player's message handler reached through Player_SendMessage |
+| `800B9EE4` | `Mission_GetPathResource` | fetches resource type 'PATH' (0x50415448) by name from the global MissionMode archive (fn_800BB020); used by RailInfo_GetPoint and the path_name readers |
+| `800BB020` | `MissionMode_GetResource` | calls virtual slot 6 of the MissionMode archive (this+0x18) with (type, name); wrapped by Mission_GetPathResource |
+| `800BCA7C` | `ToolData_Detach` | clears the ToolData's data pointer (+0x04); counterpart of ToolData_Attach |
+| `800BCDE8` | `ToolData_FindEntryByInt` | scans entries from a start index for the first whose field (index*0xC descriptor: offset, mask, shift) equals a value; -1 if none |
+| `800BCE58` | `ToolData_FindEntryByString` | scans entries from a start index for the first whose string field strcmp-equals the argument; -1 if none |
+| `800C22B0` | `EnemyStrategy_Update` | vtable slot 4 of EnemyStrategy: applies a pending state change, calls slot 7 (ExecState) and increments the frame counter at +0x10 |
+| `800C2320` | `EnemyStrategy_SetNextState` | stores the requested state at +0x0C (applied by EnemyStrategy_ApplyNextState; 0x100 = finished, used by every Cond* ExecState) |
+| `800C2328` | `EnemyStrategy_ApplyNextState` | current state (+0x0E) = next (+0x0C), next = 0xFFFF, frame counter (+0x10) = 0, then virtual slot 8 (EnterState) |
+| `800C2370` | `EnemyStrategy_PlacementNew` | returns its second argument (operator new with placement); every strategy factory calls it before the constructor |
+| `800C2378` | `EnemyStrategy_OperatorDelete` | empty (blr); called by every EnemyStrategy-derived destructor in place of __dl__FPv (objects live in caller-owned buffers) |
+| `800C23DC` | `EnemyStrategyDecorator_Update` | vtable slot 4 of EnemyStrategyDecorator: runs the own state machine when no sub-strategy (+0x14), else updates the sub-strategy and drops it with its result (+0x18) once it reaches state 0x100-0x102 |
+| `800C2784` | `Character_GetToolEntry` | copies the character's map tool-data reference (ToolData*, entry index at +0x808/+0x80C) to the output |
+| `800C2798` | `Character_GetPathData` | lazily attaches the PATH resource named by the character's "path_name" field to the ToolData at +0x818 and returns it |
+| `800C2830` | `Character_GetToolInt` | ToolData_GetInt on the character's own map entry (+0x808/+0x80C) |
+| `800C2A30` | `EnemyGenManager_CreateGenerator` | EnemyGenManager vtable slot 3: for a "generator" entry reads type (ObjType_FindByName), pos_x/pos_y/pos_z and creates/places the generator |
+| `800C2DA8` | `EnemyGenManager_HandleStartStop` | EnemyGenManager vtable slot 5: for the named "generator" entry sets the generator's next state to 0x104 on "start" and 0x103 on "stop" |
+| `800CACF8` | `EnBasicTsuri_Update` | vtable slot 4 of EnBasicTsuri and the KtEnTsuri classes: calls fn_800CB5BC, then EnemyStrategy_Update |
+| `800E82D8` | `TreasureTable_FindByRoom` | finds the "treasuretable" entry whose "room" field equals the room number (ToolData_FindEntryByInt); -1 for room 0xFFFF or no match |
+| `800E84CC` | `ItemAppearTable_PickItem` | reads "itemappeartable", picks an entry with Rand_Next and returns the ItemInfo_FindByName reference for it |
+| `800E8D08` | `ToolDataRef_Copy` | copies the two words of a {ToolData*, index} reference |
+| `800E8D1C` | `ItemInfo_FindByName` | finds the "iteminfotable" entry whose "name" equals the string (ToolData_FindEntryByString) and returns a {ToolData*, index} reference |
+| `800E8DAC` | `ItemInfo_GetName` | reads the "name" string of an item-info reference (0 when the reference is empty) |
+| `800E8E78` | `ItemInfo_GetCharacterType` | ObjType_FindByName on the entry's "character_name" field (-1 when empty) |
+| `800E91B8` | `ItemInfo_IsNothing` | true unless the reference is valid and its name differs from "nothing" |
+| `800E9224` | `ItemInfo_IsMoney` | true when the reference is valid and its name is "money" |
+| `800E97B0` | `Character_Remove` | event_scripts.md: KILL removes the actor (manager call fn_800E59D4) |
+| `800E97DC` | `Character_FindByName` | event_scripts.md: ACTOR looks the actor up by name (compares "CodeName" fields) |
+| `800E9914` | `Character_SendCommand` | event_scripts.md: EFFECT/GENON/GENOFF send a command string to the named object (fn_800EAA00 on the global manager) |
+| `800EA1DC` | `CharEventObserver_Dispatch` | first slot of the Koga::Observer<CharacterEvent,bool> sub-vtable in every observer class: switch on the event id (+0x00, 0..0x1D) calling the matching virtual handler slot |
+| `80185988` | `SaveMgr_SaveGame` | SaveData_StoreCurrentGame, then MemCard_RequestSave |
+| `801859B4` | `SaveMgr_EraseSlot` | SaveData_ClearSlot, then MemCard_RequestSave (called from the data-select screen) |
+| `801859E0` | `SaveMgr_GetSlot` | wrapper of SaveData_GetSlot used by the data-select screens |
+| `801860F4` | `SaveData_GetSlot` | returns save buffer 0x803ED360 + 0x0C + n*0x3B0 (one of three 0x3B0-byte file slots) |
+| `80186120` | `SaveData_StoreCurrentGame` | sets the file comment, writes the running game into slot n (SaveSlot_StoreGame) and the shared block, then refreshes the 0x2000-byte copy |
+| `8018619C` | `SaveData_ClearSlot` | sets the file comment and re-initialises slot n (SaveSlot_Init) before refreshing the 0x2000-byte copy |
+| `80186200` | `SaveData_Reset` | re-initialises the three 0x3B0-byte slots (SaveSlot_Init) and the shared block at +0x4B5C, then copies the 0x2000-byte image to the backup; called by MemCard_Init and MemCard_DoUnmount |
+| `8018689C` | `SaveFile_CalcChecksum` | sums the 0x1FFC-byte save image as u16 (and their complements) into a two-halfword checksum word; called by MemCard_WriteSaveFile |
+| `801868E4` | `SaveFile_VerifyChecksum` | recomputes the same two-halfword sum and compares it with the word at +0x1FFC; called by MemCard_ReadSaveFile |
+| `801879EC` | `ObjArc_FindPth` | sprintf "%s.%s" with "pth" and searches the object-archive table at 0x80389B68 (PATH command attaches the actor to it) |
+| `8018A358` | `Sound_PlaySe` | event_scripts.md: SE / LEVSE play sound id (optionally at the actor position) |
+| `8018A410` | `Sound_StopSe` | event_scripts.md: LEVSTOP stops sound id |
+| `8018A470` | `Sound_PlayBgm` | event_scripts.md: BGM starts music n |
+| `8018A570` | `Sound_StopBgm` | event_scripts.md: BGMSTOP stops music |
+
+<details><summary>Rule-based names</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8003C6C4` | `J2DNameTexture_k3_Dtor` | destructor shape (null check, stores __vt__17J2DNameTexture_k3 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8003C738` | `J2DNameTexture_k2_Dtor` | destructor shape (null check, stores __vt__17J2DNameTexture_k2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8003C7AC` | `J2DNameTexture_k_Dtor` | destructor shape (null check, stores __vt__16J2DNameTexture_k first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800677D0` | `MoveObj_Ctor` | constructor: calls base constructor(s) fn_800685B0, __ct__13JAIAnimeSoundFv, then stores __vt__MoveObj as the final vtable at this+0x00 |
+| `8006A594` | `AIGirl_EnterState` | vtable slot 8 of AIGirl (AIGirl); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006A5F8` | `AIGirl_ExecState` | vtable slot 7 of AIGirl (AIGirl); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006AD00` | `AIGirl_Dtor` | destructor shape (null check, stores __vt__6AIGirl first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006ADDC` | `AIShower_Ctor` | constructor called by the factory fn_800EF944: stores __vt__AIShower (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct__ |
+| `8006AF28` | `EnemyTypicalStrategy_Dtor` | destructor shape (null check, stores __vt__20EnemyTypicalStrategy first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006B090` | `AIShower_Dtor` | destructor shape (null check, stores __vt__8AIShower first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006B180` | `AIShower_EnterState` | vtable slot 8 of AIShower (AIShower); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006B24C` | `AIShower_ExecState` | vtable slot 7 of AIShower (AIShower); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006BD40` | `AITubone_EnterState` | vtable slot 8 of AITubone (AITubone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006BDA4` | `AITubone_ExecState` | vtable slot 7 of AITubone (AITubone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006C0D8` | `AITubone_Dtor` | destructor shape (null check, stores __vt__8AITubone first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006C2DC` | `AIFire_Ctor` | constructor called by the factory fn_800EFB80: stores __vt__AIFire (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct__22 |
+| `8006C3D8` | `AIFire_Dtor` | destructor shape (null check, stores __vt__6AIFire first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006C4E4` | `AIFire_EnterState` | vtable slot 8 of AIFire (AIFire); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006C560` | `AIFire_ExecState` | vtable slot 7 of AIFire (AIFire); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006DDC8` | `AIShadow_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AIShadow as the final vtable at this+0x00 |
+| `8006DE80` | `AIShadow_Dtor` | destructor shape (null check, stores __vt__8AIShadow first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006DF68` | `AIShadow_EnterState` | vtable slot 8 of AIShadow (AIShadow); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006DFCC` | `AIShadow_ExecState` | vtable slot 7 of AIShadow (AIShadow); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006F298` | `AITurara_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AITurara as the final vtable at this+0x00 |
+| `8006F43C` | `AITurara_EnterState` | vtable slot 8 of AITurara (AITurara); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006F4A0` | `AITurara_ExecState` | vtable slot 7 of AITurara (AITurara); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8006F9D4` | `AIFall_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AIFall as the final vtable at this+0x00 |
+| `8006FA80` | `AIFall_Dtor` | destructor shape (null check, stores __vt__6AIFall first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8006FB60` | `AIFall_EnterState` | vtable slot 8 of AIFall (AIFall); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8006FBC4` | `AIFall_ExecState` | vtable slot 7 of AIFall (AIFall); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80070398` | `AISnowman_Ctor` | constructor called by the factory fn_800EFDF4: stores __vt__AISnowman (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct_ |
+| `80070488` | `AISnowman_EnterState` | vtable slot 8 of AISnowman (AISnowman); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800704EC` | `AISnowman_ExecState` | vtable slot 7 of AISnowman (AISnowman); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80071924` | `AISnowman_Dtor` | destructor shape (null check, stores __vt__9AISnowman first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80071A00` | `AIIce_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AIIce as the final vtable at this+0x00 |
+| `80071AA4` | `AIIce_EnterState` | vtable slot 8 of AIIce (AIIce); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80071B08` | `AIIce_ExecState` | vtable slot 7 of AIIce (AIIce); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80071DC8` | `AIIce_Dtor` | destructor shape (null check, stores __vt__5AIIce first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80071E80` | `AILamp_EnterState` | vtable slot 8 of AILamp (AILamp); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80071EE4` | `AILamp_ExecState` | vtable slot 7 of AILamp (AILamp); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80072094` | `AILamp_Dtor` | destructor shape (null check, stores __vt__6AILamp first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80073570` | `KtKagi_Dtor` | destructor shape (null check, stores __vt__6KtKagi first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8008B8F0` | `KtHimo_Ctor` | constructor: calls base constructor(s) fn_801CE804, then stores __vt__KtHimo as the final vtable at this+0x00 |
+| `8008C85C` | `KtInaduma_Ctor` | constructor: calls base constructor(s) fn_801CE804, then stores __vt__KtInaduma as the final vtable at this+0x00 |
+| `80098778` | `KtEnTsuri_Dtor` | destructor shape (null check, stores __vt__9KtEnTsuri first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800987FC` | `KtEnTsuri_ExecState` | vtable slot 7 of KtEnTsuri (KtEnTsuri, KtEnTsuriKaiten, KtEnTsuriKihon, KtEnTsuriKoe, KtEnTsuriTako, KtEnTsuriYoko); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the ent |
+| `80098888` | `KtEnTsuri_EnterState` | vtable slot 8 of KtEnTsuri (KtEnTsuri, KtEnTsuriKaiten, KtEnTsuriKihon, KtEnTsuriKoe, KtEnTsuriTako, KtEnTsuriYoko); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the ent |
+| `80098EDC` | `KtEnTsuriKihon_Ctor` | constructor: calls base constructor(s) fn_800986BC, then stores __vt__KtEnTsuriKihon as the final vtable at this+0x00 |
+| `8009992C` | `KtEnTsuriYoko_Ctor` | constructor: calls base constructor(s) fn_800986BC, then stores __vt__KtEnTsuriYoko as the final vtable at this+0x00 |
+| `80099BC4` | `KtEnTsuriKaiten_Ctor` | constructor: calls base constructor(s) fn_800986BC, then stores __vt__KtEnTsuriKaiten as the final vtable at this+0x00 |
+| `80099F88` | `KtEnTsuriKoe_Ctor` | constructor: calls base constructor(s) fn_80098EDC, then stores __vt__KtEnTsuriKoe as the final vtable at this+0x00 |
+| `8009A370` | `KtEnTsuriTako_Ctor` | constructor: calls base constructor(s) fn_80098EDC, then stores __vt__KtEnTsuriTako as the final vtable at this+0x00 |
+| `8009A934` | `KtEnKihon_ExecState` | vtable slot 7 of KtEnKihon (KtEnDenwa, KtEnGaka, KtEnIsu02, KtEnKihon, KtEnObaasan, KtEnTubone, KtEnUranai); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's exe |
+| `8009A9C4` | `KtEnKihon_EnterState` | vtable slot 8 of KtEnKihon (KtEnDenwa, KtEnGaka, KtEnIsu02, KtEnKihon, KtEnObaasan, KtEnTubone, KtEnUranai); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's ent |
+| `8009B458` | `KtEnKihon_Dtor` | destructor shape (null check, stores __vt__9KtEnKihon first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009B678` | `KtEnUranai_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnUranai as the final vtable at this+0x00 |
+| `8009BB10` | `KtEnUranai_Dtor` | destructor shape (null check, stores __vt__10KtEnUranai first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009BC0C` | `KtEnObaasan_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnObaasan as the final vtable at this+0x00 |
+| `8009C9B8` | `KtEnObaasan_Dtor` | destructor shape (null check, stores __vt__11KtEnObaasan first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009CAAC` | `KtEnKeito_Ctor` | constructor: calls base constructor(s) fn_8014D0BC, then stores __vt__KtEnKeito as the final vtable at this+0x00 |
+| `8009CAF8` | `KtEnKeito_ExecState` | vtable slot 7 of KtEnKeito (KtEnKeito); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8009CC48` | `KtEnKeito_EnterState` | vtable slot 8 of KtEnKeito (KtEnKeito); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8009D450` | `KtEnGaka_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnGaka as the final vtable at this+0x00 |
+| `8009D74C` | `KtEnGaka_Dtor` | destructor shape (null check, stores __vt__8KtEnGaka first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009D848` | `KtEnTubone_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnTubone as the final vtable at this+0x00 |
+| `8009DC1C` | `KtEnTubone_Dtor` | destructor shape (null check, stores __vt__10KtEnTubone first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009DD18` | `KtEnDenwa_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnDenwa as the final vtable at this+0x00 |
+| `8009DF28` | `KtEnDenwa_Dtor` | destructor shape (null check, stores __vt__9KtEnDenwa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009E024` | `KtEnIsu02_Ctor` | constructor: calls base constructor(s) fn_8009A874, then stores __vt__KtEnIsu02 as the final vtable at this+0x00 |
+| `8009E08C` | `KtEnIsu02_Dtor` | destructor shape (null check, stores __vt__9KtEnIsu02 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009E180` | `KtEnBaby_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnBaby as the final vtable at this+0x00 |
+| `8009E21C` | `KtEnBaby_Dtor` | destructor shape (null check, stores __vt__8KtEnBaby first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8009E2D4` | `KtEnBaby_ExecState` | vtable slot 7 of KtEnBaby (KtEnBaby); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8009E370` | `KtEnBaby_EnterState` | vtable slot 8 of KtEnBaby (KtEnBaby); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A0658` | `KtEnMoku_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnMoku as the final vtable at this+0x00 |
+| `800A070C` | `KtEnMoku_ExecState` | vtable slot 7 of KtEnMoku (KtEnMoku); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A0770` | `KtEnMoku_EnterState` | vtable slot 8 of KtEnMoku (KtEnMoku); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A1C4C` | `KtEnMoku_Dtor` | destructor shape (null check, stores __vt__8KtEnMoku first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A1F28` | `KtEnMoku2_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnMoku2 as the final vtable at this+0x00 |
+| `800A1FC4` | `KtEnMoku2_ExecState` | vtable slot 7 of KtEnMoku2 (KtEnMoku2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A2028` | `KtEnMoku2_EnterState` | vtable slot 8 of KtEnMoku2 (KtEnMoku2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A20F4` | `KtEnMoku2_Dtor` | destructor shape (null check, stores __vt__9KtEnMoku2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A2218` | `KtEnBabyball_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnBabyball as the final vtable at this+0x00 |
+| `800A22D4` | `KtEnBabyball_ExecState` | vtable slot 7 of KtEnBabyball (KtEnBabyball); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A239C` | `KtEnBabyball_EnterState` | vtable slot 8 of KtEnBabyball (KtEnBabyball); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A3944` | `KtEnBabyball_Dtor` | destructor shape (null check, stores __vt__12KtEnBabyball first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A3BC0` | `KtEnKoopa_Ctor` | constructor called by the factory fn_800F049C: stores __vt__KtEnKoopa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_801E20E8, __ct__22EnemyStra |
+| `800A3CE4` | `KtEnKoopa_Dtor` | destructor shape (null check, stores __vt__9KtEnKoopa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A3DA8` | `KtEnKoopa_ExecState` | vtable slot 7 of KtEnKoopa (KtEnKoopa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A41F4` | `KtEnKoopa_EnterState` | vtable slot 8 of KtEnKoopa (KtEnKoopa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A7120` | `KtEnKoopahead_Ctor` | constructor called by the factory fn_800F04D4: stores __vt__KtEnKoopahead (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_8008A700, __nw__FUl, fn |
+| `800A7208` | `KtEnKoopahead_Dtor` | destructor shape (null check, stores __vt__13KtEnKoopahead first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A72DC` | `KtEnKoopahead_ExecState` | vtable slot 7 of KtEnKoopahead (KtEnKoopahead); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A735C` | `KtEnKoopahead_EnterState` | vtable slot 8 of KtEnKoopahead (KtEnKoopahead); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A8A3C` | `KtEnKoopabomb_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnKoopabomb as the final vtable at this+0x00 |
+| `800A8AE0` | `KtEnKoopabomb_ExecState` | vtable slot 7 of KtEnKoopabomb (KtEnKoopabomb); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A8C0C` | `KtEnKoopabomb_EnterState` | vtable slot 8 of KtEnKoopabomb (KtEnKoopabomb); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A9A60` | `KtEnKoopabomb_Dtor` | destructor shape (null check, stores __vt__13KtEnKoopabomb first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800A9C7C` | `KtEnPillar_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__KtEnPillar as the final vtable at this+0x00 |
+| `800A9D18` | `KtEnPillar_ExecState` | vtable slot 7 of KtEnPillar (KtEnPillar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800A9D7C` | `KtEnPillar_EnterState` | vtable slot 8 of KtEnPillar (KtEnPillar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800A9FFC` | `KtEnPillar_Dtor` | destructor shape (null check, stores __vt__10KtEnPillar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800ADFA8` | `Player_Dtor` | destructor shape (null check, stores __vt__6Player first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800BE860` | `CharacterColManager_Ctor` | constructor: calls base constructor(s) fn_800BE700, fn_801CE804, fn_8020050C, then stores __vt__CharacterColManager as the final vtable at this+0x00 |
+| `800C230C` | `EnemyStrategy_ExecState` | vtable slot 7 of EnemyStrategy (CondCountObject, CondEventFlag, EnAttackBase, EnChangeMotion, EnDoLightOn, EnDoUnlockDoors, EnFallChandelier, EnSetEvent); EnemyStrategy slot 7 (per-frame execute, call |
+| `800C2310` | `EnemyStrategy_EnterState` | vtable slot 8 of EnemyStrategy (CondAlphaValue, CondAlwaysTrue, CondCandleAllOff, CondCandleAllOn, CondCountObject, CondEnemyDie, CondEnemyGroupDie, Con); EnemyStrategy slot 8 (state entry, called on  |
+| `800C32B8` | `TestGenerator_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__TestGenerator as the final vtable at this+0x00 |
+| `800C3368` | `TestGenerator_ExecState` | vtable slot 7 of TestGenerator (TestGenerator); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800C33CC` | `TestGenerator_EnterState` | vtable slot 8 of TestGenerator (TestGenerator); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800C36E0` | `TelesaManager_Ctor` | constructor called by the factory fn_800EF3F8: stores __vt__TelesaManager (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_800C503C, fn_800C507C |
+| `800C380C` | `TelesaManager_ExecState` | vtable slot 7 of TelesaManager (TelesaManager); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800C3870` | `TelesaManager_EnterState` | vtable slot 8 of TelesaManager (TelesaManager); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800C518C` | `EnPet_ExecState` | vtable slot 7 of EnPet (EnPet); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800C51F0` | `EnPet_EnterState` | vtable slot 8 of EnPet (EnPet); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800C5D40` | `EnHeyMask_ExecState` | vtable slot 7 of EnHeyMask (EnHeyMask); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800C5DA4` | `EnHeyMask_EnterState` | vtable slot 8 of EnHeyMask (EnHeyMask); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800C62E8` | `EnZenmai_ExecState` | vtable slot 7 of EnZenmai (EnZenmai); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800C63C0` | `EnZenmai_EnterState` | vtable slot 8 of EnZenmai (EnZenmai); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800C662C` | `EnHeySpear_ExecState` | vtable slot 7 of EnHeySpear (EnHeySpear); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800C6968` | `EnHeyMask_DtorThunk` | this-adjusting thunk (subi r3, 0x14) branching to __dt__9EnHeyMaskFv, found in a secondary vtable |
+| `800C6970` | `EnZenmai_DtorThunk` | this-adjusting thunk (subi r3, 0x14) branching to __dt__8EnZenmaiFv, found in a secondary vtable |
+| `800C7134` | `EnRotationFar_Dtor` | destructor shape (null check, stores __vt__13EnRotationFar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800C71D4` | `EnRotationNear_Dtor` | destructor shape (null check, stores __vt__14EnRotationNear first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800C73CC` | `EnGhostA_ExecState` | vtable slot 7 of EnGhostA (EnGhostA, EnGhostB, EnMiniGameGhost, EnTopoo); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __p |
+| `800C7448` | `EnGhostA_EnterState` | vtable slot 8 of EnGhostA (EnGhostA, EnGhostB, EnMiniGameGhost, EnTopoo); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptm |
+| `800C9548` | `EnGhostA_Dtor` | destructor shape (null check, stores __vt__8EnGhostA first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800C9BD0` | `EnMiniGameGhost_Ctor` | constructor called by the factory fn_800EED40: stores __vt__EnMiniGameGhost (the most-derived of the vtables it stores) at this+0x00; base calls EnemyTypicalStrategy_Ctor, fn_800C9090, fn_800C9080, fn |
+| `800C9C40` | `EnMiniGameGhost_Dtor` | destructor shape (null check, stores __vt__15EnMiniGameGhost first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800C9EF4` | `EnGhostB_Dtor` | destructor shape (null check, stores __vt__8EnGhostB first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CA1A8` | `EnHeypo_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnHeypo as the final vtable at this+0x00 |
+| `800CA1F4` | `EnHeypo_ExecState` | vtable slot 7 of EnHeypo (EnHeypo); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CA280` | `EnHeypo_EnterState` | vtable slot 8 of EnHeypo (EnHeypo); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CA988` | `EnHeypo_Dtor` | destructor shape (null check, stores __vt__7EnHeypo first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CAD2C` | `EnBasicTsuri_ExecState` | vtable slot 7 of EnBasicTsuri (EnBasicTsuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CAD90` | `EnBasicTsuri_EnterState` | vtable slot 8 of EnBasicTsuri (EnBasicTsuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CB928` | `EnPianist_Ctor` | constructor called by the factory fn_800EED08: stores __vt__EnPianist (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, Param_Load, fn_800CCDC8, GameA |
+| `800CBA30` | `EnPianist_ExecState` | vtable slot 7 of EnPianist (EnPianist); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CBA94` | `EnPianist_EnterState` | vtable slot 8 of EnPianist (EnPianist); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CC934` | `EnPianist_Dtor` | destructor shape (null check, stores __vt__9EnPianist first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CCE58` | `EnThrowUp_ExecState` | vtable slot 7 of EnThrowUp (EnThrowUp); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CCEBC` | `EnThrowUp_EnterState` | vtable slot 8 of EnThrowUp (EnThrowUp); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CD694` | `EnHirahira_ExecState` | vtable slot 7 of EnHirahira (EnHirahira); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CD6F8` | `EnHirahira_EnterState` | vtable slot 8 of EnHirahira (EnHirahira); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CD9EC` | `EnAtkToritsuki_ExecState` | vtable slot 7 of EnAtkToritsuki (EnAtkToritsuki); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CDA50` | `EnAtkToritsuki_EnterState` | vtable slot 8 of EnAtkToritsuki (EnAtkToritsuki); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CE6D8` | `EnAtkToritsuki_Dtor` | destructor shape (null check, stores __vt__14EnAtkToritsuki first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CE97C` | `EnKarakuri_Ctor` | constructor called by the factory fn_800F01B8: stores __vt__EnKarakuri (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, EnAtkKarakuri_Ctor, __ct__13E |
+| `800CEA64` | `EnAtkKarakuri_Dtor` | destructor shape (null check, stores __vt__13EnAtkKarakuri first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CEB10` | `EnKarakuri_ExecState` | vtable slot 7 of EnKarakuri (EnKarakuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800CEB74` | `EnKarakuri_EnterState` | vtable slot 8 of EnKarakuri (EnKarakuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800CF4F0` | `EnKarakuri_Dtor` | destructor shape (null check, stores __vt__10EnKarakuri first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800CF854` | `EnFont_ExecState` | vtable slot 7 of EnFont (EnFont); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800CFB5C` | `EnItem_ExecState` | vtable slot 7 of EnItem (AEnHeartItemEscape, AEnItemBomb, AEnNegativeItemRandom, EnCrown, EnElementJewel, EnFiniteItem, EnGold, EnHeartItem, EnIt); looks up the current state (+0x0E) in its 0x1C-strid |
+| `800CFBC0` | `EnItem_EnterState` | vtable slot 8 of EnItem (AEnHeartItemEscape, AEnItemBomb, AEnNegativeItemRandom, EnCrown, EnElementJewel, EnFiniteItem, EnGold, EnHeartItem, EnIt); looks up the current state (+0x0E) in its 0x1C-strid |
+| `800D0370` | `EnKey_Ctor` | constructor called by the factory fn_800EEE90: stores __vt__EnKey (the most-derived of the vtables it stores) at this+0x00; base calls GameArc_Get, EnFiniteItem_Ctor, Param_Load |
+| `800D2894` | `EnCrown_Dtor` | slot 2 of __vt__7EnCrown with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2958` | `EnGold_Dtor` | slot 2 of __vt__6EnGold with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2A1C` | `EnPearl_Dtor` | slot 2 of __vt__7EnPearl with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2AE0` | `EnNegativeItem_Dtor` | slot 2 of __vt__14EnNegativeItem with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2BBC` | `EnMarioItem_Dtor` | slot 2 of __vt__11EnMarioItem with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2C98` | `EnKey_Dtor` | slot 2 of __vt__5EnKey with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800D2FD4` | `EnFiniteItem_DtorThunk` | this-adjusting thunk (subi r3, 0x148) branching to __dt__12EnFiniteItemFv, found in a secondary vtable |
+| `800D2FDC` | `EnHeartItem_DtorThunk` | this-adjusting thunk (subi r3, 0x148) branching to __dt__11EnHeartItemFv, found in a secondary vtable |
+| `800D2FE4` | `EnJewel_DtorThunk` | this-adjusting thunk (subi r3, 0x148) branching to __dt__7EnJewelFv, found in a secondary vtable |
+| `800D3004` | `EnElementJewel_DtorThunk` | this-adjusting thunk (subi r3, 0x148) branching to __dt__14EnElementJewelFv, found in a secondary vtable |
+| `800D321C` | `EnHakase_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnHakase as the final vtable at this+0x00 |
+| `800D3260` | `EnHakase_ExecState` | vtable slot 7 of EnHakase (EnHakase); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800D331C` | `EnRandomMove_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnRandomMove as the final vtable at this+0x00 |
+| `800D3360` | `EnRandomMove_ExecState` | vtable slot 7 of EnRandomMove (EnRandomMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D33C4` | `EnRandomMove_EnterState` | vtable slot 8 of EnRandomMove (EnRandomMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D3844` | `EnTopoo_Dtor` | destructor shape (null check, stores __vt__7EnTopoo first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800D3C78` | `EnTopoo2_ExecState` | vtable slot 7 of EnTopoo2 (EnTopoo2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D3D04` | `EnTopoo2_EnterState` | vtable slot 8 of EnTopoo2 (EnTopoo2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D3F14` | `EnTopoo3_ExecState` | vtable slot 7 of EnTopoo3 (EnTopoo3); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D3FA0` | `EnTopoo3_EnterState` | vtable slot 8 of EnTopoo3 (EnTopoo3); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D446C` | `EnFrightenBase_ExecState` | vtable slot 7 of EnFrightenBase (EnFrighten, EnFrightenBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D44D0` | `EnFrightenBase_EnterState` | vtable slot 8 of EnFrightenBase (EnFrighten, EnFrightenBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D4E08` | `EnReplace_ExecState` | vtable slot 7 of EnReplace (EnReplace); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D4E6C` | `EnReplace_EnterState` | vtable slot 8 of EnReplace (EnReplace); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D50AC` | `EnFakeDoor_Ctor` | constructor called by the factory fn_800EFFF8: stores __vt__EnFakeDoor (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_800DC148 |
+| `800D5138` | `EnFakeDoor_ExecState` | vtable slot 7 of EnFakeDoor (EnFakeDoor); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800D51C8` | `EnFakeDoor_EnterState` | vtable slot 8 of EnFakeDoor (EnFakeDoor); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800D52D0` | `EnItemObake_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnItemObake as the final vtable at this+0x00 |
+| `800D531C` | `EnItemObake_ExecState` | vtable slot 7 of EnItemObake (EnItemObake); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D53C4` | `EnItemObake_EnterState` | vtable slot 8 of EnItemObake (EnItemObake); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D56BC` | `EnItemObake_Dtor` | destructor shape (null check, stores __vt__11EnItemObake first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800D5ACC` | `EnAtkSyougeki_ExecState` | vtable slot 7 of EnAtkSyougeki (EnAtkSyougeki); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D5B30` | `EnAtkSyougeki_EnterState` | vtable slot 8 of EnAtkSyougeki (EnAtkSyougeki); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D628C` | `EnAtkSyougeki_Dtor` | destructor shape (null check, stores __vt__13EnAtkSyougeki first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800D6544` | `EnTree_ExecState` | vtable slot 7 of EnTree (EnBlossom, EnKareki, EnNut, EnSeed, EnTree); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_ |
+| `800D65C0` | `EnTree_EnterState` | vtable slot 8 of EnTree (EnBlossom, EnKareki, EnNut, EnSeed, EnTree); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_sc |
+| `800D6E80` | `EnNut_Ctor` | constructor: calls base constructor(s) fn_80153774, then stores __vt__EnNut as the final vtable at this+0x00 |
+| `800D7B80` | `EnAtkEscape_ExecState` | vtable slot 7 of EnAtkEscape (EnAtkEscape); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D7BF8` | `EnAtkEscape_EnterState` | vtable slot 8 of EnAtkEscape (EnAtkEscape); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D8A08` | `EnTelesaBall_Ctor` | constructor called by the factory fn_800F0704: stores __vt__EnTelesaBall (the most-derived of the vtables it stores) at this+0x00; base calls fn_800A2218, fn_800AD39C |
+| `800D8A6C` | `EnTelesaBall_ExecState` | vtable slot 7 of EnTelesaBall (EnTelesaBall); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D8B30` | `EnTelesaBall_EnterState` | vtable slot 8 of EnTelesaBall (EnTelesaBall); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D8C0C` | `EnTelesaBall_Dtor` | destructor shape (null check, stores __vt__12EnTelesaBall first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800D8D18` | `EnNoMove_ExecState` | vtable slot 7 of EnNoMove (EnNoMove); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800D8D48` | `EnFindPlayer_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnFindPlayer as the final vtable at this+0x00 |
+| `800D8DA4` | `EnFindPlayer_ExecState` | vtable slot 7 of EnFindPlayer (EnFindPlayer, EnFindPlayerFar, EnFindPlayerInf, EnFindPlayerNear); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800D8EA4` | `EnFindPlayerOnRail_EnterState` | vtable slot 8 of EnFindPlayerOnRail (EnFindPlayerOnRail); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800D8EC8` | `EnFindPlayerOnRail_ExecState` | vtable slot 7 of EnFindPlayerOnRail (EnFindPlayerOnRail); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800D90C0` | `EnAppear_ExecState` | vtable slot 7 of EnAppear (EnAppear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D9124` | `EnAppear_EnterState` | vtable slot 8 of EnAppear (EnAppear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D93A8` | `EnAppearAlpha_ExecState` | vtable slot 7 of EnAppearAlpha (EnAppearAlpha); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D940C` | `EnAppearAlpha_EnterState` | vtable slot 8 of EnAppearAlpha (EnAppearAlpha); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D951C` | `EnAppearInPair_ExecState` | vtable slot 7 of EnAppearInPair (EnAppearInPair); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800D95F4` | `EnAppearInPair_EnterState` | vtable slot 8 of EnAppearInPair (EnAppearInPair); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800D9FDC` | `EnKinopio_Dtor` | destructor shape (null check, stores __vt__9EnKinopio first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800DA098` | `EnKinopio_ExecState` | vtable slot 7 of EnKinopio (EnKinopio); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DA26C` | `EnOtobira_ExecState` | vtable slot 7 of EnOtobira (EnOtobira); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DA3FC` | `EnOtobira_Dtor` | destructor shape (null check, stores __vt__9EnOtobira first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800DB170` | `EnCircleMove_ExecState` | vtable slot 7 of EnCircleMove (EnCircleMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800DB1D4` | `EnCircleMove_EnterState` | vtable slot 8 of EnCircleMove (EnCircleMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800DB5A0` | `EnChase_Ctor` | constructor called by the factory fn_800F1398: stores __vt__EnChase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, Rand_Float01, fn_800E7FC0 |
+| `800DB6A0` | `EnChase_ExecState` | vtable slot 7 of EnChase (EnChase, EnRotationFar, EnRotationNear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_sca |
+| `800DB704` | `EnChase_EnterState` | vtable slot 8 of EnChase (EnChase, EnRotationFar, EnRotationNear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800DBA3C` | `EnLight_ExecState` | vtable slot 7 of EnLight (EnLight); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800DBAA0` | `EnLight_EnterState` | vtable slot 8 of EnLight (EnLight); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800DC148` | `EnElementBase_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnElementBase as the final vtable at this+0x00 |
+| `800DC18C` | `EnElementBase_ExecState` | vtable slot 7 of EnElementBase (EnElementBase, EnElementFire, EnElementIce, EnElementWater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member poin |
+| `800DC1F0` | `EnElementBase_EnterState` | vtable slot 8 of EnElementBase (EnElementBase, EnElementFire, EnElementIce, EnElementWater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointe |
+| `800DCC00` | `CondAlwaysTrue_ExecState` | vtable slot 7 of CondAlwaysTrue (CondAlwaysTrue); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCC24` | `CondEnemyDie_ExecState` | vtable slot 7 of CondEnemyDie (CondEnemyDie); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCC70` | `CondAlphaValue_ExecState` | vtable slot 7 of CondAlphaValue (CondAlphaValue); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCCAC` | `CondCandleAllOn_ExecState` | vtable slot 7 of CondCandleAllOn (CondCandleAllOn); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCD5C` | `CondCandleAllOff_ExecState` | vtable slot 7 of CondCandleAllOff (CondCandleAllOff); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCDC8` | `CondWaterAllOff_ExecState` | vtable slot 7 of CondWaterAllOff (CondWaterAllOff); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCE1C` | `CondStartFromScript_ExecState` | vtable slot 7 of CondStartFromScript (CondStartFromScript); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCE7C` | `CondEventFlag_EnterState` | vtable slot 8 of CondEventFlag (CondEventFlag, CondEventFlagOff, CondEventFlagOn); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800DCF10` | `CondEventFlagOn_ExecState` | vtable slot 7 of CondEventFlagOn (CondEventFlagOn); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCF58` | `CondEventFlagOff_ExecState` | vtable slot 7 of CondEventFlagOff (CondEventFlagOff); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCFA0` | `CondLightOn_ExecState` | vtable slot 7 of CondLightOn (CondLightOn); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DCFFC` | `CondInSameRoom_ExecState` | vtable slot 7 of CondInSameRoom (CondInSameRoom); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DD058` | `CondEnemyGroupDie_ExecState` | vtable slot 7 of CondEnemyGroupDie (CondEnemyGroupDie); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DD0F4` | `CondNotComplete_ExecState` | vtable slot 7 of CondNotComplete (CondNotComplete); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DD190` | `CondAccess_EnterState` | vtable slot 8 of CondAccess (CondAccess); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800DD2A0` | `CondAccess_ExecState` | vtable slot 7 of CondAccess (CondAccess); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800DD924` | `EnKansi_ExecState` | vtable slot 7 of EnKansi (EnKansi); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800DD988` | `EnKansi_EnterState` | vtable slot 8 of EnKansi (EnKansi, EnKinopio, EnOtobira); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800DE0BC` | `EnAtkPunch_ExecState` | vtable slot 7 of EnAtkPunch (EnAtkPunch); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800DE120` | `EnAtkPunch_EnterState` | vtable slot 8 of EnAtkPunch (EnAtkPunch); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800DE994` | `EnAtkPunch_Dtor` | destructor shape (null check, stores __vt__10EnAtkPunch first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800DEB2C` | `EnAtkChakasuBase_Ctor` | constructor called by the factory fn_800F0AF4: stores __vt__EnAtkChakasuBase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_800E7FC0 |
+| `800DEBA0` | `EnAtkChakasuBase_ExecState` | vtable slot 7 of EnAtkChakasuBase (EnAtkChakasu, EnAtkChakasuBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_sc |
+| `800DEC04` | `EnAtkChakasuBase_EnterState` | vtable slot 8 of EnAtkChakasuBase (EnAtkChakasu, EnAtkChakasuBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scal |
+| `800DF150` | `EnAtkActionBase_Dtor` | destructor shape (null check, stores __vt__15EnAtkActionBase first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800DF1D4` | `EnAtkActionBase_ExecState` | vtable slot 7 of EnAtkActionBase (EnAtkActionBase, EnAtkBanaoba, EnAtkKage); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via  |
+| `800DF238` | `EnAtkActionBase_EnterState` | vtable slot 8 of EnAtkActionBase (EnAtkActionBase, EnAtkBanaoba, EnAtkKage); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ |
+| `800DF560` | `EnBanana_ExecState` | vtable slot 7 of EnBanana (EnBanana); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800DF5C4` | `EnBanana_EnterState` | vtable slot 8 of EnBanana (EnBanana); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E045C` | `EnAtkKage_Dtor` | destructor shape (null check, stores __vt__9EnAtkKage first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800E0528` | `EnBanana_Dtor` | slot 2 of __vt__8EnBanana with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `800E05E8` | `EnAtkBanaoba_Dtor` | destructor shape (null check, stores __vt__12EnAtkBanaoba first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800E0BB8` | `EnDoLightOn_EnterState` | vtable slot 8 of EnDoLightOn (EnDoLightOn); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0C28` | `EnFallChandelier_EnterState` | vtable slot 8 of EnFallChandelier (EnFallChandelier); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0C48` | `EnSetEventFlagOn_EnterState` | vtable slot 8 of EnSetEventFlagOn (EnSetEventFlagOn); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0CA0` | `EnChangeMotion_EnterState` | vtable slot 8 of EnChangeMotion (EnChangeMotion); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0D0C` | `EnDoCreateCharacters_EnterState` | vtable slot 8 of EnDoCreateCharacters (EnDoCreateCharacters); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0D18` | `EnDoCreateCharacters_ExecState` | vtable slot 7 of EnDoCreateCharacters (EnDoCreateCharacters); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800E0DF8` | `EnDoLockDoors_EnterState` | vtable slot 8 of EnDoLockDoors (EnDoLockDoors); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E0E18` | `EnDoLockDoors_ExecState` | vtable slot 7 of EnDoLockDoors (EnDoLockDoors); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800E0E58` | `EnDoUnlockDoors_EnterState` | vtable slot 8 of EnDoUnlockDoors (EnDoUnlockDoors); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800E1014` | `EnAtkSpearBase_ExecState` | vtable slot 7 of EnAtkSpearBase (EnAtkSpearBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800E1078` | `EnAtkSpearBase_EnterState` | vtable slot 8 of EnAtkSpearBase (EnAtkSpearBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E1990` | `EnAtkSpear_ExecState` | vtable slot 7 of EnAtkSpear (EnAtkSpear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800E1A68` | `EnAtkSpear_EnterState` | vtable slot 8 of EnAtkSpear (EnAtkSpear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E1BF4` | `EnAtkSpear2_ExecState` | vtable slot 7 of EnAtkSpear2 (EnAtkSpear2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800E1CCC` | `EnAtkSpear2_EnterState` | vtable slot 8 of EnAtkSpear2 (EnAtkSpear2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E1E58` | `EnAtkSpearDance_ExecState` | vtable slot 7 of EnAtkSpearDance (EnAtkSpearDance); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800E1F68` | `EnAtkSpearDance_EnterState` | vtable slot 8 of EnAtkSpearDance (EnAtkSpearDance); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E2A2C` | `EnAtkSpearBase_Dtor` | destructor shape (null check, stores __vt__14EnAtkSpearBase first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800E2AC0` | `EnAtkKarakuri_ExecState` | vtable slot 7 of EnAtkKarakuri (EnAtkKarakuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800E2B98` | `EnAtkKarakuri_EnterState` | vtable slot 8 of EnAtkKarakuri (EnAtkKarakuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800E33A0` | `EnAtkSpear2_Dtor` | destructor shape (null check, stores __vt__11EnAtkSpear2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800E344C` | `EnAtkSpear_Dtor` | destructor shape (null check, stores __vt__10EnAtkSpear first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800EA5D8` | `MessageSender_Ctor` | constructor: calls base constructor(s) fn_800EA7B8, then stores __vt__MessageSender as the final vtable at this+0x00 |
+| `800ECF6C` | `AEnNegativeItemRandom_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__AEnNegativeItemRandom as the final vtable at this+0x00 |
+| `800ED1A0` | `CondEventFlagOff_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOff as the final vtable at this+0x00 |
+| `800ED1E8` | `CondEventFlagOn_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOn as the final vtable at this+0x00 |
+| `800ED230` | `EnCrown_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnCrown as the final vtable at this+0x00 |
+| `800ED298` | `EnAtkEscape_Ctor` | constructor called by the factory fn_800F0934: stores __vt__EnAtkEscape (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_8009359C |
+| `800ED2E4` | `CondAccess_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondAccess as the final vtable at this+0x00 |
+| `800ED320` | `EnNegativeItem_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnNegativeItem as the final vtable at this+0x00 |
+| `800ED36C` | `EnTopoo3_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnTopoo3 as the final vtable at this+0x00 |
+| `800ED3C4` | `EnKareki_Ctor` | constructor: calls base constructor(s) fn_80153774, then stores __vt__EnKareki as the final vtable at this+0x00 |
+| `800ED41C` | `EnBlossom_Ctor` | constructor: calls base constructor(s) fn_80153774, then stores __vt__EnBlossom as the final vtable at this+0x00 |
+| `800ED474` | `EnSeed_Ctor` | constructor: calls base constructor(s) fn_80153774, then stores __vt__EnSeed as the final vtable at this+0x00 |
+| `800ED4CC` | `CondNotComplete_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondNotComplete as the final vtable at this+0x00 |
+| `800ED508` | `CondInSameRoom_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondInSameRoom as the final vtable at this+0x00 |
+| `800ED544` | `CondEnemyGroupDie_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEnemyGroupDie as the final vtable at this+0x00 |
+| `800ED580` | `EnAtkSpearDance_Ctor` | constructor: calls base constructor(s) EnAtkSpearBase_Ctor, then stores __vt__EnAtkSpearDance as the final vtable at this+0x00 |
+| `800ED5D8` | `CondLightOn_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondLightOn as the final vtable at this+0x00 |
+| `800ED614` | `EnTopoo2_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnTopoo2 as the final vtable at this+0x00 |
+| `800ED6EC` | `EnZenmai_Ctor` | constructor: calls base constructor(s) EnHeyMask_Ctor, then stores __vt__EnZenmai as the final vtable at this+0x00 |
+| `800ED730` | `CondWaterAllOff_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondWaterAllOff as the final vtable at this+0x00 |
+| `800ED778` | `CondStartFromScript_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondStartFromScript as the final vtable at this+0x00 |
+| `800ED86C` | `CondCandleAllOff_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondCandleAllOff as the final vtable at this+0x00 |
+| `800ED8B4` | `CondCandleAllOn_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondCandleAllOn as the final vtable at this+0x00 |
+| `800ED8FC` | `CondEnemyDie_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEnemyDie as the final vtable at this+0x00 |
+| `800ED938` | `CondAlwaysTrue_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondAlwaysTrue as the final vtable at this+0x00 |
+| `800ED974` | `EnFindPlayerOnRail_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnFindPlayerOnRail as the final vtable at this+0x00 |
+| `800ED9B0` | `EnJewel_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnJewel as the final vtable at this+0x00 |
+| `800EDDD4` | `EnHeySpear_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnHeySpear as the final vtable at this+0x00 |
+| `800EDF10` | `AEnEBone_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__AEnEBone as the final vtable at this+0x00 |
+| `800EDF6C` | `EnGold_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnGold as the final vtable at this+0x00 |
+| `800EDFD4` | `EnTopoo_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnTopoo as the final vtable at this+0x00 |
+| `800EE0C4` | `AEnBarbell_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__AEnBarbell as the final vtable at this+0x00 |
+| `800EE100` | `khEnElWater_Ctor` | constructor: calls base constructor(s) fn_8017B97C, then stores __vt__khEnElWater as the final vtable at this+0x00 |
+| `800EE144` | `khEnElIce_Ctor` | constructor: calls base constructor(s) fn_8017B97C, then stores __vt__khEnElIce as the final vtable at this+0x00 |
+| `800EE188` | `AEnNoMove2_Ctor` | constructor: calls base constructor(s) fn_800F61AC, then stores __vt__AEnNoMove2 as the final vtable at this+0x00 |
+| `800EE238` | `khEnElFire_Ctor` | constructor: calls base constructor(s) fn_8017B97C, then stores __vt__khEnElFire as the final vtable at this+0x00 |
+| `800EE27C` | `AEnBeam2_Ctor` | constructor called by the factory fn_800F10A8: stores __vt__AEnBeam2 (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F6938 |
+| `800EE2C8` | `SaEnCheckTime_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__SaEnCheckTime as the final vtable at this+0x00 |
+| `800EE304` | `AEnBeam1_Ctor` | constructor called by the factory fn_800F1124: stores __vt__AEnBeam1 (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F6938 |
+| `800EE350` | `EnGhostB_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnGhostB as the final vtable at this+0x00 |
+| `800EE394` | `AEnNoMove1_Ctor` | constructor: calls base constructor(s) fn_800F61AC, then stores __vt__AEnNoMove1 as the final vtable at this+0x00 |
+| `800EE3D8` | `EnKansi_Ctor` | constructor called by the factory fn_800EF388: stores __vt__EnKansi (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_8014F6D0 |
+| `800EE538` | `EnOtobira_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, fn_8014F6D0, then stores __vt__EnOtobira as the final vtable at this+0x00 |
+| `800EE6B0` | `EnPet_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnPet as the final vtable at this+0x00 |
+| `800EE800` | `EnAtkSpear2_Ctor` | constructor: calls base constructor(s) EnAtkSpearBase_Ctor, then stores __vt__EnAtkSpear2 as the final vtable at this+0x00 |
+| `800EE844` | `EnBasicTsuri_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnBasicTsuri as the final vtable at this+0x00 |
+| `800EE958` | `EnAtkSpear_Ctor` | constructor: calls base constructor(s) EnAtkSpearBase_Ctor, then stores __vt__EnAtkSpear as the final vtable at this+0x00 |
+| `800EE99C` | `EnFont_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnFont as the final vtable at this+0x00 |
+| `800EE9D8` | `EnNoMove_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__EnNoMove as the final vtable at this+0x00 |
+| `800EEA14` | `EnAtkChakasu_Dtor` | destructor shape (null check, stores __vt__12EnAtkChakasu first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800EEA94` | `EnFindPlayerFar_Dtor` | destructor shape (null check, stores __vt__15EnFindPlayerFar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800EEB08` | `EnFindPlayerNear_Dtor` | destructor shape (null check, stores __vt__16EnFindPlayerNear first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800EEB7C` | `EnFindPlayerInf_Dtor` | destructor shape (null check, stores __vt__15EnFindPlayerInf first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800EEBF0` | `EnemyTypicalStrategy_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes then EnemyTypicalStrategy_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EEC28` | `EnHeypo_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5e0 bytes, then EnHeypo_Ctor (fn_800CA1A8); entry in the strategy factory table lbl_80365A60 |
+| `800EEC60` | `EnHeyMask_Create` | placement-new (fn_800C2370 returns its buffer) of 0x168 bytes then EnHeyMask_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EEC98` | `EnAtkPunch_Create` | placement-new (fn_800C2370 returns its buffer) of 0x90 bytes then EnAtkPunch_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EECD0` | `AITubone_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1b0 bytes, then AITubone_Ctor (fn_800F1BB0); entry in the strategy factory table lbl_80365A60 |
+| `800EED08` | `EnPianist_Create` | placement-new (fn_800C2370 returns its buffer) of 0x52c bytes then EnPianist_Ctor (fn_800CB928); entry in the strategy factory table lbl_80365A60 |
+| `800EED40` | `EnMiniGameGhost_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes then EnMiniGameGhost_Ctor (fn_800C9BD0); entry in the strategy factory table lbl_80365A60 |
+| `800EED78` | `EnAtkChakasu_Create` | placement-new (fn_800C2370 returns its buffer) of 0x50 bytes, then EnAtkChakasu_Ctor (fn_800F1B70); entry in the strategy factory table lbl_80365A60 |
+| `800EEDB0` | `AEnKiBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x130 bytes then AEnKiBase_Ctor (fn_800F71B0); entry in the strategy factory table lbl_80365A60 |
+| `800EEDE8` | `AEnKiSentak_Create` | placement-new (fn_800C2370 returns its buffer) of 0x130 bytes then AEnKiSentak_Ctor (fn_800F7A8C); entry in the strategy factory table lbl_80365A60 |
+| `800EEE20` | `AEnKiEtc_Create` | placement-new (fn_800C2370 returns its buffer) of 0x130 bytes then AEnKiEtc_Ctor (fn_800F8100); entry in the strategy factory table lbl_80365A60 |
+| `800EEE58` | `EnRandomMove_Create` | placement-new (fn_800C2370 returns its buffer) of 0x20 bytes, then EnRandomMove_Ctor (fn_800D331C); entry in the strategy factory table lbl_80365A60 |
+| `800EEE90` | `EnKey_Create` | placement-new (fn_800C2370 returns its buffer) of 0x214 bytes then EnKey_Ctor (fn_800D0370); entry in the strategy factory table lbl_80365A60 |
+| `800EEEC8` | `TestGenerator_Create` | placement-new (fn_800C2370 returns its buffer) of 0x28 bytes, then TestGenerator_Ctor (fn_800C32B8); entry in the strategy factory table lbl_80365A60 |
+| `800EEF00` | `SaEnCook_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2e0 bytes then SaEnCook_Ctor (fn_80148584); entry in the strategy factory table lbl_80365A60 |
+| `800EEF38` | `SaEnRat_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1f8 bytes then SaEnRat_Ctor (fn_80158D1C); entry in the strategy factory table lbl_80365A60 |
+| `800EEF7C` | `AEnSimple1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x210 bytes then AEnSimple1_Ctor (fn_800FAC18); entry in the strategy factory table lbl_80365A60 |
+| `800EEFC0` | `AEnSimple2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1dc bytes then AEnSimple2_Ctor (fn_800FBE7C); entry in the strategy factory table lbl_80365A60 |
+| `800EF048` | `AGeSimple1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x34 bytes, then AGeSimple1_Ctor (fn_80110E54); entry in the strategy factory table lbl_80365A60 |
+| `800EF080` | `SaEnRat2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x218 bytes then SaEnRat2_Ctor (fn_801593EC); entry in the strategy factory table lbl_80365A60 |
+| `800EF0C4` | `BatGenerator1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x40 bytes, then BatGenerator1_Ctor (fn_8015B860); entry in the strategy factory table lbl_80365A60 |
+| `800EF0FC` | `BatGenerator2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x44 bytes, then BatGenerator2_Ctor (fn_8015BE78); entry in the strategy factory table lbl_80365A60 |
+| `800EF134` | `SaEnBat_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1fc bytes then SaEnBat_Ctor (fn_8015A88C); entry in the strategy factory table lbl_80365A60 |
+| `800EF178` | `SaEnBat2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x210 bytes then SaEnBat2_Ctor (fn_8015AF18); entry in the strategy factory table lbl_80365A60 |
+| `800EF1BC` | `EnHakase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x18 bytes, then EnHakase_Ctor (fn_800D321C); entry in the strategy factory table lbl_80365A60 |
+| `800EF1F4` | `AEnAtUpper_Create` | placement-new (fn_800C2370 returns its buffer) of 0xb8 bytes then AEnAtUpper_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EF22C` | `SaEnAtBodyPress_Create` | placement-new (fn_800C2370 returns its buffer) of 0x6c bytes then SaEnAtBodyPress_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EF264` | `AEnBuilder_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c4 bytes then AEnBuilder_Ctor (fn_8010C908); entry in the strategy factory table lbl_80365A60 |
+| `800EF29C` | `AGeMinigame1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3c bytes, then AGeMinigame1_Ctor (fn_80111D10); entry in the strategy factory table lbl_80365A60 |
+| `800EF2D4` | `AEnFamily_Create` | placement-new (fn_800C2370 returns its buffer) of 0x22c bytes then AEnFamily_Ctor (fn_8010302C); entry in the strategy factory table lbl_80365A60 |
+| `800EF30C` | `AEnDog_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1fc bytes then AEnDog_Ctor (fn_80106B7C); entry in the strategy factory table lbl_80365A60 |
+| `800EF344` | `SaEnTelesa2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x208 bytes then SaEnTelesa2_Ctor (fn_80155854); entry in the strategy factory table lbl_80365A60 |
+| `800EF388` | `EnKansi_Create` | placement-new (fn_800C2370 returns its buffer) of 0x138 bytes then EnKansi_Ctor (fn_800EE3D8); entry in the strategy factory table lbl_80365A60 |
+| `800EF3C0` | `SaEnTakara1_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe0 bytes, then SaEnTakara1_Ctor (fn_80153774); entry in the strategy factory table lbl_80365A60 |
+| `800EF3F8` | `TelesaManager_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5d8 bytes then TelesaManager_Ctor (fn_800C36E0); entry in the strategy factory table lbl_80365A60 |
+| `800EF430` | `AEnKaguBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then AEnKaguBase_Ctor (fn_800F61AC); entry in the strategy factory table lbl_80365A60 |
+| `800EF468` | `AEnBeamBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d0 bytes then AEnBeamBase_Ctor (fn_800F6938); entry in the strategy factory table lbl_80365A60 |
+| `800EF4AC` | `SaEnTelephone_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then SaEnTelephone_Ctor (fn_8014F6D0); entry in the strategy factory table lbl_80365A60 |
+| `800EF4E4` | `AEnAtThrow_Create` | placement-new (fn_800C2370 returns its buffer) of 0x6c bytes then AEnAtThrow_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EF51C` | `AEnAtSkull_Create` | placement-new (fn_800C2370 returns its buffer) of 0x78 bytes then AEnAtSkull_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EF554` | `AEnHustler_Create` | placement-new (fn_800C2370 returns its buffer) of 0x21c bytes then AEnHustler_Ctor (fn_80100FEC); entry in the strategy factory table lbl_80365A60 |
+| `800EF58C` | `SaEnWaiter_Create` | placement-new (fn_800C2370 returns its buffer) of 0x384 bytes then SaEnWaiter_Ctor (fn_8014E0E0); entry in the strategy factory table lbl_80365A60 |
+| `800EF5C4` | `SaEnKeito1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x350 bytes then SaEnKeito1_Ctor (fn_8014D0BC); entry in the strategy factory table lbl_80365A60 |
+| `800EF5FC` | `AIGirl_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d0 bytes then AIGirl_Ctor (fn_800F1AA4); entry in the strategy factory table lbl_80365A60 |
+| `800EF634` | `AEnESkull_Create` | placement-new (fn_800C2370 returns its buffer) of 0x600 bytes, then AEnESkull_Ctor (fn_80109FE8); entry in the strategy factory table lbl_80365A60 |
+| `800EF66C` | `SaEnFood_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1f4 bytes then SaEnFood_Ctor (fn_8014BA3C); entry in the strategy factory table lbl_80365A60 |
+| `800EF6A4` | `AEnTwins_Create` | placement-new (fn_800C2370 returns its buffer) of 0x304 bytes then AEnTwins_Ctor (fn_8010AB08); entry in the strategy factory table lbl_80365A60 |
+| `800EF6DC` | `AGeHideSeek_Create` | placement-new (fn_800C2370 returns its buffer) of 0x4c bytes, then AGeHideSeek_Ctor (fn_801125B8); entry in the strategy factory table lbl_80365A60 |
+| `800EF714` | `KtEnTsuriKihon_Create` | placement-new (fn_800C2370 returns its buffer) of 0x110 bytes, then KtEnTsuriKihon_Ctor (fn_80098EDC); entry in the strategy factory table lbl_80365A60 |
+| `800EF74C` | `KtEnTsuriYoko_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe8 bytes, then KtEnTsuriYoko_Ctor (fn_8009992C); entry in the strategy factory table lbl_80365A60 |
+| `800EF784` | `KtEnTsuriKaiten_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe8 bytes, then KtEnTsuriKaiten_Ctor (fn_80099BC4); entry in the strategy factory table lbl_80365A60 |
+| `800EF7BC` | `KtEnTsuriKoe_Create` | placement-new (fn_800C2370 returns its buffer) of 0x124 bytes, then KtEnTsuriKoe_Ctor (fn_80099F88); entry in the strategy factory table lbl_80365A60 |
+| `800EF7F4` | `KtEnTsuriTako_Create` | placement-new (fn_800C2370 returns its buffer) of 0x130 bytes, then KtEnTsuriTako_Ctor (fn_8009A370); entry in the strategy factory table lbl_80365A60 |
+| `800EF82C` | `SaEnEater_Create` | placement-new (fn_800C2370 returns its buffer) of 0x244 bytes then SaEnEater_Ctor (fn_80149C28); entry in the strategy factory table lbl_80365A60 |
+| `800EF864` | `khGenElFire_Create` | placement-new (fn_800C2370 returns its buffer) of 0x54 bytes, then khGenElFire_Ctor (fn_8017D678); entry in the strategy factory table lbl_80365A60 |
+| `800EF89C` | `khGenElIce_Create` | placement-new (fn_800C2370 returns its buffer) of 0x44 bytes, then khGenElIce_Ctor (fn_8017E90C); entry in the strategy factory table lbl_80365A60 |
+| `800EF8D4` | `khGenElWater_Create` | placement-new (fn_800C2370 returns its buffer) of 0x4c bytes, then khGenElWater_Ctor (fn_800F1940); entry in the strategy factory table lbl_80365A60 |
+| `800EF90C` | `AEnSkull_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5f4 bytes, then AEnSkull_Ctor (fn_801098C4); entry in the strategy factory table lbl_80365A60 |
+| `800EF944` | `AIShower_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d8 bytes then AIShower_Ctor (fn_8006ADDC); entry in the strategy factory table lbl_80365A60 |
+| `800EF97C` | `SaEnSituji_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3d0 bytes then SaEnSituji_Ctor (fn_801458B0); entry in the strategy factory table lbl_80365A60 |
+| `800EF9B4` | `KtEnUranai_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1e8 bytes, then KtEnUranai_Ctor (fn_8009B678); entry in the strategy factory table lbl_80365A60 |
+| `800EF9EC` | `KtEnObaasan_Create` | placement-new (fn_800C2370 returns its buffer) of 0x284 bytes, then KtEnObaasan_Ctor (fn_8009BC0C); entry in the strategy factory table lbl_80365A60 |
+| `800EFA24` | `KtEnGaka_Create` | placement-new (fn_800C2370 returns its buffer) of 0x224 bytes, then KtEnGaka_Ctor (fn_8009D450); entry in the strategy factory table lbl_80365A60 |
+| `800EFA5C` | `KtEnTubone_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1e8 bytes, then KtEnTubone_Ctor (fn_8009D848); entry in the strategy factory table lbl_80365A60 |
+| `800EFA94` | `KtEnDenwa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d8 bytes, then KtEnDenwa_Ctor (fn_8009DD18); entry in the strategy factory table lbl_80365A60 |
+| `800EFACC` | `khEnDemoTelesaBig_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1ac bytes, then khEnDemoTelesaBig_Ctor (fn_800F1624); entry in the strategy factory table lbl_80365A60 |
+| `800EFB04` | `khEnGoldRat_Create` | placement-new (fn_800C2370 returns its buffer) of 0x23c bytes then khEnGoldRat_Ctor (fn_801850F4); entry in the strategy factory table lbl_80365A60 |
+| `800EFB48` | `SaEnDancer_Create` | placement-new (fn_800C2370 returns its buffer) of 0x414 bytes then SaEnDancer_Ctor (fn_8014169C); entry in the strategy factory table lbl_80365A60 |
+| `800EFB80` | `AIFire_Create` | placement-new (fn_800C2370 returns its buffer) of 0x210 bytes then AIFire_Ctor (fn_8006C2DC); entry in the strategy factory table lbl_80365A60 |
+| `800EFBB8` | `AIShadow_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c4 bytes, then AIShadow_Ctor (fn_8006DDC8); entry in the strategy factory table lbl_80365A60 |
+| `800EFBF0` | `KtEnBaby_Create` | placement-new (fn_800C2370 returns its buffer) of 0x230 bytes, then KtEnBaby_Ctor (fn_8009E180); entry in the strategy factory table lbl_80365A60 |
+| `800EFC28` | `khEnKekkai_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1bc bytes, then khEnKekkai_Ctor (fn_801805E8); entry in the strategy factory table lbl_80365A60 |
+| `800EFC60` | `EnAtkBanaoba_Create` | placement-new (fn_800C2370 returns its buffer) of 0x54 bytes then EnAtkBanaoba_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EFC98` | `SaEnBossMiniTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x420 bytes then SaEnBossMiniTelesa_Ctor (fn_8013A6A0); entry in the strategy factory table lbl_80365A60 |
+| `800EFCDC` | `AITurara_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1f4 bytes, then AITurara_Ctor (fn_8006F298); entry in the strategy factory table lbl_80365A60 |
+| `800EFD14` | `AIFall_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1bc bytes, then AIFall_Ctor (fn_8006F9D4); entry in the strategy factory table lbl_80365A60 |
+| `800EFD4C` | `KtEnMoku_Create` | placement-new (fn_800C2370 returns its buffer) of 0x24c bytes, then KtEnMoku_Ctor (fn_800A0658); entry in the strategy factory table lbl_80365A60 |
+| `800EFD84` | `KtEnBabyball_Create` | placement-new (fn_800C2370 returns its buffer) of 0x228 bytes, then KtEnBabyball_Ctor (fn_800A2218); entry in the strategy factory table lbl_80365A60 |
+| `800EFDBC` | `SaEnBossTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2e8 bytes then SaEnBossTelesa_Ctor (fn_801370DC); entry in the strategy factory table lbl_80365A60 |
+| `800EFDF4` | `AISnowman_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1f8 bytes then AISnowman_Ctor (fn_80070398); entry in the strategy factory table lbl_80365A60 |
+| `800EFE2C` | `AIIce_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1b8 bytes, then AIIce_Ctor (fn_80071A00); entry in the strategy factory table lbl_80365A60 |
+| `800EFE64` | `AGeSimple2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then AGeSimple2_Ctor (fn_801115DC); entry in the strategy factory table lbl_80365A60 |
+| `800EFE9C` | `SaEnRat3_Create` | placement-new (fn_800C2370 returns its buffer) of 0x23c bytes then SaEnRat3_Ctor (fn_8013642C); entry in the strategy factory table lbl_80365A60 |
+| `800EFEE0` | `SaEnTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3a4 bytes then SaEnTelesa_Ctor (fn_80130C14); entry in the strategy factory table lbl_80365A60 |
+| `800EFF18` | `EnJewel_Create` | placement-new (fn_800C2370 returns its buffer) of 0x218 bytes, then EnJewel_Ctor (fn_800ED9B0); entry in the strategy factory table lbl_80365A60 |
+| `800EFF50` | `TelesaGenerator_Create` | placement-new (fn_800C2370 returns its buffer) of 0x34 bytes, then TelesaGenerator_Ctor (fn_8015312C); entry in the strategy factory table lbl_80365A60 |
+| `800EFF88` | `AEnAtCar_Create` | placement-new (fn_800C2370 returns its buffer) of 0x60 bytes then AEnAtCar_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EFFC0` | `AEnAtPlane_Create` | placement-new (fn_800C2370 returns its buffer) of 0xc0 bytes then AEnAtPlane_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800EFFF8` | `EnFakeDoor_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3c bytes then EnFakeDoor_Ctor (fn_800D50AC); entry in the strategy factory table lbl_80365A60 |
+| `800F0030` | `AEnToy_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1fc bytes then AEnToy_Ctor (fn_8010C44C); entry in the strategy factory table lbl_80365A60 |
+| `800F0068` | `EnFindPlayerFar_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c bytes, then EnFindPlayerFar_Ctor (fn_800F1854); entry in the strategy factory table lbl_80365A60 |
+| `800F00A0` | `EnFindPlayerNear_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c bytes, then EnFindPlayerNear_Ctor (fn_800F1810); entry in the strategy factory table lbl_80365A60 |
+| `800F00D8` | `EnFindPlayerInf_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c bytes, then EnFindPlayerInf_Ctor (fn_800F17CC); entry in the strategy factory table lbl_80365A60 |
+| `800F0110` | `CondAlwaysTrue_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondAlwaysTrue_Ctor (fn_800ED938); entry in the strategy factory table lbl_80365A60 |
+| `800F0148` | `EnFrightenBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x38 bytes then EnFrightenBase_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0180` | `AILamp_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1b0 bytes, then AILamp_Ctor (fn_800F1724); entry in the strategy factory table lbl_80365A60 |
+| `800F01B8` | `EnKarakuri_Create` | placement-new (fn_800C2370 returns its buffer) of 0x27c bytes then EnKarakuri_Ctor (fn_800CE97C); entry in the strategy factory table lbl_80365A60 |
+| `800F01F0` | `khEnStar_Create` | placement-new (fn_800C2370 returns its buffer) of 0x214 bytes then khEnStar_Ctor (fn_800F16C8); entry in the strategy factory table lbl_80365A60 |
+| `800F0234` | `khGenStar_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then khGenStar_Ctor (fn_80181ED4); entry in the strategy factory table lbl_80365A60 |
+| `800F026C` | `KtEnKeito_Create` | placement-new (fn_800C2370 returns its buffer) of 0x35c bytes, then KtEnKeito_Ctor (fn_8009CAAC); entry in the strategy factory table lbl_80365A60 |
+| `800F02A4` | `EnItemObake_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5e0 bytes, then EnItemObake_Ctor (fn_800D52D0); entry in the strategy factory table lbl_80365A60 |
+| `800F02DC` | `EnKinopio_Create` | placement-new (fn_800C2370 returns its buffer) of 0x13c bytes then __ct__9EnKinopioFv; entry in the strategy factory table lbl_80365A60 |
+| `800F0314` | `khEnDemoTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c4 bytes, then khEnDemoTelesa_Ctor (fn_800F1580); entry in the strategy factory table lbl_80365A60 |
+| `800F034C` | `khGenDemoTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x30 bytes, then khGenDemoTelesa_Ctor (fn_800F1520); entry in the strategy factory table lbl_80365A60 |
+| `800F0384` | `SaEnDancer2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d0 bytes then SaEnDancer2_Ctor (fn_8012DB80); entry in the strategy factory table lbl_80365A60 |
+| `800F03BC` | `EnAtkSyougeki_Create` | placement-new (fn_800C2370 returns its buffer) of 0xa8 bytes then EnAtkSyougeki_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F03F4` | `khEnDemoTelesa2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1bc bytes, then khEnDemoTelesa2_Ctor (fn_800F1484); entry in the strategy factory table lbl_80365A60 |
+| `800F042C` | `khGenDemoTelesa2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x20 bytes, then khGenDemoTelesa2_Ctor (fn_800F1448); entry in the strategy factory table lbl_80365A60 |
+| `800F0464` | `EnNut_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe8 bytes, then EnNut_Ctor (fn_800D6E80); entry in the strategy factory table lbl_80365A60 |
+| `800F049C` | `KtEnKoopa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x230 bytes then KtEnKoopa_Ctor (fn_800A3BC0); entry in the strategy factory table lbl_80365A60 |
+| `800F04D4` | `KtEnKoopahead_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3a8 bytes then KtEnKoopahead_Ctor (fn_800A7120); entry in the strategy factory table lbl_80365A60 |
+| `800F050C` | `KtEnKoopabomb_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d8 bytes, then KtEnKoopabomb_Ctor (fn_800A8A3C); entry in the strategy factory table lbl_80365A60 |
+| `800F0544` | `SaEnKoopaTelesa_Create` | placement-new (fn_800C2370 returns its buffer) of 0x314 bytes then SaEnKoopaTelesa_Ctor (fn_80125DEC); entry in the strategy factory table lbl_80365A60 |
+| `800F057C` | `khEnElDoorBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1b8 bytes, then khEnElDoorBase_Ctor (fn_8017FC98); entry in the strategy factory table lbl_80365A60 |
+| `800F05B4` | `khGenElDoorBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x20 bytes, then khGenElDoorBase_Ctor (fn_800F140C); entry in the strategy factory table lbl_80365A60 |
+| `800F05EC` | `AEnPoltergeist_Create` | placement-new (fn_800C2370 returns its buffer) of 0x7c bytes then AEnPoltergeist_Ctor (fn_8010F15C); entry in the strategy factory table lbl_80365A60 |
+| `800F0624` | `SaEnCandle_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c8 bytes then SaEnCandle_Ctor (fn_801259A0); entry in the strategy factory table lbl_80365A60 |
+| `800F065C` | `EnElementJewel_Create` | placement-new (fn_800C2370 returns its buffer) of 0x220 bytes then EnElementJewel_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0694` | `EnPearl_Create` | placement-new (fn_800C2370 returns its buffer) of 0x21c bytes then EnPearl_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F06CC` | `AEnItemBomb_Create` | placement-new (fn_800C2370 returns its buffer) of 0x248 bytes then AEnItemBomb_Ctor (fn_8010FED8); entry in the strategy factory table lbl_80365A60 |
+| `800F0704` | `EnTelesaBall_Create` | placement-new (fn_800C2370 returns its buffer) of 0x22c bytes then EnTelesaBall_Ctor (fn_800D8A08); entry in the strategy factory table lbl_80365A60 |
+| `800F073C` | `SaEnDust_Create` | placement-new (fn_800C2370 returns its buffer) of 0x200 bytes then SaEnDust_Ctor (fn_801252F4); entry in the strategy factory table lbl_80365A60 |
+| `800F0774` | `KtEnMoku2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x238 bytes, then KtEnMoku2_Ctor (fn_800A1F28); entry in the strategy factory table lbl_80365A60 |
+| `800F07AC` | `KtEnIsu02_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1d8 bytes, then KtEnIsu02_Ctor (fn_8009E024); entry in the strategy factory table lbl_80365A60 |
+| `800F07E4` | `KtEnPillar_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1a8 bytes, then KtEnPillar_Ctor (fn_800A9C7C); entry in the strategy factory table lbl_80365A60 |
+| `800F081C` | `AEnNegativeItemRandom_Create` | placement-new (fn_800C2370 returns its buffer) of 0x258 bytes, then AEnNegativeItemRandom_Ctor (fn_800ECF6C); entry in the strategy factory table lbl_80365A60 |
+| `800F0854` | `AEnHeartItemEscape_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2b4 bytes then AEnHeartItemEscape_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F088C` | `CondEventFlagOff_Create` | placement-new (fn_800C2370 returns its buffer) of 0x18 bytes, then CondEventFlagOff_Ctor (fn_800ED1A0); entry in the strategy factory table lbl_80365A60 |
+| `800F08C4` | `CondEventFlagOn_Create` | placement-new (fn_800C2370 returns its buffer) of 0x18 bytes, then CondEventFlagOn_Ctor (fn_800ED1E8); entry in the strategy factory table lbl_80365A60 |
+| `800F08FC` | `EnCrown_Create` | placement-new (fn_800C2370 returns its buffer) of 0x218 bytes, then EnCrown_Ctor (fn_800ED230); entry in the strategy factory table lbl_80365A60 |
+| `800F0934` | `EnAtkEscape_Create` | placement-new (fn_800C2370 returns its buffer) of 0x6c bytes then EnAtkEscape_Ctor (fn_800ED298); entry in the strategy factory table lbl_80365A60 |
+| `800F096C` | `CondAccess_Create` | placement-new (fn_800C2370 returns its buffer) of 0x18 bytes, then CondAccess_Ctor (fn_800ED2E4); entry in the strategy factory table lbl_80365A60 |
+| `800F09A4` | `EnNegativeItem_Create` | placement-new (fn_800C2370 returns its buffer) of 0x258 bytes, then EnNegativeItem_Ctor (fn_800ED320); entry in the strategy factory table lbl_80365A60 |
+| `800F09DC` | `EnTopoo3_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes, then EnTopoo3_Ctor (fn_800ED36C); entry in the strategy factory table lbl_80365A60 |
+| `800F0A14` | `EnKareki_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe4 bytes, then EnKareki_Ctor (fn_800ED3C4); entry in the strategy factory table lbl_80365A60 |
+| `800F0A4C` | `EnBlossom_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe4 bytes, then EnBlossom_Ctor (fn_800ED41C); entry in the strategy factory table lbl_80365A60 |
+| `800F0A84` | `EnSeed_Create` | placement-new (fn_800C2370 returns its buffer) of 0xe4 bytes, then EnSeed_Ctor (fn_800ED474); entry in the strategy factory table lbl_80365A60 |
+| `800F0ABC` | `CondNotComplete_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondNotComplete_Ctor (fn_800ED4CC); entry in the strategy factory table lbl_80365A60 |
+| `800F0AF4` | `EnAtkChakasuBase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x50 bytes then EnAtkChakasuBase_Ctor (fn_800DEB2C); entry in the strategy factory table lbl_80365A60 |
+| `800F0B30` | `CondInSameRoom_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondInSameRoom_Ctor (fn_800ED508); entry in the strategy factory table lbl_80365A60 |
+| `800F0B68` | `CondEnemyGroupDie_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondEnemyGroupDie_Ctor (fn_800ED544); entry in the strategy factory table lbl_80365A60 |
+| `800F0BA0` | `EnAtkSpearDance_Create` | placement-new (fn_800C2370 returns its buffer) of 0xb0 bytes, then EnAtkSpearDance_Ctor (fn_800ED580); entry in the strategy factory table lbl_80365A60 |
+| `800F0BD8` | `CondLightOn_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondLightOn_Ctor (fn_800ED5D8); entry in the strategy factory table lbl_80365A60 |
+| `800F0C10` | `EnTopoo2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes, then EnTopoo2_Ctor (fn_800ED614); entry in the strategy factory table lbl_80365A60 |
+| `800F0C48` | `EnZenmai_Create` | placement-new (fn_800C2370 returns its buffer) of 0x168 bytes, then EnZenmai_Ctor (fn_800ED6EC); entry in the strategy factory table lbl_80365A60 |
+| `800F0C80` | `CondWaterAllOff_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondWaterAllOff_Ctor (fn_800ED730); entry in the strategy factory table lbl_80365A60 |
+| `800F0CB8` | `CondStartFromScript_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondStartFromScript_Ctor (fn_800ED778); entry in the strategy factory table lbl_80365A60 |
+| `800F0CF0` | `CondCandleAllOff_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondCandleAllOff_Ctor (fn_800ED86C); entry in the strategy factory table lbl_80365A60 |
+| `800F0D28` | `CondCandleAllOn_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondCandleAllOn_Ctor (fn_800ED8B4); entry in the strategy factory table lbl_80365A60 |
+| `800F0D60` | `CondEnemyDie_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then CondEnemyDie_Ctor (fn_800ED8FC); entry in the strategy factory table lbl_80365A60 |
+| `800F0D98` | `EnFindPlayerOnRail_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then EnFindPlayerOnRail_Ctor (fn_800ED974); entry in the strategy factory table lbl_80365A60 |
+| `800F0DD0` | `EnHeartItem_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2b4 bytes then EnHeartItem_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0E08` | `EnBanana_Create` | placement-new (fn_800C2370 returns its buffer) of 0x1c0 bytes then EnBanana_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0E40` | `EnHeySpear_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then EnHeySpear_Ctor (fn_800EDDD4); entry in the strategy factory table lbl_80365A60 |
+| `800F0E78` | `EnAtkKage_Create` | placement-new (fn_800C2370 returns its buffer) of 0x7c bytes then EnAtkKage_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0EB0` | `AEnEBone_Create` | placement-new (fn_800C2370 returns its buffer) of 0x18 bytes, then AEnEBone_Ctor (fn_800EDF10); entry in the strategy factory table lbl_80365A60 |
+| `800F0EE8` | `EnGold_Create` | placement-new (fn_800C2370 returns its buffer) of 0x218 bytes, then EnGold_Ctor (fn_800EDF6C); entry in the strategy factory table lbl_80365A60 |
+| `800F0F20` | `EnTopoo_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes, then EnTopoo_Ctor (fn_800EDFD4); entry in the strategy factory table lbl_80365A60 |
+| `800F0F58` | `EnMarioItem_Create` | placement-new (fn_800C2370 returns its buffer) of 0x234 bytes then EnMarioItem_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F0F90` | `AEnBarbell_Create` | placement-new (fn_800C2370 returns its buffer) of 0x3c bytes, then AEnBarbell_Ctor (fn_800EE0C4); entry in the strategy factory table lbl_80365A60 |
+| `800F0FC8` | `khEnElWater_Create` | placement-new (fn_800C2370 returns its buffer) of 0x228 bytes, then khEnElWater_Ctor (fn_800EE100); entry in the strategy factory table lbl_80365A60 |
+| `800F1000` | `khEnElIce_Create` | placement-new (fn_800C2370 returns its buffer) of 0x228 bytes, then khEnElIce_Ctor (fn_800EE144); entry in the strategy factory table lbl_80365A60 |
+| `800F1038` | `AEnNoMove2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x30 bytes, then AEnNoMove2_Ctor (fn_800EE188); entry in the strategy factory table lbl_80365A60 |
+| `800F1070` | `khEnElFire_Create` | placement-new (fn_800C2370 returns its buffer) of 0x228 bytes, then khEnElFire_Ctor (fn_800EE238); entry in the strategy factory table lbl_80365A60 |
+| `800F10A8` | `AEnBeam2_Create` | placement-new (fn_800C2370 returns its buffer) of 0x23c bytes then AEnBeam2_Ctor (fn_800EE27C); entry in the strategy factory table lbl_80365A60 |
+| `800F10EC` | `SaEnCheckTime_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then SaEnCheckTime_Ctor (fn_800EE2C8); entry in the strategy factory table lbl_80365A60 |
+| `800F1124` | `AEnBeam1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x21c bytes then AEnBeam1_Ctor (fn_800EE304); entry in the strategy factory table lbl_80365A60 |
+| `800F1168` | `EnGhostB_Create` | placement-new (fn_800C2370 returns its buffer) of 0x5dc bytes, then EnGhostB_Ctor (fn_800EE350); entry in the strategy factory table lbl_80365A60 |
+| `800F11A0` | `AEnNoMove1_Create` | placement-new (fn_800C2370 returns its buffer) of 0x2c bytes, then AEnNoMove1_Ctor (fn_800EE394); entry in the strategy factory table lbl_80365A60 |
+| `800F11D8` | `EnOtobira_Create` | placement-new (fn_800C2370 returns its buffer) of 0x138 bytes, then EnOtobira_Ctor (fn_800EE538); entry in the strategy factory table lbl_80365A60 |
+| `800F1210` | `EnPet_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then EnPet_Ctor (fn_800EE6B0); entry in the strategy factory table lbl_80365A60 |
+| `800F1248` | `EnAtkToritsuki_Create` | placement-new (fn_800C2370 returns its buffer) of 0xa8 bytes then EnAtkToritsuki_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F1280` | `EnAtkSpear2_Create` | placement-new (fn_800C2370 returns its buffer) of 0xa0 bytes, then EnAtkSpear2_Ctor (fn_800EE800); entry in the strategy factory table lbl_80365A60 |
+| `800F12B8` | `EnBasicTsuri_Create` | placement-new (fn_800C2370 returns its buffer) of 0x24 bytes, then EnBasicTsuri_Ctor (fn_800EE844); entry in the strategy factory table lbl_80365A60 |
+| `800F12F0` | `EnFrighten_Create` | placement-new (fn_800C2370 returns its buffer) of 0x40 bytes then EnFrighten_Ctor; entry in the strategy factory table lbl_80365A60 |
+| `800F1328` | `EnAtkSpear_Create` | placement-new (fn_800C2370 returns its buffer) of 0xa0 bytes, then EnAtkSpear_Ctor (fn_800EE958); entry in the strategy factory table lbl_80365A60 |
+| `800F1360` | `EnFont_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then EnFont_Ctor (fn_800EE99C); entry in the strategy factory table lbl_80365A60 |
+| `800F1398` | `EnChase_Create` | placement-new (fn_800C2370 returns its buffer) of 0x74 bytes then EnChase_Ctor (fn_800DB5A0); entry in the strategy factory table lbl_80365A60 |
+| `800F13D4` | `EnNoMove_Create` | placement-new (fn_800C2370 returns its buffer) of 0x14 bytes, then EnNoMove_Ctor (fn_800EE9D8); entry in the strategy factory table lbl_80365A60 |
+| `800F140C` | `khGenElDoorBase_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenElDoorBase as the final vtable at this+0x00 |
+| `800F1448` | `khGenDemoTelesa2_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenDemoTelesa2 as the final vtable at this+0x00 |
+| `800F1484` | `khEnDemoTelesa2_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__khEnDemoTelesa2 as the final vtable at this+0x00 |
+| `800F1520` | `khGenDemoTelesa_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenDemoTelesa as the final vtable at this+0x00 |
+| `800F1580` | `khEnDemoTelesa_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__khEnDemoTelesa as the final vtable at this+0x00 |
+| `800F1624` | `khEnDemoTelesaBig_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__khEnDemoTelesaBig as the final vtable at this+0x00 |
+| `800F16C8` | `khEnStar_Ctor` | constructor called by the factory fn_800F01F0: stores __vt__khEnStar (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F5880 |
+| `800F1724` | `AILamp_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AILamp as the final vtable at this+0x00 |
+| `800F17CC` | `EnFindPlayerInf_Ctor` | constructor: calls base constructor(s) fn_800D8D48, then stores __vt__EnFindPlayerInf as the final vtable at this+0x00 |
+| `800F1810` | `EnFindPlayerNear_Ctor` | constructor: calls base constructor(s) fn_800D8D48, then stores __vt__EnFindPlayerNear as the final vtable at this+0x00 |
+| `800F1854` | `EnFindPlayerFar_Ctor` | constructor: calls base constructor(s) fn_800D8D48, then stores __vt__EnFindPlayerFar as the final vtable at this+0x00 |
+| `800F1940` | `khGenElWater_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenElWater as the final vtable at this+0x00 |
+| `800F19EC` | `khEnElement_Dtor` | destructor shape (null check, stores __vt__11khEnElement first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800F1AA4` | `AIGirl_Ctor` | constructor called by the factory fn_800EF5FC: stores __vt__AIGirl (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct__22 |
+| `800F1B70` | `EnAtkChakasu_Ctor` | constructor: calls base constructor(s) fn_800DEB2C, then stores __vt__EnAtkChakasu as the final vtable at this+0x00 |
+| `800F1BB0` | `AITubone_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__AITubone as the final vtable at this+0x00 |
+| `800F59B8` | `AEnZakoBase_ExecState` | target of the slot-7 thunk in the AEnZakoBase vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800F5B4C` | `AEnZakoBase_EnterState` | target of the slot-8 thunk in the AEnZakoBase vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800F615C` | `AEnZakoBase_EnterStateThunk` | strategy vtable slot 8 of AEnZakoBase is this this-adjusting thunk (subi r3, 0x64) to 800F5B4C |
+| `800F6164` | `AEnZakoBase_ExecStateThunk` | strategy vtable slot 7 of AEnZakoBase is this this-adjusting thunk (subi r3, 0x64) to 800F59B8 |
+| `800F617C` | `AEnZakoBase_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__11AEnZakoBaseFv, found in a secondary vtable |
+| `800F61AC` | `AEnKaguBase_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__AEnKaguBase as the final vtable at this+0x00 |
+| `800F6230` | `AEnKaguBase_ExecState` | vtable slot 7 of AEnKaguBase (AEnKaguBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800F63F8` | `AEnKaguBase_EnterState` | vtable slot 8 of AEnKaguBase (AEnKaguBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800F6884` | `AEnBeamBase_Dtor` | destructor shape (null check, stores __vt__11AEnBeamBase first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `800F6938` | `AEnBeamBase_Ctor` | constructor called by the factory fn_800EF468: stores __vt__AEnBeamBase (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F5880 |
+| `800F69B8` | `AEnBeamBase_ExecState` | target of the slot-7 thunk in the AEnBeamBase vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800F6BF4` | `AEnBeamBase_EnterState` | target of the slot-8 thunk in the AEnBeamBase vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800F7190` | `AEnBeamBase_EnterStateThunk` | strategy vtable slot 8 of AEnBeamBase is this this-adjusting thunk (subi r3, 0x64) to 800F6BF4 |
+| `800F7198` | `AEnBeamBase_ExecStateThunk` | strategy vtable slot 7 of AEnBeamBase is this this-adjusting thunk (subi r3, 0x64) to 800F69B8 |
+| `800F71B0` | `AEnKiBase_Ctor` | constructor called by the factory fn_800EEDB0: stores __vt__AEnKiBase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, __ct__13JAIAnimeSoundFv |
+| `800F72A4` | `AEnKiBase_ExecState` | vtable slot 7 of AEnKiBase (AEnKiBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800F7308` | `AEnKiBase_EnterState` | vtable slot 8 of AEnKiBase (AEnKiBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800F7A8C` | `AEnKiSentak_Ctor` | constructor called by the factory fn_800EEDE8: stores __vt__AEnKiSentak (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, __ct__13JAIAnimeSoundFv |
+| `800F7BA0` | `AEnKiSentak_ExecState` | vtable slot 7 of AEnKiSentak (AEnKiSentak); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800F7C04` | `AEnKiSentak_EnterState` | vtable slot 8 of AEnKiSentak (AEnKiSentak); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800F8100` | `AEnKiEtc_Ctor` | constructor called by the factory fn_800EEE20: stores __vt__AEnKiEtc (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, __ct__13JAIAnimeSoundFv |
+| `800F8258` | `AEnKiEtc_ExecState` | vtable slot 7 of AEnKiEtc (AEnKiEtc); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `800F8384` | `AEnKiEtc_EnterState` | vtable slot 8 of AEnKiEtc (AEnKiEtc); EnemyStrategy slot 8 (state entry, called on a state change) |
+| `800F83D4` | `AEnBeam1_ExecState` | target of the slot-7 thunk in the AEnBeam1 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800F8460` | `AEnBeam1_EnterState` | target of the slot-8 thunk in the AEnBeam1 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800F94D4` | `AEnBeam1_EnterStateThunk` | strategy vtable slot 8 of AEnBeam1 is this this-adjusting thunk (subi r3, 0x64) to 800F8460 |
+| `800F94DC` | `AEnBeam1_ExecStateThunk` | strategy vtable slot 7 of AEnBeam1 is this this-adjusting thunk (subi r3, 0x64) to 800F83D4 |
+| `800F94F4` | `AEnBeam2_ExecState` | target of the slot-7 thunk in the AEnBeam2 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800F9638` | `AEnBeam2_EnterState` | target of the slot-8 thunk in the AEnBeam2 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800FA5F4` | `AEnBeam2_EnterStateThunk` | strategy vtable slot 8 of AEnBeam2 is this this-adjusting thunk (subi r3, 0x64) to 800F9638 |
+| `800FA5FC` | `AEnBeam2_ExecStateThunk` | strategy vtable slot 7 of AEnBeam2 is this this-adjusting thunk (subi r3, 0x64) to 800F94F4 |
+| `800FA614` | `AEnNoMove1_ExecState` | vtable slot 7 of AEnNoMove1 (AEnNoMove1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FA6A0` | `AEnNoMove1_EnterState` | vtable slot 8 of AEnNoMove1 (AEnNoMove1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FA74C` | `AEnNoMove1_Dtor` | destructor shape (null check, stores __vt__10AEnNoMove1 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800FA80C` | `AEnNoMove2_ExecState` | vtable slot 7 of AEnNoMove2 (AEnNoMove2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FA8C0` | `AEnNoMove2_EnterState` | vtable slot 8 of AEnNoMove2 (AEnNoMove2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FAB10` | `AEnNoMove2_Dtor` | destructor shape (null check, stores __vt__10AEnNoMove2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800FAC18` | `AEnSimple1_Ctor` | constructor called by the factory fn_800EEF7C: stores __vt__AEnSimple1 (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F5880 |
+| `800FAC70` | `AEnSimple1_ExecState` | target of the slot-7 thunk in the AEnSimple1 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800FAD04` | `AEnSimple1_EnterState` | target of the slot-8 thunk in the AEnSimple1 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800FBE5C` | `AEnSimple1_EnterStateThunk` | strategy vtable slot 8 of AEnSimple1 is this this-adjusting thunk (subi r3, 0x64) to 800FAD04 |
+| `800FBE64` | `AEnSimple1_ExecStateThunk` | strategy vtable slot 7 of AEnSimple1 is this this-adjusting thunk (subi r3, 0x64) to 800FAC70 |
+| `800FBE7C` | `AEnSimple2_Ctor` | constructor called by the factory fn_800EEFC0: stores __vt__AEnSimple2 (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F5880 |
+| `800FBED0` | `AEnSimple2_Dtor` | destructor shape (null check, stores __vt__10AEnSimple2 first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `800FBF98` | `AEnSimple2_ExecState` | target of the slot-7 thunk in the AEnSimple2 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `800FC024` | `AEnSimple2_EnterState` | target of the slot-8 thunk in the AEnSimple2 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `800FCD74` | `AEnSimple2_EnterStateThunk` | strategy vtable slot 8 of AEnSimple2 is this this-adjusting thunk (subi r3, 0x64) to 800FC024 |
+| `800FCD7C` | `AEnSimple2_ExecStateThunk` | strategy vtable slot 7 of AEnSimple2 is this this-adjusting thunk (subi r3, 0x64) to 800FBF98 |
+| `800FCEB8` | `AEnAtUpper_ExecState` | vtable slot 7 of AEnAtUpper (AEnAtUpper); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FCF1C` | `AEnAtUpper_EnterState` | vtable slot 8 of AEnAtUpper (AEnAtUpper); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FDA64` | `AEnAtUpper_Dtor` | destructor shape (null check, stores __vt__10AEnAtUpper first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800FDDB8` | `AEnAtThrow_Dtor` | destructor shape (null check, stores __vt__10AEnAtThrow first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800FDE84` | `AEnAtThrow_ExecState` | vtable slot 7 of AEnAtThrow (AEnAtThrow); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FDEE8` | `AEnAtThrow_EnterState` | vtable slot 8 of AEnAtThrow (AEnAtThrow); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FECEC` | `AEnAtSkull_Dtor` | destructor shape (null check, stores __vt__10AEnAtSkull first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `800FEDB8` | `AEnAtSkull_ExecState` | vtable slot 7 of AEnAtSkull (AEnAtSkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FEE1C` | `AEnAtSkull_EnterState` | vtable slot 8 of AEnAtSkull (AEnAtSkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FF8B0` | `AEnAtCar_ExecState` | vtable slot 7 of AEnAtCar (AEnAtCar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `800FF914` | `AEnAtCar_EnterState` | vtable slot 8 of AEnAtCar (AEnAtCar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `800FFED4` | `AEnAtCar_Dtor` | destructor shape (null check, stores __vt__8AEnAtCar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80100198` | `AEnAtPlane_ExecState` | vtable slot 7 of AEnAtPlane (AEnAtPlane); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801001FC` | `AEnAtPlane_EnterState` | vtable slot 8 of AEnAtPlane (AEnAtPlane); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80100E0C` | `AEnAtPlane_Dtor` | destructor shape (null check, stores __vt__10AEnAtPlane first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80100FEC` | `AEnHustler_Ctor` | constructor called by the factory fn_800EF554: stores __vt__AEnHustler (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct |
+| `801010AC` | `AEnHustler_Dtor` | destructor shape (null check, stores __vt__10AEnHustler first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801011D8` | `AEnHustler_ExecState` | vtable slot 7 of AEnHustler (AEnHustler); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801012CC` | `AEnHustler_EnterState` | vtable slot 8 of AEnHustler (AEnHustler); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010302C` | `AEnFamily_Ctor` | constructor called by the factory fn_800EF2D4: stores __vt__AEnFamily (the most-derived of the vtables it stores) at this+0x00; base calls fn_80098EDC, Param_Load, GameArc_Get, __ct__13EnemyStrategyFv |
+| `80103238` | `AEnFamily_ExecState` | vtable slot 7 of AEnFamily (AEnFamily); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801033D0` | `AEnFamily_EnterState` | vtable slot 8 of AEnFamily (AEnFamily); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801062B4` | `AEnBarbell_ExecState` | vtable slot 7 of AEnBarbell (AEnBarbell); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801063EC` | `AEnBarbell_EnterState` | vtable slot 8 of AEnBarbell (AEnBarbell); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80106B7C` | `AEnDog_Ctor` | constructor called by the factory fn_800EF30C: stores __vt__AEnDog (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, Param_Load, GameArc_Get, __ct__13 |
+| `80106C50` | `AEnDog_ExecState` | vtable slot 7 of AEnDog (AEnDog); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80106D18` | `AEnDog_EnterState` | vtable slot 8 of AEnDog (AEnDog); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80108F68` | `AEnDog_Dtor` | destructor shape (null check, stores __vt__6AEnDog first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801098C4` | `AEnSkull_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__AEnSkull as the final vtable at this+0x00 |
+| `80109908` | `AEnSkull_ExecState` | vtable slot 7 of AEnSkull (AEnSkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801099C0` | `AEnSkull_EnterState` | vtable slot 8 of AEnSkull (AEnSkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80109CF8` | `AEnSkull_Dtor` | destructor shape (null check, stores __vt__8AEnSkull first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80109FE8` | `AEnESkull_Ctor` | constructor: calls base constructor(s) fn_801098C4, then stores __vt__AEnESkull as the final vtable at this+0x00 |
+| `8010A02C` | `AEnESkull_ExecState` | vtable slot 7 of AEnESkull (AEnESkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010A0B8` | `AEnESkull_EnterState` | vtable slot 8 of AEnESkull (AEnESkull); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010A530` | `AEnESkull_Dtor` | destructor shape (null check, stores __vt__9AEnESkull first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8010A630` | `AEnEBone_ExecState` | vtable slot 7 of AEnEBone (AEnEBone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010A694` | `AEnEBone_EnterState` | vtable slot 8 of AEnEBone (AEnEBone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010AB08` | `AEnTwins_Ctor` | constructor called by the factory fn_800EF6A4: stores __vt__AEnTwins (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, AEnAtPlane_Ctor, Param_Load, __ |
+| `8010ABF4` | `AEnTwins_ExecState` | vtable slot 7 of AEnTwins (AEnTwins); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010AC58` | `AEnTwins_EnterState` | vtable slot 8 of AEnTwins (AEnTwins); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010BED8` | `AEnTwins_Dtor` | destructor shape (null check, stores __vt__8AEnTwins first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8010C44C` | `AEnToy_Ctor` | constructor called by the factory fn_800F0030: stores __vt__AEnToy (the most-derived of the vtables it stores) at this+0x00; base calls EnHeyMask_Ctor, fn_8010C808 |
+| `8010C4A0` | `AEnToy_ExecState` | vtable slot 7 of AEnToy (AEnToy); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010C548` | `AEnToy_EnterState` | vtable slot 8 of AEnToy (AEnToy); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010C814` | `AEnToy_Dtor` | destructor shape (null check, stores __vt__6AEnToy first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8010C908` | `AEnBuilder_Ctor` | constructor called by the factory fn_800EF264: stores __vt__AEnBuilder (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct |
+| `8010C9C8` | `AEnBuilder_Dtor` | destructor shape (null check, stores __vt__10AEnBuilder first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8010CAC8` | `AEnBuilder_ExecState` | vtable slot 7 of AEnBuilder (AEnBuilder); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010CC58` | `AEnBuilder_EnterState` | vtable slot 8 of AEnBuilder (AEnBuilder); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010F15C` | `AEnPoltergeist_Ctor` | constructor called by the factory fn_800F05EC: stores __vt__AEnPoltergeist (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, GameArc_Get, Param_Load |
+| `8010F290` | `AEnPoltergeist_ExecState` | vtable slot 7 of AEnPoltergeist (AEnPoltergeist); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8010F370` | `AEnPoltergeist_EnterState` | vtable slot 8 of AEnPoltergeist (AEnPoltergeist); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8010FED8` | `AEnItemBomb_Ctor` | constructor called by the factory fn_800F06CC: stores __vt__AEnItemBomb (the most-derived of the vtables it stores) at this+0x00; base calls GameArc_Get, EnFiniteItem_Ctor, Param_Load |
+| `8010FF54` | `AEnItemBomb_Dtor` | destructor shape (null check, stores __vt__11AEnItemBomb first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80110AD0` | `AEnNegativeItemRandom_Dtor` | slot 2 of __vt__21AEnNegativeItemRandom with destructor shape (null check, base vtable stores, extsh. flag test, operator delete) |
+| `80110E54` | `AGeSimple1_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__AGeSimple1 as the final vtable at this+0x00 |
+| `80110F04` | `AGeSimple1_ExecState` | vtable slot 7 of AGeSimple1 (AGeSimple1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80110F68` | `AGeSimple1_EnterState` | vtable slot 8 of AGeSimple1 (AGeSimple1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801115DC` | `AGeSimple2_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__AGeSimple2 as the final vtable at this+0x00 |
+| `8011168C` | `AGeSimple2_ExecState` | vtable slot 7 of AGeSimple2 (AGeSimple2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801116F0` | `AGeSimple2_EnterState` | vtable slot 8 of AGeSimple2 (AGeSimple2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80111D10` | `AGeMinigame1_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__AGeMinigame1 as the final vtable at this+0x00 |
+| `80111DCC` | `AGeMinigame1_ExecState` | vtable slot 7 of AGeMinigame1 (AGeMinigame1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80111E30` | `AGeMinigame1_EnterState` | vtable slot 8 of AGeMinigame1 (AGeMinigame1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801125B8` | `AGeHideSeek_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__AGeHideSeek as the final vtable at this+0x00 |
+| `80112698` | `AGeHideSeek_ExecState` | vtable slot 7 of AGeHideSeek (AGeHideSeek); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801126FC` | `AGeHideSeek_EnterState` | vtable slot 8 of AGeHideSeek (AGeHideSeek); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801252F4` | `SaEnDust_Ctor` | constructor called by the factory fn_800F073C: stores __vt__SaEnDust (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22EnemyStrat |
+| `801253B0` | `SaEnDust_Dtor` | destructor shape (null check, stores __vt__8SaEnDust first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80125468` | `SaEnDust_ExecState` | vtable slot 7 of SaEnDust (SaEnDust); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801254E4` | `SaEnDust_EnterState` | vtable slot 8 of SaEnDust (SaEnDust); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801259A0` | `SaEnCandle_Ctor` | constructor called by the factory fn_800F0624: stores __vt__SaEnCandle (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22EnemyStr |
+| `80125A4C` | `SaEnCandle_Dtor` | destructor shape (null check, stores __vt__10SaEnCandle first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80125B04` | `SaEnCandle_ExecState` | vtable slot 7 of SaEnCandle (SaEnCandle); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80125B94` | `SaEnCandle_EnterState` | vtable slot 8 of SaEnCandle (SaEnCandle); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80125DEC` | `SaEnKoopaTelesa_Ctor` | constructor called by the factory fn_800F0544: stores __vt__SaEnKoopaTelesa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22Ene |
+| `80125EB4` | `SaEnKoopaTelesa_Dtor` | destructor shape (null check, stores __vt__15SaEnKoopaTelesa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80125F84` | `SaEnKoopaTelesa_ExecState` | vtable slot 7 of SaEnKoopaTelesa (SaEnKoopaTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80126014` | `SaEnKoopaTelesa_EnterState` | vtable slot 8 of SaEnKoopaTelesa (SaEnKoopaTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8012DB80` | `SaEnDancer2_Ctor` | constructor called by the factory fn_800F0384: stores __vt__SaEnDancer2 (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22EnemySt |
+| `8012DC34` | `SaEnDancer2_Dtor` | destructor shape (null check, stores __vt__11SaEnDancer2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8012DCF8` | `SaEnDancer2_ExecState` | vtable slot 7 of SaEnDancer2 (SaEnDancer2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8012DD90` | `SaEnDancer2_EnterState` | vtable slot 8 of SaEnDancer2 (SaEnDancer2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80130C14` | `SaEnTelesa_Ctor` | constructor called by the factory fn_800EFEE0: stores __vt__SaEnTelesa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22EnemyStr |
+| `80130CEC` | `SaEnTelesa_Dtor` | destructor shape (null check, stores __vt__10SaEnTelesa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80130DE8` | `SaEnTelesa_ExecState` | vtable slot 7 of SaEnTelesa (SaEnTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80130EE0` | `SaEnTelesa_EnterState` | vtable slot 8 of SaEnTelesa (SaEnTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80135500` | `LeafManager_Dtor` | destructor shape: null check, stores __vt__11LeafManager first, extsh. flag test, then operator delete |
+| `8013642C` | `SaEnRat3_Ctor` | constructor called by the factory fn_800EFE9C: stores __vt__SaEnRat3 (the most-derived of the vtables it stores) at this+0x00; base calls fn_80152820 |
+| `801364EC` | `SaEnRat3_ExecState` | target of the slot-7 thunk in the SaEnRat3 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `801365DC` | `SaEnRat3_EnterState` | target of the slot-8 thunk in the SaEnRat3 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `801370C4` | `SaEnRat3_EnterStateThunk` | strategy vtable slot 8 of SaEnRat3 is this this-adjusting thunk (subi r3, 0x64) to 801365DC |
+| `801370CC` | `SaEnRat3_ExecStateThunk` | strategy vtable slot 7 of SaEnRat3 is this this-adjusting thunk (subi r3, 0x64) to 801364EC |
+| `801370D4` | `SaEnRat3_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__8SaEnRat3Fv, found in a secondary vtable |
+| `801370DC` | `SaEnBossTelesa_Ctor` | constructor called by the factory fn_800EFDBC: stores __vt__SaEnBossTelesa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22Enem |
+| `8013722C` | `SaEnBossTelesa_Dtor` | destructor shape (null check, stores __vt__14SaEnBossTelesa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80137310` | `SaEnBossTelesa_ExecState` | vtable slot 7 of SaEnBossTelesa (SaEnBossTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `801374E0` | `SaEnBossTelesa_EnterState` | vtable slot 8 of SaEnBossTelesa (SaEnBossTelesa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8013A6A0` | `SaEnBossMiniTelesa_Ctor` | constructor called by the factory fn_800EFC98: stores __vt__SaEnBossMiniTelesa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__22EnemyStrategyDecoratorFv, __ct__19EnStrategy |
+| `8013A858` | `SaEnBossMiniTelesa_ExecState` | target of the slot-7 thunk in the SaEnBossMiniTelesa vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `8013A924` | `SaEnBossMiniTelesa_EnterState` | target of the slot-8 thunk in the SaEnBossMiniTelesa vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `8013D7B4` | `SaEnBossMiniTelesa_EnterStateThunk` | strategy vtable slot 8 of SaEnBossMiniTelesa is this this-adjusting thunk (subi r3, 0x64) to 8013A924 |
+| `8013D7BC` | `SaEnBossMiniTelesa_ExecStateThunk` | strategy vtable slot 7 of SaEnBossMiniTelesa is this this-adjusting thunk (subi r3, 0x64) to 8013A858 |
+| `8013D7D4` | `SaEnBossMiniTelesa_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__18SaEnBossMiniTelesaFv, found in a secondary vtable |
+| `8014169C` | `SaEnDancer_Ctor` | constructor called by the factory fn_800EFB48: stores __vt__SaEnDancer (the most-derived of the vtables it stores) at this+0x00; base calls fn_800EA1B4, fn_8014D0BC |
+| `80141794` | `SaEnDancer_ExecState` | vtable slot 7 of SaEnDancer (SaEnDancer); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80141834` | `SaEnDancer_EnterState` | vtable slot 8 of SaEnDancer (SaEnDancer); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80142F80` | `SaEnDancer_DtorThunk` | this-adjusting thunk (subi r3, 0x2e0) branching to __dt__10SaEnDancerFv, found in a secondary vtable |
+| `80144158` | `SaEnGenUtility_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__SaEnGenUtility as the final vtable at this+0x00 |
+| `801458B0` | `SaEnSituji_Ctor` | constructor called by the factory fn_800EF97C: stores __vt__SaEnSituji (the most-derived of the vtables it stores) at this+0x00; base calls fn_800EA1B4, fn_8014D0BC |
+| `801459EC` | `SaEnSituji_ExecState` | vtable slot 7 of SaEnSituji (SaEnSituji); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80145A98` | `SaEnSituji_EnterState` | vtable slot 8 of SaEnSituji (SaEnSituji); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `801474F8` | `SaEnSituji_DtorThunk` | this-adjusting thunk (subi r3, 0x2e0) branching to __dt__10SaEnSitujiFv, found in a secondary vtable |
+| `80148584` | `SaEnCook_Ctor` | constructor called by the factory fn_800EEF00: stores __vt__SaEnCook (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, __ct__13EnemyStrategyFv, __ct__ |
+| `8014872C` | `SaEnCook_Dtor` | destructor shape (null check, stores __vt__8SaEnCook first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8014891C` | `SaEnCook_ExecState` | vtable slot 7 of SaEnCook (SaEnCook); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80148980` | `SaEnCook_EnterState` | vtable slot 8 of SaEnCook (SaEnCook); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80149C28` | `SaEnEater_Ctor` | constructor called by the factory fn_800EF82C: stores __vt__SaEnEater (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_8014758C, fn_80098EDC |
+| `80149D84` | `SaEnEater_ExecState` | vtable slot 7 of SaEnEater (SaEnEater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80149E00` | `SaEnEater_EnterState` | vtable slot 8 of SaEnEater (SaEnEater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8014BA3C` | `SaEnFood_Ctor` | constructor called by the factory fn_800EF66C: stores __vt__SaEnFood (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_800EA1B4, __ct__22EnemyStrat |
+| `8014BAF8` | `SaEnFood_Dtor` | destructor shape (null check, stores __vt__8SaEnFood first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8014BBCC` | `SaEnFood_ExecState` | vtable slot 7 of SaEnFood (SaEnFood); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8014BC58` | `SaEnFood_EnterState` | vtable slot 8 of SaEnFood (SaEnFood); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8014C6E4` | `SaEnBatBase_Dtor` | destructor shape (null check, stores __vt__11SaEnBatBase first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `8014C784` | `SaEnBatBase_ExecState` | target of the slot-7 thunk in the SaEnBatBase vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `8014C800` | `SaEnBatBase_EnterState` | target of the slot-8 thunk in the SaEnBatBase vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `8014D0A4` | `SaEnBatBase_EnterStateThunk` | strategy vtable slot 8 of SaEnBatBase is this this-adjusting thunk (subi r3, 0x64) to 8014C800 |
+| `8014D0AC` | `SaEnBatBase_ExecStateThunk` | strategy vtable slot 7 of SaEnBatBase is this this-adjusting thunk (subi r3, 0x64) to 8014C784 |
+| `8014D0BC` | `SaEnKeito1_Ctor` | constructor called by the factory fn_800EF5C4: stores __vt__SaEnKeito1 (the most-derived of the vtables it stores) at this+0x00; base calls fn_80148584, fn_80143014 |
+| `8014D1A8` | `SaEnKeito1_ExecState` | vtable slot 7 of SaEnKeito1 (SaEnKeito1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8014D234` | `SaEnKeito1_EnterState` | vtable slot 8 of SaEnKeito1 (SaEnKeito1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8014E0D8` | `SaEnKeito1_DtorThunk` | this-adjusting thunk (subi r3, 0x2e0) branching to __dt__10SaEnKeito1Fv, found in a secondary vtable |
+| `8014E0E0` | `SaEnWaiter_Ctor` | constructor called by the factory fn_800EF58C: stores __vt__SaEnWaiter (the most-derived of the vtables it stores) at this+0x00; base calls fn_800EA1B4, fn_8014D0BC |
+| `8014E1C4` | `SaEnWaiter_ExecState` | vtable slot 7 of SaEnWaiter (SaEnWaiter); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8014E250` | `SaEnWaiter_EnterState` | vtable slot 8 of SaEnWaiter (SaEnWaiter); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8014F63C` | `SaEnWaiter_DtorThunk` | this-adjusting thunk (subi r3, 0x2e0) branching to __dt__10SaEnWaiterFv, found in a secondary vtable |
+| `8014F6D0` | `SaEnTelephone_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__SaEnTelephone as the final vtable at this+0x00 |
+| `8014F780` | `SaEnTelephone_ExecState` | vtable slot 7 of SaEnTelephone (SaEnTelephone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8014F828` | `SaEnTelephone_EnterState` | vtable slot 8 of SaEnTelephone (SaEnTelephone); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8014FEFC` | `SaEnCheckTime_ExecState` | vtable slot 7 of SaEnCheckTime (SaEnCheckTime); EnemyStrategy slot 7 (per-frame execute, called by EnemyStrategy_Update) |
+| `8015011C` | `BillManager_Dtor` | destructor shape: null check, stores __vt__11BillManager first, extsh. flag test, then operator delete |
+| `80151FB4` | `Bill3Manager_Dtor` | destructor shape: null check, stores __vt__12Bill3Manager first, extsh. flag test, then operator delete |
+| `80152028` | `Bill2Manager_Dtor` | destructor shape: null check, stores __vt__12Bill2Manager first, extsh. flag test, then operator delete |
+| `80152874` | `SaEnRatBase_Dtor` | destructor shape (null check, stores __vt__11SaEnRatBase first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `80152914` | `SaEnRatBase_ExecState` | target of the slot-7 thunk in the SaEnRatBase vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `801529A0` | `SaEnRatBase_EnterState` | target of the slot-8 thunk in the SaEnRatBase vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `80153114` | `SaEnRatBase_EnterStateThunk` | strategy vtable slot 8 of SaEnRatBase is this this-adjusting thunk (subi r3, 0x64) to 801529A0 |
+| `8015311C` | `SaEnRatBase_ExecStateThunk` | strategy vtable slot 7 of SaEnRatBase is this this-adjusting thunk (subi r3, 0x64) to 80152914 |
+| `8015312C` | `TelesaGenerator_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__TelesaGenerator as the final vtable at this+0x00 |
+| `801531DC` | `TelesaGenerator_ExecState` | vtable slot 7 of TelesaGenerator (TelesaGenerator); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `80153240` | `TelesaGenerator_EnterState` | vtable slot 8 of TelesaGenerator (TelesaGenerator); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80153774` | `SaEnTakara1_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__SaEnTakara1 as the final vtable at this+0x00 |
+| `8015387C` | `SaEnTakara1_ExecState` | vtable slot 7 of SaEnTakara1 (SaEnTakara1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8015393C` | `SaEnTakara1_EnterState` | vtable slot 8 of SaEnTakara1 (SaEnTakara1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80155854` | `SaEnTelesa2_Ctor` | constructor called by the factory fn_800EF344: stores __vt__SaEnTelesa2 (the most-derived of the vtables it stores) at this+0x00; base calls fn_800F5880 |
+| `801558A8` | `SaEnTelesa2_Dtor` | destructor shape (null check, stores __vt__11SaEnTelesa2 first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `80155948` | `SaEnTelesa2_ExecState` | target of the slot-7 thunk in the SaEnTelesa2 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `801559C4` | `SaEnTelesa2_EnterState` | target of the slot-8 thunk in the SaEnTelesa2 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `80156B2C` | `SaEnTelesa2_EnterStateThunk` | strategy vtable slot 8 of SaEnTelesa2 is this this-adjusting thunk (subi r3, 0x64) to 801559C4 |
+| `80156B34` | `SaEnTelesa2_ExecStateThunk` | strategy vtable slot 7 of SaEnTelesa2 is this this-adjusting thunk (subi r3, 0x64) to 80155948 |
+| `80156B44` | `CoinManager_Dtor` | destructor shape: null check, stores __vt__11CoinManager first, extsh. flag test, then operator delete |
+| `80158D1C` | `SaEnRat_Ctor` | constructor called by the factory fn_800EEF38: stores __vt__SaEnRat (the most-derived of the vtables it stores) at this+0x00; base calls fn_80152820 |
+| `80158DDC` | `SaEnRat_ExecState` | target of the slot-7 thunk in the SaEnRat vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `80158E58` | `SaEnRat_EnterState` | target of the slot-8 thunk in the SaEnRat vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `801593D4` | `SaEnRat_EnterStateThunk` | strategy vtable slot 8 of SaEnRat is this this-adjusting thunk (subi r3, 0x64) to 80158E58 |
+| `801593DC` | `SaEnRat_ExecStateThunk` | strategy vtable slot 7 of SaEnRat is this this-adjusting thunk (subi r3, 0x64) to 80158DDC |
+| `801593E4` | `SaEnRat_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__7SaEnRatFv, found in a secondary vtable |
+| `801593EC` | `SaEnRat2_Ctor` | constructor called by the factory fn_800EF080: stores __vt__SaEnRat2 (the most-derived of the vtables it stores) at this+0x00; base calls fn_80152820 |
+| `801594C4` | `SaEnRat2_ExecState` | target of the slot-7 thunk in the SaEnRat2 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `80159540` | `SaEnRat2_EnterState` | target of the slot-8 thunk in the SaEnRat2 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `80159C8C` | `SaEnRat2_EnterStateThunk` | strategy vtable slot 8 of SaEnRat2 is this this-adjusting thunk (subi r3, 0x64) to 80159540 |
+| `80159C94` | `SaEnRat2_ExecStateThunk` | strategy vtable slot 7 of SaEnRat2 is this this-adjusting thunk (subi r3, 0x64) to 801594C4 |
+| `80159C9C` | `SaEnRat2_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__8SaEnRat2Fv, found in a secondary vtable |
+| `8015A88C` | `SaEnBat_Ctor` | constructor called by the factory fn_800EF134: stores __vt__SaEnBat (the most-derived of the vtables it stores) at this+0x00; base calls fn_8014C690 |
+| `8015A94C` | `SaEnBat_ExecState` | target of the slot-7 thunk in the SaEnBat vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `8015A9D8` | `SaEnBat_EnterState` | target of the slot-8 thunk in the SaEnBat vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `8015AF00` | `SaEnBat_EnterStateThunk` | strategy vtable slot 8 of SaEnBat is this this-adjusting thunk (subi r3, 0x64) to 8015A9D8 |
+| `8015AF08` | `SaEnBat_ExecStateThunk` | strategy vtable slot 7 of SaEnBat is this this-adjusting thunk (subi r3, 0x64) to 8015A94C |
+| `8015AF10` | `SaEnBat_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__7SaEnBatFv, found in a secondary vtable |
+| `8015AF18` | `SaEnBat2_Ctor` | constructor called by the factory fn_800EF178: stores __vt__SaEnBat2 (the most-derived of the vtables it stores) at this+0x00; base calls fn_8014C690 |
+| `8015AFF0` | `SaEnBat2_ExecState` | target of the slot-7 thunk in the SaEnBat2 vtable (EnemyStrategy slot 7: per-frame state execute, called by EnemyStrategy_Update) |
+| `8015B07C` | `SaEnBat2_EnterState` | target of the slot-8 thunk in the SaEnBat2 vtable (EnemyStrategy slot 8: state entry, called on a state change) |
+| `8015B848` | `SaEnBat2_EnterStateThunk` | strategy vtable slot 8 of SaEnBat2 is this this-adjusting thunk (subi r3, 0x64) to 8015B07C |
+| `8015B850` | `SaEnBat2_ExecStateThunk` | strategy vtable slot 7 of SaEnBat2 is this this-adjusting thunk (subi r3, 0x64) to 8015AFF0 |
+| `8015B858` | `SaEnBat2_DtorThunk` | this-adjusting thunk (subi r3, 0x64) branching to __dt__8SaEnBat2Fv, found in a secondary vtable |
+| `8015B860` | `BatGenerator1_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__BatGenerator1 as the final vtable at this+0x00 |
+| `8015B900` | `BatGenerator1_ExecState` | vtable slot 7 of BatGenerator1 (BatGenerator1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8015B964` | `BatGenerator1_EnterState` | vtable slot 8 of BatGenerator1 (BatGenerator1); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8015BE78` | `BatGenerator2_Ctor` | constructor: calls base constructor(s) fn_8015B860, then stores __vt__BatGenerator2 as the final vtable at this+0x00 |
+| `8015BF18` | `BatGenerator2_ExecState` | vtable slot 7 of BatGenerator2 (BatGenerator2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8015BFA4` | `BatGenerator2_EnterState` | vtable slot 8 of BatGenerator2 (BatGenerator2); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `8015C438` | `SaEnAtBodyPress_Dtor` | destructor shape (null check, stores __vt__15SaEnAtBodyPress first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8015C4BC` | `SaEnAtBodyPress_ExecState` | vtable slot 7 of SaEnAtBodyPress (SaEnAtBodyPress); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
+| `8015C520` | `SaEnAtBodyPress_EnterState` | vtable slot 8 of SaEnAtBodyPress (SaEnAtBodyPress); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
+| `80160F80` | `LPSDrawOrm_Dtor` | destructor shape (null check, stores __vt__10LPSDrawOrm first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80160FDC` | `LPSDrawBbm_Dtor` | destructor shape (null check, stores __vt__10LPSDrawBbm first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80162FEC` | `PEQuadruple_Dtor` | destructor shape (null check, stores __vt__11PEQuadruple first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80163078` | `PETriple_Dtor` | destructor shape (null check, stores __vt__8PETriple first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80163100` | `PEDouble_Dtor` | destructor shape (null check, stores __vt__8PEDouble first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801631E8` | `MdlImpulseWave_Dtor` | destructor shape (null check, stores __vt__14MdlImpulseWave first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8016A908` | `PETraceKoopaFire_Dtor` | destructor shape: null check, stores __vt__16PETraceKoopaFire first, extsh. flag test, then operator delete |
+| `8016A95C` | `PEGetCoin_Dtor` | destructor shape: null check, stores __vt__9PEGetCoin first, extsh. flag test, then operator delete |
+| `8016A9A8` | `PEWashing_Dtor` | destructor shape: null check, stores __vt__9PEWashing first, extsh. flag test, then operator delete |
+| `8016A9F4` | `PEFoodResponse_Dtor` | destructor shape: null check, stores __vt__14PEFoodResponse first, extsh. flag test, then operator delete |
+| `8016AA40` | `PEVacuum_Dtor` | destructor shape: null check, stores __vt__8PEVacuum first, extsh. flag test, then operator delete |
+| `8016EC88` | `PEBurstVacuum_Dtor` | destructor shape (null check, stores __vt__13PEBurstVacuum first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801722A0` | `MdlIcicle_Dtor` | destructor shape (null check, stores __vt__9MdlIcicle first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017230C` | `MdlDataIceBarrier_Dtor` | destructor shape (null check, stores __vt__17MdlDataIceBarrier first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801723A8` | `MdlIceBarrier_Dtor` | destructor shape (null check, stores __vt__13MdlIceBarrier first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172414` | `MdlDataIcicles_Dtor` | destructor shape (null check, stores __vt__14MdlDataIcicles first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172470` | `MdlDataFreezing_Dtor` | destructor shape (null check, stores __vt__15MdlDataFreezing first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017250C` | `MdlFreezing_Dtor` | destructor shape (null check, stores __vt__11MdlFreezing first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801725BC` | `MdlEffectBase_Dtor` | destructor shape (null check, stores __vt__13MdlEffectBase first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172734` | `MdlDataRiver_Dtor` | destructor shape (null check, stores __vt__12MdlDataRiver first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801727D0` | `MdlRiver_Dtor` | destructor shape (null check, stores __vt__8MdlRiver first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017283C` | `MdlDataCascade_Dtor` | destructor shape (null check, stores __vt__14MdlDataCascade first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801728D8` | `MdlCascade_Dtor` | destructor shape (null check, stores __vt__10MdlCascade first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172A08` | `MdlDataCosmosBridge_Dtor` | destructor shape (null check, stores __vt__19MdlDataCosmosBridge first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172AA4` | `MdlCosmosBridge_Dtor` | destructor shape (null check, stores __vt__15MdlCosmosBridge first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172B10` | `MdlDataCrystal_Dtor` | destructor shape (null check, stores __vt__14MdlDataCrystal first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172BAC` | `MdlCrystal_Dtor` | destructor shape (null check, stores __vt__10MdlCrystal first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172C18` | `MdlDataKekkai_Dtor` | destructor shape (null check, stores __vt__13MdlDataKekkai first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172CB4` | `MdlKekkai_Dtor` | destructor shape (null check, stores __vt__9MdlKekkai first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172E1C` | `MdlDataCobweb_Dtor` | destructor shape (null check, stores __vt__13MdlDataCobweb first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80172EB8` | `MdlDataPeObakeP_Dtor` | destructor shape: null check, stores __vt__15MdlDataPeObakeP first, extsh. flag test, then operator delete |
+| `80173DB0` | `MdlGeneral_Dtor` | destructor shape (null check, stores __vt__10MdlGeneral first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80173E44` | `MdlDataGeneral_Dtor` | destructor shape (null check, stores __vt__14MdlDataGeneral first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80174694` | `MdlPeObakeP_Dtor` | destructor shape (null check, stores __vt__11MdlPeObakeP first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80175A40` | `MdlCobweb_Dtor` | destructor shape (null check, stores __vt__9MdlCobweb first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017A638` | `ElemObake_Dtor` | destructor shape (null check, stores __vt__9ElemObake first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017B8C8` | `ElemBullet_Dtor` | destructor shape (null check, stores __vt__10ElemBullet first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017D678` | `khGenElFire_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenElFire as the final vtable at this+0x00 |
+| `8017D6D4` | `khGenElFire_Dtor` | destructor shape (null check, stores __vt__11khGenElFire first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017E520` | `khEnElFire_Dtor` | destructor shape (null check, stores __vt__10khEnElFire first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017E90C` | `khGenElIce_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenElIce as the final vtable at this+0x00 |
+| `8017E95C` | `khGenElIce_Dtor` | destructor shape (null check, stores __vt__10khGenElIce first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017EF84` | `khEnElIce_Dtor` | destructor shape (null check, stores __vt__9khEnElIce first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017F370` | `khGenElWater_Dtor` | destructor shape (null check, stores __vt__12khGenElWater first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017FAF4` | `khEnElWater_Dtor` | destructor shape (null check, stores __vt__11khEnElWater first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8017FC98` | `khEnElDoorBase_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__khEnElDoorBase as the final vtable at this+0x00 |
+| `8017FD48` | `khEnElDoorBase_Dtor` | destructor shape (null check, stores __vt__14khEnElDoorBase first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801805E8` | `khEnKekkai_Ctor` | constructor: calls base constructor(s) __ct__19EnStrategyContainerFv, __ct__22EnemyStrategyDecoratorFv, then stores __vt__khEnKekkai as the final vtable at this+0x00 |
+| `8018068C` | `khEnKekkai_Dtor` | destructor shape (null check, stores __vt__10khEnKekkai first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80181218` | `khEnStar_Dtor` | destructor shape (null check, stores __vt__8khEnStar first, extsh. flag test, then operator delete) and slot 3 of that vtable |
+| `80181ED4` | `khGenStar_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__khGenStar as the final vtable at this+0x00 |
+| `80182DB4` | `khEnDemoTelesa_Dtor` | destructor shape (null check, stores __vt__14khEnDemoTelesa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `80184034` | `khEnDemoTelesaBig_Dtor` | destructor shape (null check, stores __vt__17khEnDemoTelesaBig first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `8018503C` | `khEnDemoTelesa2_Dtor` | destructor shape (null check, stores __vt__15khEnDemoTelesa2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
+| `801850F4` | `khEnGoldRat_Ctor` | constructor called by the factory fn_800EFB04: stores __vt__khEnGoldRat (the most-derived of the vtables it stores) at this+0x00; base calls fn_8018A2A0, fn_8013642C |
+
+</details>
+
 ## SDK functions (OS, DVD, CARD, AI, MTX, VI, PAD, EXI, AR, DSP, ARQ), by behaviour
 
 Identified from the hardware registers each function touches, OS globals,
@@ -776,14 +1757,14 @@ source file. See `docs/tu_boundaries.md` for the TU ranges they fall in.
 | `JKRExpHeap.cpp` | fn_801CFB58 fn_801CFE58 |
 | `JKRHeap.cpp` | fn_801CE6D0 |
 | `Pad.c` | PADSetSamplingRate |
-| `character.cpp` | fn_80068F04 |
+| `character.cpp` | Character_Create |
 | `dataselect.cpp` | fn_80049184 |
 | `dsp_cardunlock.c` | fn_8019EF40 fn_8019F480 |
 | `dvdfs.c` | DVDConvertPathToEntrynum DVDReadAsyncPrio DVDReadPrio DVDPrepareStreamAsync |
-| `keyframe.cpp` | fn_8005B2C4 fn_8005B420 |
+| `keyframe.cpp` | Key_AimJointZKeepY Key_AimJointZKeepX |
 | `mxic.c` | fn_8019EA60 |
 | `readfile.cpp` | fn_80061C94 |
-| `s3dmodel.cpp` | fn_80058398 |
+| `s3dmodel.cpp` | MdlInst_Init |
 | `spark_hmachine.cpp` | fn_80170374 |
 
 ## Dolphin SDK cache functions (OSCache), by instruction signature

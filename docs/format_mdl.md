@@ -15,7 +15,7 @@ be checked in `build/GLME01/asm`.
 |---|---|
 | `CharArc_Load` (`80061C94`) | Character archive loader. It walks the archive directories `/key`, `/sls`, `/slk`, `/txp` and `/model` (strings at `0x804D0814`..`0x804D0834`) and passes the first `/model` file to the relocator. |
 | `Mdl_Relocate` (`80061B40`) | **Relocator.** Adds the file's base address to each header pointer in place, and to each entry of the texture offset table. If the pointer at `0x48` already has its top bit set, the file was relocated before and it returns. This gives the list of header pointers. |
-| `fn_80058368` / `fn_80058398` | Model instance constructor (assert strings name `s3dmodel.cpp`). It allocates `joints + envelopes` matrices for each of four matrix arrays. |
+| `MdlInst_Ctor` / `MdlInst_Init` | Model instance constructor (assert strings name `s3dmodel.cpp`). It allocates `joints + envelopes` matrices for each of four matrix arrays. |
 | `MdlInst_CalcEnvelopes` (`80058850`) | Builds the envelope (weighted) matrices from the joint matrices, the inverse bind matrices, and the weight tables. |
 | `Mdl_DrawOpa` (`80059C54`) / `Mdl_DrawXlu` (`80059F6C`) | Draw entry points (opaque and translucent passes). They set the vertex formats and `GXSetArray` for each attribute, then walk the node tree. |
 | `Mdl_DrawNodeTree` (`80059AE8`) | Recursive node walk (first child, then next sibling). |
@@ -39,7 +39,7 @@ for each is in `docs/naming_log.md`.
 | 0x02 | u16 | 0 | all files |
 | 0x04 | u16 | triangle count of all shapes | equals the decoded triangle count in 718/718 files; no reader found |
 | 0x06 | u16 | 0 | |
-| 0x08 | u16 | joint (= node) count | matrix allocation `fn_80058398`; envelope base `MdlInst_CalcEnvelopes` (`80058850`) |
+| 0x08 | u16 | joint (= node) count | matrix allocation `MdlInst_Init`; envelope base `MdlInst_CalcEnvelopes` (`80058850`) |
 | 0x0A | u16 | packet count *n*; the packet table holds 2·*n* entries | relocator loop `Mdl_Relocate` (`80061B40`) (stride 0x20); `Mdl_DrawSilhouette` (`8005A280`) skips *n*·0x20 to reach the second set |
 | 0x0C | u16 | envelope count | `MdlInst_CalcEnvelopes` (`80058850`) loop count |
 | 0x0E | u16 | joint count again | equal to 0x08 in every file |
@@ -121,7 +121,7 @@ it selects entry *n + p*.
 
 Matrix indices count joints first (`0 .. joints-1`), then envelopes
 (`joints + e`). This is the layout of the instance matrix arrays allocated
-in `fn_80058398`.
+in `MdlInst_Init`.
 
 **Display lists** use the standard GX opcodes. On the disc, only `0x98`
 (strip) and `0xA0` (fan) occur, plus `0x00` padding. The vertex layout comes

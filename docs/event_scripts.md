@@ -19,8 +19,8 @@ Lister and checker: [`tools/formats/event_script.py`](../tools/formats/event_scr
    entries at `0x80339C6C` (`WINDOW`, `SAY`, `SPEAK`, ... `END`). It is
    immediately followed by two jump tables (`0x8033ACE4`, 115 entries;
    `0x8033AEB0`, 131 entries) and an 11-entry state table (`0x8033B0BC`).
-2. The readers of the name table are `fn_800627E8` (find next tag),
-   `fn_80062EE8` (the `ACTOR` command) and `EvtScr_Interpret` (`8006385C`) (the interpreter).
+2. The readers of the name table are `EvtScr_FindNextTag` (find next tag),
+   `EvtScr_RunActorCommand` (the `ACTOR` command) and `EvtScr_Interpret` (`8006385C`) (the interpreter).
    They copy the text between `<` and `>` and compare it with each entry in
    turn (`strcmp`, `fn_80205214`). The match index selects the handler.
 3. Each handler was read in the disassembly. The table in this page was
@@ -105,8 +105,8 @@ a note would start a tag; none of the disc scripts has one (Shift-JIS trail
 bytes are never `0x3C` or `0x3E`). About 39% of the script bytes on the disc
 are skipped text.
 
-Argument readers (inlined in most handlers; out of line in `fn_80062D68`,
-`fn_80062DFC`, `fn_80062E84`):
+Argument readers (inlined in most handlers; out of line in `EvtScr_ReadIntArg`,
+`EvtScr_ReadParenInt`, `EvtScr_ReadStringArg`):
 
 | Kind | Written | Exact rule |
 |---|---|---|
@@ -118,8 +118,8 @@ or the previous argument directly. A missing argument makes the reader take
 bytes from further on (the checker reports this; no disc script does it).
 
 `ACTOR` reads a string (the actor name), skips to the next `<`, and reads one
-more tag, the sub-command, which applies to that actor (`fn_80062EE8`). The
-actor is found by name with `fn_800E97DC`; if it does not exist the
+more tag, the sub-command, which applies to that actor (`EvtScr_RunActorCommand`). The
+actor is found by name with `Character_FindByName`; if it does not exist the
 sub-command is not run. Only tag indices 8-122 have actor handlers; any other
 sub-tag, or one whose actor handler is the shared exit, does nothing.
 
@@ -129,7 +129,7 @@ sub-tag, or one whose actor handler is the shared exit, does nothing.
 (its label is skipped as free text), so execution falls through labels.
 
 A jump copies the chosen label into the buffer at `+0x28` and calls
-`fn_800627E8` repeatedly. That function finds the next tag from the current
+`EvtScr_FindNextTag` repeatedly. That function finds the next tag from the current
 position; when it is `CASE` (index 15) the jump reads its string and compares
 it. The search **only goes forward** from the jump. There is no backward
 jump, so scripts cannot loop, and a label that does not exist further down
@@ -148,8 +148,8 @@ execution continues after the matching `CASE` tag.
 `CHOICE` reads `"label"(msg)` pairs until the next byte is `<`. Every script
 ends the list with `<LISTEND>`, which is **not** a known tag: it only stops
 the pair loop and is then skipped as an unknown tag. Each `msg` is a message
-number; the line is copied to a choice slot (`fn_80062C38`) and registered
-with `fn_80043F14` (four slots of 128 bytes).
+number; the line is copied to a choice slot (`EvtScr_CopyChoiceLine`) and registered
+with `MsgWindow_SetChoice` (four slots of 128 bytes).
 
 `CHECKTELESA(t0)(t1)(t2)(t3)(t4)` sets counter 0 to the first i for which
 the value at player data `+0x74` is <= `ti`, or 5 if none is. Every use is
@@ -161,7 +161,7 @@ inference.
 
 ### Messages
 
-`<SPEAK>(n)` calls `fn_80062A64(ctx, n)`. It walks the message file from the
+`<SPEAK>(n)` calls `EvtScr_BuildMessage(ctx, n)`. It walks the message file from the
 start, counting `CR` bytes: each `0x0D` ends a message and skips one more byte
 (the `LF`). Message n is therefore line n of the file, **counted from 0**,
 with `CR LF` as the separator. Commas have no meaning; the `.csv` name is
@@ -177,16 +177,16 @@ only a name. Inside a message:
   gives white. The English files always write `<COLOR>(c)`.
 
 The window text starts with two escapes, `ESC CC[%08x]` and `ESC GC[%08x]`
-(strings at `0x8033ACCC`/`0x8033ACD8`), and is shown with `fn_80043BD4`. A
+(strings at `0x8033ACCC`/`0x8033ACD8`), and is shown with `MsgWindow_SetText`. A
 `SPEAK` does not wait for the text; scripts follow it with `ANYKEY` or `WAIT`.
 
 Example (event01): `<SPEAK>(2)` shows message 2, `Ouch...`; the Japanese note
 after the tag in the script is `イタタタ・・・` ("Ow ow ow...").
 
-**Quirk.** The choice copier (`fn_80062C38`) handles `LF` by adding 2 to the
+**Quirk.** The choice copier (`EvtScr_CopyChoiceLine`) handles `LF` by adding 2 to the
 byte *in the message file* (turning it into `0x0C`) instead of advancing the
 pointer, and in lines it is skipping it steps over the `LF` and the byte after
-it. `fn_80062A64` has a matching `0x0C` case that writes a line break. As
+it. `EvtScr_BuildMessage` has a matching `0x0C` case that writes a line break. As
 compiled, a `LF` inside a choice line therefore modifies the loaded message
 file. No choice line on the disc contains a `LF`.
 
@@ -196,7 +196,7 @@ It is never read. The evidence is the code path:
 
 1. `SPEAK` (`0x80063D78`) reads one integer: it skips the `(`, copies up to
    `)`, and leaves the read position on the byte after `)`.
-2. It passes n to `fn_80062A64`, which reads only the message file (`+0x10`),
+2. It passes n to `EvtScr_BuildMessage`, which reads only the message file (`+0x10`),
    never the script.
 3. Control returns to the main loop, whose first step skips bytes until the
    next `<` (`0x80063C3C`). The Japanese after the tag is passed over there,
@@ -206,7 +206,7 @@ The same loop skips every other free-text line. 362 `SPEAK` tags on the
 disc are followed by text on the same line, 323 of them Japanese.
 
 The only command that *displays* script text is `SAY` (`0x80063D50`,
-`fn_800628AC`): it copies the rest of the line, up to `LF`, into the current
+`EvtScr_CopyLineToWindow`): it copies the rest of the line, up to `LF`, into the current
 window, with `<x>(c)` colour changes and `\` + one byte as a line break. No
 script on the disc uses `SAY`. It copies byte by byte, so Japanese text whose
 second byte is `0x5C` (`\`) would be broken.
@@ -221,8 +221,8 @@ column means the index is outside the actor table. Uses are counts over the
 code alone; **M** the mechanism is clear but the in-game meaning is inferred
 from the name or context; **L** only the call is known.
 
-"Player message m" means `fn_800AD54C(0, m, ...)`, which looks up player 0
-(`fn_800AC164`) and passes message m to its handler (`fn_800AEEA8`). "Actor
+"Player message m" means `Player_SendMessage(0, m, ...)`, which looks up player 0
+(`Player_Get`) and passes message m to its handler (`Player_HandleMessage`). "Actor
 flag" means a bit in `actor+0x40`.
 
 | # | Tag | Args | Top | Actor | Uses | What it does | Conf. |
@@ -230,8 +230,8 @@ flag" means a bit in `actor+0x40`.
 | 0 | `WINDOW` | `(w)` | `80063CF0` | | 968 | Select text window w (0-3) for later `SPEAK`/`COLOR`. Disc uses 0 and 2. | H |
 | 1 | `SAY` | text to end of line | `80063D50` | | 0 | Show the rest of the script line in the window (see above). | H |
 | 2 | `SPEAK` | `(n)` | `80063D78` | | 1110 | Show message n (0-based line of the message file). | H |
-| 3 | `COLOR` | `(c)` | `80063DFC` | | 968 | Store c as the window's colour and pass it to `fn_80043EAC`, which keeps 0-20 per window (others become 0). Disc values 0-20; likely the speaker/window style. | M |
-| 4 | `CLOSEWINDOW` | `(w)` | `80063E74` | | 353 | Close window w (`fn_80043DBC`). | M |
+| 3 | `COLOR` | `(c)` | `80063DFC` | | 968 | Store c as the window's colour and pass it to `MsgWindow_SetColor`, which keeps 0-20 per window (others become 0). Disc values 0-20; likely the speaker/window style. | M |
+| 4 | `CLOSEWINDOW` | `(w)` | `80063E74` | | 353 | Close window w (`MsgWindow_Close`). | M |
 | 5 | `WAIT` | `(n)` | `80063ED4` | | 938 | Wait n frames (state 4). | H |
 | 6 | `LUIGISTOP` | | `80063F3C` | | 84 | Set Luigi's actor flag `0x10`, reset his action (`fn_80067C30`, `fn_80068238`). | M |
 | 7 | `LUIGIFREE` | | `80063F74` | | 137 | Clear Luigi's actor flag `0x10`. | M |
@@ -243,22 +243,22 @@ flag" means a bit in `actor+0x40`.
 | 13 | `FLAGOFF` | `(f)` | `80064214` | - | 101 | Clear script flag f. | H |
 | 14 | `CHECKFLAG` | `(f)"on""off"` | `80064254` | - | 89 | Jump on flag f. | H |
 | 15 | `CASE` | `"label"` | - | - | 790 | Jump target; no-op when reached. | H |
-| 16 | `ACTOR` | `"name"<SUB>...` | `80064310` | - | 1307 | Run sub-command on the named actor (`fn_80062EE8`). | H |
-| 17 | `ACT` | `"anim"` | - | `80063034` | 661 | Set the actor's action/animation by name (`fn_800681E8`). | M |
+| 16 | `ACTOR` | `"name"<SUB>...` | `80064310` | - | 1307 | Run sub-command on the named actor (`EvtScr_RunActorCommand`). | H |
+| 17 | `ACT` | `"anim"` | - | `80063034` | 661 | Set the actor's action/animation by name (`Character_SetActionByName`). | M |
 | 18 | `LOOK` | `"actor"` | - | `800630A8` | 83 | Turn the actor towards another actor (angle from the two positions, stored at `+0x8A`). | M |
-| 19 | `PATH` | `"path"` | - | `8006315C` | 25 | Attach the actor to a named path (`fn_801879EC`), saving its position. | M |
+| 19 | `PATH` | `"path"` | - | `8006315C` | 25 | Attach the actor to a named path (`ObjArc_FindPth`), saving its position. | M |
 | 20 | `STOP` | | - | `80063218` | 34 | Set actor flag `0x10`, reset action. | M |
 | 21 | `FREE` | | - | `80063238` | 1 | Clear actor flag `0x10`, reset action. | M |
-| 22 | `SE` | `(id)` | `8006431C` | `800635DC` | 465 | Play sound id (`fn_8018A358`); the actor form passes the actor's position. | M |
+| 22 | `SE` | `(id)` | `8006431C` | `800635DC` | 465 | Play sound id (`Sound_PlaySe`); the actor form passes the actor's position. | M |
 | 23 | `LEVSE` | `(id)` | `80064384` | - | 2 | Same call as top-level `SE`. | M |
-| 24 | `LEVSTOP` | `(id)` | `800643EC` | - | 2 | Stop sound id (`fn_8018A410`). | M |
-| 25 | `BGM` | `(n)` | `80064454` | - | 169 | Start music n (`fn_8018A470`). | M |
-| 26 | `BGMSTOP` | | `800644BC` | - | 13 | Stop music (`fn_8018A570`). | M |
-| 27 | `KEYLOCK` | `(d)` | `800644C8` | - | 1 | `fn_8001B3D4(d, 1)`: lock door d. | M |
-| 28 | `KEYUNLOCK` | `(d)` | `80064530` | - | 0 | `fn_8001B3D4(d, 0)`: unlock door d. | M |
+| 24 | `LEVSTOP` | `(id)` | `800643EC` | - | 2 | Stop sound id (`Sound_StopSe`). | M |
+| 25 | `BGM` | `(n)` | `80064454` | - | 169 | Start music n (`Sound_PlayBgm`). | M |
+| 26 | `BGMSTOP` | | `800644BC` | - | 13 | Stop music (`Sound_StopBgm`). | M |
+| 27 | `KEYLOCK` | `(d)` | `800644C8` | - | 1 | `Door_SetLocked(d, 1)`: lock door d. | M |
+| 28 | `KEYUNLOCK` | `(d)` | `80064530` | - | 0 | `Door_SetLocked(d, 0)`: unlock door d. | M |
 | 29 | `LIGHT` | `(n)` | `800645A0` | - | 0 | Store n in `lbl_804D07C8`. | L |
 | 30 | `WARP` | `(n)` | `80064768` | - | 67 | Set `lbl_804D80A0 = 0`, `lbl_804D80A4 = n` (a map change request; used after `SETLUIGI`/`WIPEKIND`). | M |
-| 31 | `POS` | `(x)(y)(z)` | - | `80063318` | 27 | Set the actor's position (`fn_80067CB0`). | H |
+| 31 | `POS` | `(x)(y)(z)` | - | `80063318` | 27 | Set the actor's position (`Character_SetPos`). | H |
 | 32 | `EVENTWAIT` | `(f)` | `800648C8` | - | 28 | Set flag f, then wait until game code clears it (state 6). | H |
 | 33 | `ANYKEY` | | `8006496C` | - | 717 | Wait for A/B (state 3). | H |
 | 34 | `CHOICE` | `"l"(m)...` | `80064978` | - | 38 | Choice menu, jump to the chosen label (state 7). | H |
@@ -279,17 +279,17 @@ flag" means a bit in `actor+0x40`.
 | 49 | `COUNTJMP` | `"l"...` | `80064A8C` | - | 11 | Jump by counter 0. | H |
 | 50 | `FRAMESTART` | | `80064BA8` | - | 204 | Run following commands in this frame. | H |
 | 51 | `FRAMEEND` | | `80064BB4` | - | 204 | End of the block. | H |
-| 52 | `SETCLEANER` | `"a""b"` | - | `800634B4` | 2 | Give the actor (the Professor) a vacuum made of actors a and b (`fn_800AB250`). | L |
-| 53 | `BEAM` | | - | `800635B4` | 1 | Start the vacuum beam on the actor (`fn_800AB334`). | L |
+| 52 | `SETCLEANER` | `"a""b"` | - | `800634B4` | 2 | Give the actor (the Professor) a vacuum made of actors a and b (`KtOyadama_SetCleaner`). | L |
+| 53 | `BEAM` | | - | `800635B4` | 1 | Start the vacuum beam on the actor (`KtOyadama_StartBeam`). | L |
 | 54 | `BEAMON` | | - | - | 0 | No handler. | H |
 | 55 | `BEAMOFF` | | - | - | 0 | No handler. | H |
-| 56 | `BEAMCUT` | | - | `800635CC` | 1 | Stop the vacuum beam (`fn_800AB3D4`). | L |
+| 56 | `BEAMCUT` | | - | `800635CC` | 1 | Stop the vacuum beam (`KtOyadama_StopBeam`). | L |
 | 57 | `PATHLIGHTEND` | | `80064760` | - | 0 | Stop the light file (`EvtPathLight_Stop` (`800F3D2C`)). | M |
 | 58 | `REPLACE` | | `80064BC0` | - | 0 | Calls `fn_800B9E5C`. | L |
-| 59 | `EFFECT` | `"obj""cmd"` | `80064BC8` | - | 88 | Send command string cmd to object obj (`fn_800E9914`). | M |
+| 59 | `EFFECT` | `"obj""cmd"` | `80064BC8` | - | 88 | Send command string cmd to object obj (`Character_SendCommand`). | M |
 | 60 | `TITLE` | | `800648A4` | - | 0 | `lbl_804D8728 = 1`. | L |
-| 61 | `FULLSCREEN` | | `80064C9C` | - | 41 | `fn_8003CDC0` (letterbox off/on pair with 62). | L |
-| 62 | `NORMALSCREEN` | | `80064CA4` | - | 48 | `fn_8003CDCC`. | L |
+| 61 | `FULLSCREEN` | | `80064C9C` | - | 41 | `GameHud_SetFullScreen` (letterbox off/on pair with 62). | L |
+| 62 | `NORMALSCREEN` | | `80064CA4` | - | 48 | `GameHud_SetNormalScreen`. | L |
 | 63 | `MASKON` | | - | `800632D8` | 7 | Clear actor flag `0x400`. | M |
 | 64 | `MASKOFF` | | - | `800632E8` | 10 | Set actor flag `0x400`. | M |
 | 65 | `WEAPON` | | `80064CAC` | - | 6 | Player message `0x1F`. | M |
@@ -299,15 +299,15 @@ flag" means a bit in `actor+0x40`.
 | 69 | `GHOSTTOTAL` | `(n)"ge""lt"` | `80064D24` | - | 24 | Jump on a player-data count. | H |
 | 70 | `PDEMO` | `"name"` | `80064EC0` | - | 16 | `fn_801149B8(name, 0)`. | L |
 | 71 | `OPENING` | | `800648BC` | - | 4 | `lbl_804D8728 = 4`. | L |
-| 72 | `CAMTARGET` | `"actor"(dy)` | `80064F30` | - | 35 | Point the camera at the actor's position raised by dy (`fn_80024774`, mode 0). | M |
+| 72 | `CAMTARGET` | `"actor"(dy)` | `80064F30` | - | 35 | Point the camera at the actor's position raised by dy (`EvtCamera_SetTarget`, mode 0). | M |
 | 73 | `GHOSTRESET` | | `80065218` | - | 30 | Player message `0x14`. | L |
 | 74 | `GENON` | `"obj"` | `8006522C` | - | 59 | `EFFECT"obj""start"`. | M |
 | 75 | `GENOFF` | `"obj"` | `8006529C` | - | 32 | `EFFECT"obj""stop"`. | M |
 | 76 | `PLIGHT` | `(n)` | `80064608` | - | 13 | n != 0: `fn_80019B7C`, else `fn_80019C40`. | L |
 | 77 | `HLIGHTON` | | `80064CD4` | - | 35 | Player message `0x1D`. | L |
 | 78 | `HLIGHTOFF` | | `80064CE8` | - | 67 | Player message `0x1E`. | L |
-| 79 | `ALLSTOP` | | `80065308` | - | 24 | Set actor flag `0x40` on every actor (`fn_800618C4`). | M |
-| 80 | `ALLSTART` | | `80065310` | - | 76 | Clear it on every actor (`fn_8006191C`). | M |
+| 79 | `ALLSTOP` | | `80065308` | - | 24 | Set actor flag `0x40` on every actor (`Character_StopAll`). | M |
+| 80 | `ALLSTART` | | `80065310` | - | 76 | Clear it on every actor (`Character_StartAll`). | M |
 | 81 | `TIMESTOP` | | `80065328` | - | 11 | `lbl_804D0840 = 0`: stops the play-time counter (`fn_800626CC`). | M |
 | 82 | `TIMEACTIVE` | | `80065334` | - | 30 | `lbl_804D0840 = 1`. | M |
 | 83 | `ACTIVE` | | - | `80063258` | 63 | Clear actor flag `0x40` on one actor and re-init it (`fn_80097F00`, `fn_800BF66C`). | M |
@@ -319,12 +319,12 @@ flag" means a bit in `actor+0x40`.
 | 89 | `ALLNOCONTROL` | | `80065318` | - | 7 | Set actor flag `0x10` on every actor and reset actions. | M |
 | 90 | `ALLCONTROL` | | `80065320` | - | 7 | Clear actor flag `0x10` on every actor. | M |
 | 91 | `WARPMOVE` | `(n)` | `800647D4` | - | 18 | Look up position n (`fn_800E95C0`), move Luigi there, then state 8. | M |
-| 92 | `KILL` | | - | `80063660` | 12 | Remove the actor (`fn_800E97B0`). | M |
-| 93 | `THUNDERN` | `(x)(y)(z)` | `800653B0` | - | 5 | Lightning at a position (`fn_800874EC`). | L |
+| 92 | `KILL` | | - | `80063660` | 12 | Remove the actor (`Character_Remove`). | M |
+| 93 | `THUNDERN` | `(x)(y)(z)` | `800653B0` | - | 5 | Lightning at a position (`Thunder_Strike`). | L |
 | 94 | `MENUON` | | `8006577C` | - | 154 | `lbl_804D8088 = 0`. | M |
 | 95 | `MENUOFF` | | `80065770` | - | 121 | `lbl_804D8088 = 1` (event teardown clears it). | M |
-| 96 | `WIPEKIND` | `(n)` | `80065788` | - | 42 | Screen wipe type (`fn_800083A4`). | M |
-| 97 | `CAMENDFAST` | | `80065858` | - | 14 | End the event camera immediately (`fn_8002459C`). | M |
+| 96 | `WIPEKIND` | `(n)` | `80065788` | - | 42 | Screen wipe type (`Wipe_SetKind`). | M |
+| 97 | `CAMENDFAST` | | `80065858` | - | 14 | End the event camera immediately (`EvtCamera_EndFast`). | M |
 | 98 | `LLIGHTON` | | `80065860` | - | 12 | Player message `0x1C`. | L |
 | 99 | `LLIGHTOFF` | | `80065874` | - | 11 | Player message `0x1B`. | L |
 | 100 | `SAVE` | | `80065888` | - | 10 | `lbl_804D80C4 = 5`, `lbl_804D80E8 = 0`. | L |
@@ -333,7 +333,7 @@ flag" means a bit in `actor+0x40`.
 | 103 | `CAMTARGET2` | `"actor"(dy)` | `800650A4` | - | 16 | As `CAMTARGET`, mode 1. | M |
 | 104 | `CHECKTELESA` | `(t0)...(t4)` | `800658D8` | - | 8 | Set counter 0 from thresholds (above). | H |
 | 105 | `ENDING` | | `800648B0` | - | 1 | `lbl_804D8728 = 5`. | L |
-| 106 | `WIPETIME` | `(n)` | `800657F0` | - | 33 | Screen wipe time (`fn_800083B4`). | M |
+| 106 | `WIPETIME` | `(n)` | `800657F0` | - | 33 | Screen wipe time (`Wipe_SetTime`). | M |
 | 107 | `GALLERY` | | `8006596C` | - | 1 | `lbl_804D80C4 = 6`, `fn_8002BF74`, `UpModel_Load` (`8018712C`). | L |
 | 108 | `CONTEXP` | | `80065980` | - | 4 | `lbl_804D80C4 = 7`, `ControllerScreen_Create` (`80051774`). | L |
 | 109 | `LUIGISTOP2` | | `80063F8C` | - | 79 | Player message 4, reset Luigi's action. | M |
@@ -342,7 +342,7 @@ flag" means a bit in `actor+0x40`.
 | 112 | `CAMMODEON` | `(n)` | `8006599C` | - | 1 | `fn_8002097C(n)`. | L |
 | 113 | `CAMMODEOFF` | `(n)` | `80065A04` | - | 1 | `fn_800209EC(n)`. | L |
 | 114 | `ENDLESS` | | `80065A6C` | - | 2 | Stop forever (state 10). | H |
-| 115 | `CAMSHAKE` | | `80065A78` | - | 25 | `fn_800203D4` on the camera with a constant. | M |
+| 115 | `CAMSHAKE` | | `80065A78` | - | 25 | `Camera_Shake` on the camera with a constant. | M |
 | 116 | `FORCEMOVE` | `(x)(y)(z)(n)` | `80065A8C` | - | 8 | Player message `0x0B` with a target position and n. | M |
 | 117 | `TURNOFF` | | `80065C74` | - | 1 | `fn_800378D0(1)`. | L |
 | 118 | `TURNON` | | `80065C80` | - | 2 | `fn_800378D0(0)`. | L |
@@ -357,7 +357,7 @@ flag" means a bit in `actor+0x40`.
 | 127 | `LUIGISTOP3` | | `80063FC0` | | 21 | Player message 4 and reset action, without `LUIGISTOP2`'s `fn_80068238`. | M |
 | 128 | `URALUIGI` | | `80065D54` | | 2 | `lbl_804D80C0 = 1` (*ura*, the hidden mansion). | M |
 | 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `lbl_804D80C0 = 0` (*omote*, the normal mansion). | M |
-| 130 | `END` | | `80065D6C` | | 362 | Close windows (`fn_80043E04`) and end (state 9). | H |
+| 130 | `END` | | `80065D6C` | | 362 | Close windows (`MsgWindow_CloseAll`) and end (state 9). | H |
 
 Teardown also clears flag 94 (`0x5E`) and `lbl_804D8088` (the `MENUOFF`
 state), and ends the camera and light files.

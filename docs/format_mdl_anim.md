@@ -39,14 +39,14 @@ The cosine table at `0x80219238` is the sine table moved on by a quarter turn.
 copy and scale. Their code matches the Dolphin SDK's `PSMTXConcat`,
 `PSMTXCopy` and `PSMTXScale`.
 
-Model instance fields used here (layout from `fn_80058398`): +0x04 model,
+Model instance fields used here (layout from `MdlInst_Init`): +0x04 model,
 +0x08 animation, +0x0C frame (f32), +0x14 joint matrices (0x30 each), and
 +0x28 one 12-byte record per joint. That record holds three u16 rotation
 search caches (X, Y, Z) and, at +0x08, a pointer to an optional runtime
 override block. The override block is not file data. Its flags make
 `Key_CalcJointTree` (`8005B660`) use another animation and frame for that joint and its
 children (bit 0). They also apply extra rotations (bits 1 and 2:
-`fn_8005B420`, `fn_8005B2C4`), a quaternion (bits 3 and 8: `fn_8005B57C`
+`Key_AimJointZKeepX`, `Key_AimJointZKeepY`), a quaternion (bits 3 and 8: `Key_MtxFromOverrideQuat`
 builds a matrix from the quaternion at +0x34) or a further SRT (bits 4 and 5).
 With bit 6, the walk clears the flags and calls `fn_8005D184` with the node
 and the joint's matrix slot. The world matrix is copied to +0x44.

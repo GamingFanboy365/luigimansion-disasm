@@ -99,7 +99,7 @@ high confidence, 35 medium and 151 low.
   float constants with the code before it.
 - 17 TUs carry a `__FILE__` hint. The hints include four files not yet in
   the naming log: `dataselect.cpp` (DataSelect_LoadSceneEnv), `keyframe.cpp`
-  (fn_8005B2C4, fn_8005B420), `spark_hmachine.cpp` (SparkEffect_Alloc) and
+  (Key_AimJointZKeepY, Key_AimJointZKeepX), `spark_hmachine.cpp` (SparkEffect_Alloc) and
   `JUTPalette.cpp` (fn_801D5C50).
 
 Most game-code TUs are bounded with high confidence. The libraries are much

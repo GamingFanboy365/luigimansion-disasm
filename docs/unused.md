@@ -76,7 +76,7 @@ So a missing file silently leaves the defaults compiled into `main.dol`.
 Several of the missing sets are base classes (`...Base`, `Enemy`), so their
 paths may never have had a file behind them. Not checked in Dolphin yet: our
 play sessions did not reach the load calls for these sets (for example
-`fn_80106B7C`, which loads `AEnDog`, never ran).
+`AEnDog_Ctor`, which loads `AEnDog`, never ran).
 
 ## Leftovers inside animation data
 
@@ -177,7 +177,7 @@ Functions that ran only in these debug sessions, and never in normal play
 from boot to the first room: `fn_8003EF40` (overlay text at x,y),
 `fn_8003EC7C`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
 `fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
-`fn_80094170`, `fn_800966A4`, `fn_800966E4`, plus library text and GX code
+`fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`fn_801AEB28`, `fn_801AF000`, `fn_801AFED4`, `fn_801D6680`, ...,
 `fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.
 

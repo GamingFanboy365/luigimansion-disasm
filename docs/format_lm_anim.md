@@ -259,7 +259,7 @@ archive by `Tmb_Load` (`80187FDC`) (`/tmb`, `0x804DD048`) into `lbl_80389B68`
 | Function | Role |
 |---|---|
 | `Tmb_Load` (`80187FDC`) | Load and relocate: if `0 < +0x04 < 0x80000000`, it adds the base. |
-| `Tmb_GetValue` (`800F4184`) | Look up a tmb by motion (through `fn_801884E8`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`KeyEval_F32` (`800F1C58`), on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
+| `Tmb_GetValue` (`800F4184`) | Look up a tmb by motion (through `KeyLink_GetTmbIndex`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`KeyEval_F32` (`800F1C58`), on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
 | `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `fn_800982A0`. |
 
 ### Layout

@@ -2391,7 +2391,7 @@ that came from coincidental values in image data, and the old
 | `lbl_80213D50` | `KeyLink_kopahead` | 24 0x18-byte per-key records {+4 txp index, +0x10 clk index, ...} that KeyLink_ByChar points to for character kopahead (149); Character_ApplyAction feeds the fields to ObjArc_GetTxp/ObjArc_GetClk when the motion changes |
 | `lbl_80213F90` | `KeyLink_kopabody` | 25 0x18-byte per-key records {+4 txp index, +0x10 clk index, ...} that KeyLink_ByChar points to for character kopabody (150); Character_ApplyAction feeds the fields to ObjArc_GetTxp/ObjArc_GetClk when the motion changes |
 | `lbl_80215778` | `KeyLink_ltelesa` | 12 0x18-byte per-key records {+4 txp index, +0x10 clk index, ...} that KeyLink_ByChar points to for character ltelesa (258); Character_ApplyAction feeds the fields to ObjArc_GetTxp/ObjArc_GetClk when the motion changes |
-| `lbl_80215910` | `KeyLink_ByChar` | 262 {count, table pointer} pairs indexed by the character-archive index (counts equal each CharArc_Table key count, e.g. 0x8D for luige); fn_80188480..fn_80188530 return words +0..+0x14 of the 0x18-byte record for key k, which Character_ApplyAction passes to ObjArc_GetC |
+| `lbl_80215910` | `KeyLink_ByChar` | 262 {count, table pointer} pairs indexed by the character-archive index (counts equal each CharArc_Table key count, e.g. 0x8D for luige); fn_80188480..KeyLink_GetBasIndex return words +0..+0x14 of the 0x18-byte record for key k, which Character_ApplyAction passes to ObjArc_GetC |
 | `lbl_80217860` | `CType_ClassTable` | 256 character-class bytes (0x01 for control codes, 0x02 for 0x09-0x0D, other values for digits/letters/punctuation) read by parse_format_80204AE8 and fn_80205728 for digit/space tests. |
 | `lbl_80217960` | `CType_ToLowerTable` | 256-byte identity map with A-Z replaced by a-z, indexed by fn_80202D88 (tolower). |
 | `lbl_80217A60` | `CType_ToUpperTable` | 256-byte identity map with a-z replaced by A-Z, indexed by fn_80202D60 (toupper). |
@@ -2664,10 +2664,10 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8000B8D8` | `ReqQueue_Init` | clears +0 and OSInitMessageQueue(+4, +0x24, 1) |
 | `8000BCE8` | `MainGame_DrawNormal` | SceneMainGame_Draw default-path draw (when not in account mode and lbl_804CFFA0 non-zero): sets up Camera_Main and draws the world plus GameHud_Draw and MsgWindow_Draw |
 | `8000C36C` | `MainGame_RequestMap` | if no sub-mode is active (lbl_804D80C4 == 0) stores the argument and posts a request to the queue 0x803A3B14 that MainGame_TryOpenMap reads; SceneMainGame_Update calls it on pad button 0x800 |
-| `8000C3C0` | `MainGame_TryOpenMap` | receives the map request, checks MainGame_CanOpenMenu and the frame counter, then sets sub-mode 2, frame interval 1, plays sound 0x3804 (Sound_PlaySeNoPos) and calls fn_8015FD68 on ParticleMgr_Instance |
+| `8000C3C0` | `MainGame_TryOpenMap` | receives the map request, checks MainGame_CanOpenMenu and the frame counter, then sets sub-mode 2, frame interval 1, plays sound 0x3804 (Sound_PlaySeNoPos) and calls ParticleMgr_EnterMapMode on ParticleMgr_Instance |
 | `8000C49C` | `MainGame_UpdateMapMode` | sub-mode 0: MainGame_TryOpenMap; sub-mode 2: creates MapScreen_Create/GbhModel_Create once, closes on buttons 0xA00 (MainGame_CloseMap), otherwise runs GbhModel_Update and the map screen |
 | `8000C598` | `MainGame_DrawMapMode` | SceneMainGame_Draw path for the map sub-mode: camera, GbhModel_Draw, map screen draw and GameHud_Draw |
-| `8000C6A8` | `MainGame_CloseMap` | destroys the map screen (MapScreen_IsArchiveLoaded, MapScreen_Destroy) and GbhModel_Destroy, calls fn_8015FD80 on ParticleMgr_Instance, resets the frame interval and frees the map heap (JKRExpHeap_Destroy); callers SceneMainGame_Exit and MainGame_UpdateMapMode |
+| `8000C6A8` | `MainGame_CloseMap` | destroys the map screen (MapScreen_IsArchiveLoaded, MapScreen_Destroy) and GbhModel_Destroy, calls ParticleMgr_ExitMapMode on ParticleMgr_Instance, resets the frame interval and frees the map heap (JKRExpHeap_Destroy); callers SceneMainGame_Exit and MainGame_UpdateMapMode |
 | `8000C75C` | `StaticInit_MapRequestQueue` | ctor-table entry: ReqQueue_Init on 0x803A3B10, the queue used by MainGame_RequestMap/MainGame_TryOpenMap |
 | `8000C8D8` | `MainGame_CanOpenMenu` | returns 1 only when no wipe is running (0x803A3810 == 0) and no scene change is pending (lbl_804D8088 == 0); used before opening the map and list screens |
 | `8000C90C` | `MainGame_TryOpenList` | on pad button 0x10 when MainGame_CanOpenMenu: sub-mode 3, sound 0x3804, Video_SetVerticalFilter(16) and ListScreen_Create |
@@ -2772,7 +2772,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `800620CC` | `CharArc_LoadCallback` | DvdLoad completion callback passed by CharArc_LoadAsync: CharArc_Load(request archive +0x6C, see DvdLoad_GetArchive; user argument +0x70) |
 | `800620F4` | `CharArc_LoadAsync` | copies the CharArc_Table path and starts DvdLoad_SzpAsync with CharArc_LoadCallback for one character archive (5 callers) |
 | `80062258` | `CharArc_LoadForType` | CharArc_LoadAsync(ObjType_GetId(type)) |
-| `800624BC` | `CharArc_Unload` | for CharArc_Table entry n: releases the archive object (+4) through its vtable, clears the state (+0x30) and every key pointer (+0x10, count +0xC), then fn_80187BE8(n) |
+| `800624BC` | `CharArc_Unload` | for CharArc_Table entry n: releases the archive object (+4) through its vtable, clears the state (+0x30) and every key pointer (+0x10, count +0xC), then ObjArc_ClearSlot(n) |
 | `80062674` | `CharArc_UnloadAll` | CharArc_Unload for all 262 (0x106) character archives; from SceneMainGame_Exit cleanup |
 | `800626B0` | `PlayTime_Reset` | zeroes the play-time counters lbl_804D8710..lbl_804D8720; from SceneSelect_Init and SceneMainGame_Init |
 | `800626CC` | `PlayTime_Update` | while lbl_804D0840 is set (cleared by TIMESTOP, event_scripts.md) increments the 64-bit frame count lbl_804D8710/14 and converts it with __div2u/__mod2u into the time fields; from SceneMainGame_Update |
@@ -3198,8 +3198,8 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `801628E4` | `Effect_InitAll` | called once from the boot code (fn_8000BFF0): allocates the PEDouble/PETriple/PEQuadruple pools (ctor/dtor pairs passed to the pool builder) and runs the init of every effect manager in the 0x803DA500 block |
 | `80162A5C` | `Effect_UpdateAll` | called by SceneMainGame_Update: runs the per-frame update of each effect manager in the 0x803DA500 block (+0xC, +0xD8, +0x14C, +0x21C, +0x37C, +0x3B0) and of lbl_804D8E58 |
 | `80162B34` | `Effect_DestroyAll` | called by SceneMainGame_Exit: frees the PEDouble/PETriple/PEQuadruple pools (with their Dtor) and calls each effect manager's teardown, mirroring Effect_InitAll |
-| `80162C38` | `Effect_StopAll` | called by Character_StopAll: calls fn_801606E0 on ParticleMgr_Instance and fn_80171768 on the model-effect manager at 0x803DA8B0 |
-| `80162C6C` | `Effect_StartAll` | called by Character_StartAll: counterpart of Effect_StopAll (fn_80160748 on ParticleMgr_Instance, fn_801717D4 on 0x803DA8B0) |
+| `80162C38` | `Effect_StopAll` | called by Character_StopAll: calls fn_801606E0 on ParticleMgr_Instance and MdlEffectMgr_StopAll on the model-effect manager at 0x803DA8B0 |
+| `80162C6C` | `Effect_StartAll` | called by Character_StartAll: counterpart of Effect_StopAll (fn_80160748 on ParticleMgr_Instance, MdlEffectMgr_StartAll on 0x803DA8B0) |
 | `80162CA0` | `StaticInit_EffectManagers` | .ctors entry: constructs the effect manager globals (MessageReceiver base, PECandleMgr ... PEFirepMgr vtables) and registers them with __register_global_object |
 | `80163048` | `PEQuadruple_Ctor` | stores __vt__10EffectBase then __vt__11PEQuadruple and clears +4/+8; passed as the element constructor of the PEQuadruple pool by Effect_InitAll (with PEQuadruple_Dtor) |
 | `801630D4` | `PETriple_Ctor` | stores __vt__10EffectBase then __vt__8PETriple; element constructor of the PETriple pool in Effect_InitAll (with PETriple_Dtor) |
@@ -3215,11 +3215,11 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `8016C70C` | `PEEventEffectMgr_RemoveForTool` | PEEventEffectMgr vtable slot 4: compares the tool entry's name against the same effect names (richroom, iceroom, spaceroom_*, taki, boseki, river, warp, funsui) and stops the matching effect |
 | `8016C914` | `PEEventEffectMgr_PlayNamed` | PEEventEffectMgr vtable slot 5: plays one-shot effects selected by a name argument (hanabiLL/L/M/S via Effect_EmitFireworks, ev_ent_kie.pcr, kagusuka.pcr, kp_sui via Effect_EmitSuiWarp, tele_nuke, ereki bbbm_a.pcr, boba.pcr) |
 | `8016CF20` | `PEEventEffectMgr_Init` | called by Effect_InitAll for the manager at 0x803DA5D8: builds a 16-entry pool of 0x24-byte effect slots; shares lbl_804D8E2C with PEEventEffectMgr_Update |
-| `8016D0A8` | `PEEventEffectMgr_Update` | per-frame update from Effect_UpdateAll for the manager at 0x803DA5D8; checks EvtScr_GetFlag and room position like PEEventEffectMgr_CreateForTool and calls fn_80171C20 |
-| `8016D24C` | `PEEventEffectMgr_Destroy` | called by Effect_DestroyAll for the same manager: frees the slot pool (dtor fn_80163564) |
+| `8016D0A8` | `PEEventEffectMgr_Update` | per-frame update from Effect_UpdateAll for the manager at 0x803DA5D8; checks EvtScr_GetFlag and room position like PEEventEffectMgr_CreateForTool and calls MdlEffect_SpawnAtPos |
+| `8016D24C` | `PEEventEffectMgr_Destroy` | called by Effect_DestroyAll for the same manager: frees the slot pool (dtor PEEventEffectSlot_Dtor) |
 | `8016DAEC` | `PEFirepMgr_Init` | called by Effect_InitAll for the manager at 0x803DA64C: builds a pool of two 0x48-byte fire slots and pre-loads the fireplace fire via Effect_EmitDanroFire |
 | `8016DBD0` | `PEFirepMgr_Update` | per-frame update from Effect_UpdateAll for 0x803DA64C; re-emits the fireplace fire (Effect_EmitDanroFire) and calls fn_8016D2E0 |
-| `8016DD38` | `PEFirepMgr_Destroy` | called by Effect_DestroyAll for 0x803DA64C: frees the fire slot pool (dtor fn_80163470) |
+| `8016DD38` | `PEFirepMgr_Destroy` | called by Effect_DestroyAll for 0x803DA64C: frees the fire slot pool (dtor PEFirepSlot_Dtor) |
 | `8016DDA4` | `PEFirepMgr_CreateForTool` | PEFirepMgr vtable slot 3: for tool entries named "burn" reads pos_x/y/z and starts a fireplace fire (Effect_EmitDanroFire, ParticleMgr_Emit) |
 | `8016E178` | `PEFirepMgr_RemoveForTool` | PEFirepMgr vtable slot 4: for a "burn" tool entry finds the fire whose entry index (+0x34) matches, stops both emitters and returns it to the free list |
 | `8017269C` | `MdlEffectBase_IsFree` | MdlEffectBase vtable slot 12 (shared by all Mdl* effect classes): returns 1 when the in-use bit (bit 0 of +8) is clear; the MdlData*_FindFreeInstance scans test the same bit |
@@ -3242,7 +3242,7 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `801750DC` | `MdlDataCobweb_FindFreeInstance` | MdlDataCobweb vtable slot 6: scans the 0x2C-byte instance array (+8, count +0xC) and returns the first entry whose in-use bit (bit 0 of +8) is clear, else 0 |
 | `80175128` | `MdlDataCobweb_StopAll` | MdlDataCobweb vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `801751A4` | `MdlDataCobweb_StartAll` | MdlDataCobweb vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `80175AAC` | `MdlCobweb_Ctor` | stores __vt__10EffectBase then __vt__9MdlCobweb at this+0; element constructor of the cobweb pool built by fn_80175308 |
+| `80175AAC` | `MdlCobweb_Ctor` | stores __vt__10EffectBase then __vt__9MdlCobweb at this+0; element constructor of the cobweb pool built by MdlCobwebMgr_Init |
 | `80175BC8` | `MdlDataCrystal_CalcModels` | MdlDataCrystal vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
 | `80175C24` | `MdlDataCrystal_Update` | MdlDataCrystal vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
 | `80175F5C` | `MdlDataCrystal_Load` | MdlDataCrystal vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (ftc.bck, ftc.bpk, ftc.btk, ftc.bmd) |
@@ -3576,7 +3576,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800C2944` | `EnemyGenManager_Ctor` | constructor: calls __ct__15MessageReceiverFv, stores __vt__Q24Koga15EnemyGenManager and allocates its generator array; called from MissionMode_Ctor |
 | `800C2BE4` | `EnemyGenManager_RemoveGenerator` | EnemyGenManager vtable slot 4 (between EnemyGenManager_CreateGenerator and EnemyGenManager_HandleStartStop): for a CharacterInfo entry named "generator", finds the generator (0x874-byte records) with the same entry, detaches all its spawned thoughts (fn_800C0E |
 | `800C3438` | `TestGenerator_ExecGotoSt103` | exec of state 0x0 in the TestGenerator state table (built by fn_800C3524); only calls EnemyStrategy_SetNextState(this, 0x103) and returns 1 |
-| `800C3488` | `TestGenerator_ExecSpawnOne` | exec of state 0x104 (start) in the TestGenerator state table: spawns one thought via fn_800C25F0 for the generator entry (+0x8->+0x814), switching to state 0x103 (stop) if that fails, otherwise moves its Character to the point from fn_801442B0 (Character_SetPo |
+| `800C3488` | `TestGenerator_ExecSpawnOne` | exec of state 0x104 (start) in the TestGenerator state table: spawns one thought via fn_800C25F0 for the generator entry (+0x8->+0x814), switching to state 0x103 (stop) if that fails, otherwise moves its Character to the point from Generator_PickRandomPathPoint (Character_SetPo |
 | `800C3524` | `StaticInit_TestGeneratorStateTable` | .ctors entry; copies enter/exec member-pointer pairs into the state table at 0x8035A7C8 read by TestGenerator_EnterState/ExecState |
 | `800C59F0` | `StaticInit_EnPetStateTable` | .ctors entry; copies enter/exec member-pointer pairs into the state table at 0x8035ABB8 read by EnPet_EnterState/ExecState |
 | `800C5E90` | `EnHeyMask_EnterWait_S01` | enter of state 0x1 in the EnHeyMask state table (built by fn_800C67DC); the state enter sets action "WAIT" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
@@ -4384,6 +4384,239 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801AD3A0` | `AudioFileStream_Start` | resets the file stream state, gets the file size and starts the first loads with AudioDvd_LoadToRamAsync |
 | `801AD720` | `AudioFileStream_Update` | per-call file stream update using OSGetTime and the block loaders; called through Sound_UpdateMovieStream |
 | `801ADAC0` | `AudioFileStream_Stop` | calls fn_801ACBA0 for slot 0, clears lbl_804D9480 and, when a load is outstanding, waits until state lbl_804D9460 becomes 1; caller Sound_StopMovieStream |
+
+</details>
+
+### Round 4: state handlers by behaviour, effects and particles (0x80140000-0x80188638)
+
+Descriptive names (ours). State handlers with no action string are named from what they do: _EnterNop/_ExecNop for handlers that return at once with nothing to fall back to; _UseBase where the class's EnterState/ExecState calls the base class's dispatcher when the handler returns 0 (checked by reading each dispatcher); ExecGotoSt<n> and ExecWaitThenGotoSt<n> (frame counter at strategy +0x10). Effect and particle names come from manager vtable slots whose behaviour was read, their callers (for example MainGame_TryOpenMap), and the pcr/bti emit tables.
+
+220 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80141EF8` | `SaEnDancer_ExecNop` | State 0x6 exec handler: returns 1 immediately (does nothing). |
+| `80141F10` | `SaEnDancer_ExecUseBase_S0A` | State 0xA exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `80141F18` | `SaEnDancer_EnterUseBase` | State 0x2 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `80141F20` | `SaEnDancer_ExecUseBase_S02` | State 0x2 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `80141F28` | `SaEnDancer_EnterNop_S09` | State 0x9 enter handler: returns 1 immediately (does nothing). |
+| `80142140` | `SaEnDancer_EnterNop_S12` | State 0x12 enter handler: returns 1 immediately (does nothing). |
+| `80142248` | `SaEnDancer_ExecWaitThenGotoSt9` | State 0xF exec handler: when the state frame counter exceeds lbl_804D5F24 it sets next state 9 and calls fn_8014294C. |
+| `801422DC` | `SaEnDancer_ExecWaitThenGotoSt2` | State 0x10 exec handler: when the state frame counter (+0x10) exceeds lbl_804D5F14 it sets next state 2. |
+| `801425B8` | `SaEnDancer_EnterNop_S15` | State 0x15 enter handler: returns 1 immediately (does nothing). |
+| `801425C0` | `SaEnDancer_ExecStopMoving` | State 0x15 exec handler: calls Character_SetVelocity with the zero vector lbl_8021DA40 and returns 1. |
+| `801442B0` | `Generator_PickRandomPathPoint` | Picks a random path index with Rand_Next, steps to the next index if it equals the previous one stored at +0x18, stores it at +0x18 and reads that point's pnt0_x/y/z; called from TestGenerator_ExecSpawnOne and two generator helpers. |
+| `80145ED4` | `SaEnSituji_EnterStopMoving` | State 0x12 enter handler: calls Character_SetVelocity with the zero vector lbl_8021DA40 and returns 1. |
+| `80145F7C` | `SaEnSituji_EnterUseBase_S03` | State 0x3 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `801461D8` | `SaEnSituji_ExecNop` | State 0x6 exec handler: returns 1 immediately (does nothing). |
+| `801464E0` | `SaEnSituji_ExecStopWaitThenGotoSt15` | State 0xE exec handler: zeroes velocity each frame and sets next state 0xF once the frame counter exceeds lbl_804D60A4. |
+| `8014653C` | `SaEnSituji_EnterUseBase_S0C` | State 0xC enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `80146544` | `SaEnSituji_ExecUseBase` | State 0xC exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8014663C` | `SaEnSituji_ExecWaitThenGotoSt2` | State 0xF exec handler: when the state frame counter (+0x10) exceeds lbl_804D6095 it sets next state 2. |
+| `80148CBC` | `SaEnCook_ExecNop_S02` | State 0x2 exec handler: returns 1 immediately (does nothing). |
+| `80148ED0` | `SaEnCook_EnterStopMoving` | State 0x4 enter handler: calls Character_SetVelocity with the zero vector lbl_8021DA40 and returns 1. |
+| `80148F04` | `SaEnCook_ExecNop_S04` | State 0x4 exec handler: returns 1 immediately (does nothing). |
+| `80148F0C` | `SaEnCook_EnterGotoSt2` | State 0x5 enter handler: clears +0x1E8/+0x1BC and calls EnemyStrategy_SetNextState(2). |
+| `80148F40` | `SaEnCook_ExecNop_S05` | State 0x5 exec handler: returns 1 immediately (does nothing). |
+| `80149234` | `SaEnCook_EnterNop_S07` | State 0x7 enter handler: returns 1 immediately (does nothing). |
+| `80149280` | `SaEnCook_EnterNop_S09` | State 0x9 enter handler: returns 1 immediately (does nothing). |
+| `801494E4` | `SaEnCook_ReadRailInfo` | Looks up the "RailInfo" tool data entry with Mission_FindToolData and reads its name/next/do_type/arg0 fields; called from the EnterNormal handlers of SaEnCook, SaEnDancer and SaEnSituji (all derived from SaEnCook). |
+| `80149874` | `SaEnCook_GetPathPoint` | Reads the pnt0_x/pnt0_y/pnt0_z floats of path entry r5 from EnThought_GetPathRef into the vector at r6; sits in the SaEnCook code and is called by SaEnDancer and SaEnSituji helpers. |
+| `8014A688` | `SaEnEater_EnterNop_S06` | State 0x6 enter handler: returns 1 immediately (does nothing). |
+| `8014A958` | `SaEnEater_EnterNop_S0C` | State 0xC enter handler: returns 1 immediately (does nothing). |
+| `8014AA34` | `SaEnEater_EnterGotoSt7_S08` | State 0x8 enter handler: clears +0x144 and calls EnemyStrategy_SetNextState(7). |
+| `8014AA64` | `SaEnEater_ExecNop_S08` | State 0x8 exec handler: returns 1 immediately (does nothing). |
+| `8014AA6C` | `SaEnEater_EnterNop_S09` | State 0x9 enter handler: returns 1 immediately (does nothing). |
+| `8014AA74` | `SaEnEater_ExecNop_S09` | State 0x9 exec handler: returns 1 immediately (does nothing). |
+| `8014AA7C` | `SaEnEater_EnterGotoSt7_S0A` | State 0xA enter handler: clears a field and calls EnemyStrategy_SetNextState(7), same as the state 8 enter handler. |
+| `8014AAAC` | `SaEnEater_ExecNop_S0A` | State 0xA exec handler: returns 1 immediately (does nothing). |
+| `8014B6C4` | `SaEnEater_IsMotionTaore02` | Returns whether the character's current motion (+0xC4) equals MotionTbl_FindByName("TAORE02"); called from SaEnEater_ExecTaore01. |
+| `8014BE20` | `SaEnFood_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8014BE90` | `SaEnFood_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `8014BF00` | `SaEnFood_ExecNop` | State 0x4 exec handler: returns 1 immediately (does nothing). |
+| `8014CC34` | `SaEnBatBase_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `8014CC3C` | `SaEnBatBase_ExecNop_S02` | State 0x2 exec handler: returns 1 immediately (does nothing). |
+| `8014CC44` | `SaEnBatBase_EnterNop_S03` | State 0x3 enter handler: returns 1 immediately (does nothing). |
+| `8014CC4C` | `SaEnBatBase_ExecNop_S03` | State 0x3 exec handler: returns 1 immediately (does nothing). |
+| `8014D42C` | `SaEnKeito1_EnterNop_S0D` | State 0xD enter handler: returns 1 immediately (does nothing). |
+| `8014D7A0` | `SaEnKeito1_ExecNop_S06` | State 0x6 exec handler: returns 1 immediately (does nothing). |
+| `8014D874` | `SaEnKeito1_ExecNop_S0A` | State 0xA exec handler: returns 1 immediately (does nothing). |
+| `8014D87C` | `SaEnKeito1_EnterNop_S0B` | State 0xB enter handler: returns 1 immediately (does nothing). |
+| `8014ECF0` | `SaEnWaiter_EnterUseBase` | State 0x8 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8014EE4C` | `SaEnWaiter_ExecNop` | State 0x6 exec handler: returns 1 immediately (does nothing). |
+| `8014FA5C` | `SaEnTelephone_EnterNop` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `8014FA64` | `SaEnTelephone_ExecWaitFlagThenGotoSt3` | State 0x2 exec handler: holds the character at its stored position (zero velocity, Character_SetPos) and sets next state 3 once EvtScr_GetFlag(+0x18) is set. |
+| `8014FB70` | `SaEnTelephone_TrySetArgFlag` | Finds the nearest player in a cylinder; if found and checks fn_8014FD64/fn_8014FC60 pass, reads the map entry "arg0" and calls EvtScr_SetFlag(arg0), returning 1; called from SaEnTelephone_ExecSound. |
+| `80152A38` | `SaEnRatBase_ExecNop_S02` | State 0x2 exec handler: returns 1 immediately (does nothing). |
+| `80152A40` | `SaEnRatBase_EnterNop_S03` | State 0x3 enter handler: returns 1 immediately (does nothing). |
+| `80152A48` | `SaEnRatBase_ExecNop_S03` | State 0x3 exec handler: returns 1 immediately (does nothing). |
+| `80152A98` | `SaEnRatBase_ExecWaitThenGotoSt2` | State 0x5 exec handler: sets next state 2 once the strategy frame counter (+0x74) reaches 20. |
+| `80152D94` | `SaEnRatBase_EnterNop_S06` | State 0x6 enter handler: returns 1 immediately (does nothing). |
+| `801533B4` | `TelesaGenerator_ExecGotoSt1` | State 0x0 exec handler: only calls EnemyStrategy_SetNextState(1). |
+| `801533DC` | `TelesaGenerator_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `801533E4` | `TelesaGenerator_ExecWaitThenGotoSt2` | State 0x1 exec handler: when the state frame counter (+0x10) exceeds lbl_804D2E78 it sets next state 2. |
+| `80153D94` | `SaEnTakara1_ExecWaitRoomClearThenGotoSt2` | State 0x1 exec handler: sets next state 2 once Mission_CountEnemiesInRoom returns 0. |
+| `80153EC4` | `SaEnTakara1_EnterNop` | State 0x4 enter handler: returns 1 immediately (does nothing). |
+| `8015676C` | `SaEnTelesa2_EnterNop` | State 0x6 enter handler: returns 1 immediately (does nothing). |
+| `80156774` | `SaEnTelesa2_ExecWaitThenGotoSt2` | State 0x6 exec handler: sets next state 2 once the strategy frame counter (+0x74) reaches lbl_804D6836. |
+| `80159E7C` | `RatGenerator_EnterNop_S00` | State 0x0 enter handler: returns 1 immediately (does nothing). |
+| `80159F08` | `RatGenerator_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `80159F10` | `RatGenerator_ExecWaitThenGotoSt2` | State 0x1 exec handler: calls fn_8015A61C then sets next state 2 once the strategy frame counter (+0x70) exceeds lbl_804D2E78. |
+| `8015BAD8` | `BatGenerator1_ExecGotoSt2` | State 0x0 exec handler: only calls EnemyStrategy_SetNextState(2). |
+| `8015BB00` | `BatGenerator1_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8015BB08` | `BatGenerator1_ExecWaitThenGotoSt2` | State 0x1 exec handler: when the state frame counter (+0x10) exceeds lbl_804D2E78 it sets next state 2. |
+| `8015C16C` | `BatGenerator2_ExecGotoSt2` | State 0x0 exec handler: only calls EnemyStrategy_SetNextState(2). |
+| `8015C710` | `SaEnAtBodyPress_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8015F7DC` | `LPSDynamics_FreeParticles` | Returns every particle node in the emitter list (+0x6C, count +0x74) to the manager free pool (+0x78 -> +0x64). |
+| `8015F990` | `LPSDynamics_CheckRoomVisible` | Finds the room at the emitter position (+0x214) with Room_FindAtPos, tests that room's flag halfword, and clears or sets the 0x40 hidden bit in +0xBE, returning 1 when visible. |
+| `8015FA9C` | `ParticleMgr_Init` | Allocates the LPSDynamics pool (0x2A0-byte objects), 0x64 particle nodes (ctor fn_80160BB8/dtor fn_80160B78) and 0x2C element nodes for the particle manager. |
+| `8015FD30` | `ParticleMgr_InitForDataSelect` | Called only by DataSelect_Create; runs ParticleMgr_Init and then sets bit 0 of +0xB74. |
+| `8015FD68` | `ParticleMgr_EnterMapMode` | Sets the active emitter list pointer +0xAB4 to this+0x2B0 and sets bit 1 of +0xB74; called by MainGame_TryOpenMap. |
+| `8015FD80` | `ParticleMgr_ExitMapMode` | Kills the emitters in the +0x550 list and restores +0xAB4 to this+4; called by MainGame_CloseMap. |
+| `801604FC` | `ParticleMgr_Draw` | Called from MainGame_DrawView, DataSelect_Draw and MainGame_DrawMapMode; sets GX state and walks the emitter list calling LPSDynamics_CheckRoomVisible and the per-emitter draw fn_801611CC. |
+| `801607B0` | `ParticleMgr_Destroy` | Frees the particle manager pools; called from DataSelect_Destroy and SceneMainGame_Exit. |
+| `80160B78` | `LPSParticle_Dtor` | Destructor paired with LPSParticle_Ctor in the array allocation in ParticleMgr_Init. |
+| `80160BB8` | `LPSParticle_Ctor` | Constructor for the 0x64-byte particle nodes allocated in ParticleMgr_Init, clearing the list links at +0x5C/+0x60. |
+| `80160F68` | `LPSDynamics_IsEmpty` | Returns whether the emitter has no live particles and no child elements ((+0x74 + +0xB0) == 0). |
+| `80162AC0` | `Effect_DrawMdlBuf0` | calls MdlEffectMgr_DrawBuf0 on the manager lbl_803DA8B0; called from the frame draw fn_8000BB98 |
+| `80162AE8` | `Effect_DrawMdlBuf1` | second effect draw pass from fn_8000BB98: MdlEffectMgr_DrawBuf1, SparkLineMgr_Draw with the camera matrix, fn_80178FBC and the lbl_804D8E58 draw (fn_801796EC) |
+| `801633C4` | `SparkLine_Dtor` | element destructor paired with SparkLine_Ctor in SparkLineMgr_Init / SparkLineMgr_Destroy (operator delete when the flag is set) |
+| `80163470` | `PEFirepSlot_Dtor` | element destructor paired with PEFirepSlot_Ctor in PEFirepMgr_Init and PEFirepMgr_Destroy |
+| `80163564` | `PEEventEffectSlot_Dtor` | element destructor paired with PEEventEffectSlot_Ctor in PEEventEffectMgr_Init and PEEventEffectMgr_Destroy (operator delete when the flag is set) |
+| `8016453C` | `PECandleMgr_Update` | called by Effect_UpdateAll for the PECandleMgr at effect block +0xC; empty |
+| `80164F5C` | `Effect_EmitById` | 102 callers pass (id, pos, vec): looks up {pcr, bti, bti} in the 12-byte table at lbl_80381B58+0xA90 (id 0 obk_sui_s_a.pcr, 1 obk_sui_s_b.pcr, 2 poo_hit1.pcr ...), emits it with ParticleMgr_Emit from GameArc_Get and stores the vectors at emitter +0x214/+0x220; |
+| `8016677C` | `Effect_EmitMusicNote` | emits one of note_drum/note_marimba/note_contrabass/note_horn/note_saxhorn/note_harp.pcr through ParticleMgr_Emit |
+| `8016696C` | `Effect_EmitObkSui` | emits the obk_sui_m_a/b/c.pcr and obk_sui_l_a/b/c.pcr particles (hokori4/glow2_i/ps_ball/ps_glow textures); the small obk_sui_s variants are Effect_EmitById ids 0/1; callers are Luigi vacuum code fn_800821D8/fn_800B1F3C |
+| `80167128` | `Effect_EmitMapById` | same shape as Effect_EmitById but with the second table at lbl_80381B58+0x12AC (jouki_a2.pcr, entotsu1.pcr, yakan.pcr, gomibako.pcr, ef_gaku_*.pcr, end_kemu*.pcr) and the archive returned by fn_800B9F44 instead of GameArc_Get; records id+0x118 in the same hist |
+| `8016A0F8` | `PEQuadruple_Stop` | PEQuadruple vtable slot 15 (+0x3C, the LPSDynamics_Stop slot): forwards +0x3C to its four child effects |
+| `8016A170` | `PEQuadruple_Start` | PEQuadruple vtable slot 16 (+0x40, the LPSDynamics_Start slot): forwards +0x40 to its four child effects |
+| `8016A520` | `PETriple_Stop` | PETriple vtable slot 15 (+0x3C, the LPSDynamics_Stop slot): forwards +0x3C to its three child effects |
+| `8016A584` | `PETriple_Start` | PETriple vtable slot 16 (+0x40, the LPSDynamics_Start slot): forwards +0x40 to its three child effects |
+| `8016A868` | `PEDouble_Stop` | PEDouble vtable slot 15 (the slot LPSDynamics_Stop fills and Effect_StopAll reaches via +0x3C): calls slot +0x3C on both child effects (+4, +8) |
+| `8016A8B8` | `PEDouble_Start` | PEDouble vtable slot 16 (LPSDynamics_Start's slot, +0x40): calls slot +0x40 on both child effects (+4, +8) |
+| `8016AA8C` | `Fireworks_StepLL` | per-frame fireworks sequence installed in lbl_804D8E2C by Effect_EmitFireworks(0) (PEEventEffectMgr_PlayNamed "hanabiLL") and run by PEEventEffectMgr_Update; switches on the frame counter lbl_804D8E24 to emit bursts and play sounds |
+| `8016B0E8` | `Fireworks_StepL` | fireworks sequence installed by Effect_EmitFireworks(1) ("hanabiL") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
+| `8016B72C` | `Fireworks_StepM` | fireworks sequence installed by Effect_EmitFireworks(2) ("hanabiM") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
+| `8016BB78` | `Fireworks_StepS` | fireworks sequence installed by Effect_EmitFireworks(3) ("hanabiS") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
+| `8016D2B8` | `PEEventEffectSlot_Ctor` | element constructor passed with size 0x24 and count 16 to the pool builder fn_8020050C by PEEventEffectMgr_Init (self-linked list node at +0x1C/+0x20, zero position) |
+| `8016E2C8` | `PEFirepMgr_PlayNamed` | PEFirepMgr vtable slot 5 (PlayNamed slot of PECandleMgr/PEEventEffectMgr): stub returning 0 |
+| `8016E740` | `PEFirepSlot_Ctor` | element constructor passed with size 0x48 and count 2 to the pool builder by PEFirepMgr_Init (self-linked node at +0x40/+0x44, cleared fields) |
+| `8016ECFC` | `PEBurstVacuum_Stop` | Empty implementation in the Stop slot (15) of the PEBurstVacuum effect vtable. |
+| `8016ED00` | `PEBurstVacuum_Start` | Empty implementation in the Start slot (16) of the PEBurstVacuum effect vtable. |
+| `8016ED04` | `ParticlePool_Init` | called by Effect_InitAll for lbl_803DAACC/AAEC/AB0C/AB2C with (count 10, kind 0..3): allocates count emitter pointers and pre-emits them with ParticlePool_EmitAll |
+| `8016ED88` | `ParticlePool_EmitAll` | emits the pool's count emitters of its kind (pcr/bti from lbl_80383AC8: coin_ef, kaen_hinoko, reiki_kira, kpa_hinoko) at the origin, stores them in the pointer array and parks each with flag word 0xC; returns 1 on success |
+| `8016EF10` | `ParticlePool_Update` | per-frame pool update: clears the use counter +4 and, when the pool was not filled yet (+0x10 == 0), emits the missing emitters; called by CoinBill_UpdateAll for the coin_ef pool lbl_803DAACC |
+| `8016F0E4` | `ParticlePool_Spawn` | takes the next parked emitter of the pool (emitting one if the pool is not ready) and starts it at the given position; callers coin code fn_80157030, SaEnTelesa_ExecNigeru_S08 ... |
+| `8016F2E4` | `ParticlePool_Free` | called by Effect_DestroyAll for each of the four pools: frees the emitter pointer array |
+| `8016FAF4` | `SparkLine_Update` | per-node update called by SparkLineMgr_Update for each active line (recomputes its points through fn_8016F854) |
+| `8016FC70` | `SparkLine_Draw` | draws one line node with GXSetLineWidth/GXSetTevColor/GXBegin; called for each active node by SparkLineMgr_Draw |
+| `8016FDD0` | `SparkLine_FreePoints` | Heap_Free on the node's point buffer (+0) and clears it; called by SparkLineMgr_Destroy for each node |
+| `8016FE08` | `SparkLine_Init` | stores the point count at +0x54, Heap_Allocs count*0xC bytes of points at +0 and copies the line parameters from the descriptor; called by fn_80170E7C when SparkEffect_Alloc builds its lines |
+| `8016FF0C` | `SparkLineMgr_Init` | Effect_InitAll on the effect block +0x21C (lbl_803DA71C, the line pool SparkEffect_Alloc fills): allocates 16 0x64-byte line nodes (SparkLine_Ctor/SparkLine_Dtor) and sets up the active (+0x68) and free (+0xD8) node lists |
+| `8017008C` | `SparkLineMgr_Update` | Effect_UpdateAll on block +0x21C: runs SparkLine_Update on every node of the active list +0x68 |
+| `801700E0` | `SparkLineMgr_Draw` | called from the second effect draw fn_80162AE8 with lbl_803DA71C and the camera matrix: sets up GX for untextured coloured primitives and calls SparkLine_Draw for every active node |
+| `80170290` | `SparkLineMgr_Destroy` | Effect_DestroyAll on block +0x21C: frees every node's point buffer (SparkLine_FreePoints) in the active and free lists, destroys the node array and resets the three list heads |
+| `80170360` | `SparkLine_Ctor` | element constructor of the 0x64-byte line nodes passed by SparkLineMgr_Init: clears +0 and self-links the list node at +0x5C/+0x60 |
+| `801704AC` | `SparkEffect_Update` | Effect_UpdateAll on block +0x37C: copies each spark's tracked point to its emitter (+0x214) and, when the countdown +8 reaches 0, releases its lines (SparkLineMgr_Release) and parks the emitters (flag word 0x1C) |
+| `801705B8` | `SparkEffect_Free` | Effect_DestroyAll on block +0x37C: Heap_Free of the buffer allocated by SparkEffect_Alloc |
+| `80170E7C` | `SparkLineMgr_CreateLine` | appends a node to the free list of the line pool and initialises it with SparkLine_Init; called by SparkEffect_Alloc |
+| `80170FBC` | `SparkLineMgr_Release` | unlinks the given node from the active list (+0x68, count +0x70) and appends it to the free list (+0xD8, count +0xE0); returns 1 if found; called by SparkEffect_Update |
+| `8017104C` | `SparkLineMgr_Activate` | moves the given node from the free list to the active list and stores its two end points (+0x18, +0x24); called by SparkEffect_Emit |
+| `8017110C` | `MdlEffect_Register` | appends r3 to the 64-entry MdlData registry lbl_803DAE0C (count lbl_804D8E40, ignored when full); called by the per-area MdlEffect setup functions |
+| `801711C4` | `MdlEffectMgr_Init` | Effect_InitAll on block +0x3B0: news two J3DDrawBuf objects (+0, +4), clears the registry lbl_803DAE0C, runs the per-area setup from the table at lbl_80383FE0 indexed by lbl_804D80C8, builds the MdlDataGeneral list (fn_80173BE0) and registers it, then creates  |
+| `80171484` | `MdlEffectMgr_UpdateAll` | Effect_UpdateAll on block +0x3B0: calls slot 3 (Update) of every MdlData in the registry lbl_803DAE0C |
+| `801714F0` | `MdlEffectMgr_DrawBuf0` | sets up the J3D GX state and a GX light, then J3DDrawBuf_Draw and J3DDrawBuf_Clear on draw buffer +0; reached from the frame draw fn_8000BB98 through fn_80162AC0 |
+| `8017166C` | `MdlEffectMgr_DrawBuf1` | same light setup, then J3DDrawBuf_Draw and J3DDrawBuf_Clear on draw buffer +4; reached through fn_80162AE8 |
+| `80171768` | `MdlEffectMgr_StopAll` | called by Effect_StopAll: calls slot 7 (StopAll) of every registered MdlData |
+| `801717D4` | `MdlEffectMgr_StartAll` | called by Effect_StartAll: calls slot 8 (StartAll) of every registered MdlData |
+| `80171840` | `MdlEffectMgr_Destroy` | Effect_DestroyAll on block +0x3B0: deletes both J3DDrawBufs, destroys the solid heap, frees the MdlDataGeneral list (fn_80173CA8) and runs the per-area teardown from lbl_80384018[lbl_804D80C8] |
+| `801718B8` | `MdlEffectMgr_Spawn` | method on the model-effect manager (lbl_803DA8B0 = effect block +0x3B0): finds the registered MdlData whose id word matches r4 in the 64-entry registry lbl_803DAE0C, calls its slot 6 to get an instance, sets scale (instance slot 5, 1.0), copies the matrix r5 i |
+| `80171AE4` | `MdlEffectBase_SetPos` | MdlEffectBase vtable slot 4 shared by all Mdl* instances: builds an identity-rotation translation matrix from the vector argument and copies it to the instance model matrix (model +0x1C) |
+| `80171B54` | `MdlEffect_Spawn` | same as MdlEffectMgr_Spawn without the manager argument: (id, mtx) -> registry lookup in lbl_803DAE0C, MdlData slot 6, instance slot 5 with 1.0 scale, matrix copy, in-use bit; 12 callers (AGeMinigame1_OpenGate, cobweb spawner ...) |
+| `80171C20` | `MdlEffect_SpawnAtPos` | builds an identity-rotation translation matrix from the position r4 and calls MdlEffectMgr_Spawn(lbl_803DA8B0, id r3, mtx); used by PEEventEffectMgr_CreateForTool/Update and EnThought_ShowAttachedNormal |
+| `8017259C` | `MdlEffectBase_SetScale` | MdlEffectBase vtable slot 5 shared by all Mdl* instances: copies the vector argument to model +0x10..+0x18; MdlEffect_Spawn calls it with (1.0, 1.0, 1.0) before placing a new instance |
+| `8017271C` | `MdlRiver_Reset` | MdlRiver vtable slot 17 (reset slot): flag byte +8 = 6, clears +0xC/+0x10 |
+| `80172D20` | `MdlCosmosBridge_Reset` | MdlCosmosBridge vtable slot 17 (the reset slot the GetInstance/acquire slots call): sets the flag byte +8 to 6 and clears +0xC |
+| `80172D34` | `MdlCrystal_Reset` | MdlCrystal vtable slot 17 (reset slot called by MdlDataCrystal_GetInstance): flag byte +8 = 6, clears +0xC and +0x10..+0x18 |
+| `80172D68` | `MdlKekkai_Reset` | MdlKekkai vtable slot 17 (reset slot called by MdlDataKekkai_GetInstance): flag byte +8 = 6, +0xC = 0.0, +0x14 = 1.0 |
+| `80173A40` | `MdlDataGeneral_CreateInstances` | allocates the 0x24-byte MdlGeneral instance array (MdlGeneral_Ctor/Dtor) and its buffers; called by fn_80173BE0 |
+| `80173BE0` | `MdlDataGeneral_CreateList` | called by MdlEffectMgr_Init: reads the per-area count from lbl_80384B34, allocates that many 0x28-byte MdlDataGeneral objects (ctor fn_80173EA0, MdlDataGeneral_Dtor) and loads each (MdlDataGeneral_CreateInstances) |
+| `80173CA8` | `MdlDataGeneral_DestroyList` | called by MdlEffectMgr_Destroy: frees every MdlDataGeneral's buffers and instance arrays (MdlGeneral_Dtor) and then the list itself (MdlDataGeneral_Dtor) |
+| `80173EA0` | `MdlDataGeneral_Ctor` | element constructor passed by MdlDataGeneral_CreateList: stores __vt__17MdlDataEffectBase then __vt__14MdlDataGeneral at +4 |
+| `801743D8` | `MdlDataPeObakeP_CreatePool` | allocates the 0x1C-byte MdlPeObakeP instance array (MdlPeObakeP_Ctor/Dtor) through the pool builder; called by the area setups fn_80172038/fn_80172074/fn_80172188 |
+| `80174488` | `MdlDataPeObakeP_DestroyPool` | frees the MdlPeObakeP instance array (array destroy with MdlPeObakeP_Dtor); called by the area teardowns |
+| `80175220` | `MdlDataCobweb_CreatePool` | allocates the 0x2C-byte MdlCobweb instance array (MdlCobweb_Ctor/Dtor); called by the area setup fn_80172074 |
+| `801752D4` | `MdlDataCobweb_DestroyPool` | frees the MdlCobweb instance array (MdlCobweb_Dtor); called by the area teardown fn_801721FC |
+| `80175308` | `MdlCobwebMgr_Init` | called by Effect_InitAll with the MdlCobwebMgr object lbl_803DABE0 (vtable __vt__12MdlCobwebMgr set by fn_80171C98): allocates ten 0x10-byte cobweb records (ctor fn_80175AE0) and links them into its free list |
+| `801754DC` | `MdlCobwebMgr_Destroy` | called by Effect_DestroyAll with lbl_803DABE0: frees the cobweb record array built by MdlCobwebMgr_Init (dtor fn_80172E78) |
+| `8017555C` | `MdlCobwebMgr_CreateForTool` | MdlCobwebMgr vtable slot 3 (the CreateForTool slot of PECandleMgr/PEFirepMgr): for tool entries whose "name" is "net" reads pos_x/y/z and dir_x/y/z, builds a matrix (Mtx_MakeRT_S16) and spawns a cobweb via MdlCobweb_SpawnAtMtx |
+| `8017581C` | `MdlCobwebMgr_RemoveForTool` | MdlCobwebMgr vtable slot 4 (RemoveForTool slot): for a "net" tool entry finds the matching cobweb record, calls its effect's slot 10 and returns the record to the free list |
+| `80175938` | `MdlCobwebMgr_PlayNamed` | MdlCobwebMgr vtable slot 5 (PlayNamed slot of PECandleMgr/PEEventEffectMgr): stub returning 0 |
+| `80175940` | `MdlCobweb_SpawnAtMtx` | spawns MdlEffect id 0x2B (MdlEffect_Spawn), dynamic-casts the result to MdlCobweb and copies the given matrix into its model; called by MdlCobwebMgr_CreateForTool |
+| `80175A1C` | `MdlCobweb_Reset` | MdlCobweb vtable slot 17 (reset slot): flag byte +8 = 6, clears +0x14, +0x18 = 1.0, +0x1C = 1 |
+| `80175AFC` | `MdlDataCrystal_Init` | called by the area setup fn_80172074 on the MdlDataCrystal object at lbl_803DAB40+0x120 (constructed with __vt__14MdlDataCrystal by fn_80171C98): resets the embedded instance (slot 17) and stores id 0xA at +0 |
+| `80175B40` | `MdlDataCrystal_GetInstance` | MdlDataCrystal vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 (slot 17), then emits Effect_EmitById(0x46) and plays sound 0x18C3 at the spawn position |
+| `80176980` | `MdlDataKekkai_GetInstance` | MdlDataKekkai vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 through its slot 17 and returns it |
+| `80176A30` | `MdlDataCosmosBridge_GetInstance` | MdlDataCosmosBridge vtable slot 6 (the slot MdlEffect_Spawn calls to obtain an instance; FindFreeInstance in pooled classes): resets the single embedded instance at +8 through its slot 17 and returns it |
+| `8017718C` | `MdlDataIcicles_CreatePool` | allocates a 0x1C-byte MdlIcicle instance array (MdlIcicle_Ctor/Dtor) and stores its parameters; called twice by the area setup fn_80172074 for the objects at +0x1C4 and +0x1EC |
+| `801776EC` | `MdlDataIcicles_FindFreeInstance` | MdlDataIcicles vtable slot 6: scans the 0x1C-byte instances at +8 (count +0x10) for one with the in-use bit 0 and bit 3 of +8 clear, like MdlDataCobweb_FindFreeInstance |
+| `80177B74` | `MdlDataIceBarrier_GetInstance` | MdlDataIceBarrier vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 through its slot 17 and returns it |
+| `8017C528` | `khEnElement_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `8017CE8C` | `khEnElement_EnterNop_S04` | State 0x4 enter handler: returns 1 immediately (does nothing). |
+| `8017D2B8` | `khGenElement_ExecNop_S00` | State 0x0 exec handler: returns 1 immediately (does nothing). |
+| `8017D2C0` | `khGenElement_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8017D2C8` | `khGenElement_ExecNop_S01` | State 0x1 exec handler: returns 1 immediately (does nothing). |
+| `8017D5F4` | `khEnElFire_ExecUseBase_S00` | State 0x0 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017D670` | `khEnElFire_ExecUseBase_S04` | State 0x4 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017D8A8` | `khGenElFire_EnterUseBase` | State 0x0 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017E88C` | `khEnElIce_ExecUseBase_S00` | State 0x0 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017E904` | `khEnElIce_ExecUseBase_S04` | State 0x4 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017EB04` | `khGenElIce_EnterUseBase` | State 0x0 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017F2F0` | `khEnElWater_ExecUseBase_S00` | State 0x0 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017F368` | `khEnElWater_ExecUseBase_S04` | State 0x4 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `8017F510` | `khGenElWater_EnterUseBase` | State 0x0 enter handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
+| `80180ED0` | `khGenElDoorBase_ExecNop` | State 0x0 exec handler: returns 1 immediately (does nothing). |
+| `80180ED8` | `khGenElDoorBase_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `801814DC` | `khEnStar_ExecGotoSt2` | State 0x0 exec handler: only calls EnemyStrategy_SetNextState(2) on the strategy at +0x64. |
+| `801816F0` | `khEnStar_EnterNop_S03` | State 0x3 enter handler: returns 1 immediately (does nothing). |
+| `80181EC4` | `khEnStar_EnterNop_S07` | State 0x7 enter handler: returns 1 immediately (does nothing). |
+| `80181ECC` | `khEnStar_ExecNop` | State 0x7 exec handler: returns 1 immediately (does nothing). |
+| `801823A8` | `khGenStar_ExecSelectStartByEvtFlags` | State 0x0 exec handler: goes to state 4 if EvtScr flag 0x32 is set, else to state 1 if flag 0x31 is set. |
+| `8018241C` | `khGenStar_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8018250C` | `khGenStar_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `80182AD0` | `khGenStar_EnterNop_S04` | State 0x4 enter handler: returns 1 immediately (does nothing). |
+| `80182AD8` | `khGenStar_ExecSpawnEffectOnce` | State 0x4 exec handler: if +0x1C is empty spawns MdlEffect 0x22 at a fixed position via MdlEffect_SpawnAtPos, stores it at +0x1C and plays sound 0x18B1 via fn_8018A1E0. |
+| `801831D8` | `khEnDemoTelesa_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `8018348C` | `khEnDemoTelesa_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `80183974` | `khGenDemoTelesa_ExecNop_S00` | State 0x0 exec handler: returns 1 immediately (does nothing). |
+| `8018397C` | `khGenDemoTelesa_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `80183A14` | `khGenDemoTelesa_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `80183CD0` | `khGenDemoTelesa_EnterNop_S103` | State 0x103 enter handler: returns 1 immediately (does nothing). |
+| `80183CD8` | `khGenDemoTelesa_ExecNop_S103` | State 0x103 exec handler: returns 1 immediately (does nothing). |
+| `80183D44` | `khGenDemoTelesa_ExecWaitThenGotoSt2` | State 0x104 exec handler: sets next state 2 once the state frame counter reaches 150. |
+| `8018424C` | `khEnDemoTelesa2_EnterNop` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `80184994` | `khEnDemoTelesa2_EnterStopMoving` | State 0x6 enter handler: calls Character_SetVelocity with the zero vector lbl_8021DA40 and returns 1. |
+| `801849C8` | `khEnDemoTelesa2_ExecWaitThenGotoQueuedSt` | State 0x6 exec handler: after +0x1AE frames sets next state 2/3/4/5 chosen by bits 0x2/0x4/0x8/0x20 of +0x1AF, which the other states fill in before entering state 6. |
+| `80184C78` | `khGenDemoTelesa2_ExecNop` | State 0x0 exec handler: returns 1 immediately (does nothing). |
+| `80184C80` | `khGenDemoTelesa2_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
+| `80184CCC` | `khGenDemoTelesa2_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
+| `801857D8` | `khEnGoldRat_ExecNop` | State 0x8 exec handler: returns 1 immediately (does nothing). |
+| `80186A34` | `SaveData_Dtor` | destructor that StaticInit_SaveFile registers (__register_global_object) for each save image: destroys the block at +0xB1C and the 3x0x3B0 SaveSlot array at +0xC (SaveSlot_Dtor), operator delete when the flag is set |
+| `80186B40` | `Gallery_Init` | boot-time (fn_8000C078) loader that refers to /Nakamura/gallery.bin, /keyd/oba.key, /posd/gal.pos, /posd/zoom.pos, the /mdld/obaNNge*.mdl portrait models, /misc/up_kabe, up_kupa and kage_0..3 models, and emits the richroom_kira.pcr/star4_i.bti particle kept in |
+| `80187010` | `Gallery_Exit` | Empty function called from SceneMainGame_Exit next to the other Gallery teardown calls. |
+| `80187014` | `Gallery_UpdateSparkle` | SceneMainGame_Update helper: when the room at the fixed gallery position (lbl_80389A68) is player 0's current room and fn_8001CED0 returns 0xFF it calls virtual +0x18 on the richroom_kira emitter that Gallery_Init stored in lbl_804D8E9C, otherwise virtual +0x1 |
+| `8018721C` | `UpModel_Draw` | SceneMainGame_Draw helper: sets a perspective camera and a GX spot light, then draws the close-up model(s) chosen by UpModel_Load (lbl_804D8E8C, lbl_804D8E90/lbl_804D8E88) in Opa and Xlu passes |
+| `8018766C` | `Gallery_DrawPortraits` | loops over the 0x17 gallery portrait models (gallery data lbl_803EF360), filters by the room flag (fn_8001CED0 == 0xFF or not, chosen by the argument), builds their matrices and draws them with Mdl_DrawOpa/Mdl_DrawXlu, then the shadow model at +0x1234 |
+| `80187BAC` | `ObjArc_ClearAllSlots` | calls ObjArc_ClearSlot for slot indices 0..0x105 (all 262 ObjArc_SlotTable slots); called by SceneMainGame_Exit |
+| `80187BE8` | `ObjArc_ClearSlot` | clears one 0x40-byte ObjArc_SlotTable slot: deletes the objects in the +0x18/+0x1C array through their virtual destructor and zeroes the archive pointer (+4), geb (+0xC) and the txp/pth/... pointer arrays; called by CharArc_Unload |
+| `801884A0` | `KeyLink_GetTxpIndex` | returns word +0x4 of the 0x18-byte KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetTxp |
+| `801884C4` | `KeyLink_GetPthIndex` | returns word +0x8 of the KeyLink_ByChar[char] record for key n; its caller fn_800F405C passes the result to ObjArc_GetPth |
+| `801884E8` | `KeyLink_GetTmbIndex` | returns word +0xC of the KeyLink_ByChar[char] record for key n; Tmb_GetValue/Tmb_GetPeak pass the result to ObjArc_GetTmb |
+| `8018850C` | `KeyLink_GetClkIndex` | returns word +0x10 of the KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetClk |
+| `80188530` | `KeyLink_GetBasIndex` | returns word +0x14 of the KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetBas |
+| `80188554` | `StaticInit_JAAMain` | Static initializer that runs base ctor fn_8018E680 on lbl_803F00F8 and then stores __vt__7JAAMain at +8, constructing the global JAAMain object. |
 
 </details>
 

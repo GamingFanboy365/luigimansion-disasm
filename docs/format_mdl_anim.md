@@ -19,7 +19,7 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 | Address | Role |
 |---|---|
 | `CharArc_Load` (`80061C94`) | Character archive loader. It reads every file in `/key` and passes each one to `Key_Relocate` (`80061A24`). |
-| `Key_Relocate` (`80061A24`) | **Relocator.** It adds the file's base address to the five pointers at 0x0C-0x1C. It asserts that 0x0C, 0x14 and 0x18 are 4-aligned and 0x10 and 0x1C are 2-aligned. If the top bit of 0x0C is already set, the file was relocated before and it returns. The gallery (`fn_80186B40`) calls it directly on `/keyd/oba.key`. |
+| `Key_Relocate` (`80061A24`) | **Relocator.** It adds the file's base address to the five pointers at 0x0C-0x1C. It asserts that 0x0C, 0x14 and 0x18 are 4-aligned and 0x10 and 0x1C are 2-aligned. If the top bit of 0x0C is already set, the file was relocated before and it returns. The gallery (`Gallery_Init`) calls it directly on `/keyd/oba.key`. |
 | `MdlInst_SetKey` (`8005AA3C`) | Sets the instance's animation (instance +0x08). When the animation changes, it clears the per-joint rotation search caches. |
 | `MdlInst_ResetKeyCache` (`8005A978`) | Clears the same caches without changing the animation. |
 | `MdlInst_SetFrame` (`8005AA34`) | Sets the instance's frame (instance +0x0C, f32). |
@@ -180,7 +180,7 @@ model's nodes, so the key needs at least the model's joint count:
 - 2013 of the 2015 files have the same joint count as a model in the same
   archive or sub-archive.
 - `Effect/door.key` (5 joints) belongs to `Effect/door.mdl` (5 joints).
-- `Nakamura/gallery.bin:/keyd/oba.key` has 23 joints. `fn_80186B40` puts it
+- `Nakamura/gallery.bin:/keyd/oba.key` has 23 joints. `Gallery_Init` puts it
   on each of the one-joint portrait models in `/mdld`, so only joint 0 is
   used.
 

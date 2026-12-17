@@ -297,7 +297,7 @@ flag" means a bit in `actor+0x40`.
 | 67 | `LUIGELTON` | | `80064CFC` | - | 2 | Player message `0x19`. | L |
 | 68 | `LUIGELTOFF` | | `80064D10` | - | 0 | Player message `0x1A`. | L |
 | 69 | `GHOSTTOTAL` | `(n)"ge""lt"` | `80064D24` | - | 24 | Jump on a player-data count. | H |
-| 70 | `PDEMO` | `"name"` | `80064EC0` | - | 16 | `fn_801149B8(name, 0)`. | L |
+| 70 | `PDEMO` | `"name"` | `80064EC0` | - | 16 | `Demo_PlayByName(name, 0)`. | L |
 | 71 | `OPENING` | | `800648BC` | - | 4 | `lbl_804D8728 = 4`. | L |
 | 72 | `CAMTARGET` | `"actor"(dy)` | `80064F30` | - | 35 | Point the camera at the actor's position raised by dy (`EvtCamera_SetTarget`, mode 0). | M |
 | 73 | `GHOSTRESET` | | `80065218` | - | 30 | Player message `0x14`. | L |

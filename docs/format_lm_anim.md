@@ -83,7 +83,7 @@ staff-roll archives (`Kawano/res_stf*.szp`, 4 files) and the
 | `StaffRoll_LoadResources` (`8000F3F4`) | Staff roll: loads `/mdl`, `/key`, `/clk`, `/txp`, `/scd`, `/sco`. The txp goes to model+0x2C (slot 0). |
 | `Txp_Relocate` (`8005C8E4`) | Relocator (model layout): adds the file base to each entry's +0x08 offset. Skips the work if the top bit is already set. |
 | `Txp_Play` (`8005C9E4`) | **Player (model layout)**, 16 slots. `frame += 1.0`. If `frame >= frames - 1`, then `frame = 0`. Then for each entry, `material[m].layer[l].sampler = list[int(frame)]`. |
-| `Txp_Apply` (`8005CBBC`) | The same without the frame step (the caller sets the frame). Called from `fn_80060E70`. |
+| `Txp_Apply` (`8005CBBC`) | The same without the frame step (the caller sets the frame). Called from `Character_DrawAll`. |
 | `Mat_SetLayerSampler` (`8005C9BC`) | Helper that sets material *m*, layer *l*, sampler *v* (`+0x22 + 0x20·l` in the 0x120-byte material). |
 | `fn_800F2AD8` → `DemoTxp_Relocate` (`800F32BC`) | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
 | `fn_800F2ECC` → `DemoTxp_Play` (`800F3304`) | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
@@ -260,7 +260,7 @@ archive by `Tmb_Load` (`80187FDC`) (`/tmb`, `0x804DD048`) into `lbl_80389B68`
 |---|---|
 | `Tmb_Load` (`80187FDC`) | Load and relocate: if `0 < +0x04 < 0x80000000`, it adds the base. |
 | `Tmb_GetValue` (`800F4184`) | Look up a tmb by motion (through `KeyLink_GetTmbIndex`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`KeyEval_F32` (`800F1C58`), on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
-| `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `fn_800982A0`. |
+| `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `Character_CheckTmbTiming`. |
 
 ### Layout
 

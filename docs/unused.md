@@ -104,7 +104,7 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   byte is in `.sbss` and no code writes it (its only reference is this read),
   so the print never runs in the retail game.
 - **Rail debug overlay.** `RailInfo_DebugDraw` (`80092C98`) draws each rail's
-  points, the lines between them (with `DebugDraw_Line`, `80093DF0`) and their
+  points, the lines between them (with `Gfx_DrawLine`, `80093DF0`) and their
   normals scaled by 100. Its only route in is `RailInfo_DebugDrawAll`
   (`8007B158`), which the draw dispatcher `MainGameMgr_Draw` calls when bit `0x02`
   of the halfword at `+0x40` of a 0x44-byte manager object is set. That
@@ -201,7 +201,7 @@ curtains, door).
 Functions that ran only in these debug sessions, and never in normal play
 from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 `SysText_Print`, `HudTex_EmitQuadVtxColors`, `HudTex_DrawQuadVtxColors`, `HudTexture_DrawAt`, `HudTexture_DrawVtxColors`,
-`fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
+`fn_8007BDA4` (the scan-box drawer), `DebugDraw_SetupColor`, `fn_80094044`,
 `fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
 `fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.

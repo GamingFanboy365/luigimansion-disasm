@@ -543,11 +543,11 @@ stores or occupies. The rules, applied mechanically:
 | `80092568` | `RailInfo_CountUsed` | reads the RailInfo tool data (Mission_FindToolData "RailInfo") and counts entries whose "use" field is 1 |
 | `80092608` | `RailInfo_GetName` | returns the "name" string of the n-th RailInfo entry with use==1 |
 | `800926BC` | `RailInfo_GetTotalLength` | sums RailInfo_GetSegmentLength over nodes 0..count-2, returning -1 on failure |
-| `80092748` | `RailInfo_CalcPosAtDistance` | RailInfo_FindSegmentAtDistance, then lerps node centres and builds a basis from node normal and segment direction (cross products, fn_80095634) |
-| `80092884` | `RailInfo_CalcFrameAtDistance` | splits a distance along the rail into a segment and fraction (RailInfo_GetSegmentLength loop), interpolates node centres, normals and directions, and builds an orientation (fn_80095634, fn_80096800) |
+| `80092748` | `RailInfo_CalcPosAtDistance` | RailInfo_FindSegmentAtDistance, then lerps node centres and builds a basis from node normal and segment direction (cross products, Mtx_FromAxes) |
+| `80092884` | `RailInfo_CalcFrameAtDistance` | splits a distance along the rail into a segment and fraction (RailInfo_GetSegmentLength loop), interpolates node centres, normals and directions, and builds an orientation (Mtx_FromAxes, Mtx_Interpolate) |
 | `80092B88` | `RailInfo_GetStart` | node-0 centre and node-0 normal of a rail (RailInfo_GetNodeCenter/GetNodeNormal with index 0) |
 | `80092BFC` | `RailInfo_GetEnd` | last-node centre and normal (index RailInfo_GetNodeCount-1) |
-| `80092C98` | `RailInfo_DebugDraw` | draws every point pair, node-to-node lines and node normals scaled by 100 with DebugDraw_Line |
+| `80092C98` | `RailInfo_DebugDraw` | draws every point pair, node-to-node lines and node normals scaled by 100 with Gfx_DrawLine |
 | `80092E04` | `RailInfo_FindSegmentAtDistance` | walks RailInfo_GetSegmentLength until the accumulated length passes the distance, returning segment and fraction; only caller is RailInfo_CalcPosAtDistance |
 | `80092F60` | `RailInfo_GetNodeCenter` | midpoint (sum * 0.5) of points 2i and 2i+1 of a rail via RailInfo_GetPoint |
 | `80093000` | `RailInfo_GetSegmentDir` | normalised vector from point 2i to point 2(i+1), zero when shorter than 1e-4 |
@@ -555,7 +555,7 @@ stores or occupies. The rules, applied mechanically:
 | `80093220` | `RailInfo_GetSegmentLength` | PSVECDistance between the centres of nodes i and i+1 (each the 0.5 midpoint of a point pair) |
 | `80093334` | `RailInfo_GetNodeCount` | opens the n-th used rail's named tool data and returns its entry count >> 1 (points are stored in pairs) |
 | `80093424` | `RailInfo_GetPoint` | reads pnt0_x/pnt0_y/pnt0_z of point idx of the n-th used rail into a vector, failing past the point count |
-| `80093DF0` | `DebugDraw_Line` | GXSetLineWidth, then GXBegin(0xA8 lines, 2 vertices) with direct f32 positions; caller passes a colour (also used for the rail debug display) |
+| `80093DF0` | `Gfx_DrawLine` | GXSetLineWidth, then GXBegin(0xA8 lines, 2 vertices) with direct f32 positions; caller passes a colour (also used for the rail debug display) |
 | `80094F94` | `Quat_FromEulerS16` | Mtx_MakeRotS16 into a temporary, then Quat_FromMtx |
 | `80094FD0` | `Mtx_MakeRotS16` | Mtx_MakeSRT_S16 with scale 1 and zero translation (rotation from three s16 angles) |
 | `80095008` | `EulerS16_ToDir` | Mtx_MakeRotS16 into a temporary, then Mtx_GetZAxis: forward vector of three s16 angles |
@@ -2762,7 +2762,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `800517D8` | `ControllerScreen_Update` | runs ControllerScreen_Run on the object lbl_804D862C created by ControllerScreen_Create |
 | `800517FC` | `ControllerScreen_Draw` | J2DOrthoGraph 640x480 and J2DScreen_Draw of the controller screen (callers SceneMainGame_Draw, DataSelect_Draw) |
 | `800518A0` | `ControllerScreen_Destroy` | tears down and deletes the object lbl_804D862C (callers MainGame_UpdateControllerMode, DataSelect_Destroy) |
-| `800533E8` | `SaveScreen_Init` | clears the state of the 0x278-byte save screen object and picks mode 1 or 2 from fn_80061974 |
+| `800533E8` | `SaveScreen_Init` | clears the state of the 0x278-byte save screen object and picks mode 1 or 2 from Player_GetProgressStage |
 | `80054508` | `SaveScreen_Run` | save screen state machine: SaveMgr_GetStatus/SaveMgr_RequestFormat, memory-card messages and text (jump tables at 0x80338508/2C) |
 | `80055114` | `SaveScreen_Create` | news a 0x278-byte screen object (ten fn_80200354 array ctors), initialises it with SaveScreen_Init and stores it in lbl_804D8654 |
 | `80055270` | `SaveScreen_Update` | runs SaveScreen_Run on lbl_804D8654 |
@@ -2783,7 +2783,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `80066494` | `EvtScr_SetCounter` | stores a value into script counter n (EvtScr_Context+9+n); event_scripts.md "game code sets them with fn_80066494(n, value)"; 31 callers |
 | `80066D74` | `EvtScr_IsCancelled` | returns +0x24 of EvtScr_Context, the word set by the CANCEL command and tested at event teardown (event_scripts.md) |
 | `80066D84` | `StaticInit_EvtScr` | ctor-table entry: EvtScr_ResetContext(EvtScr_Context) and PlayerMessage_InitDefaults(EvtScr_PlayerMsg) |
-| `80067050` | `SaveSlot_RestoreGame` | inverse of SaveSlot_StoreGame: from a save slot restores the script flags (fn_800664AC on slot+2), the 0x2D-entry table returned by fn_800739A4(0) from slot+0x234, four words at slot+0x3A0 and the 0x44-entry GameProgress_State table from slot+0x14 |
+| `80067050` | `SaveSlot_RestoreGame` | inverse of SaveSlot_StoreGame: from a save slot restores the script flags (EvtScr_RestoreSavedFlags on slot+2), the 0x2D-entry table returned by PlayerStatus_Get(0) from slot+0x234, four words at slot+0x3A0 and the 0x44-entry GameProgress_State table from slot+0x14 |
 | `800671E8` | `Movie_ThreadMain` | thread entry given to OSCreateThread by Movie_Init: sets GQR2-5 and calls Sound_UpdateMovieStream in an endless loop |
 | `8006722C` | `Movie_Init` | from SceneMovie_Init: clears the 0x1000-byte state, creates and resumes the decode thread Movie_ThreadMain (prio 0x12), allocates and zeroes 640x480 + 320x240 texture buffers (lbl_804D8748), then Movie_SetupLockedCache and Video_SetVerticalFilter(0) |
 | `800673E0` | `Movie_Update` | from SceneMovie_Update: returns 1 when pad button 0x1000 is pressed or the finished flag lbl_804D8740 is set, otherwise counts the frame (lbl_804D8744) and returns 0 |
@@ -3388,11 +3388,11 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800723C0` | `MainGameMgr_Dtor` | destructor shape (null check, flag argument, final __dl__FPv): destroys every sub-object created by MainGameMgr_Ctor/CreateLateObjects with flag 1 |
 | `800724EC` | `MainGameMgr_CreateLateObjects` | second creation step called by MainGameMgr_Create: news the 0xC9C object (fn_8008279C) at +0x24 and the 0x34 object (fn_800ACFC4) at +0x38 |
 | `80072780` | `MainGameMgr_Update` | per-frame update: for each player (Mission_GetPlayer over count lbl_804D80B0+1) calls fn_800AE9DC and fn_800AE770, then updates the four +0x04 objects and the sub-managers at +0x34/+0x14/+0x1C/+0x20/+0x18/+0x38/+0x28 and advances the global float timer lbl_804 |
-| `800728CC` | `MainGameMgr_UpdatePaused` | paused-frame variant of MainGameMgr_Update: calls fn_800869A0 on the four +0x04 objects and fn_800AE764 (sets Player byte +0x1389) on every player |
+| `800728CC` | `MainGameMgr_UpdatePaused` | paused-frame variant of MainGameMgr_Update: calls Rumble_StopHard on the four +0x04 objects and fn_800AE764 (sets Player byte +0x1389) on every player |
 | `800729A0` | `MainGameMgr_Draw` | draw dispatcher: loads Camera_Main's view matrix, calls Player_DrawDebugInfo for every player, then per pass draws the sub-managers (pass 2: +0x20 and the debug-flag-gated RailInfo_DebugDrawAll/fn_800ACF04; pass 3: +0x18, +0x1C, +0x28) and always +0x34, +0x3C  |
 | `800785C4` | `MapCol_IsHashigoWall` | returns 1 when polygon index arg1 is not 0xFFFF, has the "hashigo" attribute (MapCol_GetPolygonBool) and its normal's Y component equals 0.0 |
 | `80078654` | `MapCol_IsHashigoTopNear` | returns 1 when polygon arg1 has the "hashigo" attribute, its normal's Y component equals 1.0 and its first vertex is less than 50.0 above the Y of position arg2; called from the Luigi update code |
-| `8007F59C` | `KtKagi_Ctor` | constructor: stores __vt__6KtHata, fills +0x4..+0x14 (owner arg, 0x100, 0x20, 1, 0) and then stores the final vtable __vt__6KtKagi at this+0x00; called from fn_80072B84 and Player_Ctor |
+| `8007F59C` | `KtKagi_Ctor` | constructor: stores __vt__6KtHata, fills +0x4..+0x14 (owner arg, 0x100, 0x20, 1, 0) and then stores the final vtable __vt__6KtKagi at this+0x00; called from PlayerStatus_Init and Player_Ctor |
 | `80089BD8` | `KtKuda_Ctor` | constructor: calls KtHimo_Ctor on this, stores __vt__6KtKuda, allocates the per-joint array and builds its J3DModel in a solid heap, looking up joint names such as "jnt1" |
 | `8008A700` | `KtKiryuu_Ctor` | constructor: calls KtHimo_Ctor on this, stores __vt__8KtKiryuu, sets up its chain segments and J3DModel in a solid heap and looks up joint "chn15"; called by KtEnKoopahead_Ctor and two others |
 | `8008CD1C` | `KtNuno_Ctor` | constructor: stores __vt__6KtNuno as the vtable at this+0x00 after base setup, then builds its J3DModel inside a JKRSolidHeap |
@@ -3564,7 +3564,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800BFA5C` | `EnThought_GetMapDirY` | reads "dir_x"/"dir_y"/"dir_z" from the +0x8C0 map entry but stores only the converted Y angle (Angle_DegToS16) into the single s16 output; returns 0 if the entry is invalid |
 | `800BFB98` | `EnThought_SetAction` | this+0x808 is the owner Character: calls Character_SetActionByName(char, name) and on success stores the third argument at +0x8CC and clears byte +0x8D0; 368 callers, nearly all strategy states passing strategy->+0x04 (the EnThought) |
 | `800BFBF4` | `EnThought_ShowAttachedNormal` | acquires the attached helper character into +0x814 on first call (also sets flag +0x906), then sets its action to "NORMAL" and sets its alpha bytes +0xE3/+0xE7 to 0xFF |
-| `800BFCCC` | `EnThought_AcquireAttachedChar` | reference-counted (+0x930) acquire of a helper character: on first use spawns type 0x3E via EnManager_SpawnCharacter, stores it at +0x92C and attaches it to the owner Character via fn_800685DC; returns the +0x92C character |
+| `800BFCCC` | `EnThought_AcquireAttachedChar` | reference-counted (+0x930) acquire of a helper character: on first use spawns type 0x3E via EnManager_SpawnCharacter, stores it at +0x92C and attaches it to the owner Character via Character_AttachChild; returns the +0x92C character |
 | `800C0F08` | `EnThought_HandleMessageDefault` | 93 callers pass (thought, message); dynamic-casts the current strategy, then switches on message id at +0 (0..0x1D, jumptable_8035A298) to set "OU" action, notify the nearest player via Player_SendMessage, drop items via the "sheart" item table, release the En |
 | `800C1E00` | `EnZako_Ctor` | EnThought base constructor (fn_800BEF6C) then stores __vt__6EnZako at this+0x804 and constructs a Koga::ToolData at +0x95C; called by the factory fn_800EBD90 |
 | `800C1EBC` | `EnZako_Update` | EnZako vtable slot 3: copies +0x954 to +0x958, calls virtual slot 4 (Update) of the current strategy at +0x800 and then post-update fn_800C1FFC |
@@ -3865,12 +3865,12 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8002CC14` | `Event02_OnFrame` | EventMgr_EndHooks[2] per-frame hook: EventMgr_GetCurrentFrame then fn_80122654, which updates lbl_804D8D50 |
 | `8002CC38` | `Event02_OnTeardown` | EventMgr_TeardownHooks[2]: fn_80121CD0 deletes lbl_804D8D50 |
 | `8002CC5C` | `Event03_OnFrame` | EventMgr_EndHooks[3] per-frame hook of event03: only reads EventMgr_GetCurrentFrame |
-| `8002CC8C` | `Event05_OnStart` | EventMgr_StartHooks[5]: news a 0x30-byte object (fn_80060200) into lbl_804D86C8 with type word 2 (MainGame_DrawNormal draws it with fn_8006033C), then fn_800604EC |
+| `8002CC8C` | `Event05_OnStart` | EventMgr_StartHooks[5]: news a 0x30-byte object (EvtModelTex_Init) into lbl_804D86C8 with type word 2 (MainGame_DrawNormal draws it with EvtModelTex_Render), then EvtModelTex_SpawnShower |
 | `8002CCD8` | `Event05_OnFrame` | EventMgr_EndHooks[5] per-frame hook: builds a matrix (fn_80028908) and applies it (fn_80059710) to the model at +0x24 of lbl_804D86C8 |
-| `8002CD14` | `Event05_OnTeardown` | EventMgr_TeardownHooks[5]: deletes lbl_804D86C8 (fn_80060254) and calls fn_80060534 |
-| `8002CD48` | `Event06_OnStart` | EventMgr_StartHooks[6]: news two 0x30-byte objects (fn_80060200) of type 5 into lbl_804D86C8 and lbl_804D86CC, then fn_80060564 |
+| `8002CD14` | `Event05_OnTeardown` | EventMgr_TeardownHooks[5]: deletes lbl_804D86C8 (EvtModelTex_Dtor) and calls EvtModelTex_RemoveShower |
+| `8002CD48` | `Event06_OnStart` | EventMgr_StartHooks[6]: news two 0x30-byte objects (EvtModelTex_Init) of type 5 into lbl_804D86C8 and lbl_804D86CC, then fn_80060564 |
 | `8002CDB8` | `Event06_OnFrame` | EventMgr_EndHooks[6] per-frame hook: builds two matrices from the constant vectors at 0x8020C008 (fn_801E2120) and applies them to the models of lbl_804D86C8 and lbl_804D86CC |
-| `8002CEB0` | `Event06_OnTeardown` | EventMgr_TeardownHooks[6]: fn_80060B6C, then deletes lbl_804D86C8 and lbl_804D86CC (fn_80060254) |
+| `8002CEB0` | `Event06_OnTeardown` | EventMgr_TeardownHooks[6]: fn_80060B6C, then deletes lbl_804D86C8 and lbl_804D86CC (EvtModelTex_Dtor) |
 | `8002CFD4` | `Event25_OnStart` | EventMgr_StartHooks[25]: only calls fn_800376A4 |
 | `8002D06C` | `Event35_OnFrame` | EventMgr_EndHooks[35] per-frame hook: only calls fn_8003783C |
 | `8002D150` | `Event52_OnStart` | EventMgr_StartHooks[52]: news lbl_804D8D50 with fn_80121D08 mode 1 (Event02_OnStart uses mode 0) |
@@ -4630,9 +4630,9 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 
 | Address | Name | Evidence |
 |---|---|---|
-| `800C09C0` | `EnThought_UpdateDespawnTimer` | per-frame step of fn_800BF81C: when message 4 has armed the despawn flag +0x91C (EnThought_HandleMessageDefault stores the delay in +0x920), counts +0x920 down and calls EnThought_Despawn once it goes negative |
-| `800C0A14` | `EnThought_TickMessageTimers` | per-frame step of fn_800BF81C: decrements the five positive counters +0x908, +0x90C, +0x910, +0x918, +0x914 that EnThought_HandleMessageDefault sets for messages 2, 1, 0xD, 0xE and 0xF (and that queries 0x15..0x19 test for zero) |
-| `800C0A7C` | `EnThought_UpdateStrategy` | per-frame step of fn_800BF81C: unless the thought is being removed (+0x904/+0x91C), runs the temporary EnReplace strategy at +0x8EC armed by message 8 until it reaches state 0x100 (then resets the main strategy to state 0), otherwise calls the thought's virtua |
+| `800C09C0` | `EnThought_UpdateDespawnTimer` | per-frame step of EnThought_Update: when message 4 has armed the despawn flag +0x91C (EnThought_HandleMessageDefault stores the delay in +0x920), counts +0x920 down and calls EnThought_Despawn once it goes negative |
+| `800C0A14` | `EnThought_TickMessageTimers` | per-frame step of EnThought_Update: decrements the five positive counters +0x908, +0x90C, +0x910, +0x918, +0x914 that EnThought_HandleMessageDefault sets for messages 2, 1, 0xD, 0xE and 0xF (and that queries 0x15..0x19 test for zero) |
+| `800C0A7C` | `EnThought_UpdateStrategy` | per-frame step of EnThought_Update: unless the thought is being removed (+0x904/+0x91C), runs the temporary EnReplace strategy at +0x8EC armed by message 8 until it reaches state 0x100 (then resets the main strategy to state 0), otherwise calls the thought's virtua |
 | `800C0C28` | `EnThought_GetScaledSpeed` | clamps f1 to [lbl_804DB698, lbl_804DB69C] and returns clamp * EnemyParam_GetSpeed(owner type) scaled by constants; callers are fly/move handlers (SaEnBat_EnterFly, EnBasicTsuri_Enteriribiri ...) |
 | `800C0CAC` | `EnThought_GetEyesightRange` | returns EnemyParam_GetEyesight(owner type) converted to float and scaled by constants (same scaling as in EnThought_FindPlayerInEyesight); callers in AEnDog |
 | `800C0D00` | `EnThought_GetMoveSpeed` | returns a float speed for mode r4 from the owner type's Enemy.prm: 0 EnemyParam_GetSpeed, 1 EnemyParam_GetSpeedUnseen, 2 EnemyParam_GetSpeedFight, converted to float and scaled by constants; 19 callers are move/dash state enter handlers |
@@ -4764,7 +4764,7 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `800E4334` | `EnCondStrategies_DestroyCurrent` | calls the virtual destructor of the condition strategy at +0x40 and clears it; only caller __dt__16EnCondStrategiesFv |
 | `800E4388` | `EnCondStrategies_Create` | destroys the condition strategy at +0x40, maps the condition index with EnCondStrategies_GetStrategyId and placement-creates that factory entry into the 0x40-byte buffer at +0, storing/returning it at +0x40 |
 | `800E4410` | `EnCondStrategies_GetStrategyId` | switch on a condition index 0..0x13 (jumptable_80363A10) returning strategy factory ids 0x7B.. (EnFindPlayerOnRail/Far/Near, CondAlwaysTrue_Create = 0x7F default, ..., CondEventFlagOff_Create = 0xB4); only caller EnCondStrategies_Create |
-| `800E9B44` | `EnSlot_Update` | per-slot update: when the slot state +0x4 is 2 (active, set by EnSlot_Attach/EnSlot_Activate) calls fn_800BF81C on the slot's EnThought (+0x0), which runs the thought's per-frame sub-steps |
+| `800E9B44` | `EnSlot_Update` | per-slot update: when the slot state +0x4 is 2 (active, set by EnSlot_Attach/EnSlot_Activate) calls EnThought_Update on the slot's EnThought (+0x0), which runs the thought's per-frame sub-steps |
 | `800F5C34` | `AEnZakoBase_ExecNop` | exec handler of state 0x0 in the AEnZakoBase state table (803663C0); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `800F64B8` | `AEnKaguBase_ExecGotoSt1` | exec handler of state 0x0 in the AEnKaguBase state table (80366628); only calls EnemyStrategy_SetNextState(this, 0x1) and returns 1 |
 | `800F6DE4` | `AEnBeamBase_ExecUseBase` | exec handler of state 0x1 in the AEnBeamBase state table (80366848); body is only li r3,0; blr, and on 0 the dispatcher falls back to AEnZakoBase_ExecState |
@@ -4882,6 +4882,135 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `8013BE38` | `SaEnBossMiniTelesa_EnterNop` | enter handler of state 0x6 in the SaEnBossMiniTelesa state table (803792D0); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `8013BE40` | `SaEnBossMiniTelesa_ExecWaitThenGotoSt1` | exec handler of state 0x6 in the SaEnBossMiniTelesa state table (803792D0); switches its EnemyStrategy part (this+0x64) to state 0x1 once that part's frame counter (this+0x74 = +0x64+0x10) reaches the halfword constant lbl_804D5E72 |
 | `8013C154` | `SaEnBossMiniTelesa_ExecNop` | exec handler of state 0x8 in the SaEnBossMiniTelesa state table (803792D0); body is only li r3,1; blr (does nothing, reports the state as handled) |
+
+</details>
+
+### Round 4: character core, attachments, player, rumble (0x80060000-0x800C0000)
+
+Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (apply gravity) and +0x14 (update control) were read in each implementation and in Character_Update, which calls +0x14 then +0x10. Other names: character attachment slots (parent at +0x5C4, seven 0x40-byte slots from +0x5C8), event-flag save/restore helpers, player status and state sub-steps, the rumble subsystem (pattern strings at 0x803520BC, one character per frame: '*' on, '-' off, '/' hard stop), the MainGameMgr spark-line pool and fade light, math helpers, and the KtHimo rope classes. Also renamed DebugDraw_Line to Gfx_DrawLine: besides the rail debug overlay, the spark-line particles use it in normal play.
+
+116 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80060200` | `EvtModelTex_Init` | initialiser of the 0x30-byte object the event start hooks (EventMgr_StartHooks events 5/6) new: format word +0 = 2, model +0x24 = 0, Heap_Alloc(0x8000) texture buffer at +0x28, alpha byte +0x2C = 0xFF |
+| `80060254` | `EvtModelTex_Dtor` | destructor shape for the same object: Heap_Free of the +0x28 buffer, clears model +0x24, __dl__ when the flag argument is positive; called by the event teardown hooks |
+| `800602B0` | `EvtModelTex_GetTexObj` | returns 0 when no model (+0x24) is set, else GXInitTexObj/GXInitTexObjLOD a 128x128 texture over the +0x28 buffer in format +0 and returns the GXTexObj at +4 |
+| `8006033C` | `EvtModelTex_Render` | MainGame_DrawNormal calls it for lbl_804D86C8/lbl_804D86CC: sets a 128x128 viewport/scissor, draws the +0x24 model (Mdl_DrawOpa/Mdl_DrawXlu) and GXCopyTex-es the frame into the +0x28 buffer |
+| `800604EC` | `EvtModelTex_SpawnShower` | CharArc_LoadForType(0x5F "shower"), Mission_SpawnCharacter(0x5F), keeps the slot in lbl_804D86D0 and stores the character's model into the event model texture's +0x24; only caller the event start hook fn_8002CC8C |
+| `80060534` | `EvtModelTex_RemoveShower` | Character_Remove of the slot saved by EvtModelTex_SpawnShower, then destroys the model texture object (EvtModelTex_Dtor); only caller the matching teardown hook |
+| `80060A9C` | `EvtModelTex_DrawOverlays` | gets the GXTexObj of both event model textures (EvtModelTex_GetTexObj) and draws them through fn_8005FDD4 with alpha lbl_804D0808 and 255-lbl_804D0808 (a cross-fade) |
+| `80060C88` | `Character_CalcViewAll` | for every Character_List entry not hidden (flag 0x4000) and visible in the room, concatenates Camera_Main's view matrix (+0x18C) with the character matrix (+8) and passes it to fn_80059710 for the model |
+| `80060D44` | `Character_DrawSilhouetteAll` | recalculates the view matrices of all visible characters like Character_CalcViewAll, then calls Mdl_DrawSilhouette for every visible character without flag 0x400 |
+| `80060E70` | `Character_DrawAll` | MainGame_DrawNormal calls it with masks 0x10000 and 0x10100: for every Character_List entry visible in the current room (fn_8001CE1C or flag 0x200) applies Txp_Play/Txp_Apply and draws Mdl_DrawOpa/Mdl_DrawXlu |
+| `80061278` | `MainGame_FreeCharacters` | only caller SceneMainGame_Exit: clears lbl_804D8088, Character_DeleteAll, CharArc_UnloadAll and two more teardown calls |
+| `800612AC` | `Character_UpdateAll` | unless lbl_804D8708 is set: Character_Update for every Character_List entry, resets +0x9C/+0xA0 to -1 on all, Character_Move on all, then several global updates |
+| `80061974` | `Player_GetProgressStage` | returns 4/3/2/1/0 from the first set bit among player-data(+0x64)->+4 bytes +0x1B bit 0x20, +0x1B bit 0x10, +0x1A bit 0x20, +0x08 bit 1; SaveScreen_Init picks save mode 2 when it is 4 |
+| `8006227C` | `CharArc_InitAll` | called once from boot (fn_8000BFF0): clears all 262 (0x106) 0x34-byte CharArc_Table entries, then for types whose character archive exists builds the ".arc" name and mounts it from GameArc_Get with JKRMemArchive_Ctor / CharArc_Load(Async) |
+| `80066084` | `EvtScr_ClearFlags55toA4` | clears script flag bits 0x55..0xA4 of the EvtScr_Context+0x659 bit array (same layout EvtScr_SetFlag writes) |
+| `8006628C` | `EvtScr_ClearFlagsAAtoF9` | clears script flag bits 0xAA..0xF9 of the EvtScr_Context+0x659 bit array |
+| `800664AC` | `EvtScr_RestoreSavedFlags` | only caller SaveSlot_RestoreGame (which passes slot+2): clears flags 0..0x54 then sets each bit that is set in the slot's saved bit array |
+| `80066730` | `EvtScr_StoreSavedFlags` | only caller SaveSlot_StoreGame: copies script flags 0..0x54 from EvtScr_Context+0x659 into the slot's bit array (inverse of EvtScr_RestoreSavedFlags) |
+| `80066B9C` | `EvtScr_ClearAllFlags` | only caller SceneSelect_Init: clears all 0x20*8 = 256 script flag bits at EvtScr_Context+0x659 |
+| `800685DC` | `Character_AttachChild` | (parent, child, joint, mtx, flag): fails if the parent is itself attached (+0x5C4); else takes the first free of 7 0x40-byte attachment slots at +0x5C8, marks the child with Character_SetParent, and stores child/joint/flags (+0x5C8/+0x5CC/+0x5D0/+0x604) and an |
+| `80068710` | `Character_DetachChild` | (parent, child): finds the child among the 7 attachment slots, clears its parent, computes its world matrix (Character_CalcAttachMtx), converts it to Euler angles and position and applies them through the child's SetRotation slot (+0xC) before freeing the slot |
+| `800688A0` | `Character_SetAttachParams` | (parent, child, joint, mtx, flag): finds the child's existing attachment slot and overwrites its joint index, flag and offset matrix |
+| `800689BC` | `Character_UpdateAttachments` | per-frame pass called from the animation update fn_800613C8: for each used attachment slot computes the attach matrix (Character_CalcAttachMtx) and moves the attached MoveObj (dynamic cast with __RTTI__7MoveObj) to it |
+| `80068CD8` | `Character_SetParent` | (child, parent): only when the child has no parent (+0x5C4) and none of its own 7 attachment slots is used, stores the parent at +0x5C4 and returns 1 |
+| `80068D88` | `Character_ClearParent` | clears the parent pointer +0x5C4 and returns 1 if one was set; Character_DetachChild calls it on the child |
+| `80068DAC` | `MoveObj_SetRotation` | vtable slot 3 (+0xC) of MoveObj and Character: stores the three angle arguments into both the current and target halfwords (+0x84/+0x86, +0x88/+0x8A, +0x8C/+0x8E); KtEnKihon_EnterNormal calls the slot with EnThought_GetMapDirXYZ's x/y/z |
+| `80068DC8` | `Character_CalcAttachMtx` | (parent, out, slot): world matrix of attachment slot n: parent joint matrix (+4 model joint array +0x14, 0x30 stride, joint +0x5CC) concatenated with the slot's offset matrix or with the parent matrix +8 |
+| `800692E8` | `Character_StepAngle` | moves the halfword angle at r4 toward the target r5 by at most 0x800 per call; Character_Update calls it for the +0x84/+0x88/+0x8C rotation pairs |
+| `80069628` | `Character_ApplyGravity` | Character vtable slot 4 (+0x10), called by Character_Update unless flags 0x90 are set: when the action has flag 0x20 and actor flag 0x10000 is clear, subtracts 1.0 from velocity Y (+0x70) |
+| `8006967C` | `Character_UpdateControl` | Character vtable slot 5 (+0x14), called by Character_Update only when the NOCONTROL flag 0x10 (Character_NoControlAll) is clear: runs the EnManager slot of the character (+0x38) through fn_800BF7C0 |
+| `80069A70` | `Character_Update` | per-character frame step called for every Character_List entry by Character_UpdateAll: selects the model key, runs vtable slot 5 (control) or the key path (+0xF4), steps the three rotation axes toward their targets, then vtable slot 4 (gravity) |
+| `8006A084` | `Character_FollowKeyPath` | Character_Update uses it instead of the control slot while +0xF4 is set: evaluates the XYZ KeyEval_F32 tracks and S16 tracks of that key data at frame +0xF0 relative to frame 0 to move the character |
+| `8006AC14` | `StaticInit_AIGirlStateTable` | .ctors entry (0x8020BB44) whose simulated stores fill the AIGirl state table at 0x8034B348 (the table AIGirl_ExecState/EnterState index) from the PTMF templates at lbl_8034B2B0 |
+| `8006BB94` | `StaticInit_AIShowerStateTable` | .ctors entry (0x8020BB48) filling the AIShower state table 0x8034B658 (AIShower_StateTable) from the templates at lbl_8034B560 |
+| `8006C054` | `StaticInit_AITuboneStateTable` | .ctors entry (0x8020BB4C) filling the AITubone state table 0x8034B960 from the templates at lbl_8034B8F8 |
+| `8006DBE4` | `StaticInit_AIFireStateTable` | .ctors entry (0x8020BB50) filling AIFire_StateTable (0x8034BC58) from the templates at lbl_8034BB48 |
+| `8006F0A4` | `StaticInit_AIShadowStateTable` | .ctors entry (0x8020BB54) filling AIShadow_StateTable (0x8034C038) from the templates at lbl_8034BF10 |
+| `8006F958` | `StaticInit_AITuraraStateTable` | .ctors entry (0x8020BB58) filling the AITurara state table 0x8034C37C from the templates at lbl_8034C308 |
+| `80072194` | `MainGameMgr_SpawnPlayersGlobal` | called from boot (fn_8000C078): MainGameMgr_SpawnPlayers(lbl_804D8BF0) |
+| `80072554` | `MainGameMgr_SpawnPlayers` | for each player n (count lbl_804D80B0): Mission_SpawnCharacter of types 6 vhead, 5 vbody and 10 gameboy, PlayerStatus_Get(n), then builds the player's setup record and creates the player |
+| `80072B54` | `PlayerStatus_Ctor` | constructor wrapper: PlayerStatus_Init(this) and returns this; used by SaveSlot_Ctor and the array element constructor |
+| `80072B84` | `PlayerStatus_Init` | initialises a 0x16C-byte status record: +0x2 = 100 copied to +0x0, clears the halfword tables from +0x32, builds its KtHata/KtKagi flag members (KtKagi_Ctor); called by SaveSlot_Init, PlayerStatus_Ctor and SceneSelect_Init |
+| `800735CC` | `PlayerStatus_ArrayCtor` | element constructor (calls PlayerStatus_Ctor, returns this) that StaticInit_PlayerStatus passes to the array builder fn_80200354 |
+| `800735FC` | `PlayerStatus_Reset` | only caller SceneSelect_Init: tail of PlayerStatus_Init on the record passed in |
+| `80073910` | `PlayerStatus_GetProgressStage` | wraps the bit array at status+0x104 in a temporary KtHata and returns 4/3/2/1/0 from bits 0xDD, 0xDC, 0xD5 and 0x40 (bytes +0x1B, +0x1A, +0x08), the same test as Player_GetProgressStage |
+| `800739A4` | `PlayerStatus_Get` | returns &lbl_803D5CD0[n*0x16C] for 0 <= n <= player count (lbl_804D80B0) and n < 4, else NULL; SaveSlot_StoreGame/RestoreGame copy record 0, and MainGameMgr_SpawnPlayers passes record n to each player |
+| `800739DC` | `StaticInit_PlayerStatus` | .ctors entry: builds the 4-element, 0x16C-stride array at lbl_803D5CD0 with PlayerStatus_ArrayCtor |
+| `80073A18` | `PlayerState_Ctor` | Player_Ctor news 0x364 bytes, calls this with the per-type parameter block (PlayerParams_ForType) and stores it at Player+0x7E4: clears the 0x50-byte header (fn_80076BC8) and runs PlayerState_Init |
+| `80073A60` | `PlayerState_Dtor` | destructor shape for the Player+0x7E4 object (null check, fn_80075070, __dl__FPv when the flag is positive); only caller Player_Dtor |
+| `80073AB4` | `PlayerState_Reset` | re-runs fn_80075070 and PlayerState_Init(this, params) on an existing Player+0x7E4 object; called from fn_800B8FB0 |
+| `80073AF8` | `PlayerState_Update` | per-frame step of the Player+0x7E4 object (called from fn_800B5324): branches on state +0x310/+0x314 and runs the sub-updates fn_80075468, fn_8007528C, fn_80075B74 and fn_80076CBC |
+| `80073D40` | `PlayerState_Request` | (state obj, request code, arg): switch on the request (jump tables 0x80351AA8/0x80351AF4) that, depending on the current state +0x310/+0x314/+0x31C, changes those fields and returns whether it was accepted; 23 callers (door opening passes 0x15/0x16) |
+| `80074E00` | `PlayerState_Init` | fills the Player+0x7E4 object from the parameter block: state +0x310, sub-state +0x314, +0x318, +0x31C, +0x34C and the other defaults |
+| `80076D3C` | `PlayerParams_ForType` | returns the parameter block for an object type: lbl_803527D4 for types 0/1 (luige, waluige), lbl_803527E0 for 0x27, lbl_80352B9C for 0xB3 (KtOyadama), else lbl_80352398; Player_Ctor passes it to PlayerState_Ctor |
+| `8007B278` | `Player_UpdateItemGet` | handles the item-get sequence: PlayerState_Request(0xE), attaches the item to Luigi (Character_AttachChild), sets action "ITEMGET", emits per-item effects, plays the key/item jingle, sends the item message and finally detaches it (Character_DetachChild) and ma |
+| `800865F4` | `Rumble_Ctor` | MainGameMgr_Ctor's sub-object constructor: Rumble_Init(this, pad) and returns this |
+| `80086624` | `Rumble_Dtor` | destructor shape (null check, Rumble_StopAndReset, __dl__FPv when the flag is positive); called from MainGameMgr_Dtor |
+| `80086678` | `Rumble_Init` | stores the gamepad pointer at +0, clears the motor flags +4/+5, the continuous-rumble records (+0x8, +0x18...) and the 0x1C-byte pattern slots from +0x68 |
+| `80086730` | `Rumble_PlayPattern` | (rumble, id): looks up pattern string id in the 21-entry table lbl_803520BC ("***/", "****/------***/", "0*---/1", ...) and starts it with Rumble_StartPattern |
+| `80086940` | `Rumble_StopAndReset` | if a motor command was issued (+5) calls JUTGamePadRumble_StopMotorHard on the pad's port (+0x74) and clears +4/+5, then Rumble_Init with the same pad |
+| `800869A0` | `Rumble_StopHard` | MainGameMgr_UpdatePaused calls it: when a motor command is active (+5) stops the pad motor with JUTGamePadRumble_StopMotorHard and clears +4/+5 |
+| `800869F4` | `Rumble_Update` | MainGameMgr_Update step: merges the continuous and pattern rumble commands (Rumble_MergeCommands) and drives the pad: '*' JUTGamePadRumble_StartMotor, '-' StopMotor, '/' StopMotorHard |
+| `80086B10` | `Rumble_GetPatternPos` | (rumble, id): position of table pattern id in its active slot (Rumble_FindPatternPos), -1 if not playing; used by Player_UpdateFootSounds |
+| `80086B44` | `Rumble_StartPattern` | (rumble, pattern string): validates the string (RumblePattern_IsValid), restarts an identical active loop or takes a free slot of the four at +0x68 (0x1C stride), noting loop markers '0'/'1' and strlen |
+| `80086E18` | `Rumble_UpdateIntensity` | decays the four 0x18-byte continuous-rumble records at +8 (frame counters, float strength), takes the max strength and dithers it into '*' (on) or '-' (off) via a random threshold, '/' when nothing is active |
+| `80086F9C` | `Rumble_StepPatterns` | advances the active pattern strings in the four 0x1C-byte slots at +0x68 by one character (handling '0'/'1' loop markers) and returns the current command character for Rumble_Update |
+| `80087114` | `Rumble_FindPatternPos` | (rumble, pattern string): returns the +0x18 position of the active slot playing that string, else -1 |
+| `800871E4` | `RumblePattern_IsValid` | accepts a pattern string only if it has at most one '0' and one '1' loop marker and either both or neither |
+| `80087284` | `RumblePattern_HasLoop` | returns 1 when the pattern string contains both the '0' loop-start and the '1' loop-end marker |
+| `800872E4` | `RumblePattern_FindLoopStart` | index of the '0' loop-start marker in a pattern string (0 if absent) |
+| `8008731C` | `RumblePattern_FindLoopEnd` | index of the '1' loop-end marker in a pattern string (0 if absent) |
+| `80087354` | `Rumble_MergeCommands` | (a, b) combines two rumble command characters: returns a unless a is '/' or '-' (or a char >= '0'), in which case b wins except '-' is kept over '/' |
+| `80087BC4` | `Vec_ScaleToLength` | (out, v, len): zeroes out when \|v\|^2 is below an epsilon, else stores v * len * Math_InvSqrt(\|v\|^2) |
+| `80087C74` | `Math_InvSqrt` | returns 1/sqrt(x) by frsqrte plus three Newton-Raphson steps (0.5*y*(3-x*y*y)), with fixed constants for x<=0; used by vector-length helpers and many enemy routines |
+| `80088EB0` | `LineSparkPool_Ctor` | MainGameMgr_Ctor sub-object: allocates count*0x1C bytes and array-constructs 0x1C-byte particles (LineSpark_Ctor/LineSpark_Dtor), storing begin +0, last +4, count +8 |
+| `80088F30` | `LineSparkPool_Dtor` | called from MainGameMgr_Dtor: array-destructs the particle buffer with LineSpark_Dtor and frees the pool when the delete flag is positive |
+| `80088F8C` | `LineSparkPool_Update` | MainGameMgr_Update step: runs LineSpark_Update on every particle from begin (+0) to last (+4) with the pool's damping/gravity constants |
+| `80088FF4` | `LineSparkPool_Draw` | MainGameMgr_Draw step: calls LineSpark_Draw for every particle with 1/maxLife |
+| `8008907C` | `LineSparkPool_Emit` | (pool, pos, dir, count, speed): walks the 0x1C-byte particles and calls LineSpark_Spawn on each until count particles were started; used by enemies, items and MainGameMgr effects |
+| `80089100` | `LineSpark_Ctor` | array element constructor passed by LineSparkPool_Ctor: zeroes position +0, velocity +0xC and life +0x18 |
+| `80089124` | `LineSpark_Dtor` | array element destructor passed by LineSparkPool_Ctor/Dtor (null check, __dl__FPv when flag positive) |
+| `80089164` | `LineSpark_Update` | for a live particle (life +0x18 > 0): damps velocity +0xC, adds gravity to its Y, tests the move against collision (fn_800BCEF8/fn_800BCF38) and reflects velocity off the hit normal, else advances position +0 |
+| `80089308` | `LineSpark_Spawn` | if the particle is dead (life <= 0) sets its position, a random direction from the Sin/Cos tables scaled by speed plus an optional base vector, and a random life; returns 1 when started |
+| `800894D4` | `LineSpark_Draw` | for a live particle draws Gfx_DrawLine from position +0 to position minus velocity, colour faded by remaining life |
+| `800895A8` | `FadeLight_Ctor` | MainGameMgr_Ctor sub-object: zeroes position +0, RGBA colour +0xC, ranges +0x10/+0x12 and timers +0x14/+0x18 |
+| `800895E0` | `FadeLight_Dtor` | MainGameMgr_Dtor sub-object destructor (null check, __dl__FPv when flag positive) for the FadeLight_Ctor object |
+| `80089620` | `FadeLight_Update` | MainGameMgr_Update step: while timer +0x14 > 0 adds a point light with Light_Add at +0 with colour +0xC and range +0x10 scaled by timer/duration, then decrements the timer |
+| `800896C8` | `FadeLight_Start` | (light, pos, colour, range, range2, frames): copies position and colour, stores the halfword ranges and sets both timer +0x14 and duration +0x18 to frames; used by explosions/items |
+| `8008BA48` | `KtHimo_ResetBetweenEnds` | vtable +0xC shared by KtHimo/KtKuda/KtKiryuu: blends parameters (slots +0x1C/+0x20) and places node i at start + (end-start)*i/(count-1) from the anchor pair (+0 start, +4 end) in its argument |
+| `8008BCC0` | `KtHimo_CopyNodes` | vtable +0x10 shared by KtHimo/KtKuda/KtKiryuu: when the other rope has the same node count (+0xC) copies each node's position and velocity, clears its flag and returns 1, else 0 |
+| `8008BED4` | `KtHimo_DrawDebugLines` | vtable +0x18 shared by KtHimo/KtKuda/KtKiryuu: draws Gfx_DrawLine between each pair of consecutive 0x1C-byte rope nodes (+4 array, +0xC count) in a default or given colour |
+| `8008BF64` | `KtHimo_LerpParams` | vtable +0x20 shared by KtHimo/KtKuda/KtKiryuu: (out, a, b, t) copies the 0x3C-byte parameter block a to out and linearly interpolates its floats from +0x20 on toward b by t; returns 0 if b is null or t <= 0 |
+| `8008C08C` | `KtHimo_DampVelocity` | vtable +0x24 shared by KtHimo/KtKuda/KtKiryuu: scales every node's velocity (+0xC) by the parameter block's damping float +0x24 |
+| `8008C114` | `KtHimo_ApplyGravity` | vtable +0x28 shared by KtHimo/KtKuda/KtKiryuu: adds a vertical vector built from the parameter block's +0x18 gravity value to every node's velocity |
+| `8008C800` | `KtHimoParams_Init` | fills a 0x3C-byte rope parameter block with defaults (zero words +0..+0x10, 1 at +0x14, float constants at +0x18..+0x38); KtHimo slot +0xC builds one on the stack before calling KtHimo_LerpParams |
+| `80093C5C` | `DebugDraw_SetupColor` | (colour*, depth flag): sets the GX state for flat-coloured debug geometry (1 channel, no texgens, one TEV stage, alpha blending from the colour's alpha, Z mode from the flag) and loads the colour with GXSetTevColor; used by Gfx_DrawLine and the other debug sha |
+| `80095634` | `Mtx_FromAxes` | (out, x, y, z): writes the three vectors, each normalised (zero if shorter than an epsilon), as the matrix columns and clears the translation; used by RailInfo_CalcPosAtDistance/CalcFrameAtDistance |
+| `80096020` | `Mtx_NormalizeAxes` | (out, in): Vec_Normalize on each of the three columns of the matrix (removes scale); Character_DetachChild uses it with Mtx_GetScale before Mtx_ToEulerS16 |
+| `80096488` | `Quat_FromRollStep` | (out quat, move vector, radius): rotation axis = normalize(cross((0,1,0), move)) and angle proportional to \|move\| / radius, built with Quat_FromAxisAngle; returns 0 for a zero axis (rolling objects such as Babyball and Koopa's head) |
+| `80096560` | `Mtx_GetScale` | (sx, sy, sz, mtx): stores PSVECMag of each of the three matrix columns |
+| `8009672C` | `Mtx_InvertRigid` | (out, in): transposes the 3x3 rotation of in and sets the translation to -(R^T * t), the inverse of a rotation+translation matrix |
+| `80096800` | `Mtx_Interpolate` | (out, a, b, t): converts both matrices to quaternions (Quat_FromMtx), blends the rotation and linearly interpolates the translation (PSVECSubtract/Scale/Add); used by RailInfo_CalcFrameAtDistance |
+| `800969FC` | `Plane_FromPoints` | (normal out, d out, p0, p1, p2, flip): normal = Vec_Normalize(cross(p1-p0, p2-p0)) (operand order swapped by flip) and d = -dot(normal, p0) |
+| `80096E54` | `Math_AxisCharToIndex` | maps an axis letter to an index: 'X'/'x' -> 0, 'Y'/'y' -> 1, 'Z'/'z' -> 2 (else 0) |
+| `80097B04` | `Character_GetJointMtx` | (character, joint): returns &model(+4)->joint matrices(+0x14)[joint] (0x30 stride), or NULL when the character has no model |
+| `80097B24` | `Character_GetJointWorldMtx` | (out, character, joint): PSMTXConcat of the character matrix (+8) with the joint matrix; falls back to copying the character matrix and returns 0 when there is no joint matrix; 17 callers |
+| `80097B9C` | `Character_GetJointWorldPos` | (out, character, joint): takes the translation column of joint matrix n (model +4 -> +0x14, 0x30 stride) and transforms it by the character matrix (+8) with PSMTXMultVec; zero vector without a model (N3a left it as Model_GetJointWorldPos; the +4 model / +8 mat |
+| `800982A0` | `Character_CheckTmbTiming` | (character, key): for the character's current motion (MotionTbl_GetKeyIndex of +0x3C/+0xC4) and frames +0xD4..+0xD0 reads the named Tmb curve (Tmb_GetValue) and its peak over the frame step (Tmb_GetPeak); used with keys such as "death_timing", "Lfoot_timing" a |
+| `800AE62C` | `Player_Update` | body of Player's vtable slot 5 (Player_UpdateControl): Character_UpdateControl, then about 30 fixed per-frame player sub-steps in order (vtable slot 9 among them) |
+| `800B1B3C` | `Player_SetRotation` | Player/KtOyadama override of vtable slot 3 (+0xC): calls MoveObj_SetRotation and then rebuilds the player's facing from Quat_FromEulerS16/Quat_GetZAxis |
+| `800B783C` | `Player_UpdateDamageTiming` | last Player_Update sub-step: when a pending damage value (+0x112C) is set and Player_CheckTmbTiming("Ldam_timing") passes the threshold, sends it through fn_800B9124 and clears it; also stops/starts all characters (Character_StopAll/StartAll) around player sta |
+| `800B79B8` | `Player_UpdateFootSounds` | called from fn_800AE9DC: checks "Lfoot_timing"/"vhead_timing" curves and the LAND_ON_REAR/HIP_SLIP motions and plays the matching sounds through fn_80189F78 (Sound_StartId wrapper), with ladder (MapCol_IsHashigoTopNear) special cases |
+| `800B7D78` | `Player_UpdateBreath` | reads the "Lbreath_timing" curve and the "Lbreath_lv" Tmb value of the current motion, transforms an offset by joint 0x33's matrix and emits the breath effect when the room flag allows it |
+| `800B9468` | `Player_CheckTmbTiming` | thin wrapper that forwards (player, key) to Character_CheckTmbTiming; callers pass "Lfoot_timing", "Lhand_timing", "Ldam_timing", "Lbreath_timing" |
+| `800B9C1C` | `Player_UpdateControl` | Player/KtOyadama override of Character vtable slot 5 (+0x14): calls the large player per-frame routine fn_800AE62C |
+| `800BF81C` | `EnThought_Update` | per-frame thought step reached from Character_UpdateControl via the EnManager slot (fn_800E9B44 when the slot state is 2): runs ~13 fixed EnThought sub-steps in order |
 
 </details>
 

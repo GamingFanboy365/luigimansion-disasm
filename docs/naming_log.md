@@ -2533,13 +2533,13 @@ that came from coincidental values in image data, and the old
 | `lbl_803CD40C` | `FurnitureInfo_Table` | FurnitureInfo_LoadAll passes it to FurnitureInfo_Load; fn_8002FE80 allocates count(+4)*0xC bytes from it and fn_8007BE48/fn_800EAF00 query it with fn_8002E100. |
 | `lbl_803CD588` | `SkyBox_Work` | sky-box state used by SkyBox_Init (stores settings from its argument), SkyBox_Load (allocates from the current JKRHeap into it) and fn_8002FA34. |
 | `lbl_803CDEB0` | `GameProgress_State` | running game-progress state: SaveSlot_StoreGame copies its 0x2D- and 0x44-entry tables into a save slot, Door_SetLocked updates door entries through fn_80037E40/fn_80037F08, and fn_80018A44 tests per-door halfword flags at +0xA0+door*2. |
-| `lbl_803CE2D8` | `GameHud_TexSlots` | nine 0x18-byte HUD texture slots: GameHud_LoadGbhTextures loads into +0x48.. and fn_8003EAB4 releases slots +0, +0x18, +0x30, ... with fn_8003BD88; used by GameHud_Draw/DrawParts/Update. |
+| `lbl_803CE2D8` | `GameHud_TexSlots` | nine 0x18-byte HUD texture slots: GameHud_LoadGbhTextures loads into +0x48.. and StaticInit_GameHud releases slots +0, +0x18, +0x30, ... with HudTexture_Init; used by GameHud_Draw/DrawParts/Update. |
 | `lbl_803CE4A0` | `HudNumber_TexSlots` | 20 0x18-byte HUD texture slots that HudNumber_Load fills with HudTexture_Load (slot i at base+i*0x18, names from the table at 0x80304D10) and the number-drawing functions read. |
-| `lbl_803CE698` | `LifeMeter_Work` | life-meter work area: LifeMeter_LoadTextures loads HUD textures into +0x30, +0x48, ...; LifeMeter_Destroy and fn_80040F14/fn_800417F8/fn_80041D38 use it. |
+| `lbl_803CE698` | `LifeMeter_Work` | life-meter work area: LifeMeter_LoadTextures loads HUD textures into +0x30, +0x48, ...; LifeMeter_Destroy and LifeMeter_Update/LifeMeter_Draw/StaticInit_LifeMeter use it. |
 | `lbl_803CE7D0` | `MsgWindow_TextBuffers` | four 0x200-byte text buffers: MsgWindow_SetText strcpys the text to base+w*0x200 (slwi 9) and MsgWindow_Run walks them the same way; the code also reaches MsgWindow_ChoiceText and texture slots past its end from this base (+0xA00, +0xCF8). |
 | `lbl_803CEFD0` | `MsgWindow_ChoiceText` | MsgWindow_SetChoice strcpys choice i to base+i*0x80; the object also holds the message-window texture slots that MsgWindow_LoadTextures fills at +0x230 onwards. |
-| `lbl_803CF500` | `HudTimer_Work` | HUD timer work area: HudTimer_LoadTextures loads its textures into it with HudTexture_Load and fn_8004463C/fn_80044C4C/fn_80044DAC/fn_80044E20 use it. |
-| `lbl_803CF7B8` | `EMeter_TexSlots` | ten 0x18-byte HUD texture slots that EMeter_LoadTextures fills in a loop (base+i*0x18, names from 0x80306040) and fn_80046120/fn_80046510 draw from. |
+| `lbl_803CF500` | `HudTimer_Work` | HUD timer work area: HudTimer_LoadTextures loads its textures into it with HudTexture_Load and HudTimer_Update/HudTimer_Draw/HudTimer_FreeTextures/StaticInit_HudTimer use it. |
+| `lbl_803CF7B8` | `EMeter_TexSlots` | ten 0x18-byte HUD texture slots that EMeter_LoadTextures fills in a loop (base+i*0x18, names from 0x80306040) and EMeter_Draw/EMeter_FreeTextures draw from. |
 | `lbl_803CFD40` | `NoiseBytes_Buffer` | NoiseBytes_Fill (called from SceneBoot_Init) fills 0x2000 bytes with Rand_Next()>>28 (values 0..15); the real object is 0x2000 bytes, so lbl_803D16FF is a false split inside it. |
 | `lbl_803D2D40` | `EvtScr_Context` | the interpreter context (event number +0, tag index +4, window +8, read position +0xC, message file +0x10, window text buffers +0x3C+w*0x104, label/choice slots +0x448/+0x548; script flag bits at +0x659) passed by EvtScr_Run and used by EvtScr_Get/Set/ClearFla |
 | `lbl_803D33BC` | `EvtScr_PlayerMsg` | message buffer (event bss base + 0x167C) that EvtScr_Interpret and EvtScr_RunActorCommand fill and pass to Player_SendMessage; StaticInit_EvtScr passes it to PlayerMessage_InitDefaults. |
@@ -2613,7 +2613,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `80006B64` | `DvdLoad_GetUserArg` | returns request +0x70, where DvdLoad_ReadQueued stores the caller's argument next to the callback (+0x74) |
 | `80006B6C` | `DvdLoad_GetBuffer` | returns request +0x64, the buffer allocated by DvdLoad_ThreadMain and read into by DVDReadPrio |
 | `80006B74` | `DvdLoad_GetFileLength` | returns request +0x34, the file length DVDOpen stores in the DVDFileInfo at the start of the request |
-| `80006B7C` | `DvdLoad_GetArchive` | returns request +0x6C, the 0x68-byte archive object that DvdLoad_SzpAsync allocates and DvdLoad_MountArcCallback constructs with JKRMemArchive_Ctor (callers StaffRoll_LoadResources, fn_8001F3C4) |
+| `80006B7C` | `DvdLoad_GetArchive` | returns request +0x6C, the 0x68-byte archive object that DvdLoad_SzpAsync allocates and DvdLoad_MountArcCallback constructs with JKRMemArchive_Ctor (callers StaffRoll_LoadResources, RoomArc_OnArcLoaded) |
 | `80006BB0` | `DiscError_Update` | calls DiscError_Check on lbl_8039CE38 from the frame loop |
 | `80006DF0` | `DvdLoad_StartThread` | DvdLoad_CreateThread on the thread block lbl_8039EE60; only caller DvdLoad_Init |
 | `80007398` | `Video_Init` | copies GXNtsc480IntDf into the video state at 0x803A3600, sets a 7-tap vertical filter, allocates one or two XFBs (lbl_804D803C/40), clears them and installs Video_RetraceCallback |
@@ -2667,7 +2667,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8000C3C0` | `MainGame_TryOpenMap` | receives the map request, checks MainGame_CanOpenMenu and the frame counter, then sets sub-mode 2, frame interval 1, plays sound 0x3804 (Sound_PlaySeNoPos) and calls fn_8015FD68 on ParticleMgr_Instance |
 | `8000C49C` | `MainGame_UpdateMapMode` | sub-mode 0: MainGame_TryOpenMap; sub-mode 2: creates MapScreen_Create/GbhModel_Create once, closes on buttons 0xA00 (MainGame_CloseMap), otherwise runs GbhModel_Update and the map screen |
 | `8000C598` | `MainGame_DrawMapMode` | SceneMainGame_Draw path for the map sub-mode: camera, GbhModel_Draw, map screen draw and GameHud_Draw |
-| `8000C6A8` | `MainGame_CloseMap` | destroys the map screen (fn_80029C08, fn_8002A1F4) and GbhModel_Destroy, calls fn_8015FD80 on ParticleMgr_Instance, resets the frame interval and frees the map heap (JKRExpHeap_Destroy); callers SceneMainGame_Exit and MainGame_UpdateMapMode |
+| `8000C6A8` | `MainGame_CloseMap` | destroys the map screen (MapScreen_IsArchiveLoaded, MapScreen_Destroy) and GbhModel_Destroy, calls fn_8015FD80 on ParticleMgr_Instance, resets the frame interval and frees the map heap (JKRExpHeap_Destroy); callers SceneMainGame_Exit and MainGame_UpdateMapMode |
 | `8000C75C` | `StaticInit_MapRequestQueue` | ctor-table entry: ReqQueue_Init on 0x803A3B10, the queue used by MainGame_RequestMap/MainGame_TryOpenMap |
 | `8000C8D8` | `MainGame_CanOpenMenu` | returns 1 only when no wipe is running (0x803A3810 == 0) and no scene change is pending (lbl_804D8088 == 0); used before opening the map and list screens |
 | `8000C90C` | `MainGame_TryOpenList` | on pad button 0x10 when MainGame_CanOpenMenu: sub-mode 3, sound 0x3804, Video_SetVerticalFilter(16) and ListScreen_Create |
@@ -2681,8 +2681,8 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8000CDE0` | `MainGame_UpdateControllerMode` | sub-mode 7: runs ControllerScreen_Update until it returns non-zero, then ControllerScreen_Destroy and sub-mode 0 |
 | `8000D064` | `DvdLoad_StoreBufferToArg` | DvdLoad completion callback (no direct callers): stores DvdLoad_GetBuffer(request) into the pointer returned by DvdLoad_GetUserArg(request) |
 | `8000EC8C` | `StaticDataArc_Get` | returns the address of StaticDataArc (the 'RARC' archive embedded in main.dol); caller fn_8005F098 |
-| `8000F094` | `EvtAccount_Start` | event command ACCOUNT handler (event_scripts.md #87): sets the account-active flag lbl_804D8140, starts the money tally (fn_80050A28), fn_8002097C(5) and replaces actor flag 0x400 with 0x800 on every character of type 4 or of object group 1 (ObjType_GetGroup) |
-| `8000F140` | `MainGame_UpdateAccount` | called by SceneMainGame_Update while lbl_804D8140 is set: waits for the tally (fn_80050B04), deletes it, opens the save screen, then requests a scene change with map 1 or 0xC depending on SaveScreen_Update's result |
+| `8000F094` | `EvtAccount_Start` | event command ACCOUNT handler (event_scripts.md #87): sets the account-active flag lbl_804D8140, starts the money tally (AccountTally_Create), fn_8002097C(5) and replaces actor flag 0x400 with 0x800 on every character of type 4 or of object group 1 (ObjType_GetGroup) |
+| `8000F140` | `MainGame_UpdateAccount` | called by SceneMainGame_Update while lbl_804D8140 is set: waits for the tally (AccountTally_Update), deletes it, opens the save screen, then requests a scene change with map 1 or 0xC depending on SaveScreen_Update's result |
 | `8000F1F8` | `MainGame_DrawAccount` | SceneMainGame_Draw calls it instead of the normal draw while the account flag lbl_804D8140 (set by EvtAccount_Start) is non-zero; draws the camera view, all Character_List models (Mdl_DrawOpa/Mdl_DrawXlu) and the save screen draw fn_8000CCDC |
 | `8000F3CC` | `MainGame_ExitAccount` | SceneMainGame_Exit helper: MainGame_CloseSaveScreen and clears lbl_804D8140 |
 | `8000F874` | `StaffRoll_Run` | only callee of SceneStaffRoll_Update with logic: advances the staff-roll model's animation frame (wrapping at the key length), MdlInst_SetFrame/MdlInst_Calc, Clk_Play/Txp_Play every other frame, then a state machine on lbl_804D814C |
@@ -2756,10 +2756,10 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8004D104` | `DataSelect_SetSlot` | stores the selected save slot in lbl_804D85F9 and resets it to 0 when outside 0..2 |
 | `8004D134` | `DataSelect_EraseSlot` | SaveMgr_EraseSlot(slot, SaveFile_BannerIcons); called from DataSelect_Run |
 | `8004D15C` | `DataSelect_CopySlot` | (src, dst): reads src's first halfword, restores the game state from src with SaveSlot_RestoreGame, stores the halfword into dst's slot and saves the state to dst with SaveMgr_SaveGame(dst, SaveFile_BannerIcons) |
-| `8004D1C8` | `SaveScreen_SaveToSlot` | when a slot is selected (lbl_804D85F9 != -1): Player_SendMessage(0, 0x3B), fn_8004D56C and SaveMgr_SaveGame(slot, SaveFile_BannerIcons); called from SaveScreen_Run |
+| `8004D1C8` | `SaveScreen_SaveToSlot` | when a slot is selected (lbl_804D85F9 != -1): Player_SendMessage(0, 0x3B), GameOptions_ApplyOSSoundMode and SaveMgr_SaveGame(slot, SaveFile_BannerIcons); called from SaveScreen_Run |
 | `8004D594` | `Math_AddClampMax` | returns min(a + b, max) |
 | `8004D5AC` | `Math_SubClampMin` | returns max(a - b, min) |
-| `800517D8` | `ControllerScreen_Update` | runs fn_80051380 on the object lbl_804D862C created by ControllerScreen_Create |
+| `800517D8` | `ControllerScreen_Update` | runs ControllerScreen_Run on the object lbl_804D862C created by ControllerScreen_Create |
 | `800517FC` | `ControllerScreen_Draw` | J2DOrthoGraph 640x480 and J2DScreen_Draw of the controller screen (callers SceneMainGame_Draw, DataSelect_Draw) |
 | `800518A0` | `ControllerScreen_Destroy` | tears down and deletes the object lbl_804D862C (callers MainGame_UpdateControllerMode, DataSelect_Destroy) |
 | `800533E8` | `SaveScreen_Init` | clears the state of the 0x278-byte save screen object and picks mode 1 or 2 from fn_80061974 |
@@ -2818,7 +2818,8 @@ pointers by event number (from the base `0x80300280`, at +0x44, +0x1F8 and
 +0x3AC) and stores the entries in the event slot at +0x1C, +0x20 and +0x28.
 They were one 0x528-byte object together with the string "dkopabody"; now
 split into `EventMgr_StartHooks` (`0x803002C4`, run on the script's first
-frame), `EventMgr_EndHooks` (`0x80300478`, run when the script ends) and
+frame), `EventMgr_FrameHooks` (`0x80300478`, run on every frame after the first,
+right after `EvtScr_Run`; first named "end hooks" here by mistake) and
 `EventMgr_TeardownHooks` (`0x8030062C`). Of the 327 entries, all but 21 point
 at empty functions.
 
@@ -3349,7 +3350,7 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `801857E0` | `StaticInit_khEnGoldRatStateTable` | .ctors entry: copies the PTMF templates into the khEnGoldRat state table at 803884C0 (the table khEnGoldRat_ExecState/khEnGoldRat_EnterState index) |
 | `8018584C` | `khEnGoldRat_EnterStateThunk` | this-adjusting thunk (subi r3 by 0x64) that branches to khEnGoldRat_EnterState; it sits in __vt__11khEnGoldRat[12] |
 | `80185854` | `khEnGoldRat_ExecStateThunk` | this-adjusting thunk (subi r3 by 0x64) that branches to khEnGoldRat_ExecState; it sits in __vt__11khEnGoldRat[11] |
-| `80185A00` | `SaveMgr_GetSharedBlock` | SaveMgr wrapper that returns SaveData_GetSharedBlock; called by the data-select code (fn_8004D3BC, fn_8004D400, fn_8004D470, fn_8004D4C8) |
+| `80185A00` | `SaveMgr_GetSharedBlock` | SaveMgr wrapper that returns SaveData_GetSharedBlock; called by the data-select code (GameOptions_LoadFromSave, GameOptions_StoreToSave, GameOptions_ApplySoundAndStore, GameOptions_LoadAndApply) |
 | `80185F24` | `MemCard_DetachCallback` | empty function (blr) passed as the detach callback argument of CARDMount by MemCard_MountAndCheck |
 | `801860B0` | `SaveData_RememberFileStamp` | copies SaveData_SlotCopy+4 (the OSGetTick stamp MemCard_WriteSaveFile writes into a new file at image +0x4044) into 0x804D8E78; called by DataSelect_Run |
 | `801860C4` | `SaveData_IsSameFileStamp` | returns 1 when SaveData_SlotCopy+4 is 0 or equals the stamp remembered at 0x804D8E78 (set by SaveData_RememberFileStamp and MemCard_WriteSaveFile) |
@@ -3806,6 +3807,211 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800EA1B4` | `CharMessage_Init` | initialises a 0x1C-byte message: copies the id word from *arg2 to +0x0 and zeroes +0x4..+0x18; built right before calls to EnThought_HandleMessageDefault, whose switch reads the id at +0x0 |
 | `800EA510` | `EnEntry_Equals` | compares two entry records: equal when their index words (+4) match and the referenced tool data objects have the same +4 word |
 | `800EA820` | `JmpMessageSender_Ctor` | constructor: calls MessageSender_Ctor and then stores __vt__16JmpMessageSender at this+0x00; called from MissionMode_Ctor |
+
+</details>
+
+### Round 4: HUD, room archives, options, account screen, cameras (0x80005760-0x80060000)
+
+Descriptive names (ours), worked outward from already-named anchors: HUD modules and their texture slots (named from their .bti paths and GameHud callers), room archive handles, event hook bodies (EventNN_OnStart / OnFrame / OnTeardown, from the three event hook tables), game options and save flags, the data-select and controller screens, the ACCOUNT tally screen (res_acnt.szp), the three camera controllers and the main-game world steps. Nothing was named from a virtual-slot position alone.
+
+192 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80006B84` | `DvdLoad_IsBusy` | returns (DvdLoad_RequestPool+0x2200 != 0); that word is incremented when DvdLoad_ReadSync/ReadQueued/SzpAsync queue a read and decremented in DvdLoad_FinishRequest, so it counts pending reads; callers (Scene_CheckChange, PauseMenu_Run, SceneBoot_LoadGameArchiv |
+| `80006BA0` | `DvdLoad_GetBufferAlign` | returns DvdLoad_RequestPool+0x2204 (1 after DvdLoad_Init, -1 set by DvdLoad_SzpAsync); DvdLoad_ThreadMain multiplies it by 32 and passes it as the alignment to DvdLoad_AllocBuffer, so its sign picks head or tail allocation |
+| `80007EF0` | `Video_GetSpareXfb` | returns lbl_804D8048, which Video_SetDoubleBuffer(0) sets to the frame buffer that stops being current; Wipe_Draw switches to single buffering, then uses this buffer as the GXCopyTex destination for its screen capture |
+| `8000ADFC` | `MainGame_GetViewCount` | returns lbl_804CFF90; MainGame_DrawNormal loops the view index from 0 up to this value, drawing each view (fn_8000BB98) and its HUD (GameHud_Draw(i)); written only by MainGame_SetViewCount |
+| `8000AE04` | `MainGame_SetViewCount` | stores its argument in lbl_804CFF90, the loop bound MainGame_DrawNormal reads through MainGame_GetViewCount; callers fn_80010F20 (1 or 2 views) and fn_80011150 |
+| `8000BB98` | `MainGame_DrawView` | called by MainGame_DrawNormal once per view index (0..MainGame_GetViewCount): draws the rooms (fn_80011824/fn_80011924), the MainGameMgr_DrawGlobal passes 2-4 and, for view 0 only, particles and effects with Camera_SetPerspective |
+| `8000C3B8` | `MainGame_GetMapPhase` | returns lbl_804D80D0, the map-mode phase MainGame_UpdateMapMode advances (1 = GbhModel loading, 2 = map screen running) and MainGame_CloseMap resets to 0 |
+| `8000D0AC` | `Rank_CalcFromMoney` | compares the money argument against the 7 ascending thresholds at 0x8020BE00 (5,000,000 ... 100,000,000) and stores the 1-based bracket index in lbl_804D8100 (0 when money is 0); callers DataSelect_Run and the account screen |
+| `8000D1C4` | `Rank_Get` | returns lbl_804D8100, the rank index written by Rank_CalcFromMoney and read by SceneEnding_Init |
+| `80010D58` | `GameWorld_Init` | Only caller SceneMainGame_Init; clears the world state lbl_803A3C78 / flags lbl_804D8160-61 and runs the room/map subsystem inits including MapInfo_LoadRoomTables. |
+| `80010DD4` | `GameWorld_LoadResources` | Main-game init step that calls FurnitureInfo_LoadAll, SkyBox_Init and other world-resource loaders. |
+| `80010E9C` | `GameWorld_CreateCameras` | Wrapper whose only work is CamCtrl_CreateAll; called from the main-game init step fn_8000BFF0. |
+| `800115B4` | `GameWorld_Update` | Only caller SceneMainGame_Update; switches on its mode argument (0: two light updates, 1: full world update fn_800114B4). |
+| `800115F8` | `GameWorld_DrawViews` | Called by MainGame_DrawNormal/MainGame_DrawAccount; for each view record in lbl_803A3C98 selects the camera controller (CamCtrl_SetCurrent, CamCtrl_ApplyToMainCamera) and draws it. |
+| `80011990` | `GameWorld_Destroy` | Only caller SceneMainGame_Exit; tears down the world subsystems including CamCtrl_DestroyAll. |
+| `8001F2F4` | `RoomArc_CreateFromArchive` | news a 0x40-byte handle, RoomArc_Clear, then RoomArc_InitFromArchive with (archive, callback); caller fn_8001A09C |
+| `8001F35C` | `RoomArc_CreateFromAram` | news a 0x40-byte handle, RoomArc_Clear, then RoomArc_InitFromAram; callers MapScreen_LoadArchive and MapScreen_LoadRooms |
+| `8001F3C4` | `RoomArc_OnArcLoaded` | DvdLoad completion callback passed by RoomArc_StartLoad for .arc and .szp-without-buffer: stores DvdLoad_GetArchive into handle +8, calls the handle's callback +4 and sets state 2 |
+| `8001F424` | `RoomArc_OnSzpLoaded` | DvdLoad completion callback for .szp with a buffer: Yay0_Decompress into the handle's buffer (+0x18), mounts a new JKRMemArchive on it into +8, calls the callback and sets state 2 |
+| `8001F4C8` | `RoomArc_Unload` | if the handle is in use: unmounts the archive through its vtable +0xC unless borrowed, frees the +0xC/+0x10 arrays (fn_80200260) and the +0x14 block, then clears all fields |
+| `8001F59C` | `RoomArc_Dtor` | same release as RoomArc_Unload followed by RoomArc_Clear and __dl when the delete flag is positive; callers MapScreen destroy (fn_8002A1F4) and the room teardown |
+| `8001F658` | `RoomArc_StartLoad` | state +2 = 1, then by file extension: ".szp" -> DvdLoad_ReadQueued with RoomArc_OnSzpLoaded (when a buffer is given) or DvdLoad_SzpAsync, ".arc" -> DvdLoad_ArcAsync, both with RoomArc_OnArcLoaded; stores the callback at +4 |
+| `8001F734` | `RoomArc_InitFromArchive` | marks the handle as borrowed (flag 1 in +0), stores an already-mounted archive at +8 and the callback at +4, calls the callback and sets state +2 = 2 (loaded) |
+| `8001F78C` | `RoomArc_InitFromAram` | state +2 = 1, stores the callback, mounts the archive with AramArc_Load into +8, calls the callback and sets state 2 |
+| `8001FCCC` | `RoomArc_Clear` | zeroes every field of the 0x40-byte room archive handle (state byte +2, callback +4, archive +8, buffers +0xC..+0x38); used by both creators and by the destructor |
+| `8001FDC8` | `CamCtrl_Init` | Constructor-style reset of a 0xEC camera-controller object (flags +0 cleared, 640x480 viewport fields, zeroed float params); called by CamCtrl_CreateAll. |
+| `8001FEBC` | `CamCtrl_Begin` | Called by EvtCamera_Start/StartG/SetTarget: refuses or restarts when active flag bit 0 of +0 is already set, saves the live parameters (CamCtrl_SaveRestoreParams) and marks the controller active. |
+| `8001FF64` | `CamCtrl_End` | Called by EvtCamera_End/EndFast: if active, optionally restores the saved parameters (CamCtrl_SaveRestoreParams mode 1) and clears flag bits 0 and 3 of +0. |
+| `8002021C` | `CamCtrl_SaveRestoreParams` | Copies the live parameter block +0x80.. to the backup block +0x14.. when r4 is 0 and back again otherwise; callers CamCtrl_Begin/CamCtrl_End. |
+| `800203E4` | `CamCtrl_CreateAll` | Allocates three 0xEC camera-controller objects (operator new 0xEC, defaults at +0xAC/+0xB0, CamCtrl_Init) into the array lbl_803A4C80; only caller GameWorld_CreateCameras. |
+| `8002064C` | `CamCtrl_SetCurrent` | Stores its argument into the current camera-controller pointer lbl_804D8240, always passed an element of lbl_803A4C80. |
+| `80020790` | `CamCtrl_ApplyToMainCamera` | Reads the current controller lbl_804D8240 and writes its computed eye/target/params into Camera_Main; called from the per-view draw loop. |
+| `800208DC` | `CamCtrl_DestroyAll` | Deletes the three objects of lbl_803A4C80 created by CamCtrl_CreateAll; only caller GameWorld_Destroy. |
+| `80029C08` | `MapScreen_IsArchiveLoaded` | returns 1 when the map archive handle lbl_804D8308 (created by RoomArc_CreateFromAram in MapScreen_LoadArchive/LoadRooms) exists and its state byte +2 is 2; MainGame_CloseMap only closes the map when this is true |
+| `80029C38` | `MapScreen_Update` | called by MainGame_UpdateMapMode once the map phase is 2 (map screen running) |
+| `8002A1F4` | `MapScreen_Destroy` | only caller MainGame_CloseMap: RoomArc_Dtor on the map archive handle lbl_804D8308 and frees the two map object arrays (lbl_804D830C, lbl_804D832C) with fn_80200260 |
+| `8002BF48` | `EventMgr_GetCurrentFrame` | returns +0x3C of the current event slot lbl_804D8378; EventMgr_Update clears it when the event archive load starts, calls the start hook while it is 0 and increments it once per frame |
+| `8002BF54` | `EventMgr_FinishCurrent` | sets flag 2 in word +0 of the current event slot; EventMgr_Update calls it when EvtScr_Run returns non-zero and calls Event_Finish for a slot with that flag |
+| `8002CB84` | `Event00_OnStart` | EventMgr_StartHooks[0] (start hook of /Event/event00.szp): only calls EventMgr_GetCurrentArchive and discards the result |
+| `8002CBA4` | `Event00_OnFrame` | EventMgr_EndHooks[0], which EventMgr_Update calls on every frame after the first: only reads EventMgr_GetCurrentFrame |
+| `8002CBCC` | `Event01_OnFrame` | EventMgr_EndHooks[1] per-frame hook of event01: only reads EventMgr_GetCurrentFrame |
+| `8002CBF0` | `Event02_OnStart` | EventMgr_StartHooks[2]: news the 0x17C-byte object lbl_804D8D50 (fn_80121D08 with mode 0) after EventMgr_GetCurrentArchive |
+| `8002CC14` | `Event02_OnFrame` | EventMgr_EndHooks[2] per-frame hook: EventMgr_GetCurrentFrame then fn_80122654, which updates lbl_804D8D50 |
+| `8002CC38` | `Event02_OnTeardown` | EventMgr_TeardownHooks[2]: fn_80121CD0 deletes lbl_804D8D50 |
+| `8002CC5C` | `Event03_OnFrame` | EventMgr_EndHooks[3] per-frame hook of event03: only reads EventMgr_GetCurrentFrame |
+| `8002CC8C` | `Event05_OnStart` | EventMgr_StartHooks[5]: news a 0x30-byte object (fn_80060200) into lbl_804D86C8 with type word 2 (MainGame_DrawNormal draws it with fn_8006033C), then fn_800604EC |
+| `8002CCD8` | `Event05_OnFrame` | EventMgr_EndHooks[5] per-frame hook: builds a matrix (fn_80028908) and applies it (fn_80059710) to the model at +0x24 of lbl_804D86C8 |
+| `8002CD14` | `Event05_OnTeardown` | EventMgr_TeardownHooks[5]: deletes lbl_804D86C8 (fn_80060254) and calls fn_80060534 |
+| `8002CD48` | `Event06_OnStart` | EventMgr_StartHooks[6]: news two 0x30-byte objects (fn_80060200) of type 5 into lbl_804D86C8 and lbl_804D86CC, then fn_80060564 |
+| `8002CDB8` | `Event06_OnFrame` | EventMgr_EndHooks[6] per-frame hook: builds two matrices from the constant vectors at 0x8020C008 (fn_801E2120) and applies them to the models of lbl_804D86C8 and lbl_804D86CC |
+| `8002CEB0` | `Event06_OnTeardown` | EventMgr_TeardownHooks[6]: fn_80060B6C, then deletes lbl_804D86C8 and lbl_804D86CC (fn_80060254) |
+| `8002CFD4` | `Event25_OnStart` | EventMgr_StartHooks[25]: only calls fn_800376A4 |
+| `8002D06C` | `Event35_OnFrame` | EventMgr_EndHooks[35] per-frame hook: only calls fn_8003783C |
+| `8002D150` | `Event52_OnStart` | EventMgr_StartHooks[52]: news lbl_804D8D50 with fn_80121D08 mode 1 (Event02_OnStart uses mode 0) |
+| `8002D174` | `Event52_OnFrame` | EventMgr_EndHooks[52] per-frame hook: EventMgr_GetCurrentFrame then fn_80122680 on lbl_804D8D50 |
+| `8002D198` | `Event52_OnTeardown` | EventMgr_TeardownHooks[52]: fn_80121CD0 deletes lbl_804D8D50 |
+| `8002D244` | `Event64_OnTeardown` | EventMgr_TeardownHooks[64]: Character_FindByName("dbaby"), takes its strategy (fn_80098058) and EnemyStrategy_SetNextState(1) |
+| `8002D2A0` | `Event68_OnTeardown` | EventMgr_TeardownHooks[68]: only calls fn_800377C4 |
+| `8002D310` | `Event75_OnTeardown` | EventMgr_TeardownHooks[75]: Character_FindByName("dkopabody"), its strategy (fn_80098058), EnemyStrategy_SetNextState(0xC) |
+| `8003AEE0` | `StaticInit_TitleScreen` | .ctors entry: HudTexture_Init on four slots of lbl_803CE278, the texture slots TitleScreen_Run and TitleScreen_Free use |
+| `8003AFEC` | `HudTex_EmitQuadVtxColors` | GXBegin of one quad (position, colour, texcoord) with four caller-supplied vertex colours; only caller HudTex_DrawQuadVtxColors |
+| `8003B0E8` | `HudTex_DrawQuad` | (texture, x, y, w, h): loads the J2D texture's ResTIMG (JUTTexture_Load when +0xFC is set), sets a one-stage textured TEV with blending and emits one GX quad with full 0..1 texture coordinates; used by all HudTexture_DrawTinted* and ScreenWipe_Draw |
+| `8003B264` | `HudTex_DrawQuadCentered` | subtracts half of w/h from x/y and calls HudTex_DrawQuad |
+| `8003B29C` | `HudTex_DrawQuadSubRect` | like HudTex_DrawQuad but the texture coordinates are computed from a source rectangle given in texels (divided by the image width/height in ResTIMG +0x3C/+0x3E) |
+| `8003B43C` | `HudTex_DrawQuadVtxColors` | loads the texture, sets TEV/blend and a channel that uses vertex colour, then HudTex_EmitQuadVtxColors |
+| `8003B520` | `PaneBlink_Init` | stores the pane pointer at +0 of an alpha-blink record and calls PaneBlink_SetParams(step, half period); callers DataSelectMenu_Load, GameHud_Load, PauseMenu_LoadLayout and the save/account screen set-ups |
+| `8003B54C` | `PaneBlink_SetParams` | blink record: counter +4 = half period, step +6, half period byte +8 |
+| `8003B560` | `PaneBlink_Update` | counter +4 += step, then writes a triangle wave (rising for the first half period, falling for the second) into the pane alpha +0xCC of the pane at +0 |
+| `8003B5C8` | `PaneBlink_UpdatePulse` | same record: counter +4 counts 0..209 and the pane alpha +0xCC is ramped up over 0-59, held over 60-119 and ramped down over 120-209, scaled by the argument (DataSelect, GameHud, PauseMenu, SaveScreen callers) |
+| `8003B668` | `J2DPane_FadeIn` | adds a step to the pane byte +0xCC clamped at 255 (Math_AddClampMax); +0xCC is the pane alpha: J2DPane_Ctor sets it to 0xFF and J2DPane_Draw multiplies it with the parent's +0xCD |
+| `8003B6AC` | `J2DPane_FadeInTo` | adds a step to pane alpha +0xCC clamped at a caller limit (itself capped at 255) |
+| `8003B700` | `J2DPane_FadeOut` | subtracts a step from pane alpha +0xCC clamped at 0 (Math_SubClampMin) |
+| `8003BD88` | `HudTexture_Init` | clears words +0/+4/+8 and sets the colour bytes +0xC..+0xF to 0xFF; called for every 0x18-byte HUD texture slot by the HUD static initialisers (GameHud_TexSlots, LifeMeter_Work, HudTimer_Work, MsgWindow_TextBuffers ...) and by HudTexture_Ctor |
+| `8003BDB0` | `HudTexture_SetPos` | stores three words at +0/+4/+8 of a HUD texture slot; +0/+4 are the x/y that HudTexture_Draw passes to J2DPicture_Draw |
+| `8003BDC0` | `HudTexture_SetColor` | stores four bytes at +0xC..+0xF of a HUD texture slot; HudTexture_DrawTinted* pass that word to GXSetChanMatColor as the material colour (20 HUD callers) |
+| `8003BE9C` | `HudTexture_Draw` | J2DPicture_Draw of the slot's texture (+0x10) at the slot's x/y (+0/+4) with the image's width/height (ResTIMG +0x3C/+0x3E); callers GameHud_Draw/DrawParts |
+| `8003BEEC` | `HudTexture_DrawAt` | J2DPicture_Draw of the slot's texture at caller-given x/y with the image's own width/height; callers MsgWindow_Render and two screens |
+| `8003BF30` | `HudTexture_DrawTinted` | GXSetChanMatColor(slot colour +0xC) then HudTex_DrawQuad at the slot's x/y with the image size |
+| `8003BF94` | `HudTexture_DrawTintedAt` | GXSetChanMatColor(slot colour) then HudTex_DrawQuad at caller-given x/y with the image size (MsgWindow_Render and 8 HUD callers) |
+| `8003C010` | `HudTexture_DrawTintedRect` | GXSetChanMatColor(slot colour) then HudTex_DrawQuad with caller-given x, y, w, h |
+| `8003C080` | `HudTexture_DrawTintedScaled` | GXSetChanMatColor(slot colour) then HudTex_DrawQuad at x/y with the image width/height multiplied by f1 |
+| `8003C158` | `HudTexture_DrawTintedScaledBottom` | like HudTexture_DrawTintedScaled but y is reduced by the scaled height, so the quad's bottom edge sits at y |
+| `8003C250` | `HudTexture_DrawTintedScaledCentered` | GXSetChanMatColor(slot colour) then HudTex_DrawQuadCentered at the slot's x/y with the image size times f1 |
+| `8003C310` | `HudTexture_DrawTintedSubRect` | GXSetChanMatColor(slot colour) then HudTex_DrawQuadSubRect with the caller's rectangle and source rectangle |
+| `8003C3C0` | `HudTexture_DrawVtxColors` | GXSetChanMatColor(slot colour) then HudTex_DrawQuadVtxColors at x/y with the image size and the caller's vertex colours |
+| `8003C44C` | `HudTexture_DrawVtxColorsRect` | as HudTexture_DrawVtxColors but with caller-given width and height |
+| `8003C4DC` | `HudTexture_DrawVtxColorsScaledBottom` | as HudTexture_DrawVtxColors with the image size scaled by f1 and y reduced by the scaled height |
+| `8003C5E4` | `TitleScreen_FreeTexture` | same body as HudTexture_Free (virtual destructors of +0x10 and +0x14); only caller TitleScreen_Free |
+| `8003C654` | `HudTexture_Free` | calls the virtual destructor (vtable +8, flag 1) of the textures at +0x10 and +0x14 of a HUD texture slot (HudTexture_Load stores its J2DNameTexture_k3 at +0x10); called by every HUD Destroy function |
+| `8003EAB4` | `StaticInit_GameHud` | .ctors entry: HudTexture_Init on nine GameHud_TexSlots slots and a four-entry array at +0x120 |
+| `8003F7C4` | `HudNumber_FreeTextures` | called by GameHud_Destroy; HudTexture_Free on the HudNumber_TexSlots digit slots |
+| `80040560` | `StaticInit_HudNumber` | .ctors entry: two arrays of ten HudTexture_Ctor slots in HudNumber_TexSlots, one more slot at +0x1E0 and a two-entry array at lbl_804D8480 |
+| `800405F0` | `HudTexture_Ctor` | array element constructor passed to fn_80200354 (stride 0x18) for the HUD texture slot arrays; calls HudTexture_Init and returns this |
+| `80040F14` | `LifeMeter_Update` | GameHud_Update calls it with the LifeMeter object lbl_804D84CC (from LifeMeter_Create); reads player data and sets LifeMeter_Work slot positions/colours |
+| `800417F8` | `LifeMeter_Draw` | GameHud_DrawParts calls it with lbl_804D84CC; draws LifeMeter_Work slots |
+| `80041D38` | `StaticInit_LifeMeter` | .ctors entry: HudTexture_Init on seven LifeMeter_Work slots and an array of six HudTexture_Ctor slots at +0xA8 |
+| `800441CC` | `StaticInit_MsgWindow` | .ctors entry: HudTexture_Init on six slots at MsgWindow_TextBuffers+0xA00 and a 19-slot HudTexture_Ctor array at +0xA90 |
+| `800442EC` | `GoodNight_Update` | raises the alpha lbl_804D855C by 2 or 3 per frame (alternating with the frame count) up to 255 and applies it to the GoodNight slot lbl_803CF4E8 (used by GoodNight_Create/Destroy) |
+| `80044380` | `GoodNight_Draw` | Gfx_Begin2D and HudTexture_DrawTintedAt of the GoodNight slot lbl_803CF4E8 at lbl_804D8554/8556 |
+| `800443F8` | `StaticInit_GoodNight` | .ctors entry: HudTexture_Init of lbl_803CF4E8, the slot GoodNight_Create loads |
+| `8004463C` | `HudTimer_Update` | GameHud_Update calls it with the HudTimer object lbl_804D8560 (created by HudTimer_Create in GameHud_Load); works on HudTimer_Work texture slots |
+| `80044C4C` | `HudTimer_Draw` | draws the HudTimer_Work texture slots; called from the GameHud part drawer fn_8003D634 with the position of GameHud texture slot +0x78 |
+| `80044DAC` | `HudTimer_FreeTextures` | only caller HudTimer_Destroy; HudTexture_Free on the HudTimer_Work slots |
+| `80044E20` | `StaticInit_HudTimer` | .ctors entry: HudTexture_Init on the three HudTimer_Work slots and an array of 16 HudTexture_Ctor slots at +0x48 |
+| `80044E80` | `HudRoomName_Create` | GameHud_Load stores the result in lbl_804D8568; calls HudRoomName_LoadTextures |
+| `80044EB0` | `HudRoomName_Destroy` | GameHud_Destroy: HudRoomName_FreeTextures then __dl when the delete flag is positive |
+| `80044F04` | `HudRoomName_LoadTextures` | HudTexture_Load of the floor-name textures /kawano/roomname/e_1f, e_2f, e_3f, e_r1, e_b1.bti (table 0x803058EC) and e_labo, e_galler, e_kunren, e_press.bti (table 0x8030597C) into lbl_803CF6C8, then initial positions/colours |
+| `800450B0` | `HudRoomName_Update` | GameHud_Update calls it with lbl_804D8568 (the room-name object) |
+| `800458D0` | `HudRoomName_DrawOnMap` | draws the floor/area name chosen from the scene id (lbl_804D80C8) over the map screen; only caller HudRoomName_DrawMap |
+| `80045BDC` | `HudRoomName_Draw` | GameHud_DrawParts calls it with lbl_804D8568; unless a message window is active draws the floor-name slot and the special-room slot (lbl_803CF740 + index*0x18) at the object's stored positions |
+| `80045C84` | `HudRoomName_FreeTextures` | HudTexture_Free on the room-name slots lbl_803CF6C8 (1 + 5 floor + 4 special-room slots) |
+| `80045D18` | `HudRoomName_DrawMap` | called by MainGame_DrawMapMode: Gfx_Begin2D and HudRoomName_DrawOnMap for lbl_804D8568 |
+| `80045D48` | `StaticInit_HudRoomName` | .ctors entry: HudTexture_Init of lbl_803CF6C8 and HudTexture_Ctor arrays of 4 and 5 slots after it (the slots HudRoomName_LoadTextures fills) |
+| `80045F58` | `EMeter_Update` | GameHud_Update calls it with the EMeter object lbl_804D8588 (from EMeter_Create) |
+| `80046120` | `EMeter_Draw` | GameHud_DrawParts calls it with lbl_804D8588; draws EMeter_TexSlots |
+| `80046510` | `EMeter_FreeTextures` | only caller EMeter_Destroy; HudTexture_Free on EMeter_TexSlots |
+| `800465A0` | `StaticInit_EMeter` | .ctors entry: HudTexture_Ctor arrays of 10 and 3 slots in EMeter_TexSlots plus one HudTexture_Init slot at +0x138 |
+| `80046614` | `HudStub_Create` | GameHud_Load stores the result in lbl_804D8598; only calls HudStub_Init |
+| `80046644` | `HudStub_Destroy` | GameHud_Destroy: HudStub_Free (empty) then __dl |
+| `80046698` | `HudStub_Init` | writes fixed position/colour constants (0xBE, 0x190, ...) into the object and small globals at lbl_804D859C..A4; nothing reads them in the per-frame functions |
+| `800466E0` | `HudStub_Update` | empty function GameHud_Update calls with lbl_804D8598 |
+| `800466E4` | `HudStub_Draw` | empty function GameHud_DrawParts calls with lbl_804D8598 |
+| `800466E8` | `HudStub_Free` | empty function, only caller HudStub_Destroy |
+| `800493E8` | `DataSelect_UpdateModels` | only caller DataSelect_Update (with the data-select object lbl_804D85E8): MdlInst_SetFrame/MdlInst_Calc of the screen's model instances in lbl_803CF9F4 |
+| `800494E4` | `DataSelect_Draw3D` | first step of DataSelect_Draw: Camera_SetPerspective, viewport/scissor, lights (fn_80057F90), MdlInst_CalcViewMtx and Mdl_DrawOpa/Mdl_DrawXlu of the data-select models, then a GXCopyTex of the frame |
+| `8004CC2C` | `DataSelect_Draw2D` | DataSelect_Draw step after particles: J2D ortho set-up, J2DScreen_Draw of the menu layout plus HudTexture_DrawAt and SysText text |
+| `8004CDD4` | `DataSelectMenu_Dtor` | called by DataSelect_Destroy on lbl_804D85E8 before __dl: destroys the model instances (MdlInst_Dtor), fn_801155F8 and unmounts the res_slct archive lbl_804D85E0 |
+| `8004D070` | `DataSelect_GetArchive` | returns lbl_804D85E0, the archive (/Kawano/ENGLISH/res_slct.szp) DataSelectMenu_Load mounts with DvdLoad_SzpSync and fn_8004CDD4 frees; DataSelect_EmitMenuSmoke calls its vtable to fetch a resource |
+| `8004D0EC` | `SaveData_SetWasReset` | stores the flag lbl_804D85F8; MemCard_ReadSaveFile sets it to 1 after re-initialising all slots and the options block, to 0 after a normal CARDRead, and DataSelect_Run clears it |
+| `8004D0F8` | `SaveData_WasReset` | returns lbl_804D85F8; fn_80047798 switches the data-select menu to state 0x15 when it is set |
+| `8004D12C` | `DataSelect_GetSlot` | returns the selected save slot lbl_804D85F9 that DataSelect_SetSlot stores |
+| `8004D3BC` | `GameOptions_LoadFromSave` | copies the 16 bytes of SaveMgr_GetSharedBlock into the live options block lbl_803CFAA0; callers DataSelectMenu_Load and DataSelect_Run |
+| `8004D400` | `GameOptions_StoreToSave` | copies the live options block lbl_803CFAA0 into SaveMgr_GetSharedBlock; callers DataSelect_Run, PauseMenu_Run and the controller screen |
+| `8004D448` | `GameOptions_ApplyRumble` | GameOptions_ApplyRumbleSetting on the live options block lbl_803CFAA0 |
+| `8004D470` | `GameOptions_ApplySoundAndStore` | GameOptions_ApplySoundMode on lbl_803CFAA0, then copies the block into SaveMgr_GetSharedBlock |
+| `8004D4C8` | `GameOptions_LoadAndApply` | copies SaveMgr_GetSharedBlock into lbl_803CFAA0, applies it with GameOptions_ApplyAll and copies it back; only caller SceneBoot_LoadJob |
+| `8004D544` | `GameOptions_ApplyPlayerSetting` | GameOptions_SendSettingToPlayer on lbl_803CFAA0; caller SceneMainGame_Init's object set-up (fn_8000C078) |
+| `8004D56C` | `GameOptions_ApplyOSSoundMode` | GameOptions_SetOSSoundMode on lbl_803CFAA0; callers SaveScreen_SaveToSlot and the save-screen slot code |
+| `8004D5C4` | `Math_AddClampMaxF` | float version of Math_AddClampMax: returns min(a + b, max) |
+| `8004D5DC` | `Math_SubClampMinF` | float version of Math_SubClampMin: returns max(a - b, min) |
+| `8004D5F4` | `Math_ApproachIntDamped` | returns cur + (target - cur) * rate, but moves by exactly one when the scaled step is below one in magnitude |
+| `8004D808` | `AccountTally_Init` | Called only from AccountTally_Create; starts the async load of "/Kawano/ENGLISH/res_acnt.szp" into lbl_804D8608 and initialises the tally fields. |
+| `8004DB9C` | `AccountTally_BuildLayout` | Called every frame by AccountTally_Run but only acts when load state lbl_804D860C is 1: builds the three J2DScreens in lbl_803CFA50 from the res_acnt archive and stores the tally textures. |
+| `800501EC` | `AccountTally_Run` | Per-frame tally logic: calls AccountTally_BuildLayout, returns 0 until load state lbl_804D860C reaches 2, then runs a state switch on byte +1 (jumptable_80335C0C) driven by pad buttons and Sound_PlaySeNoPos. |
+| `80050524` | `AccountTally_Render` | Called only by AccountTally_Draw; sets up a J2DOrthoGraph and draws the tally screens plus J2D_FillBoxXYWH boxes. |
+| `8005094C` | `AccountTally_Free` | Called by AccountTally_Destroy; deletes the three J2DScreens in lbl_803CFA50, the screen at +0x134 and releases the res_acnt archive lbl_804D8608. |
+| `80050A28` | `AccountTally_Create` | Only caller EvtAccount_Start (ACCOUNT event command); allocates the 0x8CC tally object, runs AccountTally_Init and stores it in lbl_804D8610. |
+| `80050B04` | `AccountTally_Update` | Only caller MainGame_UpdateAccount; runs AccountTally_Run on the global tally object lbl_804D8610 and returns its result. |
+| `80050B28` | `AccountTally_Draw` | Only caller MainGame_DrawAccount; renders the global tally object lbl_804D8610 through AccountTally_Render. |
+| `80050B4C` | `AccountTally_Destroy` | Only caller MainGame_UpdateAccount after the tally finishes; frees the lbl_804D8610 object via AccountTally_Free and deletes it. |
+| `80050B8C` | `HudTeresaR_Create` | GameHud_Load stores the result in lbl_804D8618; calls HudTeresaR_LoadTextures |
+| `80050BBC` | `HudTeresaR_Destroy` | GameHud_Destroy: HudTeresaR_FreeTextures then __dl |
+| `80050C10` | `HudTeresaR_LoadTextures` | HudTexture_Load("/kawano/teresar.bti") into lbl_803CFA60 and initial state |
+| `80050C9C` | `HudTeresaR_Update` | alpha +0x16 fades up by 16 while player data word +0x74 is non-zero and down otherwise (0 in scenes 9-0xD except 0xC), then sets the teresar slot colour alpha |
+| `80050D98` | `HudTeresaR_Draw` | GameHud_DrawParts calls it with lbl_804D8618; draws the teresar slot lbl_803CFA60 |
+| `80051078` | `HudTeresaR_FreeTextures` | HudTexture_Free of lbl_803CFA60 |
+| `800510A0` | `StaticInit_HudTeresaR` | .ctors entry: HudTexture_Init of lbl_803CFA60 |
+| `800510C8` | `ControllerScreen_OnArchiveLoaded` | DvdLoad_SzpAsync completion callback passed by ControllerScreen_LoadArchive: sets the loaded flag lbl_804D8628 |
+| `80051380` | `ControllerScreen_Run` | only caller ControllerScreen_Update (with lbl_804D862C): input handling with GameOptions_GetByte/SetByte, Player_SendMessage and sounds |
+| `800516F0` | `ControllerScreen_Unload` | only caller ControllerScreen_Destroy: once the archive lbl_804D8620 is loaded, deletes the object at lbl_804D8624, unmounts the archive and clears the loaded flag |
+| `800518EC` | `ControllerScreen_IsArchiveLoaded` | returns the loaded flag lbl_804D8628 (set by ControllerScreen_OnArchiveLoaded) while the controller-screen object lbl_804D862C exists, else 1; DataSelect_Update passes it to DataSelect_Run |
+| `80055710` | `GameOptions_Ctor` | calls GameOptions_Init and returns this; called from StaticInit_SaveFile for the save data's options block |
+| `80055740` | `GameOptions_Dtor` | destructor registered by StaticInit_GameOptions for the options block (__dl when the delete flag is positive) |
+| `80055780` | `GameOptions_Init` | sets bytes +0 (sound mode) and +1 (rumble) to 1 and clears bytes +2..+0xF of a 16-byte options block |
+| `800557E0` | `GameOptions_SetByte` | stores a byte at options+index (stbx); callers DataSelect_Run, PauseMenu_Run and the controller screen |
+| `800557E8` | `GameOptions_GetByte` | returns the byte at options+index (lbzx); callers DataSelect_Run and the controller screen |
+| `800557F0` | `GameOptions_ApplyRumbleSetting` | JUTGamePadRumble_SetEnabled(0xF0000000) when options byte +1 is set, else (0): byte +1 is the rumble switch |
+| `8005582C` | `GameOptions_ApplySoundMode` | forces options byte +0 to 0 when OSGetSoundMode reports mono (and from 0 to 1 otherwise), then passes 0/1/2 to the sound output-mode call fn_8018A70C |
+| `800558C8` | `GameOptions_ApplyAll` | the sound-mode step of GameOptions_ApplySoundMode followed by the rumble step of GameOptions_ApplyRumbleSetting |
+| `80055984` | `GameOptions_SendSettingToPlayer` | Player_SendMessage(0, 0x24) with argument 1 when options byte +2 is 0 and 2 otherwise |
+| `800559F4` | `GameOptions_SetOSSoundMode` | OSSetSoundMode(0) when options byte +0 is 0 and OSSetSoundMode(1) when it is 1 or 2 |
+| `80055A40` | `GameOptions_Reset` | same body as GameOptions_Init; called by SaveData_Reset and MemCard_ReadSaveFile on the shared options block at save data +0x4B5C |
+| `80055AA0` | `GameOptions_CopyLiveTo` | copies the live options block lbl_803CFAA0 (16 bytes) to the destination; only caller SaveData_StoreCurrentGame |
+| `80055ACC` | `StaticInit_GameOptions` | .ctors entry: initialises the record at lbl_803CFA78+0xC (fn_800554A8) and the live options block lbl_803CFAA0 (= lbl_803CFA78+0x28) with GameOptions_Init and registers their destructors |
+| `80055B3C` | `ResCrcl_UpdateState` | once the res_crcl archive (lbl_804D8664) is loaded builds a J2DPicture from its "/ad_wipe_0.bti", then advances state byte +0 when the frame value from fn_80124820 passes 0x7DA, 0x80A, 0x837 and 0x83F |
+| `80055C54` | `ResCrcl_Render` | 2D ortho set-up, J2D_FillBoxXYWH and J2DPicture_Draw of the ad_wipe picture; only caller ResCrcl_Draw |
+| `80055FCC` | `ResCrcl_Update` | in scene 0xC only: ResCrcl_UpdateState on the ResCrcl object lbl_804D8660 (created by ResCrcl_Load); caller GameHud_Update |
+| `80055FFC` | `ResCrcl_Draw` | in scene 0xC only: ResCrcl_Render on lbl_804D8660; caller GameHud_DrawParts |
+| `8005602C` | `ResCrcl_Destroy` | in scene 0xC: deletes the picture (+8), unmounts the res_crcl archive lbl_804D8664 and frees lbl_804D8660; caller GameHud_Destroy |
+| `80056690` | `HudList_UpdateMain` | only caller HudList_Update; walks the mission enemy slots (Mission_GetEnSlotRange/EnSlot_GetCharacter) and stores textures with JUTTexture_StoreTIMG |
+| `80056F64` | `HudList_Render` | only caller HudList_Draw; J2D ortho set-up with a scissor rectangle and J2DScreen drawing |
+| `800570CC` | `HudList_Create` | GameHud_Load: news a 0x144-byte object and builds its layout with ListScreen_LoadLayout (sgb_1.blo); stored in lbl_804D8674 |
+| `80057194` | `HudList_Update` | GameHud_Update: HudList_UpdateMain on lbl_804D8674 |
+| `800571B8` | `HudList_Draw` | called from the GameHud part drawer fn_8003D634 (when lbl_804D846C == 4): HudList_Render on lbl_804D8674 |
+| `800571E8` | `HudList_Destroy` | GameHud_Destroy: frees lbl_804D8670 and deletes the lbl_804D8674 object |
+| `8005831C` | `Mdl_SetZCompare` | stores a byte at Mdl render state lbl_803CFAB0+0x3C; Mdl_DrawOpa/DrawXlu/DrawSilhouette pass it as the compare-enable argument of GXSetZMode(+0x3C, LEQUAL, +0x3D) |
+| `8005832C` | `Mdl_SetZUpdate` | stores a byte at lbl_803CFAB0+0x3D, the update-enable argument of the GXSetZMode call in Mdl_DrawOpa/DrawXlu/DrawSilhouette (DataSelect draws opaque with it on and translucent with it off) |
+| `8005833C` | `Mdl_ResetRenderState` | sets the channel-count byte lbl_803CFAB0+0 and the Z compare/update bytes +0x3C/+0x3D of the Mdl render state to 1 |
+| `80058354` | `Mdl_GetTexCoordCount` | returns lbl_804D86A0, the next texture-coordinate index that the Mdl TEV builders (fn_8005BB74, fn_8005C154) advance; caller Mdl_SetupMaterial |
+| `8005835C` | `Mdl_GetTevStageCount` | returns lbl_804D86A2, the next TEV stage index that fn_8005BB74 increments for each GXSetTevOrder; caller Mdl_SetupMaterial |
+| `80059710` | `MdlInst_CalcViewMtx` | copies the given matrix into the render state (lbl_803CFAB0+4), concatenates it with every joint/envelope matrix of the instance (+0x14 -> +0x18), derives the normal matrices into +0x1C (fn_8000A0D0) and flushes +0x18 with DCStoreRange; 19 callers before Mdl_D |
+| `8005BAB4` | `Mdl_SetupMaterialChannels` | sets the render-state channel count (lbl_803CFAB0+0) to 2 when material byte +8 bit 0 is set, else 1, calls GXSetNumChans and copies material bytes +4/+5 into the channel-control preset table at 0x80338D10; only caller Mdl_SetupMaterial |
 
 </details>
 

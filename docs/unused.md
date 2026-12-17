@@ -200,7 +200,7 @@ curtains, door).
 
 Functions that ran only in these debug sessions, and never in normal play
 from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
-`SysText_Print`, `fn_8003AFEC`, `fn_8003B43C`, `fn_8003BEEC`, `fn_8003C3C0`,
+`SysText_Print`, `HudTex_EmitQuadVtxColors`, `HudTex_DrawQuadVtxColors`, `HudTexture_DrawAt`, `HudTexture_DrawVtxColors`,
 `fn_8007BDA4` (the scan-box drawer), `fn_80093C5C`, `fn_80094044`,
 `fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,

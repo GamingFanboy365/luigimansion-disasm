@@ -20,7 +20,7 @@ be checked in `build/GLME01/asm`.
 | `Mdl_DrawOpa` (`80059C54`) / `Mdl_DrawXlu` (`80059F6C`) | Draw entry points (opaque and translucent passes). They set the vertex formats and `GXSetArray` for each attribute, then walk the node tree. |
 | `Mdl_DrawNodeTree` (`80059AE8`) | Recursive node walk (first child, then next sibling). |
 | `Mdl_DrawNodeOpa` (`800597C0`) / `Mdl_DrawNodeXlu` (`800598E0`) | Draws one node's draw elements. The first skips translucent materials, the second draws only those. |
-| `Mdl_SetupMaterial` (`80058C30`) | Material setup: material colour, texture objects, and the TEV/texgen helpers `fn_8005BAB4`, `fn_8005C154` and `fn_8005BFA0`. |
+| `Mdl_SetupMaterial` (`80058C30`) | Material setup: material colour, texture objects, and the TEV/texgen helpers `Mdl_SetupMaterialChannels`, `fn_8005C154` and `fn_8005BFA0`. |
 | `Mdl_GetMaterialBlendClass` (`80058B90`) | Works out a material's transparency class (0 opaque, 1 alpha test, 2 blended). |
 | `Mdl_SetShapeVtxDesc` (`80058A60`) | Vertex descriptor for one shape. |
 | `Mdl_DrawShape` (`800595B8`) | Draws a shape: lighting channels, then its packets. |
@@ -167,7 +167,7 @@ every vertex in the bind pose. For the characters this is a T-pose.
 | Off | Type | Meaning |
 |---|---|---|
 | 0x00 | u8[4] | RGBA material colour (`GXSetChanMatColor`, scaled by the instance colour) |
-| 0x04 | u8 | colour from vertex colour instead of the register (`fn_8005BAB4`) |
+| 0x04 | u8 | colour from vertex colour instead of the register (`Mdl_SetupMaterialChannels`) |
 | 0x05 | u8 | alpha from vertex alpha |
 | 0x06 | u8 | base transparency class (0/1/2) |
 | 0x07 | u8 | layer count (up to 8) |

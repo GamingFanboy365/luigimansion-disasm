@@ -30,7 +30,7 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 | `Key_EvalAngle` (`8005AC34`) | Evaluates a rotation channel with at least two keys: a Hermite curve on s16 keys, with a per-joint cache of the last key index. It returns a 16-bit angle. |
 | `Mtx_MakeSRT_S16` (`8000A40C`) | Builds `T · Rz · Ry · Rx · S` from three 16-bit angles, a scale and a translation. |
 | `Mtx_MakeRT_S16` (`8000A330`) | Builds `T · Rz · Ry · Rx` from three 16-bit angles and a translation. |
-| `fn_800F2DCC`, `fn_800605BC`, `StaffRoll_Run`, `fn_800493E8` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
+| `fn_800F2DCC`, `fn_800605BC`, `StaffRoll_Run`, `DataSelect_UpdateModels` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
 
 The sine and cosine tables used by the matrix builders are at `0x80218238`.
 Both are indexed by `(angle >> 4) & 0xFFF`, so a full turn has 4096 steps.
@@ -244,7 +244,7 @@ pose.
 ## Still unknown
 
 - Header field 0x06 (always length + joint count) has no reader.
-- What drives the frame speed per actor. `fn_800F2DCC` and `fn_800493E8`
+- What drives the frame speed per actor. `fn_800F2DCC` and `DataSelect_UpdateModels`
   add a caller-supplied step. The callers were not traced.
 - The runtime override block at instance +0x28 (+0x08): which actors set
   it (head turning, look-at, hand-held objects) and what each flag means

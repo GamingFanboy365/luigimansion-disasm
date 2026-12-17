@@ -103,6 +103,24 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   "Emits %d Ptcls %d Chldn %d" only when the byte at `0x804D8E04` is set. That
   byte is in `.sbss` and no code writes it (its only reference is this read),
   so the print never runs in the retail game.
+- **Rail debug overlay.** `RailInfo_DebugDraw` (`80092C98`) draws each rail's
+  points, the lines between them (with `DebugDraw_Line`, `80093DF0`) and their
+  normals scaled by 100. Its only route in is `RailInfo_DebugDrawAll`
+  (`8007B158`), which the draw dispatcher `fn_800729A0` calls when bit `0x02`
+  of the halfword at `+0x40` of a 0x44-byte manager object is set. That
+  object is created by `fn_8007214C` and held only in `lbl_804D8BF0`. Its
+  `+0x40` halfword is written in one place, the initialiser at `80072394`,
+  which stores 0. No code copies the pointer or returns it from a getter, so
+  the bit is never set and the overlay never draws in the retail game.
+- **A second flag in the same halfword.** Bit `0x08` of that halfword gates a
+  call to `fn_800ACF04` (its only caller), which walks a list and calls
+  `fn_800ACB38` or `fn_800ACBC8` by an entry type at `+0x2C`. It is dead for
+  the same reason. What it draws has not been worked out yet.
+- **`TestGenerator` (not yet confirmed).** A class with this RTTI name has a
+  constructor (`TestGenerator_Ctor`, `800C32B8`), state functions and a
+  factory entry (`TestGenerator_Create`, `800EEEC8`, slot 22 of the strategy
+  factory table at `0x80365A60`). Whether any map data selects slot 22 has
+  not been checked.
 
 ## Debug features
 

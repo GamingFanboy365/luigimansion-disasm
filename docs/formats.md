@@ -197,7 +197,7 @@ wait on the disc.
 
 | File | Stored | Unpacked | Contents |
 |---|---|---|---|
-| `nintendo.szp` | 13,248 | 614,432 | Yay0; the boot logo screen data |
+| `nintendo.szp` | 13,248 | 614,432 | Yay0 BTI texture, 640x480 RGB565: the full-screen Nintendo logo shown at boot |
 | `ninlogo.pcm` | 127,680 | | raw big-endian 16-bit mono PCM (sample rate not yet traced) |
 | `res_titl.szp` | 171,968 | 366,208 | Yay0 RARC `tim_title`: title logo, background, "Press Start" |
 | `gameboy.szp` | 90,848 | 135,104 | Yay0 RARC: Game Boy Horror model; differs from both disc copies (`model/`, `Ajioka/ADemo/`) |

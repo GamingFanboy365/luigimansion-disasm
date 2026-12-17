@@ -121,6 +121,11 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   factory entry (`TestGenerator_Create`, `800EEEC8`, slot 22 of the strategy
   factory table at `0x80365A60`). Whether any map data selects slot 22 has
   not been checked.
+- **Random-byte buffer with no reader found.** `fn_8005FD80`, called from
+  `SceneBoot_Init`, fills the 0x2000-byte `NoiseBytes_Buffer` (`0x803CFD40`)
+  with random 4-bit values at boot. No code addresses the buffer directly
+  apart from that fill loop. It could still be reached through a pointer
+  computed elsewhere, so this is not yet confirmed as dead.
 
 ## Debug features
 

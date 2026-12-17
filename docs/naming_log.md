@@ -2507,11 +2507,11 @@ that came from coincidental values in image data, and the old
 | `lbl_8038E728` | `Sound_SeIdTable` | 227 words (0x0000xxxx sound ids such as 0x1827, 0x2850) that Sound_PlaySe and Sound_StopSe index with the game's sound-effect number (index*4). |
 | `lbl_8038EAB4` | `Sound_BgmIdTable` | 54 words (0x8000001B, 0x8000001A, ...) that Sound_PlayBgm indexes with the game's music number (index*4). |
 | `lbl_8038F340` | `AudioDsp_Microcode` | 0x17E0 bytes of DSP code (starts 029F 0010, a DSP jump) whose address and size AudioDsp_Boot puts in the DSP task descriptor. |
-| `lbl_80390C20` | `AudioDsp_FilterWaveTable` | 0x400-byte s16 table passed to the DSP by fn_801A1CC0 (AudioDsp_SendCmd81): 64 rows of 4 interpolation taps summing to ~32768, then a 64-sample sine and a 64-sample triangle wave, then mostly zeros. |
-| `lbl_80391020` | `AudioSeq_NotePitchTable` | 128 floats equal to 2^((n-60)/12) (verified to 2e-5), indexed by note number in fn_801A9E20 and fn_801AA5A0. |
+| `lbl_80390C20` | `AudioDsp_FilterWaveTable` | 0x400-byte s16 table passed to the DSP by AudioDsp_SendChannelTable (AudioDsp_SendCmd81): 64 rows of 4 interpolation taps summing to ~32768, then a 64-sample sine and a 64-sample triangle wave, then mostly zeros. |
+| `lbl_80391020` | `AudioSeq_NotePitchTable` | 128 floats equal to 2^((n-60)/12) (verified to 2e-5), indexed by note number in AudioSeq_CalcPitchRatio and AudioCh_GlideToNote. |
 | `lbl_80391344` | `AudioSeq_CmdArgFormats` | 64 4-byte records {u16 operand count, u16 operand types} indexed by command byte 0xC0+n (cmd*4-0x300) in AudioSeq_ExecCommand, which reads each operand as byte/u16/u24/register by its 2-bit type before dispatching through AudioSeq_CmdHandlers. |
 | `lbl_80391444` | `AudioSeq_CmdHandlers` | 65 function pointers (first null) that AudioSeq_ExecCommand indexes with cmd*4-0x300 (command byte 0xC0+n) and calls after decoding the operands; entries point at the AudioSeq_Cmd* handlers. |
-| `lbl_80391948` | `AudioSeq_FinePitchTable` | 64 floats rising from 1.0 by a factor of ~1.00091 per step (to 1.05898), indexed in fn_801A9E20 next to AudioSeq_NotePitchTable. |
+| `lbl_80391948` | `AudioSeq_FinePitchTable` | 64 floats rising from 1.0 by a factor of ~1.00091 per step (to 1.05898), indexed in AudioSeq_CalcPitchRatio next to AudioSeq_NotePitchTable. |
 | `lbl_8039448C` | `JUTException_Strings` | format strings ("0x%08x:   0x%08x    0x%08x", "CONTEXT:%08X  (%s EXCEPTION)", " SRR0:%08X  SRR1:%08X", ...) used by JUTException_ShowStack and the context dump. |
 | `lbl_80394648` | `JUTDirectPrint_Glyphs0` | bitmap glyph rows that JUTDirectPrint_DrawChar indexes (code*4) for character codes below 100. |
 | `lbl_80394748` | `JUTDirectPrint_Glyphs100` | bitmap glyph rows that JUTDirectPrint_DrawChar indexes for character codes 100 and up (code-100). |
@@ -2556,20 +2556,20 @@ that came from coincidental values in image data, and the old
 | `lbl_803EF59C` | `ObjArc_LuigeTmbPtrs` | 52-entry tmb pointer array referenced from slot 0 (luige) of ObjArc_SlotTable at +0x2C (count 0x34 at +0x28), filled by the ObjArc tmb loader and read by ObjArc_GetTmb. |
 | `lbl_803EF6DC` | `ObjArc_BmarioTmbPtrs` | 51-entry tmb pointer array referenced from slot 119 (bmario) of ObjArc_SlotTable at +0x2C (count 0x33 at +0x28), read by ObjArc_GetTmb. |
 | `lbl_803EF7D8` | `ObjArc_LuigeBasPtrs` | 78-entry bas pointer array referenced from slot 0 (luige) of ObjArc_SlotTable at +0x3C (count 0x4E at +0x38), filled by ObjArc_LoadBas and read by ObjArc_GetBas. |
-| `lbl_803F0260` | `StereoStream_Work` | tu_80193A38 work area reached from this one base: fn_801946A4 DVDReadAsyncPrio's into +0x40 (0x5000 or 0x1680 bytes by the format halfword at +0x4104A), fn_80194100 de-interleaves that into left/right s16 buffers at +0x5040+n*0x2800 and +0x1D040+n*0x2800 and D |
+| `lbl_803F0260` | `StereoStream_Work` | tu_80193A38 work area reached from this one base: StereoStream_ReadAsync DVDReadAsyncPrio's into +0x40 (0x5000 or 0x1680 bytes by the format halfword at +0x4104A), fn_80194100 de-interleaves that into left/right s16 buffers at +0x5040+n*0x2800 and +0x1D040+n*0x2800 and D |
 | `lbl_80431360` | `AudioThread_Work` | AudioThread_Create builds the audio OSThread at +0 (stack top +0x1318, 0x1000 bytes) and the AudioDvd loader OSThread at +0x2640 (stack top +0x3958); AudioThread_Main inits the message queue at +0x3960. |
 | `lbl_80434E90` | `AudioDvd_MsgBuffer` | 128-entry OSMessage array passed to OSInitMessageQueue by AudioDvd_InitQueue for the loader queue at 0x80434E70. |
 | `lbl_80435090` | `AudioDvd_CmdRing` | ring of 128 0x100-byte loader commands filled by AudioDvd_SendCommand (index wraps at 0x80) and posted to the loader queue; the object has 0x1D0 more bytes after the 0x8000 ring. |
-| `lbl_80451820` | `AudioDsp_ChannelBlocks` | 64 0x180-byte channel parameter blocks: fn_801A1C60 initialises all 64, fn_801A16C0 returns block n, fn_801A1700 sets a volume clamped to 0x7FFF at +4, and fn_801A1CC0 passes the array (count 0x40) to the DSP with AudioDsp_SendCmd81. |
-| `lbl_804578A0` | `AudioBank_Table` | 256 pointers: fn_801A2180 parses a file that must start with "BANK" (fn_801A1F00) and stores the result at index n; fn_801A2240/fn_801A2280 read it back. |
-| `lbl_804580A0` | `AudioWaveSys_Table` | 256 pointers: fn_801A25A0 stores the result of fn_801A2300 (which checks the "WINF"/"WBCT" and "C-DF"/"C-EX"/"C-ST" chunk magics) at index n; fn_801A2640/fn_801A2680/fn_801A2700 read it back. |
+| `lbl_80451820` | `AudioDsp_ChannelBlocks` | 64 0x180-byte channel parameter blocks: AudioDspBlk_ClearAll initialises all 64, AudioDspBlk_Get returns block n, AudioDspBlk_SetVolume sets a volume clamped to 0x7FFF at +4, and AudioDsp_SendChannelTable passes the array (count 0x40) to the DSP with AudioDsp_SendCmd81. |
+| `lbl_804578A0` | `AudioBank_Table` | 256 pointers: AudioBank_Register parses a file that must start with "BANK" (AudioBank_Relocate) and stores the result at index n; AudioBank_ClearTable/AudioBank_Get read it back. |
+| `lbl_804580A0` | `AudioWaveSys_Table` | 256 pointers: AudioWaveSys_Register stores the result of AudioWaveSys_Parse (which checks the "WINF"/"WBCT" and "C-DF"/"C-EX"/"C-ST" chunk magics) at index n; AudioWaveSys_ClearTable/AudioWaveSys_GetForWave/AudioWaveSys_LoadGroupById read it back. |
 | `lbl_804588A0` | `AudioMath_SinTable` | 257 floats filled from sin() by AudioMath_InitSinTable and indexed by AudioMath_SinLookup (scaled float -> index*4). |
-| `lbl_80458CA8` | `AudioSeqData_PageTable` | AudioSeqData_GetPagedPtr maps page ids through it; fn_801A3C40 scans its 256 4-byte {start,count} entries for a free one and marks the owning id in 8-byte records at +0x400. |
-| `lbl_804598A8` | `AudioFileReg_DirNames` | 16 64-byte directory strings: fn_801A4300 loads an audio file (AudioDvd_GetFileSize, alloc, load) and strncpys the part of its path before the last '/' to entry n (count at 0x804D9430); it is followed by AudioFileReg_FileNames at +0x400 and a pointer array at  |
-| `lbl_80459CA8` | `AudioFileReg_FileNames` | 16 32-byte file-name strings written by fn_801A4300 (the path after the last '/'); fn_801A4440 strcmps a name against them and returns index<<16 or -1. |
-| `lbl_8045A048` | `AudioSeqTrack_Pool` | fn_801A91E0 initialises 256 0x400-byte sequence tracks (state byte +0x3C, data-mode byte +0x3D used by AudioSeqTrack_GetDataPtr) and fn_801A92A0 hands out the first free one (state 0 -> 2); the object is 0x400 bytes longer than the 256 tracks. |
-| `lbl_8049A448` | `AudioSeq_RootTracks` | 16 track pointers: fn_801A91E0 (AudioSeqTrack_Pool init) zeroes them, fn_801A9300 registers a track in the first empty slot, fn_801A9360 clears it, fn_801A93C0/fn_801A9760/fn_801A99A0 look tracks up by slot; the rest of the object is the start of 256 0x40-byte |
-| `lbl_8049E4A0` | `AudioFileStream_Slots` | two 0x1518C-byte stream slots indexed by fn_801ACB00/fn_801ACB40/fn_801ACDA0; fn_801ABCA0 DVDOpens and reads a header and fn_801ABB40 streams 16-byte-descriptor chunks into it with DVDReadAsyncPrio. |
+| `lbl_80458CA8` | `AudioSeqData_PageTable` | AudioSeqData_GetPagedPtr maps page ids through it; AudioSeqData_AllocPages scans its 256 4-byte {start,count} entries for a free one and marks the owning id in 8-byte records at +0x400. |
+| `lbl_804598A8` | `AudioFileReg_DirNames` | 16 64-byte directory strings: AudioFileReg_RegisterArchive loads an audio file (AudioDvd_GetFileSize, alloc, load) and strncpys the part of its path before the last '/' to entry n (count at 0x804D9430); it is followed by AudioFileReg_FileNames at +0x400 and a pointer array at  |
+| `lbl_80459CA8` | `AudioFileReg_FileNames` | 16 32-byte file-name strings written by AudioFileReg_RegisterArchive (the path after the last '/'); AudioFileReg_Find strcmps a name against them and returns index<<16 or -1. |
+| `lbl_8045A048` | `AudioSeqTrack_Pool` | AudioSeqTrack_InitPool initialises 256 0x400-byte sequence tracks (state byte +0x3C, data-mode byte +0x3D used by AudioSeqTrack_GetDataPtr) and AudioSeqTrack_AllocFromPool hands out the first free one (state 0 -> 2); the object is 0x400 bytes longer than the 256 tracks. |
+| `lbl_8049A448` | `AudioSeq_RootTracks` | 16 track pointers: AudioSeqTrack_InitPool (AudioSeqTrack_Pool init) zeroes them, AudioSeq_RegisterRootTrack registers a track in the first empty slot, AudioSeq_UnregisterRootTrack clears it, AudioSeq_GetRootTrack/AudioSeq_StopRootTrack/AudioSeq_StartRootTrack look tracks up by slot; the rest of the object is the start of 256 0x40-byte |
+| `lbl_8049E4A0` | `AudioFileStream_Slots` | two 0x1518C-byte stream slots indexed by fn_801ACB00/fn_801ACB40/fn_801ACDA0; AudioFileStream_OpenChannel DVDOpens and reads a header and AudioFileStream_ReadAsync streams 16-byte-descriptor chunks into it with DVDReadAsyncPrio. |
 | `lbl_804C8898` | `J3DSys_Instance` | the J3D system object constructed by J3DSys_Ctor from a static initialiser (0x801B66A4) and used as a global by 53 J3D functions (J3DMatPacket_Draw stores the current packet at +0x3C, J3DModel_Calc, J3DJoint_Calc*, ...). |
 | `lbl_804CA7C8` | `J3D_TevSwapModeTable` | 256 4-byte entries filled by J3D_InitSwapModeTable and indexed (index*4) by J3D_LoadTevSwapModeTable. |
 | `lbl_804CABC8` | `J3D_AlphaCompTable` | 3-byte entries filled by J3D_InitAlphaCompTable and indexed (index*3) by J3D_LoadAlphaComp. |
@@ -2648,7 +2648,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `800085D8` | `Camera_SetOrthoProjection` | fn_801E256C into +0x14C and GXSetProjection type 1 (orthographic) |
 | `80008654` | `Camera_SetPerspective` | fn_801E249C into +0x14C, GXSetProjection type 0, viewport (Gfx_SetViewport) and scissor from +0x1EC, texture projection at +0x1BC and fn_80008D58 with sin/cos of the half angle; 21 callers in draw code |
 | `800089DC` | `Camera_CalcAxes` | direction = Camera_Main target - eye, right = dir x up, normalised, stored as a 3x4 rotation at +0x60 |
-| `80009490` | `Camera_Reset` | Camera_Init(Camera_Main, lbl_8021DA40) then fn_801886D8 with the view matrix +0x18C; called by SceneBoot_Init, StaffRoll_LoadArchives and DataSelect_LoadSceneEnv |
+| `80009490` | `Camera_Reset` | Camera_Init(Camera_Main, lbl_8021DA40) then Sound_SetListener with the view matrix +0x18C; called by SceneBoot_Init, StaffRoll_LoadArchives and DataSelect_LoadSceneEnv |
 | `800094F4` | `StaticInit_CameraMain` | ctor-table entry: Camera_Init(Camera_Main, default vector lbl_8021DA40) |
 | `80009540` | `Pad_SetRepeatRate` | JUTGamePad_SetButtonRepeat on the main pad lbl_804D8078 with delays 32/n and 4/n (n = frame interval); called at boot and when a scene starts |
 | `8000AD48` | `FrameScratch_Alloc` | allocates a 0x400-byte block via Heap_Alloc into 0x803A3A80 and splits it into two 0x200 halves (+0, +4), size at +0xC |
@@ -2784,11 +2784,11 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `80066D74` | `EvtScr_IsCancelled` | returns +0x24 of EvtScr_Context, the word set by the CANCEL command and tested at event teardown (event_scripts.md) |
 | `80066D84` | `StaticInit_EvtScr` | ctor-table entry: EvtScr_ResetContext(EvtScr_Context) and PlayerMessage_InitDefaults(EvtScr_PlayerMsg) |
 | `80067050` | `SaveSlot_RestoreGame` | inverse of SaveSlot_StoreGame: from a save slot restores the script flags (fn_800664AC on slot+2), the 0x2D-entry table returned by fn_800739A4(0) from slot+0x234, four words at slot+0x3A0 and the 0x44-entry GameProgress_State table from slot+0x14 |
-| `800671E8` | `Movie_ThreadMain` | thread entry given to OSCreateThread by Movie_Init: sets GQR2-5 and calls fn_8018C988 in an endless loop |
+| `800671E8` | `Movie_ThreadMain` | thread entry given to OSCreateThread by Movie_Init: sets GQR2-5 and calls Sound_UpdateMovieStream in an endless loop |
 | `8006722C` | `Movie_Init` | from SceneMovie_Init: clears the 0x1000-byte state, creates and resumes the decode thread Movie_ThreadMain (prio 0x12), allocates and zeroes 640x480 + 320x240 texture buffers (lbl_804D8748), then Movie_SetupLockedCache and Video_SetVerticalFilter(0) |
 | `800673E0` | `Movie_Update` | from SceneMovie_Update: returns 1 when pad button 0x1000 is pressed or the finished flag lbl_804D8740 is set, otherwise counts the frame (lbl_804D8744) and returns 0 |
 | `80067420` | `Movie_Draw` | from SceneMovie_Draw: fetches the decoded frame (fn_8018C9B0/fn_8018DC80/fn_8018DF08), Gfx_Begin2D and draws it as two textured quads (GXInitTexObj/GXLoadTexObj, GXBegin) |
-| `8006775C` | `Movie_Exit` | from SceneMovie_Exit: Video_SetVerticalFilter(6), fn_8018C9D8, resets the TEV swap tables and OSCancelThread of the decode thread |
+| `8006775C` | `Movie_Exit` | from SceneMovie_Exit: Video_SetVerticalFilter(6), Sound_StopMovieStream, resets the TEV swap tables and OSCancelThread of the decode thread |
 | `800679F8` | `Character_GetCurrentKey` | returns CharArc_Table[ObjType_GetId(type)].keys[+0xC8], the key file of the current motion |
 | `80067A94` | `Character_SetMaterialFlags` | ORs bits into material byte +8 (format_mdl.md: bit 1 hides the material) of material n of the character's model (+4 -> +4 -> materials +0x68, 0x120-byte entries); returns 0 without a model |
 | `80067ACC` | `Character_ClearMaterialFlags` | clears bits of the same material flag byte as Character_SetMaterialFlags |
@@ -3360,7 +3360,7 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `80186AA4` | `SaveSlot_Dtor` | element destructor paired with SaveSlot_Ctor in StaticInit_SaveFile's array construction (operator delete when the flag is set) |
 | `80186AFC` | `SaveSlot_Ctor` | element constructor passed with size 0x3B0 and count 3 to the array builder by StaticInit_SaveFile for every save image's slot array |
 | `8018A2A0` | `Sound_PlaySeNoPos` | plays sound id r3 through fn_8018D6C0 with no position or actor block (args 0,0,0,4) when the id's top two bits are clear; callers are menus and windows (PauseMenu_Run, MsgWindow_Run, SaveScreen_Run, TitleScreen_Run ...) |
-| `8018D6C0` | `Sound_StartId` | common sink of Sound_PlaySe, Sound_PlayBgm and Sound_PlaySeNoPos: when the id argument (r4) is non-zero forwards all arguments to fn_8018F61C on the sound system object (0x804D7828) |
+| `8018D6C0` | `Sound_StartId` | common sink of Sound_PlaySe, Sound_PlayBgm and Sound_PlaySeNoPos: when the id argument (r4) is non-zero forwards all arguments to AudioSys_StartSound on the sound system object (0x804D7828) |
 | `8018DAE0` | `Movie_SetupLockedCache` | only caller Movie_Init: if HID2 shows the locked cache disabled, invalidates 0xE0000000-0xE0004000 and calls LCEnable, then lays out the movie's work buffers inside the 0xE0000000 locked-cache window |
 
 </details>
@@ -3987,7 +3987,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `800557E0` | `GameOptions_SetByte` | stores a byte at options+index (stbx); callers DataSelect_Run, PauseMenu_Run and the controller screen |
 | `800557E8` | `GameOptions_GetByte` | returns the byte at options+index (lbzx); callers DataSelect_Run and the controller screen |
 | `800557F0` | `GameOptions_ApplyRumbleSetting` | JUTGamePadRumble_SetEnabled(0xF0000000) when options byte +1 is set, else (0): byte +1 is the rumble switch |
-| `8005582C` | `GameOptions_ApplySoundMode` | forces options byte +0 to 0 when OSGetSoundMode reports mono (and from 0 to 1 otherwise), then passes 0/1/2 to the sound output-mode call fn_8018A70C |
+| `8005582C` | `GameOptions_ApplySoundMode` | forces options byte +0 to 0 when OSGetSoundMode reports mono (and from 0 to 1 otherwise), then passes 0/1/2 to the sound output-mode call Sound_SetOutputMode |
 | `800558C8` | `GameOptions_ApplyAll` | the sound-mode step of GameOptions_ApplySoundMode followed by the rumble step of GameOptions_ApplyRumbleSetting |
 | `80055984` | `GameOptions_SendSettingToPlayer` | Player_SendMessage(0, 0x24) with argument 1 when options byte +2 is 0 and 2 otherwise |
 | `800559F4` | `GameOptions_SetOSSoundMode` | OSSetSoundMode(0) when options byte +0 is 0 and OSSetSoundMode(1) when it is 1 or 2 |
@@ -4012,6 +4012,378 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8005835C` | `Mdl_GetTevStageCount` | returns lbl_804D86A2, the next TEV stage index that fn_8005BB74 increments for each GXSetTevOrder; caller Mdl_SetupMaterial |
 | `80059710` | `MdlInst_CalcViewMtx` | copies the given matrix into the render state (lbl_803CFAB0+4), concatenates it with every joint/envelope matrix of the instance (+0x14 -> +0x18), derives the normal matrices into +0x1C (fn_8000A0D0) and flushes +0x18 with DCStoreRange; 19 callers before Mdl_D |
 | `8005BAB4` | `Mdl_SetupMaterialChannels` | sets the render-state channel count (lbl_803CFAB0+0) to 2 when material byte +8 bit 0 is set, else 1, calls GXSetNumChans and copies material bytes +4/+5 into the channel-control preset table at 0x80338D10; only caller Mdl_SetupMaterial |
+
+</details>
+
+### Round 4: audio engine and sound front end (0x80188638-0x801ADEE4)
+
+Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, track or DSP-block fields a function reads and writes, which DSP/DVD/AI/ARQ calls it makes, and which frame loop or sequence opcode handler calls it. Sound ids: the top two bits select the class (0 = sound effect with its category in bits 12-19, 0x80000000 = sequence, 0xC0000000 = stream). Sequence parameter 1 is volume and 2 is pitch; the setters for parameters 4, 8 and 0x10 are not named because their meaning is not proven.
+
+359 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80188638` | `Sound_LoadDeferredWaveGroups` | calls AudioSys_LoadDeferredWaveGroups on lbl_804D7828; caller SceneBoot_LoadJob |
+| `8018865C` | `Sound_Update` | calls fn_8018D618 and then the nine deferred callbacks in lbl_803F019C, clearing each one that returns non-zero; caller Game_RunScene |
+| `801886D8` | `Sound_SetListener` | stores the caller's arguments into listener record 0 of the sound system through fn_8018D6E8; caller Camera_Reset |
+| `80188714` | `Sound_StartBootPcm` | calls AudioPcmBuf_Start(buf, 0x1E800, 3); caller SceneBoot_LoadJob |
+| `80188740` | `Sound_IsBootPcmPlaying` | returns AudioPcmBuf_IsPlaying; caller SceneBoot_LoadJob |
+| `80188760` | `Sound_RequestBgm` | when lbl_804D91B8 is 1 and lbl_804D91B1 is 0 records the id in lbl_804D9210 and starts it as a stream, special id 0x80000007, or normal BGM; 21 game callers |
+| `801887CC` | `Sound_PendingBgmCallback` | deferred callback stored in lbl_803F019C+0x18: starts the pending id lbl_804D91D4 once the main BGM handle is free, else ramps its volume |
+| `80188898` | `Sound_SetBgmTrackMix` | for BGM ids 0x8000002B/2E/31/52 ramps the sequence +0x4 value (fn_801981C0) and sets each of 16 track volumes to 0 or 1 from a per-variant table at lbl_8038EC08 |
+| `80188D0C` | `Sound_StopAllBgm` | calls Sound_StopBgmById(-1), Sound_StopStreamBgm and clears the requested-id lbl_804D9210; called on scene exits |
+| `80188D54` | `Sound_IsBgmIdActive` | returns 1 when the BGM handle lbl_804D91A4 or lbl_804D91A8 holds a sound with the given id (+8) |
+| `80188D9C` | `Sound_StopBgmById` | stops the BGM handles holding an id (or all for -1), choosing lbl_804D91A4 or lbl_804D91A8 from the sound table flags |
+| `80188EBC` | `Sound_StartSubBgm` | starts a sequence id (bit 31 set) into the second BGM handle lbl_804D91A8 |
+| `80188F00` | `Sound_StopSubBgm` | stops the sound in the second BGM handle lbl_804D91A8 with AudioSound_Stop |
+| `80188F34` | `Sound_StartStreamBgm` | starts a stream id into handle lbl_804D91AC with Sound_StartId and stops the sequence BGM with fn_80188D9C(-1) |
+| `80188F7C` | `Sound_StopStreamBgm` | stops the sound in handle lbl_804D91AC with AudioSound_Stop |
+| `8018A5A4` | `Sound_FadeOutCategory1` | sets byte 1 of the category table +0x44 and ramps category 1 volume to 0.0 over 60 steps |
+| `8018A628` | `Sound_StopById` | calls AudioSys_StopSoundsById on the global sound system lbl_804D7828 |
+| `8018A650` | `Sound_StopByOwner` | calls AudioSys_StopSoundsByOwner on the global sound system; callers are effect emitters and enemy code |
+| `8018A70C` | `Sound_SetOutputMode` | passes its argument to AudioSys_SetOutputMode for the global sound system; callers include DataSelect_Run |
+| `8018A734` | `Sound_StopAllCategoriesExcept3` | calls AudioSys_StopCategory for every effect category below the count lbl_804D78AC except 3; caller SceneMainGame_Exit |
+| `8018C920` | `Sound_StartMovieStream` | stops the main BGM with fade 5 and calls AudioFileStream_Start; caller SceneMovie_Init |
+| `8018C988` | `Sound_UpdateMovieStream` | calls AudioFileStream_Update and keeps the result in lbl_804D9260; caller Movie_ThreadMain |
+| `8018C9D8` | `Sound_StopMovieStream` | calls AudioFileStream_Stop; caller Movie_Exit |
+| `8018D6E8` | `AudioSys_SetListener` | stores three words into the 12-byte record idx at +0xC of the sound system |
+| `8018D700` | `AudioSys_GetListenerPos` | returns word +0 of 12-byte record idx at +0xC; Sound_PlaySeAtActorOrDefault uses record 0 when no actor is given |
+| `8018D8FC` | `AudioSys_GetCategoryList` | returns the head of the playing-sound list of an effect category (table +0x1E8, entry*0xC + 4) |
+| `8018D998` | `AudioSys_RampCategoryVolume` | ramps volume slot 7 (AudioSeSound_RampVolume) of every playing sound in an effect category list |
+| `8018E770` | `AudioSys_SetupCore` | allocates the 0x274-byte core, sets mix levels from lbl_804D78E8/EC, the data heap, init data, "Seqs/JaiArcS.hed" archive, starts sound 0x80000800 and loads banks |
+| `8018EDE0` | `AudioSys_LoadBanks` | sets the "Banks/" directory with AudioBank_SetDirectory and registers wave systems (AudioWaveSys_Register) and banks (AudioBank_RegisterFromHeader) from the tables at +0x80/+0x7C or from files read with AudioSys_LoadFileToHeap |
+| `8018EFE8` | `AudioSys_LoadDeferredWaveGroups` | calls AudioSys_LoadPendingWaveGroups when bit 0x20 of +0x48 is set |
+| `8018F018` | `AudioSys_LoadPendingWaveGroups` | for each 12-byte wave-group entry at +0x80 whose +8 is zero calls AudioWaveSys_LoadGroupById and AudioSys_QueueLoadMarker, then sets bit 0x80 of +0x48 |
+| `8018F0C8` | `AudioSys_QueueLoadMarker` | sets +0x60 to -1 and queues AudioSys_OnLoadMarker on the audio DVD loader with the id (group<<16 \| n) |
+| `8018F108` | `AudioSys_OnLoadMarker` | DVD loader callback that stores its id in +0x60 of the sound system lbl_804D9270 |
+| `8018F61C` | `AudioSys_StartSound` | looks up the sound id with AudioSoundTable_FindEntry and starts it with fn_8018F704 when an entry exists; called by Sound_StartId |
+| `8018F8D4` | `AudioSys_StopSound` | stops the sound in a handle slot by id class (sequence: stops the root track or fades its volume ramp; effect: volume ramp to 0 or release; stream: marks the stream manager) and clears the handle |
+| `8018FB0C` | `AudioSoundId_GetCategory` | returns bits 12-19 of a sound id (the effect category used by AudioSoundTable_FindEntry) |
+| `8018FB14` | `AudioSys_StopCategory` | walks the playing-sound list of one effect category (table +0x1E8, 12-byte entries, link +0x2C) and stops each with AudioSys_StopSound |
+| `8018FB88` | `AudioSys_StopSoundsById` | stops every playing sound whose id (+8) matches, searching the category list for effects, list +0x214 for sequences or +0x220 for streams |
+| `8018FCD0` | `AudioSys_StopSoundsByIdAndOwner` | like AudioSys_StopSoundsById but also requires the sound's +0x1C word to match the second argument; used by Sound_StopSe when an owner is given |
+| `8018FE48` | `AudioSys_StopSoundsByOwner` | stops every effect whose +0x1C word matches the argument, except flag-0x8000 sounds which are detached onto a record from the free list (fn_801902F0) |
+| `80190894` | `AudioSys_GetSoundEntry` | calls AudioSoundTable_FindEntry for an id and returns the entry pointer it stored |
+| `801908D0` | `AudioSoundEntry_GetFlags` | returns word +0 of a sound table entry (tested bit by bit by the game BGM code) |
+| `80190AC4` | `AudioSys_InitDataHeap` | allocates lbl_804D78A4 bytes for the bump heap at +0x9C and, when lbl_804D78A8 is non-zero, initialises the heap header at +0xA0 over an AudioAram_Alloc block of that size |
+| `80190B48` | `AudioSys_HeapAlloc` | allocates from the bump heap at +0x9C with AudioHeap_Alloc |
+| `80190B6C` | `AudioSys_LoadFileToHeap` | gets a file size with AudioDvd_GetFileSizeRaw, allocates it from the bump heap and reads it with AudioDvd_ReadFileSync |
+| `80190D38` | `AudioSys_SetDataHeapSize` | stores lbl_804D78A4, the size AudioSys_InitDataHeap allocates (AudioSys_Init passes 0xA6000) |
+| `80190D40` | `AudioSys_SetAramBlockSize` | stores lbl_804D78A8, the ARAM size AudioSys_InitDataHeap allocates when non-zero |
+| `80190D48` | `AudioSys_SetCategoryCount` | stores lbl_804D78AC, the loop bound of the effect category loops (AudioSys_StopSoundsByOwner, Sound_StopAllCategoriesExcept3); AudioSys_Init passes 5 |
+| `80190D78` | `AudioSys_SetOutputScaleConfig` | stores float lbl_804D78E8, passed by AudioSys_SetupCore as the first argument of AudioMix_SetLevels |
+| `80190D80` | `AudioSys_SetCmd82LevelConfig` | stores float lbl_804D78EC, passed by AudioSys_SetupCore as the second argument of AudioMix_SetLevels |
+| `80190DA8` | `AudioSys_SetDeferWaveLoad` | sets bit 0x20 of byte +0x48, which makes the archive setup skip fn_80192274 and lets AudioSys_LoadDeferredWaveGroups run later |
+| `80190DB8` | `AudioSys_SetOutputMode` | stores the mode at +0x41 and calls AudioCh_SetOutputMode (0 for mode 0, else 1) and fn_80194804 (1 for mode 0, else 0) |
+| `80193B20` | `AudioSys_OpenStreamSound` | builds a "Stream/" path for a stream sound with strcpy/strcat, calls StereoStream_Open and stores the stream state with fn_801947E0 |
+| `80193FEC` | `AudioStream_StartDspBlock` | sets up a DSP channel block (AudioDspBlk_SetVolume, InitMixEntry, SetMixEntryBus, Start, Flush); callers are the stereo stream and the file stream |
+| `80194698` | `StereoStream_OnReadDone` | DVDReadAsyncPrio callback that sets lbl_804D92A0 to 2 |
+| `801946A4` | `StereoStream_ReadAsync` | issues DVDReadAsyncPrio for the next block of the stream into StereoStream_Work with StereoStream_OnReadDone |
+| `801947A4` | `StereoStream_RequestStop` | sets the stop flags lbl_804D92A8 and lbl_804D92A9; called from the stream branch of AudioSys_StopSound |
+| `8019480C` | `StereoStream_Open` | DVDOpen and DVDReadPrio of the 0x20-byte header, resets the stream state, pauses the audio DVD loader, starts the first read and registers the frame callback with AudioFrameCb_RegisterEarly |
+| `80194A80` | `StereoStream_FrameCallback` | per-frame stream callback (registered by StereoStream_Open): handles DVD drive status, buffers and DSP channel blocks, frees the DSP channel and resumes the DVD loader on stop |
+| `80195C60` | `AudioRamp_Step` | advances a ramp one step (current -= step, count--) and snaps to the target when the count runs out |
+| `80195E7C` | `AudioSys_ReleaseSeqSlot` | sets word +0x10 of entry idx (stride 0x14) in table +0x1EC to -1, ignoring index 0xFF |
+| `80195F3C` | `AudioSys_SetSeqSlotByte` | stores a byte at entry idx (stride 0x14) of table +0x1EC |
+| `80195F50` | `AudioSoundTable_FindEntry` | selects the effect, sequence (0x80000000) or stream (0xC0000000) table for a sound id and returns its 16-byte entry, or the default entry lbl_8038F1EC |
+| `80196D8C` | `AudioSeqSlot_SetParamF` | stores a float at +4+param*4 of entry idx (stride 0x48) in the table at +0x48; the update writes volume as param 2 and pitch as param 3; read by the track parameter callback fn_80197190 |
+| `80196DA8` | `AudioSeqSlot_SetParamW` | stores a word at +4+param*4 of entry idx (stride 0x48) in the table at +0x48 |
+| `80197190` | `AudioSeqSlot_ApplyParams` | callback that pushes the dirty slot values to the track with AudioSeqTrack_SetExtParam (1 volume, 2 pitch, 4, 8, 0x10, 0x40) and raises interrupt 5 |
+| `801972E4` | `AudioSys_SetupAuxBuses` | calls AudioDspAux_Setup for each of the four aux entries defined at +0x188 of the sound core |
+| `8019738C` | `AudioPcmBuf_MixCallback` | DAC mix callback that returns successive 4*n byte pieces of the buffer and uninstalls itself at the end or when aborted |
+| `80197400` | `AudioPcmBuf_Start` | stores a buffer, length and position 0, sets the playing flag lbl_804D92ED and installs AudioPcmBuf_MixCallback with AudioDac_SetMixCallback |
+| `80197448` | `AudioPcmBuf_IsPlaying` | returns 1 while lbl_804D92ED is non-zero |
+| `80197C30` | `AudioRamp_SetTarget` | stores a target value and step count in a 0x10-byte ramp (+0 target, +4 current, +8 step, +0xC count) and returns 1 when a ramp was started |
+| `80197F2C` | `AudioSound_ClearHandleRef` | zeroes the handle slot that the sound's +0x30 points to and clears +0x30 |
+| `80197F80` | `AudioSound_Stop` | when the sound pointer is non-null passes its system (+0x34) and a fade time to AudioSys_StopSound |
+| `80197FC0` | `AudioSound_RampVolume` | dispatches on the sound id class to AudioSeqSound_RampVolume, AudioSeSound_RampVolume or AudioStreamSound_RampVolume |
+| `801980C0` | `AudioSound_RampPitch` | dispatches on the sound id class to AudioSeqSound_RampPitch, AudioSeSound_RampPitch or AudioStreamSound_RampPitch |
+| `80198218` | `AudioSound_RampPort` | dispatches sequence sounds to AudioSeqSound_RampPort and effects to fn_80199DAC |
+| `80198774` | `AudioSeqSound_RampVolume` | ramps one of 20 sequence volume slots (+0x114 + idx*0x10, dirty mask +0x1760); their product is sent as the track volume parameter |
+| `8019895C` | `AudioSeqSound_RampPitch` | ramps one of the sequence slots at +0x394 (dirty mask +0x1768) whose product the update writes to the track pitch parameter |
+| `80198BF4` | `AudioSeqSound_RampPort` | ramps a port value (+0x14 + port*0x10, dirty mask +0x175C), seeding it from AudioSeq_ReadPortByPath; the update writes it back with AudioSeq_WritePortByPath |
+| `80198D4C` | `AudioSeqSound_RampTrackVolume` | ramps the per-track slot at +0x754 + track*0x10 (dirty mask +0x1774) that the update sends as that track's volume parameter |
+| `80198E4C` | `AudioSeqSound_SetTrackMute` | sets the pending mute bit 0x40 and dirty bit 0x20 of the per-track byte +0x17B0, which the update applies with AudioSeqTrack_SetMute |
+| `801991B4` | `AudioSeqSound_RampTrackPitch` | ramps the per-track slot at +0xB54 + track*0x10 (dirty mask +0x177C) sent as that track's pitch parameter |
+| `80199610` | `AudioSeSound_RampVolume` | ramps effect slot +0x124 + idx*0x10 with optional random spread (AudioRand_NextPositive); effect branch of AudioSound_RampVolume |
+| `80199C30` | `AudioSeSound_RampPitch` | ramps effect slot +0x224 + idx*0x10 with optional random spread; effect branch of AudioSound_RampPitch |
+| `8019A784` | `AudioStreamSound_RampVolume` | ramps stream slot +0x10 + idx*0x10 with the same 0x40000 dirty bit as the sequence volume; stream branch of AudioSound_RampVolume |
+| `8019A878` | `AudioStreamSound_RampPitch` | ramps stream slot +0x150 + idx*0x10 with the 0x100000 dirty bit; stream branch of AudioSound_RampPitch |
+| `8019AF3C` | `AudioSeqSound_GetVolume` | returns the current value of volume slot idx (+0x118) while the sound state is 4 or 5, else a default constant |
+| `8019AF90` | `AudioSeqSound_ReadPort` | reads a port of the sequence's root track with AudioSeq_ReadPortByPath and returns the halfword |
+| `8019B1AC` | `AudioSeqSound_ReadTrackPort` | builds a port path with AudioSound_MakePortPath and reads it with AudioSeq_ReadPortByPath once the sound state is at least 4 |
+| `8019B340` | `AudioStreamSound_GetVolume` | returns the current value of stream volume slot idx (+0x14) while the state is 4 or 5, else a default constant |
+| `8019B3D0` | `AudioSound_GetSeqData` | returns +0x38 of a sound; callers use it as the sequence data block (+0x114 ramps, +0x17D0, root track at +0) |
+| `8019B3D8` | `AudioSound_GetSeData` | returns +0x38 of a sound; callers are the effect ramp functions (+0x124 slots) |
+| `8019B3E0` | `AudioSound_GetStreamData` | returns +0x38 of a sound; callers are the stream functions (+0x10 ramps, +0x290) |
+| `8019B3E8` | `AudioSound_MakePortPath` | builds the track/port path word (0x10000000 or 0x20000000 forms, chosen by flag 0x800 at +8) used by the port read/write functions |
+| `8019BE00` | `AudioProf_BeginStub` | empty function called with a section id and label string (e.g. "MONO-MIX", "DSPMIX") before mixing work |
+| `8019BE20` | `AudioProf_EndStub` | empty function called with a section id after the work bracketed by AudioProf_BeginStub |
+| `8019BE40` | `AudioSys_InitHeap` | creates the audio system heap at lbl_80431344 and sets flag lbl_804D9314 |
+| `8019BEA0` | `AudioSys_Alloc` | allocates from the audio heap with interrupts disabled, or from the OS heap when the audio heap flag is clear |
+| `8019BF20` | `AudioDac_InitBuffers` | allocates and clears three output buffers, then calls AIInit and AIInitDMA |
+| `8019BFE0` | `AudioMix_Mono` | DAC mix mode labelled "MONO-MIX"; adds each source sample with saturation to both output channels |
+| `8019C2A0` | `AudioMix_Stereo` | DAC mix mode that adds 2n interleaved source samples to the output with saturation (one sample per output sample) |
+| `8019C340` | `AudioDac_SetMixCallback` | stores a callback and mode in lbl_804D932C/lbl_804D9330, which AudioDac_MixNextBuffer reads at 8019C3D4 |
+| `8019C5C0` | `AudioCh_SetOutputMode` | stores lbl_804D791C, which AudioCh_CalcMix reads to choose its pan formula; called from the options code (fn_80190DB8) |
+| `8019C5E0` | `AudioMix_SetLevels` | calls AudioCh_SetOutputScale and AudioDsp_SetCmd82Level with its argument |
+| `8019C620` | `AudioMix_Interleave` | interleaves two halfword arrays into one stereo array |
+| `8019C660` | `AudioMem_Copy16` | copies n halfwords |
+| `8019C6A0` | `AudioMem_Copy` | copies n bytes |
+| `8019C7A0` | `AudioMem_Zero16` | zeroes n/16 16-byte blocks with word stores |
+| `8019C7E0` | `AudioMem_Zero` | zero-fills a buffer: DCZeroRange when 32-byte aligned, AudioMem_Zero16 when 16-byte aligned, else byte/word loops |
+| `8019C8C0` | `AudioAram_SetSize` | stores the size lbl_804D935C that AudioAram_Init uses instead of the 0x400000 default |
+| `8019C8E0` | `AudioAram_Alloc` | bump-allocates from the heap lbl_804CFCFC that AudioAram_Init sets from ARGetBaseAddress |
+| `8019C920` | `AudioAram_AllocRemaining` | allocates all remaining space of heap lbl_804CFCFC |
+| `8019C980` | `AudioAram_Init` | sets up heap lbl_804CFCFC from ARGetBaseAddress with size lbl_804D935C or 0x400000 |
+| `8019CA40` | `AudioDsp_SetSubframeCount` | stores lbl_804D9364, which AudioThread_Main decrements per sub-frame |
+| `8019CA60` | `AudioDsp_GetSubframeCount` | returns lbl_804D9364 |
+| `8019D520` | `AudioDsp_RunFrameFromDac` | calls the frame runner with argument 2; caller AudioDac_MixNextBuffer |
+| `8019D560` | `AudioDsp_RunFrameFromThread` | calls the frame runner with argument 1 from the audio thread |
+| `8019D5A0` | `AudioMixRing_Ctrl` | mode 0 initialises, mode 1 advances, mode 2 reads the index of a 3-entry buffer ring at lbl_80434DA0 |
+| `8019D7A0` | `AudioMixRing_Advance` | calls AudioMixRing_Ctrl(1); AudioThread_Main calls it for message 2 |
+| `8019D7E0` | `AudioFrameCb_Clear` | zeroes the 16 entries of the frame callback table lbl_80434DB0 |
+| `8019D820` | `AudioFrameCb_Find` | returns the index of a free (or matching) slot in the frame callback table lbl_80434DB0 |
+| `8019D880` | `AudioFrameCb_RegisterEarly` | stores a callback in lbl_80434DB0 with flag byte 1, which AudioFrameCb_RunEarly runs before AudioDspCh_UpdateAll |
+| `8019D8E0` | `AudioFrameCb_Register` | stores a callback in lbl_80434DB0 with flag byte 0, which AudioFrameCb_RunLate runs after the channel update |
+| `8019D9A0` | `AudioFrameCb_RunLate` | calls the flag-0 entries of lbl_80434DB0 from AudioDsp_SfrUpdate and drops entries whose callback returns -1 |
+| `8019DA20` | `AudioFrameCb_RunEarly` | calls the flag-1 entries of lbl_80434DB0 from AudioDsp_SfrUpdate before AudioDspCh_UpdateAll, dropping entries that return -1 |
+| `8019DD80` | `AudioDvdCmd_ReportError` | writes -1 to the command's +0x50 result pointer and calls its +0x54 callback with -1 |
+| `8019DDE0` | `AudioDvdCmd_ReportDone` | writes the result to the command's +0x50 pointer and calls its +0x54 callback |
+| `8019E400` | `AudioDvd_LoadToRamSync` | calls AudioDvd_LoadToRamAsync and spins until the completion word changes; returns 0 on -1 |
+| `8019E660` | `AudioHeap_Alloc` | 32-byte aligned bump allocation from a heap set up by AudioHeap_Init |
+| `8019E6E0` | `AudioHeap_Init` | sets base, size and current pointer of a bump heap |
+| `8019ECA0` | `AudioDsp_SetCmd82Level` | scales a float into halfword lbl_804D7910, which AudioDsp_SendCmd82 reads at 8019ECF4 |
+| `8019EE20` | `DspCardUnlock_SetParams` | stores three arguments in lbl_804D93EC/lbl_804D93E8/lbl_804D93F0 |
+| `8019EE40` | `DspCardUnlock_ScrambleRight` | steps an LFSR-style bit scramble to the right n times |
+| `8019EE80` | `DspCardUnlock_ScrambleLeft` | steps an LFSR-style bit scramble to the left n times |
+| `8019EEC0` | `DspCardUnlock_PermuteBits` | rearranges the bits of a word in a fixed pattern |
+| `8019F0C0` | `DspCardUnlock_RandomKey` | seeds rand with OSGetTick and returns 0x7FEC8000\|rand() aligned to 0x1000 |
+| `8019F120` | `DspCardUnlock_RandomCount` | returns a rand-based value in 4..32 |
+| `8019F660` | `AudioCh_SetOutputScale` | scales a float into halfword lbl_804D7918, which AudioCh_CalcMix reads at 801A03B4 |
+| `8019F6A0` | `AudioChList_Count` | counts the nodes of a channel list by following the +0x24 next links from the head word; used on the four lists of a channel manager |
+| `8019F6C0` | `AudioChMgr_CountGlobalLists` | calls AudioChList_Count on lists +0x8/+0xC/+0x10/+0x14 of the global channel manager lbl_8043D260 and discards the results (only caller fn_801AA460) |
+| `8019F720` | `AudioChList_Remove` | unlinks a channel from the list it records at +0x8 (head or via +0x24 links), clears +0x8 and returns its index or -1 if absent |
+| `8019F7A0` | `AudioChList_PopFront` | removes and returns the head channel of a list (next link +0x24), clearing its +0x8 owner-list pointer |
+| `8019F7E0` | `AudioChList_PushBack` | appends a channel at the tail of a list (walks +0x24 links), storing the list in the channel's +0x8 |
+| `8019F840` | `AudioChList_PushFront` | inserts a channel at the head of a list: ch+0x8 = list, ch+0x24 = old head |
+| `8019F860` | `AudioChMgr_AllocFromGlobal` | moves up to n channels from the global free list (lbl_8043D260+8) into this manager's free list, sets their owner (+4), re-initialises them (fn_8019FCC0) and adjusts both counts (+0) |
+| `8019F900` | `AudioChMgr_ReturnToGlobal` | puts a channel back on the global free list, decrements its old owner's count, increments the global count and sets the owner to the global manager |
+| `8019F960` | `AudioChMgr_ReleaseAllToGlobal` | empties all four lists of a manager into the global free list (calling fn_801A0DA0 on channels of list +0x14) and moves its count to the global manager |
+| `8019FA60` | `AudioChMgr_MoveAll` | moves every channel of the four lists of one manager into the matching lists of another and transfers the count (used by fn_801A9C20 to hand a closing track's channels to its parent) |
+| `8019FB40` | `AudioCh_SumMixTerms` | sums three terms selected by a 3-byte row of lbl_80390B20 (type 1 adds a[i], type 2 adds a[i]*b[i]); only caller AudioCh_CalcMix |
+| `8019FBC0` | `AudioChMgr_Init` | clears the four lists and count and writes the manager's default channel parameters (floats +0x18..+0x28, 0x7FFF unity first taps at +0x2C/+0x3C, mix bytes +0x60..+0x64) |
+| `8019FCC0` | `AudioCh_Init` | resets a channel's state and copies the per-channel defaults (+0x108.., +0x120, +0x124, +0xB8..) from its owner manager (+4) or built-in values, and bumps the 16-bit id at +0x126 (never 0) |
+| `8019FE00` | `AudioCh_InitDetached` | clears the list links (+0x20/+0x24) and owner (+4) then AudioCh_Init; used for the 256 pool channels |
+| `8019FE40` | `AudioChMgr_InitGlobalPool` | AudioChMgr_Init on the global manager lbl_8043D260, then puts 256 0x140-byte channels from lbl_8043D2E0 on its free list (count 0x100); called from fn_801A1D20 at audio thread start |
+| `8019FEC0` | `AudioCh_WriteDspStartParams` | writes a channel's parameters into its DSP block (fn_801A1740, six fn_801A1760 entries, volume +0xF8 via fn_801A1700, the 4/8-tap coefficient sets and flag byte, pause byte +2) |
+| `8019FFA0` | `AudioCh_WriteDspParams` | same as AudioCh_WriteDspStartParams but uses the update setter fn_801A17A0 for the six entries and also writes +0x4C via fn_801A1A60 |
+| `801A0080` | `AudioCh_WriteDspParamsAndFlush` | AudioCh_WriteDspParams then flushes the channel's DSP block (fn_801A1BE0) |
+| `801A00C0` | `AudioCh_CalcMix` | recomputes the channel's output: volume halfword +0xF8 from the products of +0xB4/+0xF0/+0x104 and the six per-output values +0x114 using the table lbl_80390B20 (fn_8019FB40) and AudioMath_SinLookup |
+| `801A0420` | `AudioCh_ApplyOscOutput` | applies an oscillator result to the channel by target type: 0 multiplies +0xF0, 1 multiplies +0xEC, 2/3/4 store +0xCC/+0xD8/+0xE4; called after fn_801A3200 |
+| `801A04A0` | `AudioCh_DspCallback` | callback installed in the DSP channel handle by fn_801A08A0: on update steps the four oscillators (fn_801A3200), recalculates the mix, runs the user callbacks +0x2C/+0x28 with countdown +0x34, and handles the stop (2) and steal (3/4) modes |
+| `801A07E0` | `AudioCh_FreeDspChannel` | stops the channel's DSP block (fn_801A1960, flush), frees its DSP handle (fn_801A0FC0) and clears +0x20 |
+| `801A0860` | `AudioCh_HasSource` | returns 1 if the channel has a wave-info pointer (+0x10) or a non-zero source type (+0xC) |
+| `801A08A0` | `AudioCh_StartDsp` | installs AudioCh_DspCallback in the DSP handle, sets up the source in the DSP block (fn_801A1860 for type 0, fn_801A1800 for type 2), the six mix entries, calculates and writes the mix and starts the block (fn_801A19E0) |
+| `801A0A00` | `AudioCh_RefreshDsp` | AudioCh_CalcMix, AudioCh_WriteDspStartParams and a block flush for a channel that already has a DSP handle |
+| `801A0A80` | `AudioCh_QueueStart` | when fewer than 32 starts are pending and a DSP channel can be freed for its priority (fn_801A1320), puts the channel in the 32-entry pending ring lbl_804512E0 |
+| `801A0B40` | `AudioCh_CancelQueued` | clears a channel's entry in the pending-start ring lbl_804512E0; returns 1 if found |
+| `801A0BC0` | `AudioCh_ProcessQueue` | takes channels from the pending ring, allocates a DSP handle (fn_801A0EA0), starts them (AudioCh_StartDsp) and moves them to their manager's list +0xC; with argument 1 only one |
+| `801A0CC0` | `AudioCh_UpdateQueue` | AudioCh_ProcessQueue(0), then counts down the timer +0x30 of channels still pending and calls their +0x28 callback with mode 6 on expiry |
+| `801A0DA0` | `AudioCh_ClearQueued` | clears every pending-ring entry equal to the channel (no result); used when channels return to the global pool |
+| `801A0E00` | `AudioCh_StopDsp` | calls fn_801A12A0 on the channel's DSP handle +0x20 if it has one |
+| `801A0E40` | `AudioDspCh_InitHandles` | initialises the 64 16-byte DSP channel handles at lbl_804513E0 (index byte +0, everything else zero) |
+| `801A0EA0` | `AudioDspCh_Alloc` | allocates a free DSP channel handle for an owner (state +1 = 1) or, with a non-zero mode, an adjacent even/odd pair (states 2/3); resets the DSP block(s) with fn_801A1980 |
+| `801A0FC0` | `AudioDspCh_Free` | frees a DSP channel handle if the owner matches (-1 null, -2 wrong owner), also freeing the paired handle of a 2/3 pair |
+| `801A10A0` | `AudioDspCh_FindVictim` | scans the 64 handles for a free one, else the lowest-priority (+3) active one with the oldest counter +0x10C in its DSP block |
+| `801A11C0` | `AudioDspCh_FindActiveVictim` | like AudioDspCh_FindVictim but only among handles in use |
+| `801A12A0` | `AudioDspCh_ForceStop` | if the handle's DSP block is running, sets its +0x10A flag, marks the handle state 4 and flushes the block |
+| `801A1320` | `AudioDspCh_StealForPriority` | finds a victim with AudioDspCh_FindVictim; if its priority is not higher than the argument, calls its callback with mode 3 and stops it |
+| `801A13C0` | `AudioDspCh_StealActiveForPriority` | same as AudioDspCh_StealForPriority but with AudioDspCh_FindActiveVictim; used by fn_801A1460 when the frame time is too high |
+| `801A1460` | `AudioDspCh_UpdateAll` | per sound-frame update from AudioDsp_SfrUpdate: measures the frame time with OSGetTime, steals a channel when overloaded, runs each handle's callback (end 2, counter 4, countdown 0), processes the start queue and PPCSync |
+| `801A16C0` | `AudioDspBlk_Get` | returns DSP channel block n (AudioDsp_ChannelBlocks + n*0x180) |
+| `801A16E0` | `AudioDspAux_Get` | returns entry n of the 0x20-byte block array lbl_80457820 (four entries flushed and sent to the DSP with the channel blocks) |
+| `801A1700` | `AudioDspBlk_SetVolume` | stores a halfword clamped to 0x7FFF at block+0x4; the value is the channel volume +0xF8 computed by AudioCh_CalcMix |
+| `801A1760` | `AudioDspBlk_InitMixEntry` | sets mix entry n (block+0x10+n*8): +2 and +4 to the value, +6 to the byte duplicated in both halves |
+| `801A17A0` | `AudioDspBlk_UpdateMixEntry` | sets mix entry n target (+2) and the high byte of +6, skipped once the block's +0x10A stop flag is set |
+| `801A1800` | `AudioDspBlk_SetRawSource` | source set-up for channel source type 2: +0x118 = 0, +0x64 = 0x10, +0x100 = argument |
+| `801A1840` | `AudioDspBlk_SetPaused` | stores a byte at block+0xC; the value is the channel byte +2 which fn_801AA720 sets from the track pause/unpause code |
+| `801A1860` | `AudioDspBlk_SetWaveSource` | fills the source part of a DSP block from a wave-info record: format byte mapped through lbl_804D7920/lbl_804D7928, loop flag and the +0x10/+0x14/+0x18/+0x1C/+0x20 words, the argument at +0x118, and clears 16 halfwords at +0xB0 |
+| `801A1920` | `AudioDspBlk_SetMixEntryBus` | stores a halfword from the table lbl_80390BC0 (indexed by the argument) at mix entry n +0x0 |
+| `801A1960` | `AudioDspBlk_ClearActive` | clears the active halfword +0 of a DSP block |
+| `801A1980` | `AudioDspBlk_Reset` | clears +0xC, +0x2, +0x10A and +0 of a DSP block and flushes it |
+| `801A19E0` | `AudioDspBlk_Start` | clears the counters/history of a DSP block (+0x10C, +0x68, +0x78.., +0x80..) and sets the active halfword +0 to 1 |
+| `801A1A80` | `AudioDsp_CopyHalfwords` | copies n signed halfwords |
+| `801A1AC0` | `AudioDspBlk_SetCoefs4` | copies four halfwords into block+0x148 (from manager +0x3C, whose default set is 0x7FFF,0,0,0) |
+| `801A1B00` | `AudioDspBlk_SetCoefs8` | copies eight halfwords into block+0x120 (from manager +0x2C, default 0x7FFF followed by zeros) |
+| `801A1B40` | `AudioDspBlk_SetFilterMode` | stores (flag 0x20) + (low 5 bits clamped to 0x14 or 0x18) at block+0x108; the same flag byte selects whether the 4/8-coefficient sets are written |
+| `801A1BA0` | `AudioDspBlk_FlushAll` | DCFlushRange of all 64 DSP channel blocks (0x6000) and the 0x80-byte aux array lbl_80457820 |
+| `801A1BE0` | `AudioDspBlk_Flush` | DCFlushRangeNoSync of one 0x180-byte DSP channel block |
+| `801A1C20` | `AudioDspBlk_InvalidateAll` | DCInvalidateRange of all 64 DSP channel blocks; called by AudioDsp_SfrUpdate |
+| `801A1C60` | `AudioDspBlk_ClearAll` | zeroes all 64 DSP channel blocks with AudioMem_Zero |
+| `801A1CC0` | `AudioDsp_SendChannelTable` | AudioDsp_SendCmd81 with the channel block array (count 0x40), AudioDsp_FilterWaveTable, lbl_80390BE0 and the aux array lbl_80457820 |
+| `801A1D20` | `AudioDsp_InitChannels` | called by AudioThread_Main: clears the four aux blocks (fn_801A1D80), zeroes the channel blocks, sends the table to the DSP, inits the DSP handles and the global channel pool, flushes |
+| `801A1D80` | `AudioDspAux_Setup` | with interrupts off fills aux block n from a parameter record (halfwords through the table lbl_80391220, 8 coefficients) and attaches a cleared, flushed buffer of count*0xA0 bytes |
+| `801A1EC0` | `AudioBank_RelocPtr` | turns an offset field into a pointer by adding the base when it is non-zero and below the base |
+| `801A1F00` | `AudioBank_Relocate` | checks the "BANK" tag at +0x20 and converts the instrument, percussion and oscillator offsets into pointers with AudioBank_RelocPtr |
+| `801A2180` | `AudioBank_Register` | records the file bank id mapping (fn_801A2DE0) and stores the parsed "BANK" data (fn_801A1F00) at AudioBank_Table[n]; returns 1 on success |
+| `801A2200` | `AudioBank_RegisterFromHeader` | AudioBank_Register using the id word +8 of the data |
+| `801A2240` | `AudioBank_ClearTable` | zeroes the 256 AudioBank_Table entries |
+| `801A2280` | `AudioBank_Get` | returns AudioBank_Table[n] (0 for n >= 256) |
+| `801A22C0` | `AudioWaveSys_RelocPtr` | same relocation as AudioBank_RelocPtr (clears a zero field first); used by the wave-system parser fn_801A2300 |
+| `801A2300` | `AudioWaveSys_Parse` | walks the WINF and WBCT chunks of a wave-system image and relocates their offsets with AudioWaveSys_RelocPtr |
+| `801A25A0` | `AudioWaveSys_Register` | records the wave-system id mapping (fn_801A2D80), parses the data (fn_801A2300) into AudioWaveSys_Table[n] and keeps the word +0x10 in lbl_80457CA0[n] |
+| `801A2640` | `AudioWaveSys_ClearTable` | zeroes the 256 AudioWaveSys_Table entries |
+| `801A2680` | `AudioWaveSys_GetForWave` | maps the wave id's upper halfword through the id table (fn_801A2D40), or uses the bank's own wave system for 0xFFFF, and returns the AudioWaveSys_Table entry |
+| `801A2700` | `AudioWaveSys_LoadGroupById` | if group n exists in wave system slot s, loads it (fn_801A29A0) with the slot's word from lbl_80457CA0 |
+| `801A2780` | `AudioWaveSys_AssignGroupWaves` | points each wave of a group at its archive entry (+0x34) and, when the archive is resident, registers its memory range (fn_801A47E0) |
+| `801A2820` | `AudioWaveSys_LinkSharedWaves` | for waves of a group that are not loaded, finds the same wave id in another loaded group and shares its archive entry/memory link |
+| `801A29A0` | `AudioWaveSys_LoadGroup` | loads a wave group: loads the group archive through the load hook unless resident, assigns its waves, links waves shared with other groups and recursively loads the groups it depends on (+0x18 list) |
+| `801A2B40` | `AudioWaveSys_FindWaveInList` | returns the wave entry whose low 16-bit id matches, from a group's wave list |
+| `801A2BA0` | `AudioWaveSys_FindLoadedWave` | searches a group's two wave lists and its dependent groups recursively for a wave with a resident archive entry |
+| `801A2CC0` | `AudioWaveSys_GetLoadedWave` | AudioWaveSys_FindLoadedWave from the wave system's current group; returns 0 unless the wave's archive is resident |
+| `801A2D40` | `AudioWaveSys_MapId` | returns the 16-bit entry n of the wave-system id map lbl_804584A0 |
+| `801A2D60` | `AudioBank_MapId` | returns the 16-bit entry n of the bank id map lbl_804586A0; the note-on path maps the bank number from register 6 with it |
+| `801A2D80` | `AudioWaveSys_SetIdMapping` | stores a slot in the wave-system id map lbl_804584A0[id] if that entry is still -1 |
+| `801A2DE0` | `AudioBank_SetIdMapping` | stores a slot in the bank id map lbl_804586A0[id] if that entry is still -1 |
+| `801A2E40` | `AudioBank_ResetIdMaps` | fills both 256-entry id maps (lbl_804584A0, lbl_804586A0) with -1 |
+| `801A2E80` | `AudioBankData_GetInst` | returns word +4+n*4 of a bank (0 for a null bank); used for instruments |
+| `801A2EC0` | `AudioBankData_GetPerc` | same code as AudioBankData_GetInst; used for percussion programs |
+| `801A2F00` | `AudioInst_FindKeyRegion` | returns the index of the first key region (+0x2C list, count +0x28) whose top key byte >= the key, or -1 |
+| `801A2F60` | `AudioInst_FindVelRegion` | finds the key region (AudioInst_FindKeyRegion) then the first velocity entry (+8 list) whose top byte >= the velocity |
+| `801A3000` | `AudioPerc_FindVelRegion` | percussion key entry +0x88+key*4, then the first velocity entry (+0x14 list, count +0x10) whose top byte >= the velocity |
+| `801A3080` | `AudioInst_CalcSenseValue` | key/velocity curve: interpolates between the floats +4 and +8 of an effect record around its centre byte +2 (0 or 0x7F = linear over the whole range) |
+| `801A31A0` | `AudioInst_CalcRandomValue` | AudioRand_NextFloat scaled by the record's +8 and offset by +4 (1.0 constant for a null record) |
+| `801A3200` | `AudioOsc_Step` | steps an oscillator state record (+0 state 0-8, +2 index, +4 timer, +8 value, +0xC/+0x10) through the oscillator's 3-halfword tables (+8 normal, +0xC release, lbl_80391238 for the fast release) and returns value*scale(+0x10)+offset(+0x14) |
+| `801A3AC0` | `AudioWaveSys_LoadArchiveViaHook` | calls the load hook lbl_804D7938 (initialised to AudioBank_LoadWaveBank) with zero offset and size for a whole wave archive |
+| `801A3B00` | `AudioWaveSys_LoadPartViaHook` | calls the load hook lbl_804D7938 (AudioBank_LoadWaveBank) with an offset and size for part of a wave archive |
+| `801A3B40` | `AudioMath_Sqrt` | wrapper of the float square root fn_800259D0 (frsqrte iteration); only caller AudioOsc_Step |
+| `801A3C40` | `AudioSeqData_AllocPages` | reserves ceil(size/0x1000) free pages in the page table and returns the first page id, or 0xFFFF when none fit |
+| `801A3D20` | `AudioSeqData_FreePages` | releases a page run allocated by AudioSeqData_AllocPages and compacts the following entries |
+| `801A3F60` | `AudioSeqData_CopyToPages` | copies data into an allocated page run with AudioMem_Copy |
+| `801A4120` | `AudioCallbackList_PopFront` | unlinks and returns the first node of a callback list |
+| `801A4160` | `AudioCallbackList_RunAndClear` | calls every node of the one-shot callback list lbl_804D9420 and empties it |
+| `801A41C0` | `AudioCallbackList_RunAll` | calls every node of the persistent callback list lbl_804D9428 without removing them |
+| `801A4220` | `AudioCallbackList_Dispatch` | frame callback registered by AudioCallbackList_InitAll; runs the one-shot list then the persistent list |
+| `801A4260` | `AudioCallbackList_Init` | zeroes a two-word list head |
+| `801A4280` | `AudioCallbackList_InitAll` | initialises lists lbl_804D9420 and lbl_804D9428 and registers AudioCallbackList_Dispatch with AudioFrameCb_Register |
+| `801A42C0` | `AudioFileReg_LoadArchive` | calls AudioFileReg_RegisterArchive with no buffer |
+| `801A4300` | `AudioFileReg_RegisterArchive` | loads an archive header (AudioDvd_GetFileSize, AudioDvd_LoadToRamSync) unless one is given, and records its directory, file name and header in AudioFileReg_DirNames/FileNames |
+| `801A4440` | `AudioFileReg_Find` | compares a name against AudioFileReg_FileNames and returns index<<16, or -1 |
+| `801A44C0` | `AudioFileReg_GetEntry` | splits an id into archive and entry index and returns the 0x20-byte entry, following the +0xE link until it reads 0xFFFF |
+| `801A4540` | `AudioFileReg_GetEntryWord1C` | returns word +0x1C of the entry found by AudioFileReg_GetEntry, or 0 |
+| `801A4580` | `AudioFileReg_LoadEntrySync` | builds "dir/archive" from the registry and loads the entry with AudioDvd_LoadToRamAsync, spinning until it completes |
+| `801A4740` | `AudioMemBlock_InitWithId` | calls AudioMemBlock_Init and stamps the block with the next serial number from lbl_804D9440 |
+| `801A47A0` | `AudioMemBlock_Init` | initialises a 0x2C-byte memory block record (address +8, size +0x10, flags, links cleared) |
+| `801A47E0` | `AudioMemHeap_InsertBlock` | inserts a block record into a heap's address-sorted list (+0x14, links +0x1C), updates the heap's end (+0xC) and count (+2); fails if the record is already placed |
+| `801A48E0` | `AudioMemBlock_LinkOwner` | links a block record into an owner list (+0x24 head, +0x28 next) unless already linked |
+| `801A4920` | `AudioMemHeap_Init` | stores a 32-byte aligned base and adjusted size, a serial id from lbl_804D9440 and clears the list fields of a heap header |
+| `801A4E80` | `AudioSeqTrack_TestCondition` | reads track register 3 and tests it by the low nibble of the argument (0 always, 1 zero, 2 non-zero, 3 equal 1, 4 >= 0x8000, 5 < 0x8000); used by the conditional opcodes AudioSeq_CmdC4/AudioSeq_CmdC6 |
+| `801A4F60` | `AudioSeqTrack_ScaleTime` | scales a tick count by a percentage-like byte and the track's timebase (+0x330 float or +0x334 halfword by mode +0x338) and returns an integer; used by the note-on path for the gate time |
+| `801A5000` | `AudioSeqTrack_Exec` | one tick of a track: tempo accumulator for child tracks, interrupts 7/6 (fn_801A75C0) and timer +0x3CC, interrupt dispatch, then reads opcodes (<0x80 note-on, 0x8x note-off/wait, 0x9x ramps, 0xAx register ops, 0xB0+/0xC0+ commands) until a wait, updates the ra |
+| `801A5820` | `AudioSeqTrack_ApplyUpdates` | ORs the pending update flags (+0x3D4 and the external block's +0xA) and applies them with fn_801A6D60, then recurses into the child tracks |
+| `801A58E0` | `AudioSeq_SignExtendByte` | returns a byte sign-extended into the upper 16 bits (bit 7 set -> value - 0x100 in the low halfword) |
+| `801A5900` | `AudioSeqTrack_OpSetRamp` | handler of opcodes 0x90-0x9F (called from AudioSeqTrack_Exec): reads a ramp index, a target value (register/byte/byte<<8/u16 by opcode bits) and a duration, and sets the 16-byte ramp at +0x148+i*0x10 (value, target, count, step) |
+| `801A5AC0` | `AudioSeqTrack_WriteRegister` | writes a track register: 0-2 sign-extended bytes, 0x20/0x21 by recursion, 0x22 splits a 16-bit value into two registers; stores into +0x268[reg] and the result register +0x26E |
+| `801A5B80` | `AudioSeqTrack_ReadTableEntry` | reads element n of a table in the sequence data with element size by type (4 byte, 5 u16, 6 u24, 7 u32 scaled, 8 u32 at a byte offset) via AudioSeqTrack_Read*At |
+| `801A5C20` | `AudioSeqTrack_OpRegisterArith` | handler of opcodes 0xA0-0xAF (from AudioSeqTrack_Exec): register load/add/sub/compare/multiply/shift/and/or/xor/negate, AudioRand_Next modulo, table reads (AudioSeqTrack_ReadTableEntry), writes back with AudioSeqTrack_WriteRegister |
+| `801A60C0` | `AudioSeqTrack_GetRegisterValue` | register read with special registers 0x20-0x30 (pair 0x22, active-child mask from +0x44.., free-note-slot mask via fn_801A9160, a value from +0x2A[+8]) and byte/high-byte truncation for registers 0-2/0x20/0x21 |
+| `801A6300` | `AudioSeqTrack_WriteRegister32` | writes the high halfword of a 32-bit value to register 4 and the low halfword to register 5 (inverse of AudioSeqTrack_ReadRegister32) |
+| `801A63A0` | `AudioSeq_WritePortByPath` | looks up a root track by slot (fn_801A93C0) and writes a port value with AudioSeqTrack_WritePortByPath; used by game-side JAI code |
+| `801A6400` | `AudioSeq_ReadPortByPath` | looks up a root track by slot and reads a port value with AudioSeqTrack_ReadPortByPath |
+| `801A6460` | `AudioSeqTrack_WritePortByPath` | follows the child-track path in the nibbles of the argument (+0x44 table), stores the value in port n (+0x2EE+n*4) with its written flag +0x2EC and raises interrupt 3 for port 0 or 4 for port 1 |
+| `801A6500` | `AudioSeqTrack_ReadPortByPath` | follows the child-track path, returns port n's value (+0x2EE+n*4) through a pointer and clears its +0x2ED flag |
+| `801A6560` | `AudioSeqTrack_WritePort` | stores a port value and written flag on a track and raises interrupt 3/4 for ports 0/1; used by AudioSeq_CmdD1/AudioSeq_CmdD2 |
+| `801A65E0` | `AudioSeqTrackReg_Init` | clears the 32-entry {track, key} table lbl_80459F28 and its count lbl_804D944C; called from the track pool init |
+| `801A6620` | `AudioSeqTrackReg_Add` | adds a {track, key} pair to the 32-entry table lbl_80459F28 unless the key is present, marking the track (+0x3DE = 1); only caller AudioSeq_CmdE5 |
+| `801A66E0` | `AudioSeqTrackReg_Remove` | removes a track from the lbl_80459F28 table and trims the count; called when a track is closed (fn_801A9C20) and by AudioSeq_CmdE6 |
+| `801A6780` | `AudioSeqExt_Init` | clears an external track control block (+0, +4 reference count, +8/+0xA flag halfwords) |
+| `801A67A0` | `AudioSeqExt_Attach` | stores an external control block at track+0x2A8 and increments the block's reference count +4 |
+| `801A67E0` | `AudioSeqExt_SetCoefs8` | copies eight halfwords to the external block +0x24 and sets flag 0x80 in +8/+0xA; the track copies them to +0x104 when flag 0x80 is set; only caller AudioSeq_CmdED |
+| `801A6840` | `AudioSeqExt_SetParam` | stores a float in the external block by flag (1 +0xC, 2 +0x18, 4 +0x10, 8 +0x1C, 0x10 +0x14, 0x40 +0x20) and ORs the flag into +0xA; the track multiplies or blends these into its outputs |
+| `801A6900` | `AudioSeqExt_SetFlags` | ORs flags into both flag halfwords (+8 enable, +0xA dirty) of an external track control block |
+| `801A6940` | `AudioSeqTrack_SetExtParam` | AudioSeqExt_SetParam on the track's external block (+0x2A8); used by the game-side sound objects |
+| `801A6980` | `AudioSeqTrack_SetExtFlags` | AudioSeqExt_SetFlags on the track's external block (+0x2A8) |
+| `801A69C0` | `AudioSeq_SetCallbackHandler` | stores a pointer at lbl_804D9448 and returns 1; called from slot 6 of the JAAMain and JAIBasic vtables with a function pointer |
+| `801A69E0` | `AudioSeq_BlendValue` | combines two floats by mode: 0 keeps the first, 1 takes the second, 2 interpolates first*(1-t)+second*t |
+| `801A6A40` | `AudioSeqTrack_InitOutputs` | computes all of a track's outputs (+0xF0 volume from ramp 0, +0xF4 pitch via fn_801A9E20, +0xF8/+0xFC/+0x100 from ramps 3/2/4) with the external block and parent (+0x40) values and the blend modes +0x3D8..+0x3DD |
+| `801A6D60` | `AudioSeqTrack_UpdateOutputs` | like AudioSeqTrack_InitOutputs but only for the outputs whose bits are set in the update mask; called by AudioSeqTrack_ApplyUpdates |
+| `801A7180` | `AudioSeqTrack_UpdateTempo` | recomputes the tick step +0x330 from tempo +0x334 and timebase +0x336 (scaled by the external block +0x20 when flag 0x40) on root tracks, copies the parent's values on child tracks, and recurses |
+| `801A72A0` | `AudioSeqTrack_SetMute` | sets the mute byte +0x39A (combined with the parent's) and the bit in the parent's +0x39C mask, flags an update, and releases all notes when the mute mode bit 0x20 of +0x399 is set |
+| `801A7380` | `AudioSeqTrack_Pause` | sets +0x398, releases or pauses (fn_801AA720(ch,1)) the notes per the mode bits of +0x399, raises interrupt 0 and optionally recurses into the children |
+| `801A74C0` | `AudioSeqTrack_Unpause` | clears +0x398, unpauses the notes (fn_801AA720(ch,0)), raises interrupt 1 and optionally recurses into the children |
+| `801A75C0` | `AudioSeqTrack_RaiseInterrupt` | sets pending bit n (+0x3A1) when interrupt n is enabled in +0x3A2 |
+| `801A7600` | `AudioSeqTrack_CheckInterrupt` | when no handler is running (+0x3A0), takes the first pending enabled interrupt, saves the read position (+4 -> +0x3C4) and wait (+0x8C -> +0x3C8) and jumps to the handler address +0x3A4[n] |
+| `801A8CA0` | `AudioSeqTrack_NoteOn` | starts a note in slot n: picks the channel manager from the track or its parents (+0xD8), splits register 6 into bank (mapped by fn_801A2D60) and program, and starts an instrument (fn_801AAA20), percussion (program >= 0xE4, fn_801AACA0) or plain-oscillator (>= |
+| `801A9020` | `AudioSeqTrack_NoteOff` | releases the channel in note slot n (if its id still matches +0xBC[n]) with AudioCh_Release or with a release time, and clears the slot |
+| `801A90C0` | `AudioSeqTrack_NoteOffDefault` | AudioSeqTrack_NoteOff with release argument 0 |
+| `801A9100` | `AudioSeqTrack_NoteUpdate` | if note slot n holds a channel, updates it with a new note/velocity/gate (fn_801AA640); used for tied notes by AudioSeqTrack_Exec |
+| `801A9160` | `AudioSeqTrack_IsNoteSlotFree` | returns 1 if note slot n is empty, its channel id no longer matches (and clears it) or the channel's byte +1 is 0xFF |
+| `801A91E0` | `AudioSeqTrack_InitPool` | initialises the 256 tracks of AudioSeqTrack_Pool (state +0x3C = 0) with their external blocks (AudioSeqExt_Init/Attach), clears AudioSeq_RootTracks and the lbl_80459F28 table |
+| `801A92A0` | `AudioSeqTrack_AllocFromPool` | returns the first track of AudioSeqTrack_Pool with state 0 and marks it 2, or 0 |
+| `801A9300` | `AudioSeq_RegisterRootTrack` | stores a track in the first empty AudioSeq_RootTracks slot and returns the slot, or -1 |
+| `801A9360` | `AudioSeq_UnregisterRootTrack` | clears the AudioSeq_RootTracks slot holding a track and returns it, or -1 |
+| `801A93C0` | `AudioSeq_GetRootTrack` | returns AudioSeq_RootTracks[slot] |
+| `801A93E0` | `AudioSeqTrack_Init` | initialises a track for a data pointer and optional parent: defaults (timebase 0x78, tempo 0x30) or the parent's timing, ramps, registers, oscillator slots, note slots and ports |
+| `801A9760` | `AudioSeq_StopRootTrack` | stops the root track in a slot: a track in state 1 is freed at once (state 0, unregistered), others get state 3 which the tick callback turns into a finish |
+| `801A9800` | `AudioSeqTrack_Finish` | applies pending updates, closes the track tree (fn_801A9C20), unregisters it and frees its data page when it uses paged data (+0x3D == 1) |
+| `801A9860` | `AudioSeq_OpenRootTrack` | allocates (or takes) a track, registers it as root, sets its data by mode (0 pointer, 1 copied into a page via fn_801A3C40/fn_801A3F60, 2 page id), initialises it with 0x18 channels and returns the slot |
+| `801A99A0` | `AudioSeq_StartRootTrack` | marks a registered root track running (state 2 -> 1) and registers the tick callback AudioSeqTrack_RootTick with fn_8019D880 |
+| `801A9A60` | `AudioSeqTrack_OpenChild` | opens child track n (+0x44 table, index from a register when flag 0x20) at a data offset: allocates from the pool or closes the old one, inherits the parent's data mode and external block, inits it; used by AudioSeq_CmdC1/AudioSeq_CmdC2 |
+| `801A9BA0` | `AudioSeqTrack_AllNotesOff` | AudioSeqTrack_NoteOff with release 10 for the 8 note slots and clears their records |
+| `801A9C20` | `AudioSeqTrack_Close` | closes a track and its children recursively: all notes off, state 0, detaches child external blocks, hands its channels to the parent (AudioChMgr_MoveAll) or the global pool, removes it from the lbl_80459F28 table |
+| `801A9D20` | `AudioSeqTrack_RootTick` | tick callback of a root track (registered by AudioSeq_StartRootTrack): adds the tick step +0x330 to +0x32C and runs AudioSeqTrack_Exec per whole tick, finishing the track when it ends or is in state 3 |
+| `801A9E20` | `AudioSeq_CalcPitchRatio` | converts a semitone offset (float plus the track's halfword) into a frequency ratio from AudioSeq_NotePitchTable and AudioSeq_FinePitchTable |
+| `801A9F00` | `AudioSeqTrack_ApplyRampToOsc` | stores ramp values 6-11 into the track oscillator slot fields (+0x34C, +0x340, +0x350, +0x364, +0x358, +0x368); called from AudioSeqTrack_Exec for those ramps |
+| `801A9FA0` | `AudioSeqTrack_SetOscPresetA` | copies a 0x18-byte preset (lbl_80391A9C) into track oscillator slot n (+0x33C+n*0x18) |
+| `801A9FE0` | `AudioSeqTrack_SetOscPresetB` | copies a 0x18-byte preset (lbl_80391AB4) into track oscillator slot n |
+| `801AA020` | `AudioSeqTrack_SetOscPreset` | selects preset A or B for oscillator slot 1 by the argument; only caller AudioSeq_CmdD6 |
+| `801AA080` | `AudioSeqTrack_ClearOscRouting` | sets both oscillator routing bytes +0x36C/+0x36D to 0xF (none) |
+| `801AA0A0` | `AudioSeqTrack_ResetOsc` | copies the default oscillator record lbl_80391ACC into slot 0 and clears the routing |
+| `801AA100` | `AudioSeqTrack_SetOscTable` | sets oscillator slot 0's table pointer (+0x344, after resetting it from lbl_80391ACC) or +0x348 to a pointer into the sequence data; only caller AudioSeq_CmdD7 |
+| `801AA1A0` | `AudioSeqTrack_SetOscCustom` | builds a custom oscillator record in slot 0 from lbl_80391A48 tables with five halfword arguments written into its local tables (+0x36E/+0x386); only caller AudioSeq_CmdD8 |
+| `801AA260` | `AudioSeqTrack_ConfigOsc` | sets up oscillator slot n from a flag byte: reset from lbl_80391ACC and mode, and the +0x344/+0x348 table pointers from sequence data; only caller AudioSeq_CmdF2 |
+| `801AA380` | `AudioChMgr_Reset` | returns a channel manager's channels to the global pool if it has any, re-initialises it (AudioChMgr_Init) and takes n channels from the global pool (AudioChMgr_AllocFromGlobal); used when opening tracks with 0x18 or 0 channels |
+| `801AA3E0` | `AudioCh_Release` | calls fn_801AA840 with mode 0 (release) if the channel has a DSP handle, else mode 6 (drop a queued channel); used by AudioSeqTrack_NoteOff |
+| `801AA420` | `AudioCh_ReleaseWithTime` | like AudioCh_Release but first stores the release time at +0x5C when the channel has a DSP handle |
+| `801AA460` | `AudioChMgr_ReleaseAllPlaying` | counts the lists (AudioChMgr_CountGlobalLists/AudioChList_Count, results unused) then AudioCh_Release on every channel of the manager's list +0xC; only caller AudioSeq_CmdE8 |
+| `801AA4E0` | `AudioCh_PitchSweepCallback` | channel callback (+0x2C) installed by fn_801AA560: adds +0xF4/count to the pitch ratio +0xB0 each call, counting +0xFA down and removing itself at 0 |
+| `801AA560` | `AudioCh_SetPitch` | sets the pitch ratio +0xB0 at once, or with a frame count stores the target in +0xF4/+0xFA and installs AudioCh_PitchSweepCallback |
+| `801AA5A0` | `AudioCh_GlideToNote` | computes the ratio for a note relative to the wave's base key (wave info byte +2, AudioSeq_NotePitchTable) and moves the channel pitch to it with AudioCh_SetPitch; used by AudioSeqTrack_Exec for the glide note flag |
+| `801AA640` | `AudioCh_UpdateTiedNote` | for a held channel (gate +0x30 == -1) stores the new gate, note and velocity and recomputes the pitch (+0xB0) and velocity-squared volume (+0xB4) |
+| `801AA720` | `AudioCh_SetPauseByte` | stores the pause byte +2 of a channel (written to DSP block +0xC by AudioCh_WriteDspParams); called by AudioSeqTrack_Pause (1) and AudioSeqTrack_Unpause (0) |
+| `801AA740` | `AudioCh_SetMixWeights` | normalises three floats by their sum (unless 0) into +0xBC/+0xC0/+0xC4; the note-on path passes the track halfwords +0x278..+0x27E |
+| `801AA780` | `AudioChMgr_ForceReleaseFinish` | for every channel on the manager's releasing list +0x10 sets its oscillator states (+0x48 records) to 6 unless already 6/7 and rotates it to the tail; called by AudioSeq_CmdE8/AudioSeq_CmdE9 |
+| `801AA840` | `AudioCh_ReleaseOrFree` | mode 0: puts the oscillators into release state 4, moves the channel to the manager's releasing list +0x10 and raises its DSP priority; modes 1/2/6: unlinks it, returns it to the pool (or the manager free list), frees its DSP channel (or dequeues it for 6) and |
+| `801AAA20` | `AudioCh_StartInstNote` | starts an instrument note: bank instrument (fn_801AB760), velocity region (fn_801AB7C0), wave system (fn_801A2680) and loaded wave (fn_801A2CC0), allocates a channel (fn_801AB5A0), pitch from AudioSeq_NotePitchTable and the base key, instrument effects (fn_801 |
+| `801AACA0` | `AudioCh_StartPercNote` | starts a percussion note: bank percussion set (fn_801AB700), key/velocity region (fn_801A3000), wave lookup, channel allocation, percussion effects (fn_801AB2A0) and start (fn_801AB480); used for programs >= 0xE4 |
+| `801AAEC0` | `AudioCh_StartOscNote` | starts a channel with no wave (source pointer +0x14 = argument), pitch from the note table, a default oscillator (fn_801AB380) and start; used for programs >= 0xF0 |
+| `801AB000` | `AudioSeq_GetNoteKeyOrVel` | returns byte 0 (source 1) or byte 1 (source 2) of a note record, 0 otherwise; selects the input of an instrument effect |
+| `801AB040` | `AudioMath_Clamp01` | clamps a float between the constants lbl_804DD430 and lbl_804DD434 |
+| `801AB080` | `AudioCh_ClampMixParams` | clamps the channel floats +0xC8, +0xD4 and +0xE0 with AudioMath_Clamp01 |
+| `801AB0E0` | `AudioCh_ApplyEffectValue` | applies an instrument-effect value by target: 0 multiplies +0xB4, 1 multiplies +0xB0, 2/3/4 store +0xCC/+0xD8/+0xE4 |
+| `801AB160` | `AudioCh_ApplyInstEffects` | applies an instrument's key/velocity curve effects (fn_801A3080), random effects (fn_801A31A0) and its oscillators (fn_801A3200/AudioCh_ApplyOscOutput) to a new channel, then clamps |
+| `801AB2A0` | `AudioCh_ApplyPercEffects` | percussion variant of AudioCh_ApplyInstEffects: random effects, a default oscillator record lbl_80391B30 in slot 0, clamp |
+| `801AB380` | `AudioCh_SetDefaultOsc` | sets the channel's default parameters and the oscillator record lbl_80391B48 in slot 0 and runs its first step; used by AudioCh_StartOscNote |
+| `801AB400` | `AudioCh_SetOscillator` | stores an oscillator record in slot n (+0x38) of a channel, runs its first step (fn_801A3200) and applies the result; used for the track oscillators on note-on |
+| `801AB480` | `AudioCh_Start` | sets the gate (+0x30/+0x34) and the release callback fn_801AA840 (+0x28), allocates a DSP channel and starts it, or queues it (AudioCh_QueueStart), and puts it on the manager's playing or waiting list |
+| `801AB5A0` | `AudioChMgr_AllocChannel` | gets a channel for a manager: its free list, else the global pool, else steals one from its releasing/playing lists (stopping its DSP channel), re-initialises it and sets source and mix weights |
+| `801AB700` | `AudioBank_GetPercById` | AudioBank_Get(bank) then the entry at +4+n*4 (fn_801A2EC0); used by AudioCh_StartPercNote |
+| `801AB760` | `AudioBank_GetInstById` | AudioBank_Get(bank) then the entry at +4+n*4 (fn_801A2E80); used by AudioCh_StartInstNote |
+| `801AB7C0` | `AudioInst_GetRegion` | fn_801A2F60 (key then velocity region) or 0 |
+| `801AB800` | `AudioCh_SetPauseAndDirty` | sets the channel pause byte +2 and the update flag +3 |
+| `801AB820` | `AudioCh_CheckGroupLimit` | counts playing/releasing channels with the same 32-bit group id (+0x128) against a limit from lbl_80391B60; stops or pauses the excess channels or reports that the new one may not start |
+| `801AB980` | `AudioCh_UpdateGroupOnRelease` | called from AudioCh_ReleaseOrFree with the released channel's group id: walks the playing channels of that group and adjusts their counters +0x12C, resuming them with AudioCh_SetPauseAndDirty |
+| `801ABA80` | `AudioFileStream_StopDspBlock` | calls AudioDspBlk_ClearActive and AudioDspBlk_Flush for a stream channel |
+| `801ABAC0` | `AudioFileStream_OnReadDone` | DVD read callback that updates the slot found in AudioFileStream_Slots |
+| `801ABB40` | `AudioFileStream_ReadAsync` | issues DVDReadAsyncPrio for a slot with AudioFileStream_OnReadDone |
+| `801ABCA0` | `AudioFileStream_OpenChannel` | DVDOpen and header DVDReadPrio for a slot of AudioFileStream_Slots and registers AudioFileStream_FrameCallback with AudioFrameCb_RegisterEarly |
+| `801ABFA0` | `AudioFileStream_FrameCallback` | per-frame callback registered by AudioFileStream_OpenChannel: drives the DSP channel blocks and DVD reads and closes the file at the end |
+| `801AD3A0` | `AudioFileStream_Start` | resets the file stream state, gets the file size and starts the first loads with AudioDvd_LoadToRamAsync |
+| `801AD720` | `AudioFileStream_Update` | per-call file stream update using OSGetTime and the block loaders; called through Sound_UpdateMovieStream |
+| `801ADAC0` | `AudioFileStream_Stop` | calls fn_801ACBA0 for slot 0, clears lbl_804D9480 and, when a load is outstanding, waits until state lbl_804D9460 becomes 1; caller Sound_StopMovieStream |
 
 </details>
 

@@ -49,7 +49,7 @@ Counts are files on the USA disc, including files inside archives.
   | `0x20` | `fn_801FFAC8` | decode P-picture: tail-calls the B routine with the future reference set to the past one (`r7 = r5`) |
   | `0x30` | `fn_801FFAEC` | decode B-picture |
 
-  Setup entry points called from `fn_801AD3A0`: `fn_801FF09C` (builds
+  Setup entry points called from `AudioFileStream_Start`: `fn_801FF09C` (builds
   lookup tables via `fn_801FA5EC`), `fn_801FF0BC`, `fn_801FF0E0`, and
   `fn_801FF154` (uses the 70x38 basis "nest" dimensions). Four functions
   with no direct callers (`fn_801FC398`, `fn_801FC434`, `fn_801FC5E0`,

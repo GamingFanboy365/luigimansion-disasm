@@ -20,7 +20,7 @@ be checked in `build/GLME01/asm`.
 | `Mdl_DrawOpa` (`80059C54`) / `Mdl_DrawXlu` (`80059F6C`) | Draw entry points (opaque and translucent passes). They set the vertex formats and `GXSetArray` for each attribute, then walk the node tree. |
 | `Mdl_DrawNodeTree` (`80059AE8`) | Recursive node walk (first child, then next sibling). |
 | `Mdl_DrawNodeOpa` (`800597C0`) / `Mdl_DrawNodeXlu` (`800598E0`) | Draws one node's draw elements. The first skips translucent materials, the second draws only those. |
-| `Mdl_SetupMaterial` (`80058C30`) | Material setup: material colour, texture objects, and the TEV/texgen helpers `Mdl_SetupMaterialChannels`, `fn_8005C154` and `fn_8005BFA0`. |
+| `Mdl_SetupMaterial` (`80058C30`) | Material setup: material colour, texture objects, and the TEV/texgen helpers `Mdl_SetupMaterialChannels`, `Mdl_SetupMaterialTevStages` and `Mdl_SetupEnvMapTexGenFromNormals`. |
 | `Mdl_GetMaterialBlendClass` (`80058B90`) | Works out a material's transparency class (0 opaque, 1 alpha test, 2 blended). |
 | `Mdl_SetShapeVtxDesc` (`80058A60`) | Vertex descriptor for one shape. |
 | `Mdl_DrawShape` (`800595B8`) | Draws a shape: lighting channels, then its packets. |
@@ -174,7 +174,7 @@ every vertex in the bind pose. For the characters this is a T-pose.
 | 0x08 | u8 | flags. Bit 0: two colour channels. Bit 1: hidden (skipped by the draw loops). |
 | 0x20 + 0x20·i | layer | texture layers |
 
-Layer (0x20 bytes), read in `fn_8005C154` and `fn_8005BFA0`:
+Layer (0x20 bytes), read in `Mdl_SetupMaterialTevStages` and `Mdl_SetupEnvMapTexGenFromNormals`:
 
 | Off | Type | Meaning |
 |---|---|---|
@@ -187,7 +187,7 @@ Layer (0x20 bytes), read in `fn_8005C154` and `fn_8005BFA0`:
 Sampler: `u16 texture index, u16 0xFFFF (unused), u8 wrap S, u8 wrap T`
 (GX wrap: 0 clamp, 1 repeat, 2 mirror), `u8 flags`, `u8 0`. In the flags,
 the low two bits are the transparency class (used by `Mdl_GetMaterialBlendClass` (`80058B90`)). Bit 2
-selects a two-stage texgen path (`fn_8005BCC0`).
+selects a two-stage texgen path (`Mdl_AddEmbossBumpTevStages`).
 
 Texture (at each offset in the table at 0x60): a 0x20-byte header, then the
 image data at +0x20. Mipmaps and palettes are never used.
@@ -244,7 +244,7 @@ header pointers.
   meaning.
 - What the u8 colour index of the silhouette vertices is meant for (always 0).
 - Layer kind 1 (no occurrences); the exact TEV combine for multi-layer
-  materials (`fn_8005BE90`, `fn_8005BB74`, not traced).
+  materials (`fn_8005BE90`, `Mdl_AddTevStageFromPreset`, not traced).
 - Node flag modes 1-3 in `fn_80059068`.
 - What `LightDepthMap_IsEnabled` selects (it switches the texture-matrix index
   attributes between TEX0/1 and TEX6/7).

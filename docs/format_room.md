@@ -30,7 +30,7 @@ Everything here comes from the game data and the loader and renderer in
 | `RoomBin_GetBatchRenderPass`, `RoomBin_GetMatSkipTev` | Read part byte 0x02, or else material byte 0x06 (the render pass), and material byte 0x0A. |
 | `RoomBin_SetPartMatColor` (`8001DB4C`) | Part RGBA at 0x03..0x06, the lighting material colour (`GXSetChanMatColor`). |
 | `RoomBin_SetupChannels` (`80014C78`) | Channel setup. Batch byte 0x08 enables lighting. Part byte 0x00 == 1 takes the material colour from a register rather than from vertices. |
-| `fn_80015350`, `RoomBin_SetupTexAnimStage`, `fn_80015058` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
+| `RoomBin_SetupMaterialTevStages`, `RoomBin_SetupTexAnimStage`, `RoomBin_SetupEmbossBumpTevStages` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
 | `RoomBin_GetTexAnimEntry`, `RoomBin_CalcTexAnimMtx` | Texture-matrix animation. Header 0x48 bit 0 turns it on. |
 | `RoomBin_CalcNodeTree` (`8001CFB4`), `RoomBin_CalcNodeLocal` (`8001D96C`) | Node tree walk and node local matrix. |
 | `RoomBin_DrawNodeTree`, `RoomBin_DrawBatch` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |

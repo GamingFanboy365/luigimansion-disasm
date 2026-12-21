@@ -208,6 +208,18 @@ Details and the checks behind each line are in
   this function is the only reference to it in all the code and data, and no
   code takes its address, so the pass never runs in the retail game.
 
+- **Vacuum hose bulge that can never start (confirmed in the code).** The
+  hose object keeps four bulge records (active flag, position, speed, size)
+  that `KtKuda_UpdateBulges` moves along the hose. `KtKuda_StartBulge`
+  (`80089FAC`) is the only code that activates one, and it returns at once
+  when the speed it is given is zero or negative. Its only caller is the
+  wrapper `KudaRig_StartHoseBulge` (`80077438`), which `Player_HandleMessage`
+  calls in three places, next to a sound effect and a rumble pulse. All three
+  pass a negative speed (-0.7, -1.0 and -0.7, read from the binary), so no
+  bulge ever starts. The starter even has a branch for negative speeds, but
+  it sits behind the first test and cannot be reached. Not checked: a store
+  to the active flags through a computed pointer from outside the hose code.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)
@@ -274,6 +286,19 @@ attack (`KtEnKoopa_EnterireSt`), overriding whatever the state would have
 chosen. The byte is in `.sbss`, all nine accesses are reads, and no code
 stores to it or takes its address, so the switch is never on in the retail
 game. It looks like a developer switch for testing the fire attack.
+
+### Manual shadow-light control (confirmed never enabled)
+
+The object that aims the light for the shadow pass (`LightEyeCtrl_UpdateNormal`,
+`80028CF0`) has a manual mode: when the byte at `0x804D82F0` is 1 and a pad
+button is held, other pad buttons change the light's pitch and yaw by 0x100
+per frame, and a helper object that marks the light target is shown
+(`LightEyeTarget_Update`, `80029338`). The byte is in `.sbss`. Its only
+references are one store of 0 in `LightEyeCtrl_Init` and two reads, and no
+code takes its address, so the mode is never on in the retail game. A second
+word next to this feature, `0x804D815C`, is read once (it would make the
+helper follow the camera's look-at point instead of the light target) and is
+never written.
 
 ### HUD test switch (likely dead)
 

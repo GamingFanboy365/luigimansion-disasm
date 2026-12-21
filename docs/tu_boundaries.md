@@ -616,3 +616,223 @@ no evidence that passes the self-test, applying them would mostly move
 functions by guesswork. They stay as proposals until better evidence exists
 (for example the real source-file names and orders that `__FILE__` strings,
 assert messages or debug data might provide).
+
+
+## More evidence: `tools/tu_pins.py`
+
+A later pass looked for boundary evidence that `tu_boundaries.py` does not
+use, tested every kind on the boundaries that are already sure, and applied
+only what passed. Result in short: 4 new units and 10 moved boundaries
+between existing units (17 units changed: 9 start later and were renamed,
+`JKRAram.cpp` starts later and keeps its name, 7 only end later), 219 units
+applied instead of 215. Nine of the ten moves
+give a unit's first functions to the unit before it. Most low boundaries
+stay unpinned, because the functions in their windows use nothing that
+belongs to one unit.
+
+The tool works with two forms of evidence. A *link* says two functions (and
+everything between them) are in one unit. A *split* says at least one
+boundary lies in a range of gaps. A split whose gaps are all but one spanned
+by links is a pin. A new unit is applied only when both its edges are pins,
+edges of applied units, or sure boundaries, and no split without a pin lies
+inside it.
+
+### Kinds of evidence
+
+| Kind | What it is | Form | Used |
+|---|---|---|---|
+| L | literal pools and duplicated literals, as in `tu_boundaries.py` | links, splits | yes |
+| O | order of the literals: a function that uses a literal lying below a literal of an earlier function is in that function's unit (units keep one order in every section) | links | yes |
+| P | pool base: with pooled data addressing a unit reaches its `.data`/`.bss`/`.rodata` objects from one base address; all users of a base are linked, two bases of one section are split | links, splits | yes |
+| PO | a string or jump table above (below) a pool base cannot belong to an earlier (later) unit than the base | links | yes |
+| Z | `.sdata2` padding: four bytes of padding before a 4-byte constant on an 8-byte boundary start the next unit's constants | splits | yes |
+| A | function alignment: one run of functions (8019BE00-801ADEE4) is aligned to 32 bytes with padding; it starts and ends at unit boundaries | splits | yes |
+| C | class members: functions that appear in exactly one vtable (destructors left out) and lie within 12 functions of each other | links | yes, as "class" tier |
+| CW | constructor: a function that stores a vtable at offset 0 of its first argument, linked to the nearest member of that vtable within 12 functions | links | yes, as "class" tier |
+| PD | a function that names an object directly which a unit reaches through its pool base | links | no: fails |
+
+Also tried and dropped: `extab`/`extabindex` (20 entries only, all for
+functions in 802001E8-80201DFC, too few to pin anything); byte-identical
+function bodies (57 groups of 32 bytes or more; of the pairs that lie in
+applied units 23 are in one unit and 17 in two, so they say nothing either
+way); a destructor next to its
+class's members (no wrong link up to a reach of 4 but no gain; at a reach of
+12 it links weak destructors into the wrong unit); "all callers on one
+side" (a helper next to its only callers; 2 of 308 links span a known
+boundary, one of them dtk's own `__init_cpp_exceptions` unit).
+
+### Self-test
+
+The sure boundaries are the 171 ends of applied units that directly follow
+a `__sinit` (88) or a `__sinit` and its thunks (83). Each is hidden in a
+window of K functions per side that holds no other known boundary, and each
+kind is asked where the boundary is.
+
+| Kind | K | Pinned right | Pinned wrong | True gap excluded | Narrowed | No answer |
+|---|---|---|---|---|---|---|
+| L | 2 / 4 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 21 / 80 / 130 | 150 / 91 / 41 |
+| O | 2 / 4 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 11 / 41 / 98 | 160 / 130 / 73 |
+| P | 2 / 4 / 8 | 2 / 2 / 2 | 0 / 0 / 0 | 0 / 0 / 0 | 20 / 35 / 56 | 149 / 134 / 113 |
+| PO | 2 / 4 / 8 | 3 / 3 / 3 | 0 / 0 / 0 | 0 / 0 / 0 | 22 / 66 / 80 | 146 / 102 / 88 |
+| Z | 2 / 4 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 6 / 24 | 171 / 165 / 147 |
+| PD | 2 / 4 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 159 / 159 / 159 | 2 / 4 / 4 | 10 / 8 / 8 |
+| C | 2 / 4 / 8 | 4 / 2 / 2 | 0 / 1 / 0 | 2 / 1 / 2 | 40 / 98 / 108 | 125 / 69 / 59 |
+| CW | 2 / 4 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 1 / 1 / 1 | 55 / 63 / 68 | 115 / 107 / 102 |
+| L+O+P+PO | 2 / 4 / 8 | 5 / 5 / 5 | 0 / 0 / 0 | 0 / 0 / 0 | 54 / 115 / 148 | 112 / 51 / 18 |
+| L+O+P+PO+Z | 2 / 4 / 8 | 5 / 5 / 5 | 0 / 0 / 0 | 0 / 0 / 0 | 54 / 115 / 148 | 112 / 51 / 18 |
+| L+O+P+PO+C+CW | 2 / 4 / 8 | 41 / 39 / 29 | 0 / 2 / 0 | 3 / 1 / 3 | 66 / 102 / 126 | 61 / 27 / 13 |
+| the same after this tool's 9 tail and pool-base moves | 2 / 4 / 8 | 42 / 39 / 29 | 0 / 0 / 0 | 0 / 0 / 0 | 67 / 105 / 129 | 62 / 27 / 13 |
+
+A second test counts the links of each kind that span a known boundary
+(edge of an applied unit or sure boundary); such a link is wrong, or the
+boundary is.
+
+| Kind | Links | Spanning a known boundary |
+|---|---|---|
+| L | 1737 | 0 |
+| O | 1101 | 0 |
+| P | 86 | 1 (pool base `.bss` 803A4CC0 across 80024774) |
+| PO | 128 | 0 |
+| PD | 663 | 180 |
+| C | 1116 | 5 (800E0B54 twice, 80184034, 8016169C, 8017A638) |
+| CW | 143 | 2 (80160EA4, 801D0BD0) |
+
+Reading:
+
+- L, O, P, PO, Z and A never contradict a known boundary. On their own
+  they pin few hidden boundaries (5 of 171), because the functions next to
+  a boundary rarely use a literal or a pooled object. Z never pins by
+  itself and no applied pin depends on it.
+- PD fails: pooled objects (vtables above all) are named directly from far
+  away.
+- C and CW links span a known boundary at six places. Four are `__sinit`
+  ends (800E0B54, 80184034, 80160EA4, 801D0BD0) where the functions after
+  the `__sinit` are members of a class of the same unit, which is the tail
+  problem described under "Limitations"; three of these four are the
+  disagreements in the window test. One (8016169C) is a medium edge with
+  two candidates, and the class link picks the other one. After those
+  corrections the class kinds pin 39 of 171 hidden boundaries at K=4 and
+  none wrongly. The corrections come from class evidence themselves, so
+  that line of the table is a consistency check, not an independent test.
+  Units that depend on C or CW are marked "class" in the table below.
+- The sixth is left in dispute and nothing was changed for it:
+  `ElemObake_OnParticleUpdateThunk .. ElemObake_IsFree` spans the medium
+  edge 8017A638 (a thunk-run end). Either that edge is not a boundary, or
+  `ElemObake_Dtor`, `ElemObake_Ctor` and `ElemObake_IsFree` were emitted in
+  the next unit.
+
+### Tail rule
+
+A unit that ends with `__sinit` can go on with out-of-line copies of inline
+functions. `tail_run()` looks at the functions after such an end and takes
+them into the unit when they are proven; everything before the last proven
+function goes with it. Proof kinds:
+
+| Kind | Proof | Hand-moved ends: same / short / long | Other ends: moved / contradicted / not moved |
+|---|---|---|---|
+| V | stores or is a member of a vtable that only this unit's code otherwise uses | 6 / 4 / 0 | 2 / 1 / 183 |
+| M | member of one vtable only, whose other such members all lie in the unit (one before the `__sinit`, no thunk, no destructor); no caller outside | 7 / 3 / 0 | 7 / 0 / 179 |
+| W | as M, anchored by the vtable's constructor in the unit | 2 / 8 / 0 | 1 / 0 / 185 |
+| S | referred to by the unit's `__sinit` and by nothing outside the unit | 1 / 9 / 0 | 9 / 1 / 176 |
+| M+W (used) | | 7 / 3 / 0 | 8 / 0 / 178 |
+
+"Hand-moved ends" are the ten boundaries of "Surprises" in
+`docs/tu_data_ranges.md`; M+W gives the same end at seven and a shorter one
+at three, never a longer one. V and S are not used: V runs through whole
+classes whose objects the `__sinit` builds (it claims 801628E4 for the unit
+that ends at 80160EA4, past the next boundary), and S is contradicted once
+by the constant pools (the functions after 80162FEC that only
+`StaticInit_EffectManagers` calls use a constant at 804DCB10 that has its
+own padded chunk). The ten ends where only V or S see a tail are listed by
+the tool and were not moved: 8001461C, 801484E0, 80162FEC, 8016F3A8,
+80179A68, 8017A81C, 80186A34, 801D19FC, 801D2AF4 and 801D82FC; so is the
+code after the proven functions at 80160F80.
+
+A moved end is a lower bound. The functions after the last proven one can
+still be tail (weak destructors of base classes, for example); nothing
+proves them either way. This is marked in the table.
+
+### What changed in `splits.txt`
+
+| Unit | `.text` | Functions | Change | Was | Confidence |
+|---|---|---|---|---|---|
+| `tu_80020920.cpp` | 80020920-80024874 | 56 | end moved from 80024774 | | high; end is a lower bound |
+| `tu_80024874.cpp` | 80024874-800264E8 | 16 | start moved from 80024774 | `tu_80024774.cpp` | high; start is a lower bound |
+| `tu_8006BD40.cpp` | 8006BD40-8006C190 | 14 | end moved from 8006C0D8 | | class; end is a lower bound |
+| `tu_8006C190.cpp` | 8006C190-8006DDC8 | 42 | start moved from 8006C0D8 | `tu_8006C0D8.cpp` | class; start is a lower bound |
+| `tu_80071E80.cpp` | 80071E80-8007214C | 11 | end moved from 80072094 | | class; end is a lower bound |
+| `tu_8007214C.cpp` | 8007214C-80073A18 | 22 | start moved from 80072094 | `tu_80072094.cpp` | class; start is a lower bound |
+| `tu_80099BC4.cpp` | 80099BC4-80099F88 | 4 | new | | class |
+| `tu_80099F88.cpp` | 80099F88-8009A370 | 5 | new | | class |
+| `tu_800DF040.cpp` | 800DF040-800E0BB8 | 45 | end moved from 800E0B54 | | class; end is a lower bound |
+| `tu_800E0BB8.cpp` | 800E0BB8-800E4008 | 88 | start moved from 800E0B54 | `tu_800E0B54.cpp` | class; start is a lower bound |
+| `tu_8015FA80.cpp` | 8015FA80-80160F80 | 32 | end moved from 80160EA4 | | class; end is a lower bound |
+| `tu_80160F80.cpp` | 80160F80-80161618 | 8 | start moved from 80160EA4, end from 8016169C | `tu_80160EA4.cpp` | class; start is a lower bound |
+| `tu_80161618.cpp` | 80161618-80162FEC | 14 | start moved from 8016169C | `tu_8016169C.cpp` | class |
+| `tu_80178DC4.cpp` | 80178DC4-80179A68 | 9 | new | | class |
+| `tu_8017FC98.cpp` | 8017FC98-801810E8 | 27 | end moved from 80181084 | | class; end is a lower bound |
+| `tu_801810E8.cpp` | 801810E8-80182DB4 | 37 | start moved from 80181084 | `tu_80181084.cpp` | class; start is a lower bound |
+| `tu_80182DB4.cpp` | 80182DB4-801840F4 | 29 | end moved from 80184034 | | class; end is a lower bound |
+| `tu_801840F4.cpp` | 801840F4-801850F4 | 27 | start moved from 80184034, end from 8018503C | `tu_80184034.cpp` | class; both are lower bounds |
+| `tu_801850F4.cpp` | 801850F4-801858E4 | 16 | start moved from 8018503C | `tu_8018503C.cpp` | class; start is a lower bound |
+| `tu_801ADEE4.cpp` | 801ADEE4-801AE564 | 12 | new | | class (start: alignment, end: class) |
+| `JKRAram.cpp` | 801D0C30-801D1640 | 9 | start moved from 801D0BD0 | | class; start is a lower bound |
+
+The moves, with the functions that changed unit:
+
+| Boundary was | Now | Functions that went to the earlier unit | Evidence |
+|---|---|---|---|
+| 80024774 | 80024874 | `EvtCamera_SetTarget`, `CamCtrl_StartLookAtPoint` | P: both use the earlier unit's `.bss` pool base 803A4CC0 |
+| 8006C0D8 | 8006C190 | `AITubone_Dtor` | M |
+| 80072094 | 8007214C | `AILamp_Dtor` | M |
+| 800E0B54 | 800E0BB8 | `TParamTs_Init`, `EnAtkKage_GetAttackParams`, `EnBanana_GetAttackParams` | M (the first lies before the proven two) |
+| 80160EA4 | 80160F80 | eleven one-line `LPSDynamics` members, `LPSDynamics_Stop` to `LPSDynamics_IsEmpty` | M |
+| 80181084 | 801810E8 | `__dt__15khGenElDoorBaseFv` | M |
+| 80184034 | 801840F4 | `khEnDemoTelesaBig_Dtor`, `khEnDemoTelesaBig_ExecStateNop`, `khEnDemoTelesaBig_EnterStateNop` | M |
+| 8018503C | 801850F4 | `khEnDemoTelesa2_Dtor` | M |
+| 801D0BD0 | 801D0C30 | `JKRThread_ListDtor`, `JKRThread_Run` (now unsplit, with the code before them) | W |
+| 8016169C | 80161618 | (the other way) `LPSDrawBbm_SetResource` went to the later unit | C: member of `__vt__10LPSDrawBbm` like `LPSDrawBbm_Draw`; the edge was medium with these two candidates |
+
+The start of `tu_80160F80.cpp` is the weakest: its first seven functions
+(`LPSDrawOrm_Dtor` to `ParticleMgr_Dtor`) look like more tail of the unit
+before, and only `LPSDraw_DrawChildren` uses the unit's own constants. No
+kind that passed the self-test proves it, so the start stays at the last
+proven function.
+
+The data ranges were recomputed with `tools/tu_data_ranges.py --apply`
+(tier high). Its self-test has no miss with the new units. Three ranges
+changed: `tu_80020920.cpp` `.bss` grew to 803A4CC0-803A4D00 (its pool base
+is no longer used from two units), `tu_80178DC4.cpp` got `.bss` and `.sbss`
+ranges, and `tu_801AEB28.cpp` lost `.data` 80391C58-80391CB8 (a jump table
+of its first function; that function was counted as the unit's own because
+of a float 0.0 in `J2DGrafContext`, which is now a unit of its own and no
+longer the code directly before it).
+
+### What stays open
+
+- 148 of the proposed low units are still not applied. The code outside
+  applied units is 42 runs. 41 of them (4,835 functions, counting the
+  padding between aligned functions as functions) hold at least one
+  boundary whose position is not pinned; `tu_pins.py --report` lists every
+  run with the candidate gaps. One (801AE564-801AEB28, 7 functions, the
+  rest of `J2DOrthoGraph`) is clean but ends at a medium edge with three
+  candidates.
+- New pins that did not make a unit because another unpinned boundary lies
+  next to them: 80174728, 8019BE00 (start of the 32-byte-aligned run),
+  801A9E20, 801AE564.
+- Medium edges of applied units, 29 in all: 6 have a single candidate, 1
+  moved (8016169C), 1 is disputed (8017A638), 21 keep two or three
+  candidates and no kind separates them.
+- Boundaries known to be missing inside applied units, none pinned
+  (`tu_pins.py --report` lists them): `tu_80005760.cpp` (four pool-base
+  splits, 3 to 14 candidate gaps each), `tu_8002967C.cpp` (109 gaps),
+  `tu_8004D7FC.cpp` (8), `tu_800510C8.cpp` (9), `tu_80055B30.cpp` (17),
+  `tu_800DDD54.cpp` (2), `tu_8017A81C.cpp` (2: before or after
+  `PSVec2_RSqrtEstimate`), `tu_801D82FC.cpp` (three pool-base splits, 15
+  to 27 gaps each).
+- Libraries. The 32-byte-aligned run 8019BE00-801ADEE4 is one library's
+  low-level code (alignment is per function, so it says nothing about the
+  files inside). The MIT SDK headers place 125 `GX` functions between
+  `GXInit` (801F1A8C) and `GXSetClipMode` (801FA540); that is evidence for
+  the library, not for its edges or its files, and no code-derived boundary
+  confirms an edge, so nothing was applied from it.

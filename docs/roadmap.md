@@ -35,19 +35,28 @@ the disassembly is complete.
   flashlight, Game Boy Horror) to name the code behind each feature.
 
 ### Naming (main progress metric)
-- **More splits.** 215 high/medium `.text` TUs from `tools/tu_boundaries.py`
-  are applied. Data-reference and call evidence failed a self-test
-  (`tools/tu_confirm.py --validate`), so the 151 low TUs wait for better
-  evidence. Data ranges: 169 of the 215 units now have `.rodata`/`.data`/
-  `.bss`/`.sdata`/`.sbss` ranges from compiler-emitted anchors
-  (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`); each range stops at
-  its own anchors, so most of each data section is still unassigned.
+- **More splits.** 219 `.text` TUs are applied: the 215 high/medium ones
+  from `tools/tu_boundaries.py` and 4 that `tools/tu_pins.py` pinned with
+  further evidence (order of literals, pool bases, function alignment,
+  class membership; see "More evidence" in `docs/tu_boundaries.md`). Each
+  kind was self-tested on the sure boundaries first; data-reference and
+  call evidence failed that test (`tools/tu_confirm.py --validate`, and
+  the "named directly" and "callers on one side" kinds of `tu_pins.py`).
+  148 low TUs still wait: the functions around their boundaries use
+  nothing that belongs to one unit. Data ranges: 169 of the 219 units have
+  `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges from compiler-emitted
+  anchors (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`); each
+  range stops at its own anchors, so most of each data section is still
+  unassigned.
 - **Unit starts that were early (fixed where provable).** At ten boundaries
   the first functions of a unit were the previous unit's destructors and
   other compiler-emitted members. Those boundaries were moved and the units
   renamed to their new start (table in `docs/tu_data_ranges.md`,
-  "Surprises"). Other units may have the same problem without a vtable to
-  show it, so the tier-medium data ranges are still not applied.
+  "Surprises"). `tools/tu_pins.py` has a rule for this (class members after
+  a `__sinit`) and moved nine more (table in `docs/tu_boundaries.md`). A
+  moved start is a lower bound, and ten more unit ends look early to rules
+  that did not pass the self-test, so the tier-medium data ranges are still
+  not applied.
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a
   class's RTTI record and base-class list in every translation unit that
   needs it (e.g. `EnemyStrategy`, `EnemyStrategyDecorator`,

@@ -104,9 +104,9 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from asmparse import iter_functions  # noqa: E402
+from asmparse import current_asm_files, iter_functions  # noqa: E402
 from dol import Dol  # noqa: E402
-from symtab import SymbolTable  # noqa: E402
+from symtab import ASM_REF_RE, SymbolTable, asm_symbol_addr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOL_PATH = ROOT / "orig/GLME01/sys/main.dol"
@@ -124,7 +124,7 @@ MEDIUM_KINDS = HIGH_KINDS + ("S?", "J?", "F?", "P?", "G?", "V")
 DEFAULT_KINDS = HIGH_KINDS
 TEST_ONLY_KINDS = ("GA", "IA", "U")
 
-SYM_RE = re.compile(r"^(?P<sym>[^@\s()]+)@(?P<rel>ha|l|h|sda21)(?:\((?P<reg>r\d+)\))?$")
+SYM_RE = ASM_REF_RE  # also matches the quoted names dtk writes
 OFF_RE = re.compile(r"^(?P<off>-?(?:0x[0-9a-fA-F]+|\d+))\((?P<reg>r\d+)\)$")
 NUM_RE = re.compile(r"^-?(0x[0-9a-fA-F]+|\d+)$")
 LOADS = {"lwz", "lbz", "lhz", "lha", "lfs", "lfd", "lwzu", "lbzu", "lhzu", "lhau", "lfsu", "lfdu", "lmw"}
@@ -152,7 +152,7 @@ def scan_function(f, sym_addr) -> List[Access]:
         m = SYM_RE.match(op)
         if not m:
             return None
-        a = sym_addr.get(m.group("sym"))
+        a = asm_symbol_addr(m.group("sym"), sym_addr)
         return None if a is None else (a, m.group("rel"))
 
     acc: List[Access] = []
@@ -1131,7 +1131,7 @@ class Liveness:
         names = {s.name: s.addr for s in model.objs}
         self.code_refs: set = set()
         self.data_refs: Dict[int, set] = defaultdict(set)
-        for path in sorted(Path(asm_dir).rglob("*.s")):
+        for path in current_asm_files(Path(asm_dir)):
             cur = None
             in_fn = False
             for line in path.read_text().splitlines():

@@ -363,6 +363,15 @@ through a base, P would claim it. Only the `SinTableS16` and
    range: the gold rat unit's `.data` now starts at its pool base
    `80388458`, which was set aside before because two units appeared to
    use it. The existing `.sdata2` ranges were not re-examined.
+
+   `tools/tu_pins.py` later turned this into a rule, tested it and moved
+   nine more boundaries, which renamed nine units, some of them named in
+   this document (`tu_80024774` is now `tu_80024874`, `tu_8006C0D8`
+   `tu_8006C190`, `tu_80072094` `tu_8007214C`, `tu_800E0B54`
+   `tu_800E0BB8`, `tu_80160EA4` `tu_80160F80`, `tu_8016169C`
+   `tu_80161618`, `tu_80181084` `tu_801810E8`, `tu_80184034`
+   `tu_801840F4`, `tu_8018503C` `tu_801850F4`). The table is in
+   `docs/tu_boundaries.md`, "More evidence".
 2. **Pool bases mark where a unit's `.data`/`.bss`/`.rodata` starts** (see
    above). They also separate source files inside one applied unit:
    `tu_80005760` uses five `.bss` bases, each from its own run of functions,

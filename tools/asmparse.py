@@ -1,5 +1,6 @@
 """Parse decomp-toolkit generated assembly into functions and instructions."""
 
+import json
 import re
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional
@@ -44,8 +45,34 @@ class Function:
         return [i.ops[0] for i in self.insns if i.mn == "bl" and i.ops]
 
 
+def current_asm_files(asm_dir: Path) -> List[Path]:
+    """The .s files of the current split.
+
+    dtk does not delete the assembly of units that no longer exist, so after
+    splits.txt changes the folder also holds files from earlier splits. When
+    dtk's config.json is next to the folder, only the units it lists are
+    returned; otherwise every .s file."""
+    asm_dir = Path(asm_dir)
+    paths = sorted(asm_dir.rglob("*.s"))  # units may sit in subfolders
+    cfg = asm_dir.parent / "config.json"
+    if cfg.is_file():
+        try:
+            units = json.loads(cfg.read_text()).get("units", [])
+        except ValueError:
+            units = []
+        keep = set()
+        for u in units:
+            name = Path(u.get("name", ""))
+            keep.add(asm_dir / name.with_suffix(".s") if name.suffix in (".c", ".cpp", ".cp", ".s", ".S")
+                     else asm_dir / (str(name) + ".s"))
+        cur = [p for p in paths if p in keep]
+        if cur:
+            return cur
+    return paths
+
+
 def iter_functions(asm_dir: Path) -> Iterator[Function]:
-    for path in sorted(Path(asm_dir).rglob("*.s")):  # units may sit in subfolders
+    for path in current_asm_files(asm_dir):
         cur: Optional[Function] = None
         with path.open() as fh:
             for line in fh:

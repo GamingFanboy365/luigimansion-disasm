@@ -89,7 +89,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dol import Dol  # noqa: E402
-from symtab import SymbolTable  # noqa: E402
+from symtab import SymbolTable, asm_symbol_addr  # noqa: E402
 from xrefs import XRefs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,7 +103,7 @@ DTORS_START, DTORS_END = 0x8020BDE0, 0x8020BE00
 DATA_SECTIONS = (".rodata", ".data", ".sdata", ".sdata2", ".bss", ".sbss")
 LITERAL_SECTIONS = (".rodata", ".data", ".sdata", ".sdata2")
 FLOAD = {"lfs": 4, "lfsu": 4, "lfsx": 4, "lfd": 8, "lfdu": 8, "lfdx": 8}
-MEMOP_RE = re.compile(r"^(?P<sym>[^@\s()]+)@(?:l|sda21)\(r\d+\)$")
+MEMOP_RE = re.compile(r'^(?P<sym>"[^"]+"|[^@\s()"]+)@(?:l|sda21)\(r\d+\)$')
 FILE_RE = re.compile(r"^[\w./\\-]+\.(?:c|cpp|cp|cxx|h|hpp|s)$", re.I)
 CONF_ORDER = {"low": 0, "medium": 1, "high": 2}
 
@@ -189,7 +189,7 @@ class Program:
                 for op in ins.ops[1:]:
                     m = MEMOP_RE.match(op)
                     if m:
-                        a = self.xr.sym_addr.get(m.group("sym"))
+                        a = asm_symbol_addr(m.group("sym"), self.xr.sym_addr)
                         if a is not None:
                             acc[a].add(ins.mn)
         return acc

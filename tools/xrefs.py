@@ -19,13 +19,13 @@ from pathlib import Path
 from typing import Dict, Set
 
 from asmparse import Function, iter_functions
-from symtab import SymbolTable
+from symtab import ASM_REF_RE, SymbolTable, asm_symbol_addr
 
 ROOT = Path(__file__).resolve().parent.parent
 ASM_DIR = ROOT / "build/GLME01/asm"
 SYMBOLS = ROOT / "config/GLME01/symbols.txt"
 
-SYM_RE = re.compile(r"^(?P<sym>[^@\s()]+)@(?P<rel>ha|l|h|sda21)(?:\((?P<reg>r\d+)\))?$")
+SYM_RE = ASM_REF_RE  # also matches the quoted names dtk writes
 
 
 class XRefs:
@@ -51,12 +51,7 @@ class XRefs:
         m = SYM_RE.match(op)
         if not m:
             return None
-        a = self.sym_addr.get(m.group("sym"))
-        if a is None and m.group("sym").startswith(("lbl_", "fn_")):
-            try:
-                a = int(m.group("sym").rsplit("_", 1)[1], 16)
-            except ValueError:
-                a = None
+        a = asm_symbol_addr(m.group("sym"), self.sym_addr)
         return (a, m.group("rel"), m.group("reg"))
 
     def _add_data(self, fa: int, da: int):

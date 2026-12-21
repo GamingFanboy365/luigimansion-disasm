@@ -86,3 +86,29 @@ class SymbolTable:
 
     def save(self) -> None:
         self.path.write_text("\n".join(self.lines) + "\n")
+
+
+ASM_REF_RE = re.compile(r'^(?P<sym>"[^"]+"|[^@\s()"]+)@(?P<rel>ha|l|h|sda21)(?:\((?P<reg>r\d+)\))?$')
+_ASM_SUFFIX_RE = re.compile(r"^(?P<name>.+)_(?P<addr>[0-9A-Fa-f]{8})$")
+
+
+def asm_symbol_addr(name: str, sym_addr: Dict[str, int]) -> Optional[int]:
+    """Address of a symbol as dtk spells it in assembly.
+
+    dtk quotes names that hold characters the assembler would reject
+    (`"__vt__10TParamT<l>"`, `"@51_80394880"`) and appends `_<address>` to
+    local names that occur more than once (`AreWeInitialized_804D9598`).
+    `sym_addr` maps the names of symbols.txt to addresses."""
+    name = name.strip('"')
+    a = sym_addr.get(name)
+    if a is not None:
+        return a
+    m = _ASM_SUFFIX_RE.match(name)
+    if m and (m.group("name") in sym_addr or m.group("name").startswith(("lbl_", "fn_", "@", "jumptable_"))):
+        return int(m.group("addr"), 16)
+    if name.startswith(("lbl_", "fn_")):
+        try:
+            return int(name.rsplit("_", 1)[1], 16)
+        except ValueError:
+            return None
+    return None

@@ -11,6 +11,10 @@ The 180 high- and 35 medium-confidence `.text` TUs are applied in
 file. Both the normal build and `tools/asm_roundtrip.py` still produce
 the retail `main.dol`. Low TUs remain proposals.
 
+Data-section ranges for these units (`.rodata`, `.data`, `.bss`, `.sdata`,
+`.sbss`) are worked out separately by `tools/tu_data_ranges.py`; see
+[tu_data_ranges.md](tu_data_ranges.md).
+
 ```sh
 python3 tools/tu_boundaries.py --validate                 # self-checks
 python3 tools/tu_boundaries.py                            # text listing

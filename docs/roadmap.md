@@ -38,7 +38,14 @@ the disassembly is complete.
 - **More splits.** 215 high/medium `.text` TUs from `tools/tu_boundaries.py`
   are applied. Data-reference and call evidence failed a self-test
   (`tools/tu_confirm.py --validate`), so the 151 low TUs wait for better
-  evidence. Also still to do: `.data`/`.bss` ranges per TU.
+  evidence. Data ranges: 169 of the 215 units now have `.rodata`/`.data`/
+  `.bss`/`.sdata`/`.sbss` ranges from compiler-emitted anchors
+  (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`); each range stops at
+  its own anchors, so most of each data section is still unassigned.
+- **Unit starts that look early.** At twelve units the first one or two
+  functions are the previous unit's destructors (listed in
+  `docs/tu_data_ranges.md`, "Surprises"); those `.text` boundaries should
+  move, which would also let the tier-medium data ranges be applied.
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a
   class's RTTI record and base-class list in every translation unit that
   needs it (e.g. `EnemyStrategy`, `EnemyStrategyDecorator`,

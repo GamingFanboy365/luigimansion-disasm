@@ -110,7 +110,7 @@ Argument readers (inlined in most handlers; out of line in `EvtScr_ReadIntArg`,
 
 | Kind | Written | Exact rule |
 |---|---|---|
-| integer | `(n)` | Skip one byte without looking at it, copy up to the next `)`, skip it, `atoi` (`fn_802054C8`). Negative values work (`THUNDERN(-3400)...`). |
+| integer | `(n)` | Skip one byte without looking at it, copy up to the next `)`, skip it, `atoi` (`atoi`). Negative values work (`THUNDERN(-3400)...`). |
 | string | `"text"` | Skip one byte without looking at it, copy up to the next `"`, skip it. |
 
 Because the opening byte is skipped blindly, arguments must follow the `>`

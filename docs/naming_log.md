@@ -2395,8 +2395,8 @@ that came from coincidental values in image data, and the old
 | `lbl_80217860` | `CType_ClassTable` | 256 character-class bytes (0x01 for control codes, 0x02 for 0x09-0x0D, other values for digits/letters/punctuation) read by parse_format_80204AE8 and MSLInternal_StrToULongScan for digit/space tests. |
 | `lbl_80217960` | `CType_ToLowerTable` | 256-byte identity map with A-Z replaced by a-z, indexed by tolower (tolower). |
 | `lbl_80217A60` | `CType_ToUpperTable` | 256-byte identity map with a-z replaced by A-Z, indexed by toupper (toupper). |
-| `lbl_80217C38` | `Math_LogTable129` | 129 floats equal to ln(1+i/128) (verified to 3e-8), indexed by fn_802065F0 and fma'd into the result. |
-| `lbl_80217E3C` | `Math_RecipTable129` | 129 floats equal to 1/(1+i/128) (verified to 3e-8), indexed by fn_802065F0 (a log routine) together with Math_LogTable129. |
+| `lbl_80217C38` | `Math_LogTable129` | 129 floats equal to ln(1+i/128) (verified to 3e-8), indexed by logf and fma'd into the result. |
+| `lbl_80217E3C` | `Math_RecipTable129` | 129 floats equal to 1/(1+i/128) (verified to 3e-8), indexed by logf (a log routine) together with Math_LogTable129. |
 | `lbl_80218238` | `SinTableS16` | 1024 floats equal to sin(i*2pi/4096) (verified), immediately followed by CosTableS16 so sin lookups of (angle>>4)&0xFFF read on into it; used by Quat_FromAngleY etc. |
 | `lbl_80219238` | `CosTableS16` | 4096 floats equal to cos(i*2pi/4096) (verified, max err 1.8e-5); indexed with (angle>>4)&0xFFF in Quat_FromAngleY, Mtx_MakeRT_S16 etc.; it is also the tail of SinTableS16 (sin(i*2pi/4096) holds for 5120 entries from 0x80218238). |
 | `lbl_8021D238` | `AtanTableS16` | 1025 halfwords equal to round(atan(i/1024)*32768/pi) (0..8192, verified within 0.5) plus 3 pad halfwords, read by Math_Atan2S16. |
@@ -2575,7 +2575,7 @@ that came from coincidental values in image data, and the old
 | `lbl_804CABC8` | `J3D_AlphaCompTable` | 3-byte entries filled by J3D_InitAlphaCompTable and indexed (index*3) by J3D_LoadAlphaComp. |
 | `lbl_804CC1C0` | `CARD_ControlBlocks` | two 0x108-byte per-slot memory-card control blocks indexed by channel*0x108 in CARDInit, CARDMountAsync, CARDProbeEx, CARDUnmount and the DspCardUnlock_* functions. |
 | `lbl_804CCBF0` | `GXDispList_Work` | GXBeginDisplayList fills a FIFO descriptor at +0 (base, end, size, read/write pointers), makes it the CPU FIFO with GXSetCPUFifo and memcpys 0x4F4 bytes of GX state to +0x24; GXEndDisplayList also works on it. |
-| `lbl_804CDDA0` | `TRK_MessageBuffers` | three 0x890-byte message buffers initialised by TRKInitializeMessageBuffers; fn_80206DF8 returns buffer n for n in 0..2. |
+| `lbl_804CDDA0` | `TRK_MessageBuffers` | three 0x890-byte message buffers initialised by TRKInitializeMessageBuffers; TRK_MsgBufGet returns buffer n for n in 0..2. |
 
 </details>
 
@@ -5016,7 +5016,7 @@ Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (app
 
 ### Round 5: SDK internals and C runtime (0x801D9F7C-0x8020675C)
 
-40 names are real API names: each is declared in the public, MIT-licensed aurora SDK headers (https://github.com/encounter/aurora/tree/main/include/dolphin) or defined by the ISO C standard, and its behaviour in this binary matches the declaration. The MTX names use the C_ prefix because the code is scalar (no paired-single instructions). The other 212 are descriptive names (ours) for static helpers and functions with no public declaration; they are marked [descriptive] in the evidence and use prefixes no public API uses (CARDInternal_, DVDInternal_, GXInternal_, OSInternal_, MSLInternal_, Runtime_, ...). The stream-audio decoder at 0x801FA5EC-0x801FFAEC sits in this region but is not SDK code; it is left unnamed here.
+40 names are real API names: each is declared in the public, MIT-licensed aurora SDK headers (https://github.com/encounter/aurora/tree/main/include/dolphin) or defined by the ISO C standard, and its behaviour in this binary matches the declaration. The MTX names use the C_ prefix because the code is scalar (no paired-single instructions). The other 212 are descriptive names (ours) for static helpers and functions with no public declaration; they are marked [descriptive] in the evidence and use prefixes no public API uses (CARDInternal_, DVDInternal_, GXInternal_, OSInternal_, MSLInternal_, Runtime_, ...). The code at 0x801FA5EC-0x801FFAEC sits in this region but is not SDK code; it was left unnamed here. (Round 6 found it is the HVQM4 video decoder, not a stream-audio decoder, and named it Hvqm4_*.)
 
 252 names.
 
@@ -6879,6 +6879,490 @@ The vacuum object (Player+0x7DC), the vacuum tug-of-war link manager (MainGameMg
 | `800CACE0` | `EnHeypo_DropMaskOnEvent08Thunk` | this-adjusting thunk (subi r3,0x1C) at EnHeypo vtable +0x3C (event 8) branching to EnHeypo_DropMaskOnEvent08. |
 | `800CDAB4` | `EnAtkToritsuki_OnPlayerContact` | EnAtkToritsuki vtable +0x74 reached by thunk 800CE974 at event-12 slot +0x40: when fn_800CE27C accepts the player and the owner has no sub-strategy, enters state 2 and sets the owner action "KAMAE". |
 | `800CE974` | `EnAtkToritsuki_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x14) at EnAtkToritsuki vtable +0x40 (event 12) branching to EnAtkToritsuki_OnPlayerContact. |
+
+</details>
+
+### Round 6: J3D material blocks, HVQM4 decoder, debugger stub, runtime (0x80190000-0x80220000)
+
+Material-block methods named from what J3DMat3_CreateMaterial passes to each virtual slot and what each CopyFrom reads back (unlike the round-4 names rejected for coming from a remembered library layout); Ref marks the second overload of a setter that writes the same field. Also the HVQM4 video decoder routines, the debugger stub linked into the retail DOL (TRK_*, from its command table and bodies), C runtime and maths functions (ISO C behaviour) and audio start functions (sound-id class bits). Our own descriptive names except the ISO C ones.
+
+471 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80190D68` | `AudioSys_SetSeqDataCount` | Stores lbl_804D78D0 (AudioSys_Init passes 8); AudioSys_LoadSoundInfo allocates that many 0x17DC-byte sequence data blocks at +0x1C4 and fn_801953F4 walks them. |
+| `8019747C` | `AudioSys_StopHandleSound` | (sys, handle*) if the caller's handle holds a sound, AudioSound_Stop(it, 0) and return 1; called first by all three Start*Sound functions so a reused handle stops its old sound. |
+| `801974C0` | `AudioSound_SetupStart` | Called by all three Start*Sound functions: stores id (+0x8), owner/position words (+0x1C..+0x24, +0x14), handle (+0x30) with the back pointer written into the handle, +0x10, +0x4, +0x3C and state byte +2 = 0xA. |
+| `8019754C` | `AudioSys_StartSeqSound` | The sound-start dispatcher fn_8018F704 calls it for ids whose top two bits are 0x80000000 (sequence class); it pops a sound from the free list, sets up the sequence data and calls AudioSeqSound_RampVolume / AudioSeq_StopRootTrack. |
+| `80197810` | `AudioSys_StartSeSound` | fn_8018F704 calls it for ids with top bits 0 (effect class); uses AudioSoundId_GetCategory and AudioSys_PopFreeToActive to start an effect sound. |
+| `80197B30` | `AudioSys_StartStreamSound` | fn_8018F704 calls it for ids with top bits 0xC0000000 (stream class); pops a sound object and sets it up with the stream helpers 80190050/801959E4. |
+| `80197CE0` | `AudioSound_GetCategory` | Returns AudioSoundId_GetCategory(system table at +0x34, the sound's id at +0x8); used by the effect update passes. |
+| `801A4660` | `AudioFileReg_LoadEntryAsync` | Asynchronous twin of AudioFileReg_LoadEntrySync: builds "dir" + separator + archive name from AudioFileReg_DirNames/lbl_80459EA8 for the entry from AudioFileReg_GetEntry and queues AudioDvd_LoadToRamAsync without waiting. |
+| `801B9A78` | `J3DColorBlockLightOff_CountDLSize` | vtable slot 0xC of J3DColorBlockLightOff; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9A80` | `J3DColorBlockLightOn_CountDLSize` | vtable slot 0xC of J3DColorBlockLightOn; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9A88` | `J3DTexGenBlockBasic_CountDLSize` | vtable slot 0x10 of J3DTexGenBlockBasic; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9A90` | `J3DTexGenBlockFull_CountDLSize` | vtable slot 0x10 of J3DTexGenBlockFull; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9A98` | `J3DTevBlock1_CountDLSize` | vtable slot 0x10 of J3DTevBlock1; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AA0` | `J3DTevBlock2_CountDLSize` | vtable slot 0x10 of J3DTevBlock2; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AA8` | `J3DTevBlock4_CountDLSize` | vtable slot 0x10 of J3DTevBlock4; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AB0` | `J3DTevBlock16_CountDLSize` | vtable slot 0x10 of J3DTevBlock16; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AB8` | `J3DIndBlockFull_CountDLSize` | vtable slot 0xC of J3DIndBlockFull; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AC0` | `J3DPEBlockOpa_CountDLSize` | vtable slot 0xC of J3DPEBlockOpa; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AC8` | `J3DPEBlockTexEdge_CountDLSize` | vtable slot 0xC of J3DPEBlockTexEdge; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AD0` | `J3DPEBlockXlu_CountDLSize` | vtable slot 0xC of J3DPEBlockXlu; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9AD8` | `J3DPEBlockFull_CountDLSize` | vtable slot 0xC of J3DPEBlockFull; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801B9B94` | `J3DColorBlockLightOff_Load` | vtable slot 0x60 of J3DColorBlockLightOff; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801B9C54` | `J3DColorBlockLightOn_Load` | vtable slot 0x60 of J3DColorBlockLightOn; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801B9D7C` | `J3DTexGenBlockBasic_Load` | vtable slot 0x5C of J3DTexGenBlockBasic; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801B9E34` | `J3DTexGenBlockFull_Load` | vtable slot 0x5C of J3DTexGenBlockFull; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801B9F64` | `J3DTevBlock1_Load` | vtable slot 0x98 of J3DTevBlock1; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801B9FEC` | `J3DTevBlock2_Load` | vtable slot 0x98 of J3DTevBlock2; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA1D4` | `J3DTevBlock4_Load` | vtable slot 0x98 of J3DTevBlock4; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA3BC` | `J3DTevBlock16_Load` | vtable slot 0x98 of J3DTevBlock16; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA5A4` | `J3DIndBlockFull_Load` | vtable slot 0x44 of J3DIndBlockFull; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA68C` | `J3DPEBlockOpa_Load` | vtable slot 0x60 of J3DPEBlockOpa; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA6EC` | `J3DPEBlockTexEdge_Load` | vtable slot 0x60 of J3DPEBlockTexEdge; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA74C` | `J3DPEBlockXlu_Load` | vtable slot 0x60 of J3DPEBlockXlu; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA7AC` | `J3DPEBlockFull_Load` | vtable slot 0x60 of J3DPEBlockFull; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BA834` | `J3DColorBlockLightOff_CopyFrom` | vtable slot 0x8 of J3DColorBlockLightOff; copies every field from the argument block by calling its Get* slots |
+| `801BA90C` | `J3DColorBlockLightOn_CopyFrom` | vtable slot 0x8 of J3DColorBlockLightOn; copies every field from the argument block by calling its Get* slots |
+| `801BAAD4` | `J3DTexGenBlockBasic_CopyFrom` | vtable slot 0x8 of J3DTexGenBlockBasic; copies every field from the argument block by calling its Get* slots |
+| `801BAC50` | `J3DTexGenBlockFull_CopyFrom` | vtable slot 0x8 of J3DTexGenBlockFull; copies every field from the argument block by calling its Get* slots |
+| `801BAED8` | `J3DTevBlock1_CopyFrom` | vtable slot 0x8 of J3DTevBlock1; copies every field from the argument block by calling its Get* slots |
+| `801BB020` | `J3DTevBlock2_CopyFrom` | vtable slot 0x8 of J3DTevBlock2; copies every field from the argument block by calling its Get* slots |
+| `801BB3AC` | `J3DTevBlock4_CopyFrom` | vtable slot 0x8 of J3DTevBlock4; copies every field from the argument block by calling its Get* slots |
+| `801BB9A0` | `J3DTevBlock16_CopyFrom` | vtable slot 0x8 of J3DTevBlock16; copies every field from the argument block by calling its Get* slots |
+| `801BBC88` | `J3DIndBlockFull_CopyFrom` | vtable slot 0x8 of J3DIndBlockFull; copies every field from the argument block by calling its Get* slots |
+| `801BBDD0` | `J3DPEBlockFull_CopyFrom` | vtable slot 0x8 of J3DPEBlockFull; copies every field from the argument block by calling its Get* slots |
+| `801BC39C` | `J3DTexGenBlockBasic_CalcTexMtx` | vtable slot 0xC of J3DTexGenBlockBasic; called by J3DMat_CalcTexMtx; concatenates the current model/view matrices into each texture matrix by its projection mode |
+| `801BC588` | `J3DTexGenBlockFull_CalcTexMtx` | vtable slot 0xC of J3DTexGenBlockFull; called by J3DMat_CalcTexMtx; concatenates the current model/view matrices into each texture matrix by its projection mode |
+| `801BD25C` | `J3DTevBlock_CountDLSize` | vtable slot 0x10 of J3DTevBlock; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801BD264` | `J3DPEBlock_GetZCompLoc` | vtable slot 0x4C of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (this class does not store ZCompLoc; the matching SetZCompLoc slot is empty) |
+| `801BD26C` | `J3DPEBlock_GetBlend` | vtable slot 0x34 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (this class does not store Blend; the matching SetBlend slot is empty) |
+| `801BD274` | `J3DPEBlock_GetAlphaComp` | vtable slot 0x28 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (this class does not store AlphaComp; the matching SetAlphaComp slot is empty) |
+| `801BD27C` | `J3DPEBlock_GetType` | vtable slot 0x10 of J3DPEBlock; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BD288` | `J3DPEBlock_GetFog` | vtable slot 0x1C of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (this class does not store Fog; the matching SetFog slot is empty) |
+| `801BD290` | `J3DPEBlock_CopyFrom` | vtable slot 0x8 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BD294` | `J3DIndBlock_CopyFrom` | vtable slot 0x8 of J3DIndBlock; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BD298` | `J3DTevBlock_CopyFrom` | vtable slot 0x8 of J3DTevBlock; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BD29C` | `J3DTexGenBlock_CopyFrom` | vtable slot 0x8 of J3DTexGenBlock; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BD2A0` | `J3DColorBlock_CopyFrom` | vtable slot 0x8 of J3DColorBlock; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BD2A4` | `J3DPEBlockFull_GetType` | vtable slot 0x10 of J3DPEBlockFull; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BD2B0` | `J3DPEBlockFull_SetFog` | vtable slot 0x14 of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_NewFog to this slot; body stores it at this+0x4 |
+| `801BD2B8` | `J3DPEBlockFull_ExchangeFog` | vtable slot 0x18 of J3DPEBlockFull; stores the new pointer at this+0x4 (the field SetFog writes) and returns the previous one |
+| `801BD2C8` | `J3DPEBlockFull_GetFog` | vtable slot 0x1C of J3DPEBlockFull; returns the value at this+0x4, the field the SetFog slot writes |
+| `801BD2D0` | `J3DPEBlockFull_SetAlphaComp` | vtable slot 0x24 of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetAlphaComp to this slot; body stores it at this+0x8 |
+| `801BD2EC` | `J3DPEBlockFull_SetAlphaCompRef` | vtable slot 0x20 of J3DPEBlockFull; writes the same field at this+0x8 as SetAlphaComp (slot fed from J3DMat3_GetAlphaComp by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD308` | `J3DPEBlockFull_GetAlphaComp` | vtable slot 0x28 of J3DPEBlockFull; returns the pointer to the entry at this+0x8, the field the SetAlphaComp slot writes |
+| `801BD310` | `J3DPEBlockFull_SetBlend` | vtable slot 0x30 of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetBlend to this slot; body stores it at this+0xc |
+| `801BD334` | `J3DPEBlockFull_SetBlendRef` | vtable slot 0x2C of J3DPEBlockFull; writes the same field at this+0xc as SetBlend (slot fed from J3DMat3_GetBlend by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD358` | `J3DPEBlockFull_GetBlend` | vtable slot 0x34 of J3DPEBlockFull; returns the pointer to the entry at this+0xc, the field the SetBlend slot writes |
+| `801BD360` | `J3DPEBlockFull_SetZMode` | vtable slot 0x3C of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetZMode to this slot; body stores it at this+0x10 |
+| `801BD36C` | `J3DPEBlockFull_SetZModeRef` | vtable slot 0x38 of J3DPEBlockFull; writes the same field at this+0x10 as SetZMode (slot fed from J3DMat3_GetZMode by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD378` | `J3DPEBlockFull_GetZMode` | vtable slot 0x40 of J3DPEBlockFull; returns the pointer to the entry at this+0x10, the field the SetZMode slot writes |
+| `801BD380` | `J3DPEBlockFull_SetZCompLoc` | vtable slot 0x48 of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetZCompLoc to this slot; body stores it at this+0x12 |
+| `801BD388` | `J3DPEBlockFull_SetZCompLocRef` | vtable slot 0x44 of J3DPEBlockFull; writes the same field at this+0x12 as SetZCompLoc (slot fed from J3DMat3_GetZCompLoc by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD394` | `J3DPEBlockFull_GetZCompLoc` | vtable slot 0x4C of J3DPEBlockFull; returns the value at this+0x12, the field the SetZCompLoc slot writes |
+| `801BD39C` | `J3DPEBlockFull_SetDither` | vtable slot 0x54 of J3DPEBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetDither to this slot; body stores it at this+0x13 |
+| `801BD3A4` | `J3DPEBlockFull_SetDitherRef` | vtable slot 0x50 of J3DPEBlockFull; writes the same field at this+0x13 as SetDither (slot fed from J3DMat3_GetDither by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD3B0` | `J3DPEBlockFull_GetDither` | vtable slot 0x58 of J3DPEBlockFull; returns the value at this+0x13, the field the SetDither slot writes |
+| `801BD414` | `J3DIndBlockFull_GetType` | vtable slot 0x10 of J3DIndBlockFull; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BD420` | `J3DIndBlockFull_SetIndTexStageNum` | vtable slot 0x14 of J3DIndBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetIndTexStageNum to this slot; body stores it at this+0x4 |
+| `801BD428` | `J3DIndBlockFull_GetIndTexStageNum` | vtable slot 0x18 of J3DIndBlockFull; returns the value at this+0x4, the field the SetIndTexStageNum slot writes |
+| `801BD430` | `J3DIndBlockFull_SetIndTexOrder` | vtable slot 0x1C of J3DIndBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetIndTexOrder to this slot; body stores it at this+0x5 |
+| `801BD460` | `J3DIndBlockFull_SetIndTexOrderRef` | vtable slot 0x20 of J3DIndBlockFull; writes the same field at this+0x5 as SetIndTexOrder (slot fed from J3DMat3_GetIndTexOrder by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD490` | `J3DIndBlockFull_GetIndTexOrder` | vtable slot 0x24 of J3DIndBlockFull; returns the pointer to the entry at this+0x5, the field the SetIndTexOrder slot writes |
+| `801BD4A8` | `J3DIndBlockFull_SetIndTexMtx` | vtable slot 0x2C of J3DIndBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetIndTexMtx to this slot; body stores it |
+| `801BD4DC` | `J3DIndBlockFull_SetIndTexMtxRef` | vtable slot 0x28 of J3DIndBlockFull; writes the same field as SetIndTexMtx (slot fed from J3DMat3_GetIndTexMtx by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD510` | `J3DIndBlockFull_GetIndTexMtx` | vtable slot 0x30 of J3DIndBlockFull; returns the pointer to the entry at this+0x20, the field the SetIndTexMtx slot writes |
+| `801BD528` | `J3DIndBlockFull_SetIndTexCoordScale` | vtable slot 0x38 of J3DIndBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetIndTexCoordScale to this slot; body stores it at this+0x74 |
+| `801BD544` | `J3DIndBlockFull_SetIndTexCoordScaleRef` | vtable slot 0x34 of J3DIndBlockFull; writes the same field at this+0x74 as SetIndTexCoordScale (slot fed from J3DMat3_GetIndTexCoordScale by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD560` | `J3DIndBlockFull_GetIndTexCoordScale` | vtable slot 0x3C of J3DIndBlockFull; returns the pointer to the entry at this+0x74, the field the SetIndTexCoordScale slot writes |
+| `801BD610` | `J3DTevBlock16_GetType` | vtable slot 0xC of J3DTevBlock16; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BD61C` | `J3DTevBlock16_SetTexNo` | vtable slot 0x18 of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTexNo to this slot; body stores it at this+0x4 |
+| `801BD62C` | `J3DTevBlock16_SetTexNoRef` | vtable slot 0x14 of J3DTevBlock16; writes the same field at this+0x4 as SetTexNo (slot fed from J3DMat3_GetTexNo by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD640` | `J3DTevBlock16_GetTexNo` | vtable slot 0x1C of J3DTevBlock16; returns the value at this+0x4, the field the SetTexNo slot writes |
+| `801BD650` | `J3DTevBlock16_SetTevOrder` | vtable slot 0x24 of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTevOrder to this slot; body stores it at this+0x14 |
+| `801BD674` | `J3DTevBlock16_SetTevOrderRef` | vtable slot 0x20 of J3DTevBlock16; writes the same field at this+0x14 as SetTevOrder (slot fed from J3DMat3_GetTevOrder by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD698` | `J3DTevBlock16_GetTevOrder` | vtable slot 0x28 of J3DTevBlock16; returns the pointer to the entry at this+0x14, the field the SetTevOrder slot writes |
+| `801BD6AC` | `J3DTevBlock16_SetTevColor` | vtable slot 0x30 of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTevColor to this slot; body stores it at this+0xd6 |
+| `801BD6C8` | `J3DTevBlock16_SetTevColorRef` | vtable slot 0x2C of J3DTevBlock16; writes the same field at this+0xd6 as SetTevColor (slot fed from J3DMat3_GetTevColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD6E4` | `J3DTevBlock16_GetTevColor` | vtable slot 0x34 of J3DTevBlock16; returns the pointer to the entry at this+0xd6, the field the SetTevColor slot writes |
+| `801BD6F8` | `J3DTevBlock16_SetTevKColor` | vtable slot 0x3C of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetKColor to this slot; body stores it at this+0xf6 |
+| `801BD70C` | `J3DTevBlock16_SetTevKColorRef` | vtable slot 0x38 of J3DTevBlock16; writes the same field at this+0xf6 as SetTevKColor (slot fed from J3DMat3_GetKColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD720` | `J3DTevBlock16_GetTevKColor` | vtable slot 0x40 of J3DTevBlock16; returns the pointer to the entry at this+0xf6, the field the SetTevKColor slot writes |
+| `801BD734` | `J3DTevBlock16_SetTevKColorSel` | vtable slot 0x48 of J3DTevBlock16; J3DMat3_CreateMaterial passes the kColorSel bytes (entry +0x9C) to this slot; body stores it at this+0x106 |
+| `801BD744` | `J3DTevBlock16_SetTevKColorSelRef` | vtable slot 0x44 of J3DTevBlock16; writes the same field at this+0x106 as SetTevKColorSel (slot fed from the kColorSel bytes (entry +0x9C) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD758` | `J3DTevBlock16_GetTevKColorSel` | vtable slot 0x4C of J3DTevBlock16; returns the value at this+0x106, the field the SetTevKColorSel slot writes |
+| `801BD768` | `J3DTevBlock16_SetTevKAlphaSel` | vtable slot 0x54 of J3DTevBlock16; J3DMat3_CreateMaterial passes the kAlphaSel bytes (entry +0xAC) to this slot; body stores it at this+0x116 |
+| `801BD778` | `J3DTevBlock16_SetTevKAlphaSelRef` | vtable slot 0x50 of J3DTevBlock16; writes the same field at this+0x116 as SetTevKAlphaSel (slot fed from the kAlphaSel bytes (entry +0xAC) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD78C` | `J3DTevBlock16_GetTevKAlphaSel` | vtable slot 0x58 of J3DTevBlock16; returns the value at this+0x116, the field the SetTevKAlphaSel slot writes |
+| `801BD79C` | `J3DTevBlock16_SetTevStageNum` | vtable slot 0x60 of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTevStageNum to this slot; body stores it at this+0x54 |
+| `801BD7A4` | `J3DTevBlock16_SetTevStageNumRef` | vtable slot 0x5C of J3DTevBlock16; writes the same field at this+0x54 as SetTevStageNum (slot fed from J3DMat3_GetTevStageNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD7B0` | `J3DTevBlock16_GetTevStageNum` | vtable slot 0x64 of J3DTevBlock16; returns the value at this+0x54, the field the SetTevStageNum slot writes |
+| `801BD7B8` | `J3DTevBlock16_SetTevStage` | vtable slot 0x6C of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTevStage to this slot; body stores it at this+0x55 |
+| `801BD7FC` | `J3DTevBlock16_SetTevStageRef` | vtable slot 0x68 of J3DTevBlock16; writes the same field at this+0x55 as SetTevStage (slot fed from J3DMat3_GetTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD840` | `J3DTevBlock16_GetTevStage` | vtable slot 0x70 of J3DTevBlock16; returns the pointer to the entry at this+0x55, the field the SetTevStage slot writes |
+| `801BD854` | `J3DTevBlock16_SetTevSwapMode` | vtable slot 0x78 of J3DTevBlock16; packs the two swap selectors into bits 0-1 and 2-3 of TEV stage byte +6, as J3DMat3_CreateMaterial does by hand for MAT3 swap modes |
+| `801BD88C` | `J3DTevBlock16_SetTevSwapModeRef` | vtable slot 0x74 of J3DTevBlock16; same field and body as SetTevSwapMode, second overload |
+| `801BD8C4` | `J3DTevBlock16_SetTevSwapModeTable` | vtable slot 0x80 of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetTevSwapModeTable to this slot; body stores it at this+0x126 |
+| `801BD8D8` | `J3DTevBlock16_SetTevSwapModeTableRef` | vtable slot 0x7C of J3DTevBlock16; writes the same field at this+0x126 as SetTevSwapModeTable (slot fed from J3DMat3_GetTevSwapModeTable by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD8EC` | `J3DTevBlock16_GetTevSwapModeTable` | vtable slot 0x84 of J3DTevBlock16; returns the pointer to the entry at this+0x126, the field the SetTevSwapModeTable slot writes |
+| `801BD900` | `J3DTevBlock16_SetIndTevStage` | vtable slot 0x8C of J3DTevBlock16; J3DMat3_CreateMaterial passes J3DMat3_GetIndTevStage to this slot; body stores it at this+0x12a |
+| `801BD958` | `J3DTevBlock16_SetIndTevStageRef` | vtable slot 0x88 of J3DTevBlock16; writes the same field at this+0x12a as SetIndTevStage (slot fed from J3DMat3_GetIndTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BD9B0` | `J3DTevBlock16_GetIndTevStage` | vtable slot 0x90 of J3DTevBlock16; returns the pointer to the entry at this+0x12a, the field the SetIndTevStage slot writes |
+| `801BDA24` | `J3DTevBlock4_GetType` | vtable slot 0xC of J3DTevBlock4; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BDA30` | `J3DTevBlock4_SetTexNo` | vtable slot 0x18 of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTexNo to this slot; body stores it at this+0x4 |
+| `801BDA40` | `J3DTevBlock4_SetTexNoRef` | vtable slot 0x14 of J3DTevBlock4; writes the same field at this+0x4 as SetTexNo (slot fed from J3DMat3_GetTexNo by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDA54` | `J3DTevBlock4_GetTexNo` | vtable slot 0x1C of J3DTevBlock4; returns the value at this+0x4, the field the SetTexNo slot writes |
+| `801BDA64` | `J3DTevBlock4_SetTevOrder` | vtable slot 0x24 of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTevOrder to this slot; body stores it at this+0xc |
+| `801BDA88` | `J3DTevBlock4_SetTevOrderRef` | vtable slot 0x20 of J3DTevBlock4; writes the same field at this+0xc as SetTevOrder (slot fed from J3DMat3_GetTevOrder by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDAAC` | `J3DTevBlock4_GetTevOrder` | vtable slot 0x28 of J3DTevBlock4; returns the pointer to the entry at this+0xc, the field the SetTevOrder slot writes |
+| `801BDAC0` | `J3DTevBlock4_SetTevColor` | vtable slot 0x30 of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTevColor to this slot; body stores it at this+0x3e |
+| `801BDADC` | `J3DTevBlock4_SetTevColorRef` | vtable slot 0x2C of J3DTevBlock4; writes the same field at this+0x3e as SetTevColor (slot fed from J3DMat3_GetTevColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDAF8` | `J3DTevBlock4_GetTevColor` | vtable slot 0x34 of J3DTevBlock4; returns the pointer to the entry at this+0x3e, the field the SetTevColor slot writes |
+| `801BDB0C` | `J3DTevBlock4_SetTevKColor` | vtable slot 0x3C of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetKColor to this slot; body stores it at this+0x5e |
+| `801BDB20` | `J3DTevBlock4_SetTevKColorRef` | vtable slot 0x38 of J3DTevBlock4; writes the same field at this+0x5e as SetTevKColor (slot fed from J3DMat3_GetKColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDB34` | `J3DTevBlock4_GetTevKColor` | vtable slot 0x40 of J3DTevBlock4; returns the pointer to the entry at this+0x5e, the field the SetTevKColor slot writes |
+| `801BDB48` | `J3DTevBlock4_SetTevKColorSel` | vtable slot 0x48 of J3DTevBlock4; J3DMat3_CreateMaterial passes the kColorSel bytes (entry +0x9C) to this slot; body stores it at this+0x6e |
+| `801BDB58` | `J3DTevBlock4_SetTevKColorSelRef` | vtable slot 0x44 of J3DTevBlock4; writes the same field at this+0x6e as SetTevKColorSel (slot fed from the kColorSel bytes (entry +0x9C) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDB6C` | `J3DTevBlock4_GetTevKColorSel` | vtable slot 0x4C of J3DTevBlock4; returns the value at this+0x6e, the field the SetTevKColorSel slot writes |
+| `801BDB7C` | `J3DTevBlock4_SetTevKAlphaSel` | vtable slot 0x54 of J3DTevBlock4; J3DMat3_CreateMaterial passes the kAlphaSel bytes (entry +0xAC) to this slot; body stores it at this+0x72 |
+| `801BDB8C` | `J3DTevBlock4_SetTevKAlphaSelRef` | vtable slot 0x50 of J3DTevBlock4; writes the same field at this+0x72 as SetTevKAlphaSel (slot fed from the kAlphaSel bytes (entry +0xAC) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDBA0` | `J3DTevBlock4_GetTevKAlphaSel` | vtable slot 0x58 of J3DTevBlock4; returns the value at this+0x72, the field the SetTevKAlphaSel slot writes |
+| `801BDBB0` | `J3DTevBlock4_SetTevStageNum` | vtable slot 0x60 of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTevStageNum to this slot; body stores it at this+0x1c |
+| `801BDBB8` | `J3DTevBlock4_SetTevStageNumRef` | vtable slot 0x5C of J3DTevBlock4; writes the same field at this+0x1c as SetTevStageNum (slot fed from J3DMat3_GetTevStageNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDBC4` | `J3DTevBlock4_GetTevStageNum` | vtable slot 0x64 of J3DTevBlock4; returns the value at this+0x1c, the field the SetTevStageNum slot writes |
+| `801BDBCC` | `J3DTevBlock4_SetTevStage` | vtable slot 0x6C of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTevStage to this slot; body stores it at this+0x1d |
+| `801BDC10` | `J3DTevBlock4_SetTevStageRef` | vtable slot 0x68 of J3DTevBlock4; writes the same field at this+0x1d as SetTevStage (slot fed from J3DMat3_GetTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDC54` | `J3DTevBlock4_GetTevStage` | vtable slot 0x70 of J3DTevBlock4; returns the pointer to the entry at this+0x1d, the field the SetTevStage slot writes |
+| `801BDC68` | `J3DTevBlock4_SetTevSwapMode` | vtable slot 0x78 of J3DTevBlock4; packs the two swap selectors into bits 0-1 and 2-3 of TEV stage byte +6, as J3DMat3_CreateMaterial does by hand for MAT3 swap modes |
+| `801BDCA0` | `J3DTevBlock4_SetTevSwapModeRef` | vtable slot 0x74 of J3DTevBlock4; same field and body as SetTevSwapMode, second overload |
+| `801BDCD8` | `J3DTevBlock4_SetTevSwapModeTable` | vtable slot 0x80 of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetTevSwapModeTable to this slot; body stores it at this+0x76 |
+| `801BDCEC` | `J3DTevBlock4_SetTevSwapModeTableRef` | vtable slot 0x7C of J3DTevBlock4; writes the same field at this+0x76 as SetTevSwapModeTable (slot fed from J3DMat3_GetTevSwapModeTable by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDD00` | `J3DTevBlock4_GetTevSwapModeTable` | vtable slot 0x84 of J3DTevBlock4; returns the pointer to the entry at this+0x76, the field the SetTevSwapModeTable slot writes |
+| `801BDD14` | `J3DTevBlock4_SetIndTevStage` | vtable slot 0x8C of J3DTevBlock4; J3DMat3_CreateMaterial passes J3DMat3_GetIndTevStage to this slot; body stores it at this+0x7a |
+| `801BDD6C` | `J3DTevBlock4_SetIndTevStageRef` | vtable slot 0x88 of J3DTevBlock4; writes the same field at this+0x7a as SetIndTevStage (slot fed from J3DMat3_GetIndTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDDC4` | `J3DTevBlock4_GetIndTevStage` | vtable slot 0x90 of J3DTevBlock4; returns the pointer to the entry at this+0x7a, the field the SetIndTevStage slot writes |
+| `801BDE38` | `J3DTevBlock2_GetType` | vtable slot 0xC of J3DTevBlock2; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BDE44` | `J3DTevBlock2_SetTexNo` | vtable slot 0x18 of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTexNo to this slot; body stores it at this+0x4 |
+| `801BDE54` | `J3DTevBlock2_SetTexNoRef` | vtable slot 0x14 of J3DTevBlock2; writes the same field at this+0x4 as SetTexNo (slot fed from J3DMat3_GetTexNo by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDE68` | `J3DTevBlock2_GetTexNo` | vtable slot 0x1C of J3DTevBlock2; returns the value at this+0x4, the field the SetTexNo slot writes |
+| `801BDE78` | `J3DTevBlock2_SetTevOrder` | vtable slot 0x24 of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTevOrder to this slot; body stores it at this+0x8 |
+| `801BDE9C` | `J3DTevBlock2_SetTevOrderRef` | vtable slot 0x20 of J3DTevBlock2; writes the same field at this+0x8 as SetTevOrder (slot fed from J3DMat3_GetTevOrder by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDEC0` | `J3DTevBlock2_GetTevOrder` | vtable slot 0x28 of J3DTevBlock2; returns the pointer to the entry at this+0x8, the field the SetTevOrder slot writes |
+| `801BDED4` | `J3DTevBlock2_SetTevColor` | vtable slot 0x30 of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTevColor to this slot; body stores it at this+0x10 |
+| `801BDEF0` | `J3DTevBlock2_SetTevColorRef` | vtable slot 0x2C of J3DTevBlock2; writes the same field at this+0x10 as SetTevColor (slot fed from J3DMat3_GetTevColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDF0C` | `J3DTevBlock2_GetTevColor` | vtable slot 0x34 of J3DTevBlock2; returns the pointer to the entry at this+0x10, the field the SetTevColor slot writes |
+| `801BDF20` | `J3DTevBlock2_SetTevKColor` | vtable slot 0x3C of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetKColor to this slot; body stores it at this+0x41 |
+| `801BDF34` | `J3DTevBlock2_SetTevKColorRef` | vtable slot 0x38 of J3DTevBlock2; writes the same field at this+0x41 as SetTevKColor (slot fed from J3DMat3_GetKColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDF48` | `J3DTevBlock2_GetTevKColor` | vtable slot 0x40 of J3DTevBlock2; returns the pointer to the entry at this+0x41, the field the SetTevKColor slot writes |
+| `801BDF5C` | `J3DTevBlock2_SetTevKColorSel` | vtable slot 0x48 of J3DTevBlock2; J3DMat3_CreateMaterial passes the kColorSel bytes (entry +0x9C) to this slot; body stores it at this+0x51 |
+| `801BDF6C` | `J3DTevBlock2_SetTevKColorSelRef` | vtable slot 0x44 of J3DTevBlock2; writes the same field at this+0x51 as SetTevKColorSel (slot fed from the kColorSel bytes (entry +0x9C) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDF80` | `J3DTevBlock2_GetTevKColorSel` | vtable slot 0x4C of J3DTevBlock2; returns the value at this+0x51, the field the SetTevKColorSel slot writes |
+| `801BDF90` | `J3DTevBlock2_SetTevKAlphaSel` | vtable slot 0x54 of J3DTevBlock2; J3DMat3_CreateMaterial passes the kAlphaSel bytes (entry +0xAC) to this slot; body stores it at this+0x53 |
+| `801BDFA0` | `J3DTevBlock2_SetTevKAlphaSelRef` | vtable slot 0x50 of J3DTevBlock2; writes the same field at this+0x53 as SetTevKAlphaSel (slot fed from the kAlphaSel bytes (entry +0xAC) by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDFB4` | `J3DTevBlock2_GetTevKAlphaSel` | vtable slot 0x58 of J3DTevBlock2; returns the value at this+0x53, the field the SetTevKAlphaSel slot writes |
+| `801BDFC4` | `J3DTevBlock2_SetTevStageNum` | vtable slot 0x60 of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTevStageNum to this slot; body stores it at this+0x30 |
+| `801BDFCC` | `J3DTevBlock2_SetTevStageNumRef` | vtable slot 0x5C of J3DTevBlock2; writes the same field at this+0x30 as SetTevStageNum (slot fed from J3DMat3_GetTevStageNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BDFD8` | `J3DTevBlock2_GetTevStageNum` | vtable slot 0x64 of J3DTevBlock2; returns the value at this+0x30, the field the SetTevStageNum slot writes |
+| `801BDFE0` | `J3DTevBlock2_SetTevStage` | vtable slot 0x6C of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTevStage to this slot; body stores it at this+0x31 |
+| `801BE024` | `J3DTevBlock2_SetTevStageRef` | vtable slot 0x68 of J3DTevBlock2; writes the same field at this+0x31 as SetTevStage (slot fed from J3DMat3_GetTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE068` | `J3DTevBlock2_GetTevStage` | vtable slot 0x70 of J3DTevBlock2; returns the pointer to the entry at this+0x31, the field the SetTevStage slot writes |
+| `801BE07C` | `J3DTevBlock2_SetTevSwapMode` | vtable slot 0x78 of J3DTevBlock2; packs the two swap selectors into bits 0-1 and 2-3 of TEV stage byte +6, as J3DMat3_CreateMaterial does by hand for MAT3 swap modes |
+| `801BE0B4` | `J3DTevBlock2_SetTevSwapModeRef` | vtable slot 0x74 of J3DTevBlock2; same field and body as SetTevSwapMode, second overload |
+| `801BE0EC` | `J3DTevBlock2_SetTevSwapModeTable` | vtable slot 0x80 of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetTevSwapModeTable to this slot; body stores it at this+0x55 |
+| `801BE100` | `J3DTevBlock2_SetTevSwapModeTableRef` | vtable slot 0x7C of J3DTevBlock2; writes the same field at this+0x55 as SetTevSwapModeTable (slot fed from J3DMat3_GetTevSwapModeTable by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE114` | `J3DTevBlock2_GetTevSwapModeTable` | vtable slot 0x84 of J3DTevBlock2; returns the pointer to the entry at this+0x55, the field the SetTevSwapModeTable slot writes |
+| `801BE128` | `J3DTevBlock2_SetIndTevStage` | vtable slot 0x8C of J3DTevBlock2; J3DMat3_CreateMaterial passes J3DMat3_GetIndTevStage to this slot; body stores it at this+0x59 |
+| `801BE180` | `J3DTevBlock2_SetIndTevStageRef` | vtable slot 0x88 of J3DTevBlock2; writes the same field at this+0x59 as SetIndTevStage (slot fed from J3DMat3_GetIndTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE1D8` | `J3DTevBlock2_GetIndTevStage` | vtable slot 0x90 of J3DTevBlock2; returns the pointer to the entry at this+0x59, the field the SetIndTevStage slot writes |
+| `801BE24C` | `J3DTevBlock1_GetType` | vtable slot 0xC of J3DTevBlock1; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BE258` | `J3DTevBlock1_SetTexNo` | vtable slot 0x18 of J3DTevBlock1; J3DMat3_CreateMaterial passes J3DMat3_GetTexNo to this slot; body stores it at this+0x4 |
+| `801BE268` | `J3DTevBlock1_SetTexNoRef` | vtable slot 0x14 of J3DTevBlock1; writes the same field at this+0x4 as SetTexNo (slot fed from J3DMat3_GetTexNo by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE27C` | `J3DTevBlock1_GetTexNo` | vtable slot 0x1C of J3DTevBlock1; returns the value at this+0x4, the field the SetTexNo slot writes |
+| `801BE28C` | `J3DTevBlock1_SetTevOrder` | vtable slot 0x24 of J3DTevBlock1; J3DMat3_CreateMaterial passes J3DMat3_GetTevOrder to this slot; body stores it at this+0x6 |
+| `801BE2B0` | `J3DTevBlock1_SetTevOrderRef` | vtable slot 0x20 of J3DTevBlock1; writes the same field at this+0x6 as SetTevOrder (slot fed from J3DMat3_GetTevOrder by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE2D4` | `J3DTevBlock1_GetTevOrder` | vtable slot 0x28 of J3DTevBlock1; returns the pointer to the entry at this+0x6, the field the SetTevOrder slot writes |
+| `801BE2E8` | `J3DTevBlock1_SetTevColor` | vtable slot 0x30 of J3DTevBlock1; empty in this class; the slot is SetTevColor in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetTevColor) |
+| `801BE2EC` | `J3DTevBlock1_SetTevColorRef` | vtable slot 0x2C of J3DTevBlock1; empty in this class; the slot is SetTevColor in the other overrides |
+| `801BE2F0` | `J3DTevBlock1_GetTevColor` | vtable slot 0x34 of J3DTevBlock1; returns 0 (this class does not store TevColor; the matching SetTevColor slot is empty) |
+| `801BE2F8` | `J3DTevBlock1_SetTevKColor` | vtable slot 0x3C of J3DTevBlock1; empty in this class; the slot is SetTevKColor in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetKColor) |
+| `801BE2FC` | `J3DTevBlock1_SetTevKColorRef` | vtable slot 0x38 of J3DTevBlock1; empty in this class; the slot is SetTevKColor in the other overrides |
+| `801BE300` | `J3DTevBlock1_GetTevKColor` | vtable slot 0x40 of J3DTevBlock1; returns 0 (this class does not store TevKColor; the matching SetTevKColor slot is empty) |
+| `801BE308` | `J3DTevBlock1_SetTevKColorSel` | vtable slot 0x48 of J3DTevBlock1; empty in this class; the slot is SetTevKColorSel in the other overrides (J3DMat3_CreateMaterial feeds it the kColorSel bytes (entry +0x9C)) |
+| `801BE30C` | `J3DTevBlock1_SetTevKColorSelRef` | vtable slot 0x44 of J3DTevBlock1; empty in this class; the slot is SetTevKColorSel in the other overrides |
+| `801BE310` | `J3DTevBlock1_GetTevKColorSel` | vtable slot 0x4C of J3DTevBlock1; returns 0 (this class does not store TevKColorSel; the matching SetTevKColorSel slot is empty) |
+| `801BE318` | `J3DTevBlock1_SetTevKAlphaSel` | vtable slot 0x54 of J3DTevBlock1; empty in this class; the slot is SetTevKAlphaSel in the other overrides (J3DMat3_CreateMaterial feeds it the kAlphaSel bytes (entry +0xAC)) |
+| `801BE31C` | `J3DTevBlock1_SetTevKAlphaSelRef` | vtable slot 0x50 of J3DTevBlock1; empty in this class; the slot is SetTevKAlphaSel in the other overrides |
+| `801BE320` | `J3DTevBlock1_GetTevKAlphaSel` | vtable slot 0x58 of J3DTevBlock1; returns 0 (this class does not store TevKAlphaSel; the matching SetTevKAlphaSel slot is empty) |
+| `801BE328` | `J3DTevBlock1_SetTevStageNum` | vtable slot 0x60 of J3DTevBlock1; J3DMat3_CreateMaterial passes J3DMat3_GetTevStageNum to this slot; body stores it at this+0xa |
+| `801BE330` | `J3DTevBlock1_SetTevStageNumRef` | vtable slot 0x5C of J3DTevBlock1; writes the same field at this+0xa as SetTevStageNum (slot fed from J3DMat3_GetTevStageNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE33C` | `J3DTevBlock1_GetTevStageNum` | vtable slot 0x64 of J3DTevBlock1; returns the value at this+0xa, the field the SetTevStageNum slot writes |
+| `801BE344` | `J3DTevBlock1_SetTevStage` | vtable slot 0x6C of J3DTevBlock1; J3DMat3_CreateMaterial passes J3DMat3_GetTevStage to this slot; body stores it at this+0xb |
+| `801BE388` | `J3DTevBlock1_SetTevStageRef` | vtable slot 0x68 of J3DTevBlock1; writes the same field at this+0xb as SetTevStage (slot fed from J3DMat3_GetTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE3CC` | `J3DTevBlock1_GetTevStage` | vtable slot 0x70 of J3DTevBlock1; returns the pointer to the entry at this+0xb, the field the SetTevStage slot writes |
+| `801BE3E0` | `J3DTevBlock1_SetTevSwapMode` | vtable slot 0x78 of J3DTevBlock1; empty in this class; the slot is SetTevSwapMode in the other overrides |
+| `801BE3E4` | `J3DTevBlock1_SetTevSwapModeRef` | vtable slot 0x74 of J3DTevBlock1; empty in this class; the slot is SetTevSwapMode in the other overrides |
+| `801BE3E8` | `J3DTevBlock1_SetTevSwapModeTable` | vtable slot 0x80 of J3DTevBlock1; empty in this class; the slot is SetTevSwapModeTable in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetTevSwapModeTable) |
+| `801BE3EC` | `J3DTevBlock1_SetTevSwapModeTableRef` | vtable slot 0x7C of J3DTevBlock1; empty in this class; the slot is SetTevSwapModeTable in the other overrides |
+| `801BE3F0` | `J3DTevBlock1_GetTevSwapModeTable` | vtable slot 0x84 of J3DTevBlock1; returns 0 (this class does not store TevSwapModeTable; the matching SetTevSwapModeTable slot is empty) |
+| `801BE3F8` | `J3DTevBlock1_SetIndTevStage` | vtable slot 0x8C of J3DTevBlock1; J3DMat3_CreateMaterial passes J3DMat3_GetIndTevStage to this slot; body stores it at this+0x13 |
+| `801BE450` | `J3DTevBlock1_SetIndTevStageRef` | vtable slot 0x88 of J3DTevBlock1; writes the same field at this+0x13 as SetIndTevStage (slot fed from J3DMat3_GetIndTevStage by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE4A8` | `J3DTevBlock1_GetIndTevStage` | vtable slot 0x90 of J3DTevBlock1; returns the pointer to the entry at this+0x13, the field the SetIndTevStage slot writes |
+| `801BE51C` | `J3DTexGenBlockFull_GetType` | vtable slot 0x14 of J3DTexGenBlockFull; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BE528` | `J3DTexGenBlockFull_SetTexGenNum` | vtable slot 0x1C of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetTexGenNum to this slot; body stores it at this+0x4 |
+| `801BE530` | `J3DTexGenBlockFull_SetTexGenNumRef` | vtable slot 0x18 of J3DTexGenBlockFull; writes the same field at this+0x4 as SetTexGenNum (slot fed from J3DMat3_GetTexGenNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE53C` | `J3DTexGenBlockFull_GetTexGenNum` | vtable slot 0x20 of J3DTexGenBlockFull; returns the value at this+0x4, the field the SetTexGenNum slot writes |
+| `801BE544` | `J3DTexGenBlockFull_SetTexCoord` | vtable slot 0x24 of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetTexCoord to this slot; body stores it at this+0x5 |
+| `801BE568` | `J3DTexGenBlockFull_GetTexCoord` | vtable slot 0x28 of J3DTexGenBlockFull; returns the pointer to the entry at this+0x5, the field the SetTexCoord slot writes |
+| `801BE57C` | `J3DTexGenBlockFull_SetPostTexCoord` | vtable slot 0x2C of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetPostTexCoord to this slot; body stores it at this+0x26 |
+| `801BE5AC` | `J3DTexGenBlockFull_GetPostTexCoord` | vtable slot 0x30 of J3DTexGenBlockFull; returns the pointer to the entry at this+0x26, the field the SetPostTexCoord slot writes |
+| `801BE5C4` | `J3DTexGenBlockFull_SetTexMtx` | vtable slot 0x34 of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_NewTexMtx to this slot; body stores it at this+0x58 |
+| `801BE5D4` | `J3DTexGenBlockFull_ExchangeTexMtx` | vtable slot 0x38 of J3DTexGenBlockFull; stores the new pointer at this+0x58 (the field SetTexMtx writes) and returns the previous one |
+| `801BE5E8` | `J3DTexGenBlockFull_GetTexMtx` | vtable slot 0x3C of J3DTexGenBlockFull; returns the value at this+0x58, the field the SetTexMtx slot writes |
+| `801BE5F8` | `J3DTexGenBlockFull_SetPostTexMtx` | vtable slot 0x40 of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_NewPostTexMtx to this slot; body stores it at this+0x80 |
+| `801BE608` | `J3DTexGenBlockFull_ExchangePostTexMtx` | vtable slot 0x44 of J3DTexGenBlockFull; stores the new pointer at this+0x80 (the field SetPostTexMtx writes) and returns the previous one |
+| `801BE61C` | `J3DTexGenBlockFull_GetPostTexMtx` | vtable slot 0x48 of J3DTexGenBlockFull; returns the value at this+0x80, the field the SetPostTexMtx slot writes |
+| `801BE62C` | `J3DTexGenBlockFull_SetNBTScale` | vtable slot 0x50 of J3DTexGenBlockFull; J3DMat3_CreateMaterial passes J3DMat3_GetNBTScale to this slot; body stores it at this+0xd0 |
+| `801BE650` | `J3DTexGenBlockFull_SetNBTScaleRef` | vtable slot 0x4C of J3DTexGenBlockFull; writes the same field at this+0xd0 as SetNBTScale (slot fed from J3DMat3_GetNBTScale by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE674` | `J3DTexGenBlockFull_GetNBTScale` | vtable slot 0x54 of J3DTexGenBlockFull; returns the pointer to the entry at this+0xd0, the field the SetNBTScale slot writes |
+| `801BE6D8` | `J3DTexGenBlockBasic_GetType` | vtable slot 0x14 of J3DTexGenBlockBasic; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BE6E4` | `J3DTexGenBlockBasic_SetTexGenNum` | vtable slot 0x1C of J3DTexGenBlockBasic; J3DMat3_CreateMaterial passes J3DMat3_GetTexGenNum to this slot; body stores it at this+0x4 |
+| `801BE6EC` | `J3DTexGenBlockBasic_SetTexGenNumRef` | vtable slot 0x18 of J3DTexGenBlockBasic; writes the same field at this+0x4 as SetTexGenNum (slot fed from J3DMat3_GetTexGenNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE6F8` | `J3DTexGenBlockBasic_GetTexGenNum` | vtable slot 0x20 of J3DTexGenBlockBasic; returns the value at this+0x4, the field the SetTexGenNum slot writes |
+| `801BE700` | `J3DTexGenBlockBasic_SetTexCoord` | vtable slot 0x24 of J3DTexGenBlockBasic; J3DMat3_CreateMaterial passes J3DMat3_GetTexCoord to this slot; body stores it at this+0x5 |
+| `801BE724` | `J3DTexGenBlockBasic_GetTexCoord` | vtable slot 0x28 of J3DTexGenBlockBasic; returns the pointer to the entry at this+0x5, the field the SetTexCoord slot writes |
+| `801BE738` | `J3DTexGenBlockBasic_SetPostTexCoord` | vtable slot 0x2C of J3DTexGenBlockBasic; empty in this class; the slot is SetPostTexCoord in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetPostTexCoord) |
+| `801BE73C` | `J3DTexGenBlockBasic_GetPostTexCoord` | vtable slot 0x30 of J3DTexGenBlockBasic; returns 0 (this class does not store PostTexCoord; the matching SetPostTexCoord slot is empty) |
+| `801BE744` | `J3DTexGenBlockBasic_SetTexMtx` | vtable slot 0x34 of J3DTexGenBlockBasic; J3DMat3_CreateMaterial passes J3DMat3_NewTexMtx to this slot; body stores it at this+0x28 |
+| `801BE754` | `J3DTexGenBlockBasic_ExchangeTexMtx` | vtable slot 0x38 of J3DTexGenBlockBasic; stores the new pointer at this+0x28 (the field SetTexMtx writes) and returns the previous one |
+| `801BE768` | `J3DTexGenBlockBasic_GetTexMtx` | vtable slot 0x3C of J3DTexGenBlockBasic; returns the value at this+0x28, the field the SetTexMtx slot writes |
+| `801BE778` | `J3DTexGenBlockBasic_SetPostTexMtx` | vtable slot 0x40 of J3DTexGenBlockBasic; empty in this class; the slot is SetPostTexMtx in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_NewPostTexMtx) |
+| `801BE77C` | `J3DTexGenBlockBasic_ExchangePostTexMtx` | vtable slot 0x44 of J3DTexGenBlockBasic; returns 0 (class has no PostTexMtx storage; SetPostTexMtx slot is empty) |
+| `801BE784` | `J3DTexGenBlockBasic_GetPostTexMtx` | vtable slot 0x48 of J3DTexGenBlockBasic; returns 0 (this class does not store PostTexMtx; the matching SetPostTexMtx slot is empty) |
+| `801BE78C` | `J3DTexGenBlockBasic_SetNBTScale` | vtable slot 0x50 of J3DTexGenBlockBasic; J3DMat3_CreateMaterial passes J3DMat3_GetNBTScale to this slot; body stores it at this+0x50 |
+| `801BE7B0` | `J3DTexGenBlockBasic_SetNBTScaleRef` | vtable slot 0x4C of J3DTexGenBlockBasic; writes the same field at this+0x50 as SetNBTScale (slot fed from J3DMat3_GetNBTScale by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE7D4` | `J3DTexGenBlockBasic_GetNBTScale` | vtable slot 0x54 of J3DTexGenBlockBasic; returns the pointer to the entry at this+0x50, the field the SetNBTScale slot writes |
+| `801BE838` | `J3DColorBlockLightOn_GetType` | vtable slot 0x10 of J3DColorBlockLightOn; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BE844` | `J3DColorBlockLightOn_SetMatColor` | vtable slot 0x18 of J3DColorBlockLightOn; J3DMat3_CreateMaterial passes J3DMat3_GetMatColor to this slot; body stores it at this+0x4 |
+| `801BE858` | `J3DColorBlockLightOn_SetMatColorRef` | vtable slot 0x14 of J3DColorBlockLightOn; writes the same field at this+0x4 as SetMatColor (slot fed from J3DMat3_GetMatColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE86C` | `J3DColorBlockLightOn_GetMatColor` | vtable slot 0x1C of J3DColorBlockLightOn; returns the pointer to the entry at this+0x4, the field the SetMatColor slot writes |
+| `801BE880` | `J3DColorBlockLightOn_SetAmbColor` | vtable slot 0x24 of J3DColorBlockLightOn; stores the GXColor at this+0xc, the field LightOn Load passes to J3D_LoadAmbColor and CopyFrom reads back through slot +0x28 |
+| `801BE894` | `J3DColorBlockLightOn_SetAmbColorRef` | vtable slot 0x20 of J3DColorBlockLightOn; same field at this+0xc and body as SetAmbColor, second overload |
+| `801BE8A8` | `J3DColorBlockLightOn_GetAmbColor` | vtable slot 0x28 of J3DColorBlockLightOn; returns the pointer to the entry at this+0xc, the field the SetAmbColor slot writes |
+| `801BE8BC` | `J3DColorBlockLightOn_SetColorChanNumRef` | vtable slot 0x30 of J3DColorBlockLightOn; writes the same field at this+0x14 as SetColorChanNum (slot fed from J3DMat3_GetColorChanNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE8C8` | `J3DColorBlockLightOn_SetColorChanNum` | vtable slot 0x2C of J3DColorBlockLightOn; J3DMat3_CreateMaterial passes J3DMat3_GetColorChanNum to this slot; body stores it at this+0x14 |
+| `801BE8D0` | `J3DColorBlockLightOn_GetColorChanNum` | vtable slot 0x34 of J3DColorBlockLightOn; returns the value at this+0x14, the field the SetColorChanNum slot writes |
+| `801BE8D8` | `J3DColorBlockLightOn_SetColorChanRef` | vtable slot 0x3C of J3DColorBlockLightOn; writes the same field at this+0x16 as SetColorChan (slot fed from J3DMat3_GetColorChan by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE8EC` | `J3DColorBlockLightOn_SetColorChan` | vtable slot 0x38 of J3DColorBlockLightOn; J3DMat3_CreateMaterial passes J3DMat3_GetColorChan to this slot; body stores it at this+0x16 |
+| `801BE900` | `J3DColorBlockLightOn_GetColorChan` | vtable slot 0x40 of J3DColorBlockLightOn; returns the pointer to the entry at this+0x16, the field the SetColorChan slot writes |
+| `801BE914` | `J3DColorBlockLightOn_SetLight` | vtable slot 0x44 of J3DColorBlockLightOn; stores the light-object pointer at this+0x20, the array LightOn Load passes to J3D_LoadLight and CopyFrom reads through slot +0x4C |
+| `801BE924` | `J3DColorBlockLightOn_ExchangeLight` | vtable slot 0x48 of J3DColorBlockLightOn; stores the new pointer at this+0x20 (the field SetLight writes) and returns the previous one |
+| `801BE938` | `J3DColorBlockLightOn_GetLight` | vtable slot 0x4C of J3DColorBlockLightOn; returns the value at this+0x20, the field the SetLight slot writes |
+| `801BE948` | `J3DColorBlockLightOn_SetCullMode` | vtable slot 0x54 of J3DColorBlockLightOn; J3DMat3_CreateMaterial passes J3DMat3_GetCullMode to this slot; body stores it at this+0x40 |
+| `801BE950` | `J3DColorBlockLightOn_SetCullModeRef` | vtable slot 0x50 of J3DColorBlockLightOn; writes the same field at this+0x40 as SetCullMode (slot fed from J3DMat3_GetCullMode by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE95C` | `J3DColorBlockLightOn_GetCullMode` | vtable slot 0x58 of J3DColorBlockLightOn; returns the value at this+0x40, the field the SetCullMode slot writes |
+| `801BE9C0` | `J3DColorBlockLightOff_GetType` | vtable slot 0x10 of J3DColorBlockLightOff; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BE9CC` | `J3DColorBlockLightOff_SetMatColor` | vtable slot 0x18 of J3DColorBlockLightOff; J3DMat3_CreateMaterial passes J3DMat3_GetMatColor to this slot; body stores it at this+0x4 |
+| `801BE9E0` | `J3DColorBlockLightOff_SetMatColorRef` | vtable slot 0x14 of J3DColorBlockLightOff; writes the same field at this+0x4 as SetMatColor (slot fed from J3DMat3_GetMatColor by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BE9F4` | `J3DColorBlockLightOff_GetMatColor` | vtable slot 0x1C of J3DColorBlockLightOff; returns the pointer to the entry at this+0x4, the field the SetMatColor slot writes |
+| `801BEA08` | `J3DColorBlockLightOff_SetAmbColor` | vtable slot 0x24 of J3DColorBlockLightOff; empty in this class; the slot is SetAmbColor in the other overrides |
+| `801BEA0C` | `J3DColorBlockLightOff_SetAmbColorRef` | vtable slot 0x20 of J3DColorBlockLightOff; empty in this class; the slot is SetAmbColor in the other overrides |
+| `801BEA10` | `J3DColorBlockLightOff_GetAmbColor` | vtable slot 0x28 of J3DColorBlockLightOff; returns 0 (this class does not store AmbColor; the matching SetAmbColor slot is empty) |
+| `801BEA18` | `J3DColorBlockLightOff_SetColorChanNumRef` | vtable slot 0x30 of J3DColorBlockLightOff; writes the same field at this+0xc as SetColorChanNum (slot fed from J3DMat3_GetColorChanNum by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BEA24` | `J3DColorBlockLightOff_SetColorChanNum` | vtable slot 0x2C of J3DColorBlockLightOff; J3DMat3_CreateMaterial passes J3DMat3_GetColorChanNum to this slot; body stores it at this+0xc |
+| `801BEA2C` | `J3DColorBlockLightOff_GetColorChanNum` | vtable slot 0x34 of J3DColorBlockLightOff; returns the value at this+0xc, the field the SetColorChanNum slot writes |
+| `801BEA34` | `J3DColorBlockLightOff_SetColorChanRef` | vtable slot 0x3C of J3DColorBlockLightOff; writes the same field at this+0xe as SetColorChan (slot fed from J3DMat3_GetColorChan by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BEA48` | `J3DColorBlockLightOff_SetColorChan` | vtable slot 0x38 of J3DColorBlockLightOff; J3DMat3_CreateMaterial passes J3DMat3_GetColorChan to this slot; body stores it at this+0xe |
+| `801BEA5C` | `J3DColorBlockLightOff_GetColorChan` | vtable slot 0x40 of J3DColorBlockLightOff; returns the pointer to the entry at this+0xe, the field the SetColorChan slot writes |
+| `801BEA70` | `J3DColorBlockLightOff_SetLight` | vtable slot 0x44 of J3DColorBlockLightOff; empty in this class; the slot is SetLight in the other overrides |
+| `801BEA74` | `J3DColorBlockLightOff_ExchangeLight` | vtable slot 0x48 of J3DColorBlockLightOff; returns 0 (class has no Light storage; SetLight slot is empty) |
+| `801BEA7C` | `J3DColorBlockLightOff_GetLight` | vtable slot 0x4C of J3DColorBlockLightOff; returns 0 (this class does not store Light; the matching SetLight slot is empty) |
+| `801BEA84` | `J3DColorBlockLightOff_SetCullMode` | vtable slot 0x54 of J3DColorBlockLightOff; J3DMat3_CreateMaterial passes J3DMat3_GetCullMode to this slot; body stores it at this+0x16 |
+| `801BEA8C` | `J3DColorBlockLightOff_SetCullModeRef` | vtable slot 0x50 of J3DColorBlockLightOff; writes the same field at this+0x16 as SetCullMode (slot fed from J3DMat3_GetCullMode by J3DMat3_CreateMaterial) but reads the value through the pointer argument |
+| `801BEA98` | `J3DColorBlockLightOff_GetCullMode` | vtable slot 0x58 of J3DColorBlockLightOff; returns the value at this+0x16, the field the SetCullMode slot writes |
+| `801BEAFC` | `J3DPEBlockXlu_GetType` | vtable slot 0x10 of J3DPEBlockXlu; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BEB64` | `J3DPEBlock_SetFog` | vtable slot 0x14 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetFog in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_NewFog) |
+| `801BEB68` | `J3DPEBlock_ExchangeFog` | vtable slot 0x18 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (class has no Fog storage; SetFog slot is empty) |
+| `801BEB70` | `J3DPEBlock_SetAlphaComp` | vtable slot 0x24 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetAlphaComp in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetAlphaComp) |
+| `801BEB74` | `J3DPEBlock_SetAlphaCompRef` | vtable slot 0x20 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetAlphaComp in the other overrides |
+| `801BEB78` | `J3DPEBlock_SetBlend` | vtable slot 0x30 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetBlend in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetBlend) |
+| `801BEB7C` | `J3DPEBlock_SetBlendRef` | vtable slot 0x2C of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetBlend in the other overrides |
+| `801BEB80` | `J3DPEBlock_SetZMode` | vtable slot 0x3C of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetZMode in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetZMode) |
+| `801BEB84` | `J3DPEBlock_SetZModeRef` | vtable slot 0x38 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetZMode in the other overrides |
+| `801BEB88` | `J3DPEBlock_SetZCompLoc` | vtable slot 0x48 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetZCompLoc in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetZCompLoc) |
+| `801BEB8C` | `J3DPEBlock_SetZCompLocRef` | vtable slot 0x44 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetZCompLoc in the other overrides |
+| `801BEB90` | `J3DPEBlock_SetDither` | vtable slot 0x54 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetDither in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetDither) |
+| `801BEB94` | `J3DPEBlock_SetDitherRef` | vtable slot 0x50 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; empty in this class; the slot is SetDither in the other overrides |
+| `801BEB98` | `J3DPEBlock_GetDither` | vtable slot 0x58 of J3DPEBlock, J3DPEBlockOpa, J3DPEBlockTexEdge, J3DPEBlockXlu; returns 0 (this class does not store Dither; the matching SetDither slot is empty) |
+| `801BEBA0` | `J3DPEBlockTexEdge_GetType` | vtable slot 0x10 of J3DPEBlockTexEdge; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BEC08` | `J3DPEBlockOpa_GetType` | vtable slot 0x10 of J3DPEBlockOpa; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BEC70` | `J3DIndBlockNull_CopyFrom` | vtable slot 0x8 of J3DIndBlockNull; empty base implementation of the slot whose overrides copy all fields from another block through its Get* slots |
+| `801BEC74` | `J3DIndBlockNull_CountDLSize` | vtable slot 0xC of J3DIndBlockNull; returns a constant byte count (or 0) that J3DMat_CountDLSize sums over the five material blocks |
+| `801BEC7C` | `J3DIndBlockNull_GetType` | vtable slot 0x10 of J3DIndBlockNull; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BEC88` | `J3DIndBlockNull_SetIndTexStageNum` | vtable slot 0x14 of J3DIndBlockNull; empty in this class; the slot is SetIndTexStageNum in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetIndTexStageNum) |
+| `801BEC8C` | `J3DIndBlockNull_GetIndTexStageNum` | vtable slot 0x18 of J3DIndBlockNull; returns 0 (this class does not store IndTexStageNum; the matching SetIndTexStageNum slot is empty) |
+| `801BEC94` | `J3DIndBlockNull_SetIndTexOrderRef` | vtable slot 0x20 of J3DIndBlockNull; empty in this class; the slot is SetIndTexOrder in the other overrides |
+| `801BEC98` | `J3DIndBlockNull_SetIndTexOrder` | vtable slot 0x1C of J3DIndBlockNull; empty in this class; the slot is SetIndTexOrder in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetIndTexOrder) |
+| `801BEC9C` | `J3DIndBlockNull_GetIndTexOrder` | vtable slot 0x24 of J3DIndBlockNull; returns 0 (this class does not store IndTexOrder; the matching SetIndTexOrder slot is empty) |
+| `801BECA4` | `J3DIndBlockNull_SetIndTexMtx` | vtable slot 0x2C of J3DIndBlockNull; empty in this class; the slot is SetIndTexMtx in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetIndTexMtx) |
+| `801BECA8` | `J3DIndBlockNull_SetIndTexMtxRef` | vtable slot 0x28 of J3DIndBlockNull; empty in this class; the slot is SetIndTexMtx in the other overrides |
+| `801BECAC` | `J3DIndBlockNull_GetIndTexMtx` | vtable slot 0x30 of J3DIndBlockNull; returns 0 (this class does not store IndTexMtx; the matching SetIndTexMtx slot is empty) |
+| `801BECB4` | `J3DIndBlockNull_SetIndTexCoordScale` | vtable slot 0x38 of J3DIndBlockNull; empty in this class; the slot is SetIndTexCoordScale in the other overrides (J3DMat3_CreateMaterial feeds it J3DMat3_GetIndTexCoordScale) |
+| `801BECB8` | `J3DIndBlockNull_SetIndTexCoordScaleRef` | vtable slot 0x34 of J3DIndBlockNull; empty in this class; the slot is SetIndTexCoordScale in the other overrides |
+| `801BECBC` | `J3DIndBlockNull_GetIndTexCoordScale` | vtable slot 0x3C of J3DIndBlockNull; returns 0 (this class does not store IndTexCoordScale; the matching SetIndTexCoordScale slot is empty) |
+| `801BED20` | `J3DIndBlockNull_Load` | vtable slot 0x44 of J3DIndBlockNull; called by J3DMat_MakeDisplayList and J3DMat_LoadImmediate; emits the block state through the J3D_Load*/GX setters |
+| `801BED24` | `J3DIndBlock_GetType` | vtable slot 0x10 of J3DIndBlock; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BED30` | `J3DTevBlock_GetType` | vtable slot 0xC of J3DTevBlock; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BED3C` | `J3DTexGenBlock_GetType` | vtable slot 0x14 of J3DTexGenBlock; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801BED48` | `J3DColorBlock_GetType` | vtable slot 0x10 of J3DColorBlock; returns the block-type FourCC constant (J3DPEBlockFull CopyFrom checks the source type through this slot) |
+| `801FA5EC` | `Hvqm4_InitTables` | Only callee of the init entry 801FF09C (called from AudioFileStream_Start); fills the 0..255 clip table at lbl_804CD108 from -0x80 upward and the 0x1000/n scale tables used by the basis renderers (docs/formats.md HVQM4 section). |
+| `801FA94C` | `Hvqm4_SetupPlane` | Called three times by the context setup 801FF154; fills one 0x38-byte plane record: subsampling flags (+0x30/+0x31) from the h/v sampling bytes, plane width/height (+0x28/+0x2A), block counts and pixel count. |
+| `801FAA68` | `Hvqm4_ReadHuffTree` | Reads an in-band Huffman tree from a bit stream (1 bit = internal node, 0 = leaf followed by an 8-bit symbol via 801FAD34); called 4x by the I-frame decoder and 6x by the P/B decoder, as docs/formats.md describes. |
+| `801FAD34` | `Hvqm4_ReadBits8` | Only callee of Hvqm4_ReadHuffTree; pulls the next 8 bits MSB-first from the bit-reader words (+0x0 ptr, +0x8 word, +0xC bit index) and returns them sign-extended. |
+| `801FAD98` | `Hvqm4_ReadBlockTypes` | I-frame decoder 801FF5B8 calls it first; per-4x4-block type codes with zero-run counts for luma and the paired chroma code (docs/formats.md step 1). |
+| `801FB05C` | `Hvqm4_ReadBlockDCs` | I-frame decoder step 2: escape-summed DC deltas with zero runs and above/above-right prediction; calls Hvqm4_ReadBit/Hvqm4_DecodeSymbol (docs/formats.md). |
+| `801FB198` | `Hvqm4_ReadBit` | Returns the next bit of a big-endian word stream (refills a word from +0x0 when the bit index +0xC goes negative); the HVQM4 bit reader named in docs/formats.md. |
+| `801FB1D8` | `Hvqm4_DecodeSymbol` | Walks a Huffman tree (node table at reader+0x10) one bit at a time until the node index is below 0x100 and returns that leaf's value. |
+| `801FB248` | `Hvqm4_BuildNest` | I-frame step 3 (only caller 801FF5B8): builds the 70x38 'nest' table of dc>>4 from the luma DC map at (nest_x, nest_y) (docs/formats.md). |
+| `801FB5EC` | `Hvqm4_DrawSmoothDCBlock` | Block type 0 renderer (called from the intra block renderers 801FC018/801FE7E0): fixed 4x4 interpolation from the block DC and its four neighbours' DCs (docs/formats.md). |
+| `801FB784` | `Hvqm4_CopyRawBlock` | Copies four 32-bit rows from the plane's byte-stream pointer (ctx+0x61DC+plane*0x10, advanced by 0x10) into the destination with the given stride; block type 6 (raw) in docs/formats.md. |
+| `801FB7CC` | `Hvqm4_DrawBasisBlock` | Block type n renderer for intra blocks: n basis vectors read from 16-bit descriptors, nest samples and scale table; calls 801FBB9C and Hvqm4_CopyRawBlock (docs/formats.md). |
+| `801FBB9C` | `Hvqm4_SumBasisVectors` | Only callee of Hvqm4_DrawBasisBlock; accumulates the weighted 4x4 nest vectors, replaces their mean by the DC and clips the result (docs/formats.md basis step). |
+| `801FC018` | `Hvqm4_DrawIntraBlock` | Switches on the I-frame block type: 0 -> Hvqm4_DrawSmoothDCBlock, 8 -> flat DC fill, else Hvqm4_DrawBasisBlock; called per block by 801FC15C. |
+| `801FC15C` | `Hvqm4_DrawIntraBlockRow` | Calls Hvqm4_DrawIntraBlock for each block of one block row; called by the per-plane renderer 801FC230. |
+| `801FC230` | `Hvqm4_DrawIntraPlane` | Takes a plane index (0x38-byte plane record) and renders its block rows through Hvqm4_DrawIntraBlockRow; called by the I-frame decoder (docs/formats.md render step). |
+| `801FC30C` | `Hvqm4_InitPlaneCursors` | First call of the P/B renderer 801FEC60: for the 3 planes initialises 0x34-byte cursors (DC 0x7F, output pointers, strides from the plane records). |
+| `801FC398` | `Hvqm4_McCopy4x4` | Entry 0 of the motion-compensation table lbl_803962D0: plain 4x4 byte copy with separate source/destination strides. |
+| `801FC434` | `Hvqm4_McCopy4x4AvgV` | Entry 1 of lbl_803962D0: each output byte is (src + src_below + 1) >> 1 (vertical half-pel average). |
+| `801FC5E0` | `Hvqm4_McCopy4x4AvgH` | Entry 2 of lbl_803962D0: each output byte is (src + src_right + 1) >> 1 (horizontal half-pel average). |
+| `801FC77C` | `Hvqm4_McCopy4x4Avg2x2` | Entry 3 of lbl_803962D0: each output byte is the rounded average of a 2x2 source neighbourhood ((a+b+c+d+2) >> 2). |
+| `801FCA28` | `Hvqm4_PredictMacroblock` | Called by the P/B renderer for macroblocks with no residual: motion-compensated prediction only (docs/formats.md). |
+| `801FD428` | `Hvqm4_ReadMbBlockTypes` | Called by the macroblock pass 801FE830; reads block types as in I frames and tags them with mode<<5 \| no_residual<<4 (docs/formats.md). |
+| `801FD844` | `Hvqm4_DrawInterBasisBlock` | Residual block of type n for inter macroblocks (only caller 801FE574): removes the prediction mean, reads mean/gain codes and adds n-1 basis vectors sampled through 801FE0B0 (docs/formats.md). |
+| `801FE0B0` | `Hvqm4_SampleRefWindow` | Only callee of Hvqm4_DrawInterBasisBlock: fetches basis samples (pixel>>4) from the 64x32 luma-reference window (docs/formats.md). |
+| `801FE574` | `Hvqm4_DrawResidualMacroblock` | P/B renderer step for macroblocks with residual: per block, type 0 predicted only, 6 raw (Hvqm4_CopyRawBlock), else Hvqm4_DrawInterBasisBlock. |
+| `801FE6D8` | `Hvqm4_DrawIntraMacroblock` | P/B renderer step for intra macroblocks: renders each block with Hvqm4_DrawSmoothDCBlock or Hvqm4_DrawBasisBlock (docs/formats.md: as in I frames). |
+| `801FE830` | `Hvqm4_ReadMacroblockModes` | Macroblock pass of P/B frames (called by 801FEC60): run-length mode / no-residual state machines, intra DCs and Hvqm4_ReadMbBlockTypes (docs/formats.md). |
+| `801FEC60` | `Hvqm4_DrawInterFrame` | Render pass of P/B frames (only caller 801FFAEC): Hvqm4_InitPlaneCursors, Hvqm4_ReadMacroblockModes, then per macroblock intra / predicted / residual rendering with motion-vector reads. |
+| `801FF09C` | `Hvqm4_Init` | Called from AudioFileStream_Start; its only work is Hvqm4_InitTables (global lookup tables). |
+| `801FF0BC` | `Hvqm4_SetVideoInfo` | Called from AudioFileStream_Start; copies width/height (u16) and the two sampling bytes from the stream header into the decoder header (+0x4..+0x9). |
+| `801FF0E0` | `Hvqm4_GetWorkSize` | Called from AudioFileStream_Start; returns 0x6CD8 plus the bordered block-map size computed from the width/height and sampling bytes (block maps sit at ctx+0x6CD8, docs/formats.md). |
+| `801FF154` | `Hvqm4_SetupContext` | Called from AudioFileStream_Start; Hvqm4_SetupPlane for the 3 planes, then the 70x38 / 38x70 nest dimensions and the per-plane pointers in the work context. |
+| `801FF5B8` | `Hvqm4_DecodeIFrame` | docs/formats.md: the player fn_801ADDE0 calls it for frame type 0x10; reads the header, trees (Hvqm4_ReadHuffTree), types, DCs, nest and renders. |
+| `801FFAC8` | `Hvqm4_DecodePFrame` | docs/formats.md: frame type 0x20; tail-calls the B-frame routine with the future reference equal to the past one. |
+| `801FFAEC` | `Hvqm4_DecodeBFrame` | docs/formats.md: frame type 0x30; reads the P/B header and six trees, then Hvqm4_DrawInterFrame. |
+| `80200614` | `Runtime_IsCatchTypeMatch` | (catchType, throwType, adjust*) compares exception type strings: 'P' pointer with C/V qualifiers, 'v' void* and '*'/'!' prefixed class names; returns 1 on match; called by Runtime_ThrowHandler and Runtime_HandleUnexpectedException. |
+| `80200C74` | `Runtime_RestoreContextAndJump` | (context, r2 value, target) restores CR, r13-r31 (lmw from +0x134) and f14-f31 from the unwind context, reloads the stack pointer (+0x18C) and branches to the target through LR; only caller Runtime_ThrowHandler. |
+| `80200D9C` | `Runtime_DestroyThrownObject` | If the object pointer (+0x0) and its destructor (+0x8) are both set, calls dtor(object, -1); called by Runtime_HandleUnexpectedException and referenced from the .init exception-table area. |
+| `802019F0` | `Runtime_RestoreSavedFPRs` | Only caller 8020147C: reads the saved-FPR count from the extab flag bits and copies that many doubles from the frame's save area into the unwind context's FPR slots. |
+| `80201DFC` | `Runtime_FindExceptionRecord` | (pc, out) locates the code fragment through 80201FD0, then binary-searches its 12-byte index entries (start, length, extab offset) for the pc and fills the out record; called by the throw handler and both unwind walkers. |
+| `80201FD0` | `Runtime_FindFragmentForPC` | Walks fragmentinfo_804CDB48 (registered code fragments) for the one whose range contains the address and copies its index-table bounds into the out record; returns 0 when none; only caller Runtime_FindExceptionRecord. |
+| `802054C8` | `atoi` | ISO C 7.20.1.2: base-10 MSLInternal_StrToULongScan over the string, clamps to LONG_MIN/LONG_MAX and sets errno (lbl_804D9848) to 34 (ERANGE) on overflow, negates for '-'; callers are the event-script integer readers. |
+| `80205D14` | `atanf` | ISO C 7.12.4.3 single-precision arctangent; called by atan2f (80205FDC) with y/x and by 80205F08, the core used by acosf. |
+| `80205F08` | `MSLInternal_AtanfForward` | Only body is bl atanf (80205D14); its only caller is acosf (80205F98). |
+| `80205F98` | `acosf` | ISO C 7.12.4.1: returns pi/2 - atan(x * 1/sqrt(1 - x*x)) (constants 1.0 and 1.5707964 at lbl_804DD8DC/E4); callers J3DDeform_Deform and fn_8005CF24. |
+| `80205FDC` | `atan2f` | ISO C 7.12.4.4 atan2f(y, x): sign checks on both arguments, atanf(y/x) with +/-pi (3.1415927 at lbl_804DD8F4) correction, +/-pi/2 (0x3FC90FDB) when x is 0; caller JUTGamePadStick_Update. |
+| `802065F0` | `logf` | ISO C 7.12.6.7 natural logarithm: splits exponent and mantissa, uses Math_RecipTable129/Math_LogTable129 (ln(1+i/128)) plus a polynomial and adds exponent*ln2 (0.6931472 at lbl_804DD928); returns NaN/-inf for special inputs. |
+| `80206920` | `TRK_CopyEvent` | Copies a 12-byte event record (byte copy fn_80003464 with length 0xC); used by TRKGetNextEvent to dequeue and by 80206A04 to enqueue. |
+| `80206A04` | `TRK_PostEvent` | Under the queue lock stubs, appends a 12-byte event to the 2-entry ring at lbl_804CDD70 (count +0x4, head +0x8), stamps it with the running event id (+0x24, wraps to 0x100); returns 0x100 when full. |
+| `80206AE4` | `TRK_InitEvent` | Fills an event record: type byte from the argument, +0x4 = 0, message-buffer index +0x8 = -1; callers then pass it to TRK_PostEvent. |
+| `80206CB4` | `TRK_MsgBufSend` | Sends a message buffer: TRK_CommWrite(data at +0x10, length at +0x8). |
+| `80206CDC` | `TRK_MsgBufSetInUse` | Stores the in-use flag at +0x4 of a message buffer; set to 1 by the allocator and 0 by TRKInitializeMessageBuffers / the release routine. |
+| `80206D5C` | `TRK_MsgBufAlloc` | Scans the 3 TRK_MessageBuffers for one whose in-use flag is 0, resets it, marks it used and returns its index and pointer; returns 0x300 when none is free. |
+| `80206DF8` | `TRK_MsgBufGet` | Returns TRK_MessageBuffers + index*0x890 for index 0..2, else NULL. |
+| `80206E24` | `TRK_MsgBufRelease` | For a valid index (not -1, 0..2) clears the in-use flag of that message buffer under the lock stubs. |
+| `80206E8C` | `TRK_MsgBufReset` | Zeroes the length (+0x8) and position (+0xC) of a message buffer and, when the flag argument is 0, clears its 0x880-byte data area. |
+| `80206ECC` | `TRK_MsgBufSetPosition` | Sets the read/write position (+0xC), extending the length (+0x8) if needed; returns 0x301 when the position is beyond 0x880. |
+| `80206EFC` | `TRK_MsgAppendBuffer` | Copies n bytes into the message at the current position (truncating with error 0x301 at 0x880) and advances position and length. |
+| `80206FA0` | `TRK_MsgReadBuffer` | Copies n bytes out of the message from the current position (error 0x302 when fewer remain) and advances the position. |
+| `8020702C` | `TRK_MsgAppendU16` | Appends a 16-bit value with TRK_MsgAppendBuffer, swapping the two bytes when the endian flag lbl_804CDD98 (set by TRKInitializeEndian) is 0. |
+| `80207080` | `TRK_MsgAppendU32` | Appends a 32-bit value with TRK_MsgAppendBuffer, byte-reversed when the endian flag lbl_804CDD98 is 0. |
+| `802070E4` | `TRK_MsgAppendU64` | Appends an 8-byte value with TRK_MsgAppendBuffer (length 8), byte-reversed when the endian flag is 0; used by the FP and paired-single register readers. |
+| `8020716C` | `TRK_MsgAppendU8Array` | Appends n bytes one at a time at the current position, stopping with 0x301 when the buffer is full. |
+| `802071D4` | `TRK_MsgAppendU32Array` | Calls TRK_MsgAppendU32 for each element of a word array until an error; used by the register readers. |
+| `80207250` | `TRK_MsgReadU8` | TRK_MsgReadBuffer with length 1. |
+| `80207274` | `TRK_MsgReadU16` | TRK_MsgReadBuffer with length 2, byte-swapped when the endian flag is 0. |
+| `802072F4` | `TRK_MsgReadU32` | TRK_MsgReadBuffer with length 4, byte-reversed when the endian flag is 0. |
+| `80207384` | `TRK_MsgReadU64` | TRK_MsgReadBuffer with length 8, byte-reversed when the endian flag is 0. |
+| `80207434` | `TRK_MsgReadU8Array` | Calls TRK_MsgReadU8 n times into a byte array until an error. |
+| `802074A8` | `TRK_MsgReadU32Array` | Calls TRK_MsgReadU32 for each element of a word array until an error; used by the register writers. |
+| `80207524` | `TRK_ReceivePacket` | Polls the comm layer (TRK_CommPoll), allocates a message buffer, reads the packet with TRK_CommRead and replies 0x80/6 on overflow; releases the buffer on failure; called by TRKGetInput and the ack wait loop. |
+| `80207670` | `TRK_PostRequestEvent` | Builds an event of type 2 carrying a message-buffer index and posts it with TRK_PostEvent (clears lbl_804CF750 to -1); called after a packet is received. |
+| `80207704` | `TRK_DispatchCommand` | Reads the command byte of a request and calls the handler from table lbl_80396788 when it is below the count at lbl_804CF768, else returns 0x500; called by TRKHandleRequestEvent. |
+| `80207788` | `TRK_MsgBuildReply` | Resets a message buffer and writes two bytes: the reply command (0x80 in every caller) and the status code. |
+| `80207820` | `TRK_MsgSendRetry` | Sends a message with TRK_MsgBufSend, retrying up to 3 times while it fails. |
+| `80207870` | `TRK_SendReply` | TRK_MsgBuildReply followed by TRK_MsgSendRetry; used by every command handler. |
+| `802078A4` | `TRK_HandleUnsupportedCommand` | Dispatch-table entry for commands 0 and 7-0x0F, 0x14, 0x15, 0x17 (exactly the bits missing from the support mask built by 80209928): replies 0x80 with status 0x10. |
+| `802078F4` | `TRK_HandleExitNubCommand` | Dispatch-table entry for command 2: acks, then posts an event of type 1 (TRK_InitEvent + TRK_PostEvent); TRKNubMainLoop sets its exit flag on event type 1. |
+| `80207944` | `TRK_HandleReinstallVectorsCommand` | Dispatch-table entry for command 3: acks, then calls fn_800053EC, whose only work is TRK_InstallExceptionVectors. |
+| `80207974` | `TRK_HandleVersionCommand` | Dispatch-table entry for command 4: fills a 4-byte record with TRK_GetVersionInfo and returns it in the reply. |
+| `80207AF8` | `TRK_HandleSupportMaskCommand` | Dispatch-table entry for command 5: replies with the 32-byte command bitmask from TRK_GetSupportMask. |
+| `80207BD4` | `TRK_HandleCpuTypeCommand` | Dispatch-table entry for command 6: replies with the CPU description record from TRK_GetCpuType. |
+| `80207E18` | `TRK_HandleReadMemory` | Dispatch-table entry for command 0x10: reads options/length/address, copies target memory with TRK_AccessMemory (read flag 1) and appends it to the reply. |
+| `80208000` | `TRK_HandleWriteMemory` | Dispatch-table entry for command 0x11: reads the data from the request (TRK_MsgReadBuffer) and writes it with TRK_AccessMemory (read flag 0). |
+| `802081FC` | `TRK_HandleReadRegisters` | Dispatch-table entry for command 0x12: by register class (0, 2, 4, other) calls the class accessors with read flag 1 and maps their 0x70x errors to reply codes. |
+| `80208400` | `TRK_HandleWriteRegisters` | Dispatch-table entry for command 0x13: same class switch as TRK_HandleReadRegisters but passes read flag 0 to the accessors. |
+| `80208608` | `TRK_HandleFlushCache` | Dispatch-table entry for command 0x16: reads a start/end range and calls TRK_FlushCacheRangeChecked. |
+| `80208740` | `TRK_HandleContinue` | Dispatch-table entry for command 0x18: replies 0x16 if the target is not stopped (TRK_IsStopped), else acks and resumes it with TRK_ResumeTarget. |
+| `802087A4` | `TRK_HandleStep` | Dispatch-table entry for command 0x19: replies an error unless stopped, then starts a counted step (TRK_StepCount) or a range step (TRK_StepRange) checked against the saved PC. |
+| `802089A8` | `TRK_HandleStop` | Dispatch-table entry for command 0x1A: acks and calls TRK_StopTarget. |
+| `80208A2C` | `TRK_DoSupportRequest` | Called by the support-event handler 8020A1DC: builds an outgoing request (u32/u16/byte-array fields), sends it with TRK_SendAndWaitAck and reads the reply fields back. |
+| `80208D04` | `TRK_SendAndWaitAck` | Sends a message, then loops receiving packets (TRK_ReceivePacket) with a timeout counter until an ack arrives, posting other packets as request events; retries the send. |
+| `80208EA8` | `TRK_MutexInit` | Returns 0; called once per mutex by TRKInitializeEventQueue and TRKInitializeMessageBuffers before the acquire/release pair (locking compiled out). |
+| `80208EB0` | `TRK_MutexAcquire` | Returns 0; called before every access to the event queue and message buffers, paired with TRK_MutexRelease (locking compiled out). |
+| `80208EB8` | `TRK_MutexRelease` | Returns 0; called after every access to the event queue and message buffers (locking compiled out). |
+| `80208EC0` | `TRK_NotifyStopped` | Called by TRKTargetInterrupt: allocates a message, appends the stop record (80209E90 or 80209F20) and sends it with TRK_SendAndWaitAck. |
+| `80208F98` | `TRK_FlushCacheRange` | dcbst/dcbf/sync/icbi over [addr, addr+len) in 8-byte steps, then isync; used after memory writes and vector installs. |
+| `80208FD0` | `TRK_FillBytes` | Byte/word fill loop (value replicated into words for runs >= 32 bytes); only caller fn_80003488, the memset used by TRK_MsgBufReset. |
+| `80209094` | `TRK_GetMSR` | mfmsr r3; blr. |
+| `8020909C` | `TRK_SetMSR` | mtmsr r3; blr. |
+| `802090A4` | `TRK_ValidateMemoryRange` | Checks [addr, addr+len) against the memory-map table lbl_802180A8 with read/write permission flags; returns 0x700 for a wrapped or forbidden range. |
+| `802091DC` | `TRK_CopyWithMsr` | Byte copy that switches MSR to one value for each load and another for each store (address-translation aware copy), restoring the original MSR afterwards. |
+| `80209218` | `TRK_AccessMemory` | (dst, src, len*, ?, readFlag) translates the address, validates it (TRK_ValidateMemoryRange), copies with TRK_CopyWithMsr, flushes caches after writes and returns 0x702 if an exception occurred meanwhile. |
+| `8020937C` | `TRK_ReadTargetWord` | Reads 4 bytes through TRK_AccessMemory (read flag 1) and returns 0x700 when fewer were copied; used by both stop-record builders. |
+| `802093C8` | `TRK_AccessDefaultRegisters` | Register class 0 of the read/write register commands: appends (TRK_MsgAppendU32Array) or reads (TRK_MsgReadU32Array) words of gTRKCPUState for the requested range. |
+| `802094C4` | `TRK_AccessFPRegisters` | Register class 2: sets MSR FP (0x2000) and moves each register through TRK_AccessFPR (stfd/lfd stubs) and 64-bit message fields. |
+| `8020960C` | `TRK_AccessExtended1Registers` | Register class 4: reads/writes words of gTRKCPUState from +0x1A8 (the area TRKSaveExtended1Block fills) with the u32 array helpers. |
+| `80209784` | `TRK_AccessPairedSingleRegisters` | Register class 'other': index limit 0x1F, enables HID2 (SPR 0x398, bits 0xA0000000) and GQR0 (SPR 0x390) through TRK_AccessSPR and moves values with TRK_AccessPairedSingle (psq_st/psq_l stubs). |
+| `80209900` | `TRK_GetVersionInfo` | Fills a 4-byte version record with the constants 0, 8, 1, 0x0A; used by TRK_HandleVersionCommand. |
+| `80209928` | `TRK_GetSupportMask` | Fills a 32-byte bitmask (LSB-first per command number) whose bytes 2-3 (0x4F, 0x07) mark exactly the implemented dispatch entries 0x10-0x13, 0x16, 0x18-0x1A. |
+| `802099CC` | `TRK_GetCpuType` | Fills the CPU description record: byte 1 from TRK_GetCpuModelId (0x54), byte 2 the endian flag lbl_804CDD98, then the sizes 4, 8, 4, 8. |
+| `80209D14` | `TRK_SwitchToTarget` | Saves the nub registers, MSR, CTR, XER, DSISR, DAR into gTRKState, restores the target state (TRK_RestoreExtended1Block, gTRKCPUState) and returns to it with rfi. |
+| `80209DD8` | `TRK_ReturnToNub` | Restores the nub registers and MSR saved in gTRKState and branches to TRKPostInterruptEvent; reached from TRK_SwitchToTarget when input is pending. |
+| `80209E90` | `TRK_AppendStopInfoFromCPU` | Appends the saved PC from gTRKCPUState, the instruction word read there (TRK_ReadTargetWord) and the exception id (u16) to the stop notification. |
+| `80209F20` | `TRK_AppendStopInfoFromException` | Same record as TRK_AppendStopInfoFromCPU but taken from gTRKExceptionStatus (exception during a nub memory access). |
+| `80209FA8` | `TRK_SetSingleStepBit` | Sets (arg != 0) or clears the MSR SE bit 0x400 in the saved target MSR (gTRKCPUState+0x1F8). |
+| `80209FE4` | `TRK_ShouldStopStepping` | While stepping, on a trace exception (0xD00) returns 0 to keep stepping when the step count is not exhausted (mode 0) or the PC is inside the step range (mode 1); else 1. |
+| `8020A068` | `TRK_ContinueStep` | Marks stepping active, sets the SE bit, decrements the step count for count modes and clears the stopped flag so the target resumes. |
+| `8020A0D8` | `TRK_CheckStepAfterTrace` | Called by TRKTargetInterrupt: clears SE, then either ends stepping (TRK_ShouldStopStepping true) or continues with TRK_ContinueStep; returns whether stepping is still active. |
+| `8020A140` | `TRK_StepCount` | Starts a counted step: mode 0, count in lbl_80396864+0x8, then TRK_ContinueStep (returns 0x703 when the second argument is nonzero). |
+| `8020A184` | `TRK_StepRange` | Starts a range step: mode 1, range start/end at lbl_80396864+0xC/+0x10, then TRK_ContinueStep. |
+| `8020A1CC` | `TRK_GetSavedPC` | Returns gTRKCPUState+0x80, the word TRK_AppendStopInfoFromCPU reports as the PC and TRK_ShouldStopStepping compares with the step range. |
+| `8020A1DC` | `TRK_ProcessSupportEvent` | Called by TRKHandleSupportEvent: posts an event, runs TRK_DoSupportRequest with arguments from gTRKCPUState registers and flushes the affected memory range. |
+| `8020A2CC` | `TRK_FlushCacheRangeChecked` | (start, end) calls TRK_FlushCacheRange when start < end, else returns 0x700; used by TRK_HandleFlushCache. |
+| `8020A308` | `TRK_IsStopped` | Returns gTRKState+0x98, the stopped flag TRK_StopTarget sets and TRK_ResumeTarget clears. |
+| `8020A318` | `TRK_SetStopped` | Stores the stopped flag gTRKState+0x98. |
+| `8020A328` | `TRK_StopTarget` | TRK_SetStopped(1). |
+| `8020A350` | `TRK_AccessSPR` | Assembles an mfspr+stw or lwz+mtspr pair for the given SPR number into a stub and runs it with TRK_ExecuteStub. |
+| `8020A400` | `TRK_AccessPairedSingle` | Assembles a psq_st (0xF0..) or psq_l (0xE0..) instruction for the register index and runs it with TRK_ExecuteStub. |
+| `8020A478` | `TRK_AccessFPR` | Assembles stfd/lfd (and the mffs/mtfsf FPSCR variants) for the register index and runs it with TRK_ExecuteStub. |
+| `8020A5F8` | `TRK_ExecuteStub` | Appends blr (0x4E800020) to a 5-word instruction stub, flushes it (TRK_FlushCacheRange) and calls it. |
+| `8020A724` | `TRK_TranslateAddress` | Keeps the address when it lies in the 0x4000-byte window at lbl_804CFCF0 and translation is on in the saved MSR; otherwise returns 0x80000000 \| (addr & 0x3FFFFFFF). |
+| `8020A76C` | `TRK_InstallExceptionVector` | Copies 0x100 bytes from gTRKInterruptVectorTable+offset to the translated vector address and flushes the cache range. |
+| `8020A7CC` | `TRK_InstallExceptionVectors` | For the 15 vector offsets in lbl_80396878, installs each one whose bit is set in the mask word at 0x44 (TRK_InstallExceptionVector). |
+| `8020AA68` | `TRK_RestoreExtended1Block` | Counterpart of TRKSaveExtended1Block: reloads the segment registers (mtsr 0-15), time base and other special registers from gTRKCPUState before TRK_SwitchToTarget returns to the target. |
+| `8020AC20` | `TRK_GetCpuModelId` | Returns the constant 0x54, stored as byte 1 of the CPU type record by TRK_GetCpuType. |
+| `8020AE5C` | `TRK_CommInitInterrupts` | Calls gDBCommTable slot +0x4 (DBInitInterrupts / EXI2_EnableInterrupts); caller EnableMetroTRKInterrupts. |
+| `8020AE8C` | `TRK_CommPoll` | Calls gDBCommTable slot +0x8 (DBQueryData / EXI2_Poll); caller TRK_ReceivePacket. |
+| `8020AEBC` | `TRK_CommRead` | Calls gDBCommTable slot +0xC (DBRead / EXI2_ReadN) and maps nonzero to -1; caller TRK_ReceivePacket. |
+| `8020AF00` | `TRK_CommWrite` | Calls gDBCommTable slot +0x10 (DBWrite / EXI2_WriteN) and maps nonzero to -1; caller TRK_MsgBufSend. |
+| `8020AF44` | `TRK_CommOpen` | Calls gDBCommTable slot +0x14 (DBOpen / EXI2_Reserve); called by TRK_ResumeTarget after the target returns. |
+| `8020AF74` | `TRK_CommClose` | Calls gDBCommTable slot +0x18 (DBClose / EXI2_Unreserve); called by TRK_ResumeTarget before switching to the target. |
+| `8020AFC8` | `TRK_ResumeTarget` | Clears the stopped flag, TRK_CommClose, TRK_SwitchToTarget, then TRK_CommOpen; called by TRKIdle and TRK_HandleContinue. |
 
 </details>
 

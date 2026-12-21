@@ -45,15 +45,15 @@ Counts are files on the USA disc, including files inside archives.
 
   | Frame type | Calls | Role |
   |---|---|---|
-  | `0x10` | `fn_801FF5B8` | decode I-picture |
-  | `0x20` | `fn_801FFAC8` | decode P-picture: tail-calls the B routine with the future reference set to the past one (`r7 = r5`) |
-  | `0x30` | `fn_801FFAEC` | decode B-picture |
+  | `0x10` | `Hvqm4_DecodeIFrame` | decode I-picture |
+  | `0x20` | `Hvqm4_DecodePFrame` | decode P-picture: tail-calls the B routine with the future reference set to the past one (`r7 = r5`) |
+  | `0x30` | `Hvqm4_DecodeBFrame` | decode B-picture |
 
-  Setup entry points called from `AudioFileStream_Start`: `fn_801FF09C` (builds
-  lookup tables via `fn_801FA5EC`), `fn_801FF0BC`, `fn_801FF0E0`, and
-  `fn_801FF154` (uses the 70x38 basis "nest" dimensions). Four functions
-  with no direct callers (`fn_801FC398`, `fn_801FC434`, `fn_801FC5E0`,
-  `fn_801FC77C`) are reached through the pointer table `lbl_803962D0`;
+  Setup entry points called from `AudioFileStream_Start`: `Hvqm4_Init` (builds
+  lookup tables via `Hvqm4_InitTables`), `Hvqm4_SetVideoInfo`, `Hvqm4_GetWorkSize`, and
+  `Hvqm4_SetupContext` (uses the 70x38 basis "nest" dimensions). Four functions
+  with no direct callers (`Hvqm4_McCopy4x4`, `Hvqm4_McCopy4x4AvgV`, `Hvqm4_McCopy4x4AvgH`,
+  `Hvqm4_McCopy4x4Avg2x2`) are reached through the pointer table `lbl_803962D0`;
   they are the 4x4 motion-compensation copies. The original names of
   these library functions are not publicly documented, so they keep
   their `fn_` names.
@@ -71,8 +71,8 @@ converts with full-range BT.601 coefficients; the Y4M output leaves the
 conversion to the player.
 
 **Bit reading.** Every sub-stream is read MSB-first from big-endian
-32-bit words (`fn_801FB198`). Huffman trees are sent in-band at the start
-of a stream (`fn_801FAA68`). A `1` bit means an internal node, followed by
+32-bit words (`Hvqm4_ReadBit`). Huffman trees are sent in-band at the start
+of a stream (`Hvqm4_ReadHuffTree`). A `1` bit means an internal node, followed by
 its 0-branch and 1-branch. A `0` bit means a leaf, followed by an 8-bit
 symbol. The leaf value is the symbol, optionally sign-extended, shifted
 left by a per-tree amount and stored as `s16`.
@@ -82,7 +82,7 @@ left by a per-tree amount and stored as `s16`.
 `(0x7F, 0xFF)`. The three planes' maps are contiguous in the work buffer
 (`ctx+0x6CD8`).
 
-**I frames (`fn_801FF5B8`).** Header: `u8 dc_shift, u8 basis_shift,
+**I frames (`Hvqm4_DecodeIFrame`).** Header: `u8 dc_shift, u8 basis_shift,
 u16 0, u16 nest_x, u16 nest_y`, then 16 `u32` stream offsets relative to
 header + 0x48. Each stream is a `u32` size followed by data.
 
@@ -96,26 +96,26 @@ header + 0x48. Each stream is a `u32` size followed by data.
 | 0x20, 0x2C, 0x38 | byte streams, planes 0/1/2 | none: raw 4x4 blocks and 16-bit basis descriptors |
 | 0x3C, 0x40, 0x44 | DC zero-runs, planes 0/1/2 | (run tree) |
 
-1. Types (`fn_801FAD98`): one code per luma block, raster order. Code 0
+1. Types (`Hvqm4_ReadBlockTypes`): one code per luma block, raster order. Code 0
    is followed by a zero-run count of further type-0 blocks. Each chroma
    code covers both chroma planes (low nibble Cb, high nibble Cr).
-2. DC (`fn_801FB05C`): one delta per block. Codes at or beyond
+2. DC (`Hvqm4_ReadBlockDCs`): one delta per block. Codes at or beyond
    `0x7F << dc_shift` / `-0x80 << dc_shift` are escapes and continue the
    sum. A zero sum is followed by a zero-run. The prediction starts each
    row from the block above. After each block it becomes
    `(dc + dc_above_right + 1) >> 1`. Values wrap to 8 bits.
-3. Nest (`fn_801FB248`): a 70x38 table (38x70 for portrait video) of
+3. Nest (`Hvqm4_BuildNest`): a 70x38 table (38x70 for portrait video) of
    `dc >> 4` taken from the luma DC map at `(nest_x, nest_y)`. It is
    mirrored, then zero-padded, when the picture is smaller. Rows are read
    with the bordered stride and can run past the luma map into the chroma
    maps, exactly as in the game.
-4. Render (`fn_801FC230` / `fn_801FC018`), per block type:
-   - **0:** smooth DC block (`fn_801FB5EC`). A fixed 4x4 interpolation
+4. Render (`Hvqm4_DrawIntraPlane` / `Hvqm4_DrawIntraBlock`), per block type:
+   - **0:** smooth DC block (`Hvqm4_DrawSmoothDCBlock`). A fixed 4x4 interpolation
      from the block's DC and its four neighbours' DCs. A neighbour whose
      type has any bit of `0x77` set counts as the block's own DC.
    - **8:** flat fill with the DC.
    - **6:** raw 4x4 block from the plane's byte stream.
-   - **n (other):** n basis vectors (`fn_801FB7CC` / `fn_801FBB9C`). Each
+   - **n (other):** n basis vectors (`Hvqm4_DrawBasisBlock` / `Hvqm4_SumBasisVectors`). Each
      vector reads a 16-bit descriptor `v` from the byte stream:
      - Landscape: `x = v & 63`, `y = (v >> 6) & 31`, x step
        `1 << ((v >> 11) & 1)`, y step `nest_w << ((v >> 12) & 1)`.
@@ -127,7 +127,7 @@ header + 0x48. Each stream is a `u32` size followed by data.
      - The weighted vectors are summed, their mean is replaced by the DC,
        and the result becomes `clip((acc + (dc << basis_shift) - mean) >> basis_shift)`.
 
-**P / B frames (`fn_801FFAEC`).** Header: `u8 dc_shift, u8 basis_shift`,
+**P / B frames (`Hvqm4_DecodeBFrame`).** Header: `u8 dc_shift, u8 basis_shift`,
 then the MV bit counts `x_fwd, y_fwd, x_bwd, y_bwd`, then 17 `u32` offsets
 relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
 (there are no DC zero-run streams). The extra slots are:
@@ -138,7 +138,7 @@ relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
 | 0x44 | macroblock mode changes (tree: unsigned, shift 0; shared with 0x48) |
 | 0x48 | "no residual" flag changes |
 
-1. Macroblock pass (`fn_801FE830`), 8x8 luma macroblocks in raster order:
+1. Macroblock pass (`Hvqm4_ReadMacroblockModes`), 8x8 luma macroblocks in raster order:
    - Two run-length state machines, each with an escape-summed run
      (codes of 0xFF continue).
    - The mode has three states: intra, forward, backward. A mode-change
@@ -146,11 +146,11 @@ relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
    - Intra macroblocks read a DC for each of their blocks (4 luma, 1 per
      chroma plane), using a running predictor that restarts at 0x7F after
      every inter macroblock.
-   - Block types are then read as in I frames (`fn_801FD428`) and tagged
+   - Block types are then read as in I frames (`Hvqm4_ReadMbBlockTypes`) and tagged
      with `mode << 5 | no_residual << 4`. Macroblocks with no residual
      read no types at all.
-2. Render (`fn_801FEC60`), per macroblock:
-   - **Intra:** each block is rendered as in I frames (`fn_801FE6D8`),
+2. Render (`Hvqm4_DrawInterFrame`), per macroblock:
+   - **Intra:** each block is rendered as in I frames (`Hvqm4_DrawIntraMacroblock`),
      except that type 8 is not special.
    - **Inter:** a motion vector delta is read per component. It is a tree
      code shifted left by that component's bit count, plus that many raw
@@ -162,15 +162,15 @@ relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
        from the luma vector's low bits.
      - The four 4x4 copies are: plain, vertical average, horizontal
        average, and 2x2 average, each rounded.
-   - **No residual:** the macroblock is predicted only (`fn_801FCA28`).
-   - **With residual** (`fn_801FE574`): per block, type 0 = predicted
-     only, 6 = raw, n = `fn_801FD844`.
+   - **No residual:** the macroblock is predicted only (`Hvqm4_PredictMacroblock`).
+   - **With residual** (`Hvqm4_DrawResidualMacroblock`): per block, type 0 = predicted
+     only, 6 = raw, n = `Hvqm4_DrawInterBasisBlock`.
      - The prediction's mean is removed.
      - Two escape-summed DC codes give the new mean and a gain for the
        prediction's own shape (`0x1000 / (max - min)`, `lbl_804CD348`).
      - n - 1 basis vectors are added. Their samples are `pixel >> 4` from
        a 64x32 window of the luma reference at the motion-compensated
-       position minus (32, 16) (`fn_801FE0B0`).
+       position minus (32, 16) (`Hvqm4_SampleRefWindow`).
      - The result is added to the prediction and clipped.
 
 The player (`fn_801ADDE0`) passes the previous output as the P reference,

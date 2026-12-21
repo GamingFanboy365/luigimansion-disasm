@@ -139,8 +139,8 @@ Details and the checks behind each line are in
   which stores 0. No code copies the pointer or returns it from a getter, so
   the bit is never set and the overlay never draws in the retail game.
 - **A second flag in the same halfword.** Bit `0x08` of that halfword gates a
-  call to `fn_800ACF04` (its only caller), which walks a list and calls
-  `fn_800ACB38` or `fn_800ACBC8` by an entry type at `+0x2C`. It is dead for
+  call to `ColShapeList_DebugDraw` (its only caller), which walks a list and calls
+  `ColShapeCylinder_DebugDraw` or `ColShapeBox_DebugDraw` by an entry type at `+0x2C`. It is dead for
   the same reason. What it draws has not been worked out yet.
 - **`TestGenerator`: a leftover name, not unused code.** A class with this
   RTTI name has a constructor (`TestGenerator_Ctor`, `800C32B8`) and a

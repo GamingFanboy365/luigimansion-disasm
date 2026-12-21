@@ -128,7 +128,11 @@ Details and the checks behind each line are in
 - **Particle statistics.** `ParticleMgr_Update` (`80160138`) prints
   "Emits %d Ptcls %d Chldn %d" only when the byte at `0x804D8E04` is set. That
   byte is in `.sbss` and no code writes it (its only reference is this read),
-  so the print never runs in the retail game.
+  so the print never runs in the retail game. **Emulator check.** Setting
+  the byte with a local memory patch does not show the statistics: the game
+  enters `JUTDbPrint_Print` and crashes during start-up (the exception
+  handler and the crash-screen callback ran). That fits the printer object
+  never being created (see the debug print entry below).
 - **Rail debug overlay.** `RailInfo_DebugDraw` (`80092C98`) draws each rail's
   points, the lines between them (with `Gfx_DrawLine`, `80093DF0`) and their
   normals scaled by 100. Its only route in is `RailInfo_DebugDrawAll`
@@ -138,6 +142,12 @@ Details and the checks behind each line are in
   `+0x40` halfword is written in one place, the initialiser at `80072394`,
   which stores 0. No code copies the pointer or returns it from a getter, so
   the bit is never set and the overlay never draws in the retail game.
+  **Emulator check.** With the two bit tests in `MainGameMgr_Draw` forced
+  open by a local code patch, `RailInfo_DebugDrawAll`, `RailInfo_DebugDraw`,
+  `Gfx_DrawLine` and `DebugDraw_SetupColor` ran; none of them runs in a
+  normal session. No lines were visible in the frames we captured in the
+  foyer, so what the overlay looks like in a room with rails is still to be
+  seen.
 - **A second flag in the same halfword.** Bit `0x08` of that halfword gates a
   call to `ColShapeList_DebugDraw` (its only caller), which walks a list and calls
   `ColShapeCylinder_DebugDraw` or `ColShapeBox_DebugDraw` by an entry type at `+0x2C`. It is dead for
@@ -206,7 +216,7 @@ Details and the checks behind each line are in
 
 ## Unreachable game code
 
-- **Two-player split views (not yet confirmed at run time).** The view setup
+- **Two-player views (confirmed at run time).** The view setup
   in `GameWorld_UpdateViews` reads a count of extra players at `0x804D80B0`
   (in `.sbss`, so it starts at 0). When it is 0 the game calls
   `GameWorld_SetupOnePlayerViews` (`80010F20`); any other value would call
@@ -215,8 +225,19 @@ Details and the checks behind each line are in
   count and has its own two-player branch. All 23 accesses to the variable
   are reads, and no code takes its address or the address of any variable
   near it, so the count stays 0 and the two-player paths never run in the
-  retail game. This has been checked in the code only, not yet in an
-  emulator.
+  retail game.
+
+  **Emulator check.** We set the count to 1 from boot with a local memory
+  patch. The game ran through the opening into the foyer without crashing.
+  `GameWorld_SetupTwoPlayerViews` ran (it never runs in a normal session),
+  and three things changed on screen: the picture became one full-width
+  view about half the screen high, with black bars above and below; the
+  health display was gone; and a second player character with the same
+  model as the first stood in the foyer. `Player_SendContactToCollidedCharacter`
+  also ran only in this session, which fits two player characters touching.
+  Not established: whether a second controller moves the second character
+  (the test drove controller 1 only), and whether a second view exists but
+  was not drawn.
 
 - **Shared furniture archive path (confirmed in the code).** `Furniture_Spawn`
   (`800267B0`) only calls `RoomArc_AddSharedBinToModel` when its first
@@ -244,6 +265,15 @@ Details and the checks behind each line are in
   picture by depth. The word is in `.sbss`, so it starts at 0. The read in
   this function is the only reference to it in all the code and data, and no
   code takes its address, so the pass never runs in the retail game.
+
+  **Emulator check.** With the word set to 1 by a local memory patch, the
+  pass ran (`Gfx2D_DrawTexQuad` ran only in this session) and the whole
+  picture in the foyer was visibly blurred: an edge-strength measure over
+  frames at the same point of the game fell to about a quarter of the
+  normal value. The nearby player character was blurred too, so with the
+  values the game leaves in place the pass does not keep anything sharp; we
+  could not tell whether that is how it behaved on hardware or a
+  difference in how the emulator copies depth.
 
 - **Vacuum hose bulge that can never start (confirmed in the code).** The
   hose object keeps four bulge records (active flag, position, speed, size)
@@ -332,7 +362,11 @@ button is held, other pad buttons change the light's pitch and yaw by 0x100
 per frame, and a helper object that marks the light target is shown
 (`LightEyeTarget_Update`, `80029338`). The byte is in `.sbss`. Its only
 references are one store of 0 in `LightEyeCtrl_Init` and two reads, and no
-code takes its address, so the mode is never on in the retail game. A second
+code takes its address, so the mode is never on in the retail game. Setting
+the byte in the emulator while holding a pad button and moving the stick
+showed no marker and no change in which functions ran, so the mode is not
+confirmed at run time (the button the code tests may not be the one we
+held). A second
 word next to this feature, `0x804D815C`, is read once (it would make the
 helper follow the camera's look-at point instead of the light target) and is
 never written.

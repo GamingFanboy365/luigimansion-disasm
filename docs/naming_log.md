@@ -3386,7 +3386,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `80072230` | `MainGameMgr_DrawGlobal` | called from the scene draw functions with a pass number: MainGameMgr_Draw(lbl_804D8BF0, pass) |
 | `80072258` | `MainGameMgr_Ctor` | constructor of the 0x44-byte main-game manager: news the sub-objects stored at +0x04..+0x30 (four 0xD8 objects, a KtInaduma owner at +0x28, the bed.bmd loader CommonModelSet_Ctor at +0x30), clears +0x34/+0x3C and the debug halfword +0x40 |
 | `800723C0` | `MainGameMgr_Dtor` | destructor shape (null check, flag argument, final __dl__FPv): destroys every sub-object created by MainGameMgr_Ctor/CreateLateObjects with flag 1 |
-| `800724EC` | `MainGameMgr_CreateLateObjects` | second creation step called by MainGameMgr_Create: news the 0xC9C object (fn_8008279C) at +0x24 and the 0x34 object (fn_800ACFC4) at +0x38 |
+| `800724EC` | `MainGameMgr_CreateLateObjects` | second creation step called by MainGameMgr_Create: news the 0xC9C object (VacLinkMgr_Ctor) at +0x24 and the 0x34 object (fn_800ACFC4) at +0x38 |
 | `80072780` | `MainGameMgr_Update` | per-frame update: for each player (Mission_GetPlayer over count lbl_804D80B0+1) calls fn_800AE9DC and fn_800AE770, then updates the four +0x04 objects and the sub-managers at +0x34/+0x14/+0x1C/+0x20/+0x18/+0x38/+0x28 and advances the global float timer lbl_804 |
 | `800728CC` | `MainGameMgr_UpdatePaused` | paused-frame variant of MainGameMgr_Update: calls Rumble_StopHard on the four +0x04 objects and fn_800AE764 (sets Player byte +0x1389) on every player |
 | `800729A0` | `MainGameMgr_Draw` | draw dispatcher: loads Camera_Main's view matrix, calls Player_DrawPass for every player, then per pass draws the sub-managers (pass 2: +0x20 and the debug-flag-gated RailInfo_DebugDrawAll/fn_800ACF04; pass 3: +0x18, +0x1C, +0x28) and always +0x34, +0x3C  |
@@ -5608,7 +5608,7 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `80143EDC` | `SaEnZakoUtility_RegrowScale` | Multiplies the utility's current scale +0x34 by 1.1, clamps it to the maximum +0x38 (1.0 after SaEnZakoUtility_Init) and writes it to the enemy Character scale +0x90/+0x94/+0x98. |
 | `8014724C` | `SaEnSituji_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801474E0); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `801474E0` | `SaEnSituji_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnSituji vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnSituji_OnPlayerContact. |
-| `8014984C` | `SaEnCook_OnPlayerContact` | primary-vtable implementation shared by SaEnCook, SaEnKeito1, SaEnWaiter and KtEnKeito (slot 29), reached from the message-0xC thunk fn_8009D438: passes the player index from message +8 to EnThought_SendHitDamageToPlayer (Player_SendMessage id 3 with EnemyParam_GetHitDamage). |
+| `8014984C` | `SaEnCook_OnPlayerContact` | primary-vtable implementation shared by SaEnCook, SaEnKeito1, SaEnWaiter and KtEnKeito (slot 29), reached from the message-0xC thunk SaEnCook_OnPlayerContactThunk: passes the player index from message +8 to EnThought_SendHitDamageToPlayer (Player_SendMessage id 3 with EnemyParam_GetHitDamage). |
 | `8014AD84` | `SaEnEater_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8014B998); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `8014B998` | `SaEnEater_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnEater vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnEater_OnPlayerContact. |
 | `801500E0` | `BillManager_Ctor` | calls MoneyManager_Ctor then stores __vt__11BillManager at +0x58; used by the LeafManager static initialiser before it stores __vt__11LeafManager (LeafManager derives from BillManager). |
@@ -5780,7 +5780,7 @@ Descriptive names (ours). KtEnKihon family slot map and overrides, KtEnTsuri mov
 | `8009B97C` | `KtEnUranai_OnExecSt104` | KtEnUranai override of vtable +0x90: calls KtEnUranai_StartWarau when bit 0 of the EnThought byte +0x8D0 is set |
 | `8009BC58` | `KtEnObaasan_OnFrame` | KtEnObaasan override of vtable +0x80: returns to state 0 when the target player leaves the Character's room, counts down +0x1E8 (+0x1AD = finished), and plays sound 0x4860/0x4861 by the attached helper's speed |
 | `8009BD84` | `KtEnObaasan_OnEnterNormal` | KtEnObaasan override of vtable +0x84: finds the enemy slot whose Character type (+0x3C) is 0x5E, attaches that Character with Character_AttachChild (+0x1DC/+0x1E0), sets action "DUMMY", hit counter +0x1E4 = 3 and enables +0x1AC/+0x1AD |
-| `8009BEA8` | `KtEnObaasan_OnExecNormal` | KtEnObaasan override of vtable +0x88: fades by event flag, starts KtEnObaasan_StartRandomAmimono when idle, runs the movement helper fn_8009C374 and the two +0x1EC sub-objects (fn_8009C84C/fn_8009C968), then sets the Character velocity |
+| `8009BEA8` | `KtEnObaasan_OnExecNormal` | KtEnObaasan override of vtable +0x88: fades by event flag, starts KtEnObaasan_StartRandomAmimono when idle, runs the movement helper fn_8009C374 and the two +0x1EC sub-objects (KtEnObaasan_InitTailFxPair/KtEnObaasan_UpdateTailFxPair), then sets the Character velocity |
 | `8009BFDC` | `KtEnObaasan_OnHitByKeito` | called from KtEnKeito_ExecKaiten: sets action "DAMAGE", stops the Character, toggles the helper action and decrements the hit counter +0x1E4 (3 at OnEnterNormal), entering state 0x104 when it reaches 0 |
 | `8009C060` | `KtEnObaasan_OnEnterSt104` | KtEnObaasan override of vtable +0x8C: clears the EnLight enable byte +0x1AA, sets event flag 0xA9 and calls KtEnObaasan_StartOkoru |
 | `8009C0A0` | `KtEnObaasan_OnExecSt104` | KtEnObaasan override of vtable +0x90: sets the helper's +0xD8 float by EnLight running state (+0x1A8) and calls KtEnObaasan_StartOkoru when Character flag bits 0x60000 are set |
@@ -5811,9 +5811,9 @@ Descriptive names (ours). KtEnKihon family slot map and overrides, KtEnTsuri mov
 | `8009DE60` | `KtEnDenwa_PickOdoodoOrWait` | with a Rand_Next chance (and EnLight idle, timer +0x1D0 at its start value, not watched +0x1AB) sets action "ODOODO", starts EnThought_StartSinpaku and arms EnLight (+0x1AA = 1); otherwise sets action "WAIT01" and disarms it |
 | `8009E068` | `KtEnIsu02_OnEnterNormal` | KtEnIsu02 override of vtable +0x84: makes the Character invisible (alpha bytes +0xE3/+0xE7 = 0) and sets Character flag bits 0xC400 |
 | `8009E3D4` | `KtEnBaby_IsStateAmage` | KtEnBaby vtable +0x14: returns whether the current state (+0x0E) is 0xC, the state whose handlers are KtEnBaby_Enteramage/Execamage |
-| `8009E3E8` | `KtEnBaby_OnPlayerContact` | KtEnBaby vtable +0x78 (CharacterEvent id 12 via thunk fn_800A0648, the same event KtEnKihon_OnPlayerContact handles): sends player message 3 with a damage block (type 0xA) to the player given in the event (+0x8) |
-| `8009E468` | `KtEnBaby_StartSubStrategy` | KtEnBaby vtable +0x70 (CharacterEvent id 9 via thunk fn_800A0640): creates a type strategy with EnStrategyContainer_Create into +0x204 (state 0), sets own state 0xD and puts the three +0x210 helpers in state 7 and the two +0x228 helpers in state 1 |
-| `8009E538` | `KtEnBaby_HideAndResetHelpers` | KtEnBaby vtable +0x74 (CharacterEvent id 2 via thunk fn_800A0650): hides the Character (alpha +0xE3/+0xE7 = 0, flags 0xC400), sets the +0x210 helpers to state 7 and the +0x228 helpers to state 1, calls fn_800209EC(2) and sets event flag 0x2E when the event's + |
+| `8009E3E8` | `KtEnBaby_OnPlayerContact` | KtEnBaby vtable +0x78 (CharacterEvent id 12 via thunk KtEnBaby_OnPlayerContactThunk, the same event KtEnKihon_OnPlayerContact handles): sends player message 3 with a damage block (type 0xA) to the player given in the event (+0x8) |
+| `8009E468` | `KtEnBaby_StartSubStrategy` | KtEnBaby vtable +0x70 (CharacterEvent id 9 via thunk KtEnBaby_StartSubStrategyThunk): creates a type strategy with EnStrategyContainer_Create into +0x204 (state 0), sets own state 0xD and puts the three +0x210 helpers in state 7 and the two +0x228 helpers in state 1 |
+| `8009E538` | `KtEnBaby_HideAndResetHelpers` | KtEnBaby vtable +0x74 (CharacterEvent id 2 via thunk KtEnBaby_HideAndResetHelpersThunk): hides the Character (alpha +0xE3/+0xE7 = 0, flags 0xC400), sets the +0x210 helpers to state 7 and the +0x228 helpers to state 1, calls fn_800209EC(2) and sets event flag 0x2E when the event's + |
 | `8009E60C` | `KtEnBaby_UpdatePlayerDir` | first call of KtEnBaby_ExecState each frame: copies the target player's position (+0x950 index) to +0x1A8, the vector from the Character to it to +0x1B4 and its flattened normalised copy to +0x1C0 |
 | `8009E6B0` | `KtEnBaby_FaceMoveDir` | called by KtEnBaby_ExecState (except states 0xD/0xE): converts the move vector +0x1E0 with Vec_DirToEulerS16 and writes only the Character Y rotation (+0x8A), zeroing +0x86/+0x8E |
 | `8009E738` | `KtEnBaby_UpdateVelocity` | called by KtEnBaby_ExecState after KtEnBaby_FaceMoveDir: builds the velocity from the move vector with sine-table bobbing, clamps it (Vec_ClampLength) and applies Character_SetVelocity |
@@ -6001,7 +6001,7 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800C6980` | `TParamTs_Read` | slot +0x8 of __vt__10TParamT<s>: skips a 4-byte header word, then reads the 2-byte value into +0x10 |
 | `800C69D4` | `TParamTf_Read` | slot +0x8 of __vt__10TParamT<f>: skips a 4-byte header word, then reads the 4-byte float into +0x10 |
 | `800C6A28` | `EnStrategy_PushTypeContainer` | shared strategy vtable slot +0x70 (AI*, KtEnMoku*, KtEnBabyball, KtEnKoopa ...): creates an EnStrategyContainer for the owner's type in the +0x20 buffer, copies owner fields, sets its state 0 and pushes it with EnemyStrategyDecorator_PushSubStrategy |
-| `800C75C0` | `EnGhostA_TryStartSubB` | shared body of the event 13/14/15 handlers (fn_800C777C/800C77B4/800C77EC pass embedded strategies at +0x51C.. with kind 1/2/3): refuses while +0x590 or flag +0x5A0 is set or vtable +0x9C says no, else stores the strategy at +0x594, SetNextState(sub,0) and cal |
+| `800C75C0` | `EnGhostA_TryStartSubB` | shared body of the event 13/14/15 handlers (EnGhostA_TryStartSubBOnEvent0D/800C77B4/800C77EC pass embedded strategies at +0x51C.. with kind 1/2/3): refuses while +0x590 or flag +0x5A0 is set or vtable +0x9C says no, else stores the strategy at +0x594, SetNextState(sub,0) and cal |
 | `800C8024` | `EnGhostA_EnterResetSubStrategies` | enter of EnGhostA state 3: EnemyStrategy_SetNextState(…,0) on both sub-strategies at +0x57C and +0x588. |
 | `800C8658` | `Vec_ScaleInPlace` | leaf: multiplies the three floats at r3 (+0,+4,+8) by f1 in place; used by EnGhostA state 6 exec and EnThrowUp states 1/2 on velocity vectors. |
 | `800C890C` | `EnGhostA_EnterKieru` | enter of EnGhostA state 0xA: only calls EnThought_StartKieru on the owning EnThought. |
@@ -6012,14 +6012,14 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800C8ECC` | `EnGhostA_OnSubAEnd101` | ghost-family vtable +0xAC base (EnItemObake overrides it), called by EnGhostA_UpdateSubA when the +0x590 sub-strategy reaches state 0x101: sends message 8 (lbl_804D309C) through EnThought_HandleMessageDefault and sets action "NONE" (lbl_804D3084). |
 | `800C8F28` | `EnGhostA_OnSubBEnd100` | ghost-family vtable +0xB0 base, called by EnGhostA_UpdateSubB on sub state 0x100: clears +0x594 and re-requests the current state (+0xE) via EnemyStrategy_SetNextState. |
 | `800C8F54` | `EnGhostA_OnSubBEnd101` | ghost-family vtable +0xB4 base, called by EnGhostA_UpdateSubB on sub state 0x101: clears +0x594 and calls EnThought_FadeOutAndRequestVanish(owner, 0x1E, -1). |
-| `800C8F88` | `EnGhostA_CanStartSubA` | ghost-family vtable +0x98 base (EnGhostA/EnMiniGameGhost/EnItemObake etc.): returns 1 only in states 5, 8 or 9; queried by the event-2 handler fn_800C7824 before it calls vtable +0xA0 (EnGhostA_StartSubA). |
+| `800C8F88` | `EnGhostA_CanStartSubA` | ghost-family vtable +0x98 base (EnGhostA/EnMiniGameGhost/EnItemObake etc.): returns 1 only in states 5, 8 or 9; queried by the event-2 handler EnGhostA_TryStartSubAOnEvent02 before it calls vtable +0xA0 (EnGhostA_StartSubA). |
 | `800C8FB8` | `EnGhostA_CanStartSubB` | ghost-family vtable +0x9C base: returns 1 only in states 5, 8 or 9; queried by EnGhostA_TryStartSubB before installing a strategy into +0x594. |
-| `800C8FE8` | `EnGhostA_StartSubA` | ghost-family vtable +0xA0 base, called by fn_800C7824 once vtable +0x98 allowed it: stores the embedded strategy this+0x504 into +0x590, copies owner fields +4/+8 into it and SetNextState(sub,0). |
+| `800C8FE8` | `EnGhostA_StartSubA` | ghost-family vtable +0xA0 base, called by EnGhostA_TryStartSubAOnEvent02 once vtable +0x98 allowed it: stores the embedded strategy this+0x504 into +0x590, copies owner fields +4/+8 into it and SetNextState(sub,0). |
 | `800C902C` | `EnGhostA_OnSubBStarted` | ghost-family vtable +0xA4 base (empty blr); EnGhostA_TryStartSubB calls it right after installing the +0x594 sub-strategy, and EnHeypo overrides it to set a flag. |
 | `800C9164` | `EnGhostA_JitterSpeed` | returns f1 + lbl_804DB740*(Rand_Float01()-lbl_804DB75C); EnGhostA states 1 and 5 enter pass EnThought_GetMoveSpeed results through it. |
 | `800C94B4` | `EnGhostA_FinishKieru` | called only from EnGhostA_ExecKieru: releases the +0x594 object, clears +0x5A0, releases the ElePooFxRef at +0x5A4, sets owner flags 0xC000 (hidden), sets action "NONE" and sends message 8 (lbl_804D30AC) to EnThought_HandleMessageDefault. |
 | `800C9B98` | `EnGhostB_CanStartSubA` | EnGhostB override of ghost-family vtable +0x98: returns 1 in state 4, otherwise defers to EnGhostA_CanStartSubA. |
-| `800CA378` | `EnHeypo_CanStartSubA` | EnHeypo override of ghost-family vtable +0x98: returns EnGhostA_CanStartSubA only when fn_800CA580 returns 0, otherwise 0. |
+| `800CA378` | `EnHeypo_CanStartSubA` | EnHeypo override of ghost-family vtable +0x98: returns EnGhostA_CanStartSubA only when EnHeypo_FindMask returns 0, otherwise 0. |
 | `800CA97C` | `EnHeypo_OnSubBStarted` | EnHeypo override of ghost-family vtable +0xA4 (base EnGhostA_OnSubBStarted is empty): sets byte +0x5DC to 1. |
 | `800CFD00` | `EnItem_ExecCreateCondAppearStrategies` | exec of EnItem state 0: unless flag bit 0x4 at +0x94 jumps to state 3, otherwise reads "cond_type" (default 2) and "appear_type" (default 3) via EnThought_GetMapEntryRef/ToolData_GetInt, stores EnItem_CreateCondStrategy(cond) at +0x88 and EnItem_GetAppearStrategy(appear) at +0x8C, then  |
 | `800CFDFC` | `EnItem_EnterResetCondStrategy` | enter of EnItem state 1: EnemyStrategy_SetNextState(this->+0x88 condition sub-strategy created in state 0, 0). |
@@ -6681,6 +6681,204 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800FC888` | `AEnSimple2_VanishOnEvent0F` | AEnSimple2 override of slot 38: only in state 2 forces the enable byte +0x80 and runs AEnZakoBase_VanishOnEvent0F. |
 | `800FC8C0` | `AEnSimple2_VanishOnEvent0D` | AEnSimple2 override of slot 39: only in state 2 switches the strategy to state 3 instead of vanishing. |
 | `800FC8F8` | `AEnSimple2_StartVanish` | AEnSimple2 override of slot 42: runs AEnZakoBase_StartVanish and then calls slot +0x28 of the object at +0x1D8 and clears that pointer. |
+
+</details>
+
+### Round 6: vacuum, hand light, pools, enemy events (0x80080000-0x800D0000)
+
+The vacuum object (Player+0x7DC), the vacuum tug-of-war link manager (MainGameMgr+0x24), the hand light (Player+0x7E0), the scan/warp object (Player+0x7CC), shot and bomb pools, lightning effect and enemy event handlers. Our own descriptive names, not the original ones.
+
+185 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80081244` | `VacLink_Ctor` | constructor of one 0x168-byte link record: initialises the player-input block +0x20 and enemy-input block +0x5C, clears the active (+0) and +8 flags and creates the 0x6C-byte KtKiryuu wrapper (fn_8008971C) at +0x10. |
+| `800812B0` | `VacLink_Dtor` | destructor of a link record: destroys the +0x10 KtKiryuu wrapper (fn_8008983C), then __dl__ when flagged. |
+| `80081308` | `VacLink_Start` | starts an inactive link record: sets active +0, stores type +4, player Character +0x14 and enemy Character +0x18, resets the input blocks and parameters (enemy group 2 gets the extra +0xDC timer), starts the +0x10 effect at the enemy joint position (fn_800898A |
+| `800814E4` | `VacLink_Update` | per-record update (from VacLinkMgr_Update): stores link count/power, updates geometry (fn_80081834); when both input blocks arrived this frame starts the fade light once for type 1, applies the spring/pull steps (VacLink_ApplySpring callers) or the 'BIRIBIRI'  |
+| `80081654` | `VacLink_SetPlayerInput` | copies the 0x3C-byte player input block into +0x20 and sets the received flag +0x1C (active records only). |
+| `800816E4` | `VacLink_SetEnemyInput` | copies the 0xC-byte enemy input into +0x5C and sets the received flag +0x1D (active records only). |
+| `80081714` | `VacLink_GetPlayerStatus` | returns the player status block +0x68 of an active record (null otherwise); read by VacLinkMgr_GatherResults and the player update. |
+| `80081730` | `VacLink_GetEnemyStatus` | returns the enemy status block +0x98 of an active record (null otherwise). |
+| `8008174C` | `VacLink_Draw` | when the record is active, draws its +0x10 effect object (fn_80089A38). |
+| `8008177C` | `VacLink_InitStatus` | fills the player status block +0x68 (player HP from Character +0xFC, timers) and enemy status block +0x98 (enemy HP) and their pointers; called by VacLink_Start and fn_80081834. |
+| `800826D8` | `VacLink_ApplySpring` | (link, restLen, k): adds the stretch (+0x120 minus restLen) times k along +0x130 to the player-side vector +0xF8 and times (1-k) along +0x148 to the enemy-side vector +0x110, clamping both to lbl_804D2040. |
+| `80082790` | `StaticInit_VacLink` | .ctors entry (0x8020BB74): copies the constant lbl_804D2048 into the link tuning global lbl_804D8C04 that VacLink_Update's helpers read. |
+| `8008279C` | `VacLinkMgr_Ctor` | constructor of the MainGameMgr+0x24 object (built in MainGameMgr_CreateLateObjects): Runtime_ConstructArray of six 0x168-byte link records (VacLink_Ctor/VacLink_Dtor), clears the per-character lists and the peak count +0xC98. |
+| `800827F0` | `VacLinkMgr_Dtor` | destructor of the MainGameMgr+0x24 link manager (MainGameMgr_Dtor): Runtime_DestroyArray of the six VacLink records, then __dl__ when flagged. |
+| `80082854` | `VacLinkMgr_StartLink` | (mgr, player, enemy, type): if that player/enemy pair is not already linked, starts the first free record with VacLink_Start; returns whether a link was started; caller fn_800849EC (vacuum hit of an enemy slot). |
+| `800829FC` | `VacLinkMgr_Update` | per-frame update called from Character_UpdateAll: skips when a linked Character has flag 0x40 bit 6, records the peak active count (+0xC98), runs VacLink_Update on each record with its per-player link count and max pull power, then VacLinkMgr_RebuildLists, Vac |
+| `80082D04` | `VacLinkMgr_Draw` | called from MainGameMgr_Draw: VacLink_Draw on each of the six records. |
+| `80082D64` | `VacLinkMgr_SetPlayerInput` | (mgr, player, input): VacLink_SetPlayerInput on every record linked to that player; called from the player update fn_800B41E0. |
+| `80082DF8` | `VacLinkMgr_SetEnemyInput` | (mgr, enemy, input): VacLink_SetEnemyInput on every record linked to that enemy; called from the enemy thought update fn_800C05C4. |
+| `80082E8C` | `VacLinkMgr_IsPlayerLinked` | returns 1 when any active link record has the given Character as its player (+0x14); used by the player update and fn_800849EC. |
+| `80082F84` | `VacLinkMgr_IsEnemyLinked` | returns 1 when any active link record has the given Character as its enemy (+0x18); used by the enemy thought updates fn_800C0364/fn_800C05C4. |
+| `8008307C` | `VacLinkMgr_ClearLists` | zeroes the player list (+0xA38, count +0xC90), enemy list (+0xA50, count +0xC94), the per-entry link counts (+0xBB8/+0xBD0) and resets the per-player max pull power (+0xBE8). |
+| `80083108` | `VacLinkMgr_RebuildLists` | rebuilds the distinct player list (+0xA38) and enemy list (+0xA50) from the active records, the per-player enemy lists (+0xA68) and per-enemy player lists (+0xB10) with counts, and stores the strongest EnemyParam_GetHikiPower of each player's enemies at +0xBE8 |
+| `80083534` | `VacLinkMgr_GatherResults` | merges each record's player status (VacLink_GetPlayerStatus: min HP, max values, OR of flag word +0x24) into the per-player result entries +0x870 and sums their velocity contributions into +0xC00 (and the enemy side likewise). |
+| `800839C0` | `VacLinkMgr_ApplyVelocities` | Character_SetVelocity for each listed player with the summed vector +0xC00+i*0xC and each listed enemy with +0xC48+i*0xC. |
+| `80083A40` | `VacLinkMgr_FindPlayerIndex` | index (0..5, -1 if absent) of a Character in the manager's player list +0xA38. |
+| `80083AD0` | `VacLinkMgr_FindEnemyIndex` | index (0..5, -1 if absent) of a Character in the manager's enemy list +0xA50. |
+| `80083B60` | `VacLinkMgr_GetPlayerResult` | returns the 0x30-byte merged result entry +0x870+i*0x30 for a player in the player list (null if absent); Player stores it at +0x11A0. |
+| `80083C08` | `VacLinkMgr_GetEnemyResult` | returns the 0x1C-byte result entry +0x990+i*0x1C for an enemy in the enemy list (null if absent). |
+| `80083CB0` | `VacLinkMgr_GetNthLinkOfPlayer` | (mgr, player, n): returns the n-th active link record whose player (+0x14) is the given Character, or null. |
+| `80083DF0` | `VacLinkMgr_GetNthLinkOfEnemy` | (mgr, enemy, n): returns the n-th active link record whose enemy (+0x18) is the given Character, or null. |
+| `80083F30` | `VacLinkPlayerInput_Ctor` | constructor wrapper that calls VacLinkPlayerInput_Reset and returns this (VacLink_Ctor +0x20). |
+| `80083F60` | `VacLinkPlayerInput_Reset` | resets a link's 0x3C-byte player input block (two default vectors, zero vector, floats, flags). |
+| `80084028` | `VacLinkEnemyInput_Ctor` | constructor wrapper that calls VacLinkEnemyInput_Reset and returns this (VacLink_Ctor +0x5C). |
+| `80084058` | `VacLinkEnemyInput_Reset` | clears a link's 0xC-byte enemy input block (+0 float, +4, +8 flag). |
+| `80084070` | `PlayerVac_Ctor` | constructor of the 0x80-byte object Player_Ctor stores at Player+0x7DC: news a KtKiryuu(10,0) airflow particle object into +0, clears the 16 held-object slots +0xC..+0x48, sets defaults and the shared parameter block lbl_803D62D0. |
+| `800841FC` | `PlayerVac_Dtor` | destructor of the Player+0x7DC object (Player_Dtor): destroys the KtKiryuu at +0 through its vtable +8, then __dl__ when flagged. |
+| `80084268` | `PlayerVac_Stop` | clears the suction strength +4 and the running flag +8; called by the player suction step fn_800B3BAC when the suction is not active. |
+| `8008427C` | `PlayerVac_AddLight` | when enabled (+9), eases the light colour/attenuation +0x4C..+0x5C toward the table entry for mode 0..4 (lbl_80355154..lbl_80355190) and adds a dynamic light with Light_Add 0.3 above the source position; called by fn_800B3BAC in dark rooms with a mode taken fr |
+| `80084550` | `PlayerVac_Update` | (this, params): copies the 0x20-byte parameter block to +0x60, eases the strength +4 toward params+8, starts (PlayerVac_Start) or stops the run state, updates the KtKiryuu particles, hits enemies when params+0xC is set (PlayerVac_HitEnemies), drives the loopin |
+| `800846C4` | `PlayerVac_Draw` | called from Player_DrawPass on Player+0x7DC: when running (+8) draws the airflow particles (PlayerVac_DrawParticles). |
+| `800846F0` | `PlayerVac_HasHeldObject` | returns 1 when any of the 16 held-object slots +0xC..+0x48 is non-null; used by the player status step fn_800B1BD4. |
+| `800847E8` | `PlayerVac_Start` | sets the run flags +8/+9, restarts the KtKiryuu particles through its vtable +0xC with the room from params+0x18, and resets the strength +4. |
+| `80084844` | `PlayerVac_HitEnemies` | runs PlayerVac_HitEnemiesInView with the hit-test shape (+0x74 override or the KtKiryuu at +0) and returns whether anything was caught. |
+| `8008487C` | `PlayerVac_HitEnemiesInView` | for every enemy slot (Mission_GetEnSlotRange, EnSlot_HasKind) whose room is visible and that the shape's vtable +0x40 test accepts, sends EnSlot messages 1 and 0x1A and, when accepted, calls PlayerVac_HitEnemy; returns the OR of the results. |
+| `800849EC` | `PlayerVac_HitEnemy` | for an enemy slot whose object-type entry +0x14 > 1: when its HP (Character +0xFC) is <= 0 (or any HP with debug bit 2 of lbl_804D8C18) starts a vacuum link with VacLinkMgr_StartLink and plays sounds 0x1810/0x281D, otherwise drains HP by the suction strength a |
+| `80084BC0` | `PlayerVac_UpdateHeldObjects` | for the 16 held Character slots +0xC..: moves each to the nozzle point (+0x64) or, when its flag 0x80000 is set in another room, releases it with an EnThought message, sound 0x804 and effect 3; plays sound 0x1033 while anything is held. |
+| `80084CE8` | `PlayerVac_UpdateParticles` | when no override target (+0x74) is set, calls the KtKiryuu vtable +0x34 update with the source/direction pointers +0x78/+0x7C and the strength +4. |
+| `80084D34` | `PlayerVac_DrawParticles` | when no override target (+0x74) is set, calls the KtKiryuu vtable +0x38 draw slot of the particle object at +0. |
+| `80084D70` | `StaticInit_PlayerVacParams` | .ctors entry (0x8020BB78): initialises the two shared KtKiryuu parameter blocks lbl_803D62D0 and lbl_803D6338 (KtKiryuuParams_Init) that PlayerVac_Ctor and fn_800B3BAC use. |
+| `80084DA4` | `HandLight_Ctor` | constructor of the 0x134-byte object Player_Ctor stores at Player+0x7E0: sets default cone vectors/parameters and builds, in its own JKRSolidHeap, a J3DModel from CommonModelSet+0x40 (handlight_ef.bmd) and caches its materials. |
+| `80085058` | `HandLight_Dtor` | destructor of the Player+0x7E0 object (Player_Dtor): destroys its JKRSolidHeap (+0x54), then __dl__ when flagged. |
+| `800850B4` | `HandLight_Update` | per-frame update of Player+0x7E0 (from fn_800B82A8): on switch-on/off plays sounds (0x84C on off) and sets the on flag +0, computes the beam origin/direction and cone, tests enemies with HandLight_HitEnemiesInView, starts the fade light and builds the beam mod |
+| `80085544` | `HandLight_TestSphere` | (light, pos, radius, losArg): while the light is on, returns whether a sphere lies inside the beam (range +0x50, cone from +0x44/+0x48 and the direction dot product), optionally confirmed by fn_80097DE8; used by HandLight_HitEnemiesInView and fn_8003467C. |
+| `80085728` | `HandLight_Draw` | called from Player_DrawPass on Player+0x7E0: selects the CommonModelSet draw buffer, computes the beam model's transform from the camera and runs J3DModel_Calc/ViewCalc. |
+| `800859EC` | `HandLight_HitEnemiesInView` | for every enemy slot in a visible room tests each collision shape (CharColDef/CharColShape_GetWorldPos) with HandLight_TestSphere and sends the hit ones an EnThought message carrying the light's owner. |
+| `80085B8C` | `PlayerScanWarp_Ctor` | constructor of the 0x24-byte object Player_Ctor stores at Player+0x7CC: clears flags +0/+1/+2 and timers, creates a JKRSolidHeap and two J3DModels from CommonModelSet+0x70 (scana.bmd, +0x1C) and +0x78 (warp.bmd, +0x20). |
+| `80085CA4` | `PlayerScanWarp_Dtor` | destructor of the Player+0x7CC object (Player_Dtor): destroys its JKRSolidHeap, then __dl__ when flagged. |
+| `80086000` | `PlayerScanWarp_StartWarp` | sets the warp-model enable byte +2 and its timer +4 from f1; called from the player step fn_800B7610. |
+| `80086010` | `PlayerScanWarp_Update` | per-frame update of Player+0x7CC (from fn_800AE9DC): when the scan (+0) or warp (+2) model is enabled positions it along the player's look direction and advances its animation frame from timer +0x10. |
+| `8008635C` | `PlayerScanWarp_Reset` | clears the enable bytes +0/+1/+2 and resets timers +4/+0x10; called from fn_800B976C. |
+| `8008637C` | `PlayerScanWarp_Draw` | called from Player_DrawPass: for pass 0 selects CommonModelSet draw buffer 0 and J3DModel_Calc on the enabled scan (+0x1C) / warp (+0x20) models, for pass 3 J3DModel_ViewCalc. |
+| `8008738C` | `LightningFx_Ctor` | constructor of the MainGameMgr+0x28 object (MainGameMgr_Ctor): news four KtInaduma(0x20) lightning bolts into +0x0..+0xC and clears the active byte +0x10 and timers. |
+| `80087438` | `LightningFx_Dtor` | destructor of the MainGameMgr+0x28 object (MainGameMgr_Dtor): deletes the four KtInaduma bolts, then __dl__ when flagged. |
+| `80087548` | `LightningFx_Update` | per-frame update of the MainGameMgr+0x28 lightning object (MainGameMgr_Update): while active, randomly regenerates bolt paths with Rand_Next, emits line sparks (LineSparkPool_Emit) and plays sound with fn_8018A1E0. |
+| `80087CF0` | `LightningFx_VecSetXYZ` | stores f1/f2/f3 into a vector (byte-identical twin of Vec_SetXYZ); only caller LightningFx_Update. |
+| `80087D00` | `LightningFx_Draw` | called from MainGameMgr_Draw: loads the camera matrix and draws the bolts with LightningFx_DrawRibbon (32 points, two passes with different widths). |
+| `800881D0` | `ShotPool_Ctor` | constructor of the MainGameMgr+0x1C object: allocates count*0x80+8 bytes and constructs that many 0x80-byte shot records (Shot_Ctor/Shot_Dtor), storing the array at +0 and the count at +4. |
+| `80088238` | `ShotPool_Dtor` | destructor of the MainGameMgr+0x1C shot pool (MainGameMgr_Dtor). |
+| `80088294` | `ShotPool_Fire` | (pool, pos, vel, colour): launches the first idle shot record with Shot_Launch; returns whether one was free; callers KtEnObaasan (fn_8009C374) and the player step fn_800B414C. |
+| `80088318` | `ShotPool_Update` | MainGameMgr_Update calls this on +0x1C: Shot_Update on every record. |
+| `8008837C` | `ShotPool_Draw` | MainGameMgr_Draw calls this on +0x1C: Shot_Draw on every record. |
+| `800883E0` | `Shot_Ctor` | shot record constructor: sets the life timer +0x7C to the idle value. |
+| `800883EC` | `Shot_Dtor` | shot record destructor (frees when flagged). |
+| `8008842C` | `Shot_Launch` | if the record is idle (+0x7C <= 0) sets its life, position +0, velocity +0xC, colour +0x78 and fills the 8-point trail +0x18..+0x74 with the start position, then plays sound 0x4964 at it; returns 1 when launched. |
+| `80088578` | `Shot_Update` | moves a live shot, shifts its 8-point trail, damages any player within range (Player_SendMessage id 3, type 0xA) and on hitting map collision (MapColQuery_CheckLine) emits sparks, a fade light, fn_801305A8 and sound 0x4965 and ends the shot. |
+| `80088858` | `Shot_Draw` | draws a live shot's trail as line segments with Gfx_DrawLine in its colour. |
+| `80088930` | `BombPool_Ctor` | constructor of the MainGameMgr+0x20 object: allocates and constructs count 0x20-byte bomb records (Bomb_Ctor/Bomb_Dtor), array at +0, count at +4. |
+| `80088998` | `BombPool_Dtor` | destructor of the MainGameMgr+0x20 bomb pool (MainGameMgr_Dtor). |
+| `800889F4` | `BombPool_Update` | MainGameMgr_Update calls this on +0x20: Bomb_Update on every record. |
+| `80088A58` | `BombPool_Draw` | MainGameMgr_Draw calls this on +0x20 for one pass: Bomb_Draw on every record. |
+| `80088ABC` | `Bomb_Ctor` | bomb record constructor: sets the fuse timer +0x18 to the idle value. |
+| `80088AC8` | `Bomb_Dtor` | bomb record destructor (frees when flagged). |
+| `80088B08` | `Bomb_Update` | live bomb: counts down the fuse +0x18, applies gravity and bounces off map collision (MapColQuery_CheckSphere); when the fuse ends plays sound 0x804, starts a fade light, emits sparks, spawns the Character type in +0x1C (CharArc_LoadAsync, Mission_SpawnCharact |
+| `80088E04` | `Bomb_Draw` | draws a live bomb as a DebugDraw_Sphere whose colour pulses with the remaining fuse. |
+| `8008971C` | `VacBeam_Ctor` | constructor of a 0x6C-byte vacuum beam effect: news a KtKiryuu(9,0) at +4 and sets defaults; used by VacLink_Ctor (+0x10) and fn_800AB0C0 (MainGameMgr+0x34 object). |
+| `8008983C` | `VacBeam_Dtor` | destructor of the vacuum beam effect: destroys the KtKiryuu at +4 through its vtable +8, then __dl__ when flagged. |
+| `800898A8` | `VacBeam_Start` | copies the 0x48-byte endpoint block into +0x20, and when inactive restarts the KtKiryuu through vtable +0xC (KtHimo_ResetBetweenEnds) with a fresh KtKiryuuParams block, emits effect 3 at the end point and sets active +0; callers VacLink_Start, fn_800823E0 and  |
+| `8008997C` | `VacBeam_Stop` | emits a line spark along every KtKiryuu node (LineSparkPool_Emit) and clears the active byte; called from the VacLink release path and KtOyadama_StopBeam (event BEAMCUT). |
+| `80089A00` | `VacBeam_Deactivate` | clears the beam's active byte +0 without effects; called from VacLink helpers fn_800821D8/fn_80082300. |
+| `80089A0C` | `VacBeam_Update` | when active runs VacBeam_UpdateParticles. |
+| `80089A38` | `VacBeam_Draw` | when active calls the KtKiryuu draw slot +0x38; used by VacLink_Draw and fn_800AB6C4. |
+| `80089A74` | `VacBeam_UpdateParticles` | copies one of the two static KtKiryuu parameter blocks (by flag +0x65), fills in the endpoints/length and calls the KtKiryuu update slot +0x34. |
+| `80089BA4` | `StaticInit_VacBeamParams` | .ctors entry (0x8020BB7C): initialises the two KtKiryuu parameter blocks lbl_803D63A0 and lbl_803D6408 (KtKiryuuParams_Init) that VacBeam_UpdateParticles copies. |
+| `80089DE8` | `KtKuda_Update` | KtKuda vtable +0x34: steps the hose rope (KtHimo_StepSimulation) between its end points and rebuilds the hose model's skin matrices (fn_8008A38C, fn_8008A504). |
+| `8008A08C` | `KtKuda_IntegrateNodes` | KtKuda override of KtHimo vtable +0x30 (the integrate step of KtHimo_StepSimulation): runs two extra constraint passes (fn_8008A118, fn_8008A23C) then KtHimo_IntegrateNodes. |
+| `8008A6A8` | `KtKudaParams_Init` | KtHimoParams_Init on the block and a local copy, then clears +0x3C/+0x40/+0x48 and sets the floats +0x44/+0x4C; called by fn_80076D98, which constructs the player's KtKuda hose, and fn_800776A4. |
+| `8008A960` | `KtKiryuu_Update` | KtKiryuu vtable +0x34 (called by PlayerVac_UpdateParticles and VacBeam_UpdateParticles with a parameter block): simulates the airflow particle chain and uses RoomInfo_GetDustLv for the dust amount. |
+| `8008AC78` | `KtKiryuu_TestSphere` | KtKiryuu vtable +0x3C: (out dir, pos, radius) returns whether a sphere is within reach (+0x50) of the chain, testing each segment through slot +0x54, and writes the push direction. |
+| `8008ADC0` | `KtKiryuu_TestCharacter` | KtKiryuu vtable +0x40: runs the slot +0x3C sphere test on every collision shape of a Character (CharColDef_GetForCharacter/CharColShape_GetWorldPos); the hit test PlayerVac_HitEnemiesInView uses on enemies. |
+| `8008AEAC` | `KtKiryuu_Draw` | KtKiryuu vtable +0x38 (called by PlayerVac_DrawParticles and VacBeam_Draw): selects CommonModelSet draw buffer 2 and J3DModel_ViewCalc on its model. |
+| `8008B1C0` | `KtKiryuu_EmitDust` | KtKiryuu vtable +0x4C: for each node, by Rand_Next chance scaled with RoomInfo_GetDustLv of room +0x74, emits a dust particle via fn_801306AC. |
+| `8008B670` | `KtKiryuu_TestSegment` | KtKiryuu vtable +0x54: tests a point against segment idx of the chain (projection range +0x18..+0x1C and cone radius) and outputs the negated direction. |
+| `8008B844` | `KtKiryuuParams_Init` | KtHimoParams_Init followed by the KtKiryuu-specific fields +0x3C..+0x64 (alpha 0xFF, scales 1.0, zeroed pointers); used by KtKiryuu_Ctor, the vacuum wrappers and the static parameter blocks. |
+| `8009451C` | `LightningFx_DrawRibbon` | (points, count, ...): builds a camera-facing GX_TRIANGLESTRIP ribbon (GXBegin 0x98) through a point array; only caller LightningFx_Draw. |
+| `8009C84C` | `KtEnObaasan_InitTailFxPair` | initialises and restarts the two TailFxEmitter records at this+0x1EC (stride 0x48) with mirrored offsets; called from KtEnObaasan_OnExecNormal. |
+| `8009C968` | `KtEnObaasan_UpdateTailFxPair` | TailFxEmitter_Update on the two emitter records at this+0x1EC; called from KtEnObaasan_OnExecNormal. |
+| `8009D438` | `SaEnCook_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x40 (event 12) of KtEnKeito, SaEnCook, SaEnKeito1 and SaEnWaiter branching to SaEnCook_OnPlayerContact. |
+| `8009D724` | `KtEnGaka_SetEvtFlag37` | KtEnGaka override of the KtEnKihon class event slot +0xA8 (reached through thunk 8009D840 at observer slot +0x34): EvtScr_SetFlag(0x37), returns 1. |
+| `8009D840` | `KtEnGaka_SetEvtFlag37Thunk` | this-adjusting thunk (subi r3,0x1C) at KtEnGaka vtable +0x34 branching to KtEnGaka_SetEvtFlag37. |
+| `8009DBE8` | `KtEnTubone_SetEvtFlag28` | KtEnTubone override of slot +0xA8 (thunk 8009DD10 at observer slot +0x38): when message word +0x14 is 1, EvtScr_SetFlag(0x28); returns 1. |
+| `8009DD10` | `KtEnTubone_SetEvtFlag28Thunk` | this-adjusting thunk (subi r3,0x1C) at KtEnTubone vtable +0x38 branching to KtEnTubone_SetEvtFlag28. |
+| `8009DD5C` | `KtEnDenwa_SetEvtFlagC4` | KtEnDenwa override of slot +0xA8 (thunk 8009E01C at observer slot +0x38): EvtScr_SetFlag(0xC4), returns 1. |
+| `8009E01C` | `KtEnDenwa_SetEvtFlagC4Thunk` | this-adjusting thunk (subi r3,0x1C) at KtEnDenwa vtable +0x38 branching to KtEnDenwa_SetEvtFlagC4. |
+| `8009F7F0` | `KtEnBaby_EnterSaveHp_S0D` | KtEnBaby state 0xD enter: copies the owner Character HP (s16 +0xFC, see EnThought_GetHpDelta) into +0x200, which KtEnBaby_ExecRunSubStrategy_S0D compares against; returns 1. |
+| `800A0640` | `KtEnBaby_StartSubStrategyThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnBaby vtable +0x5C (event 9) branching to KtEnBaby_StartSubStrategy. |
+| `800A0648` | `KtEnBaby_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnBaby vtable +0x40 (event 12) branching to KtEnBaby_OnPlayerContact. |
+| `800A0650` | `KtEnBaby_HideAndResetHelpersThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnBaby vtable +0x38 branching to KtEnBaby_HideAndResetHelpers. |
+| `800A07D4` | `KtEnMoku_OnPlayerContact` | KtEnMoku handler for CharacterEvent 12 (vtable +0x74, thunk 800A1F20 at observer slot +0x40): in state 8 sends Player_SendMessage id 3 with the owner's damage block (+0x808 +0x38) to the player index from message +8, then switches states. |
+| `800A0864` | `KtEnMoku2_InitTailFxPair` | initialises and restarts two TailFxEmitter records (stride 0x48 from r3) for the given owner with mirrored local offsets; only caller is the KtEnMoku2 state-0x104 enter handler. |
+| `800A0980` | `KtEnMoku2_UpdateTailFxPair` | calls TailFxEmitter_Update on the two 0x48-byte emitter records set up by KtEnMoku2_InitTailFxPair. |
+| `800A1F20` | `KtEnMoku_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnMoku vtable +0x40 (event 12 slot of CharEventObserver_Dispatch) branching to KtEnMoku_OnPlayerContact. |
+| `800A209C` | `KtEnMoku2_EnterInitTailFx_S104` | KtEnMoku2 state 0x104 enter (table lbl_80357B38): KtEnMoku2_InitTailFxPair(this+0x1A8, owner, 0x10), returns 1. |
+| `800A20CC` | `KtEnMoku2_ExecUpdateTailFx_S104` | KtEnMoku2 state 0x104 exec: KtEnMoku2_UpdateTailFxPair(this+0x1A8), returns 1. |
+| `800A2400` | `KtEnBabyball_OnPlayerContact` | KtEnBabyball/EnTelesaBall vtable +0x74 reached by thunk 800A3BB8 at event-12 slot +0x40: unless in state 5, sends Player_SendMessage id 3 with the damage block to the player index from message +8 and moves itself and its owner strategy to follow-up states. |
+| `800A2D64` | `KtEnBabyball_ExecGotoSt1OrSt4` | KtEnBabyball state 0 exec: goes to state 1 when byte +0x220 is set, otherwise to state 4. |
+| `800A33A0` | `KtEnBabyball_EnterResetRot_S05` | KtEnBabyball state 5 enter: Quat_Identity on the rotation quaternion +0x1C0, returns 1. |
+| `800A3BB8` | `KtEnBabyball_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnBabyball/EnTelesaBall vtable +0x40 (event 12) branching to KtEnBabyball_OnPlayerContact. |
+| `800A4278` | `KtEnKoopa_CanDamagePlayer` | returns 0 when the Koopa object's +0xFC counter is <=1 while its strategy is not in state 4, or when the target player's data +0x94 is 1; used before the damage message by the Koopa, Koopahead and Koopabomb contact/attack code (fn_800A73E0, fn_800A79E8, KtEnKo |
+| `800A42F0` | `KtEnKoopa_OnPlayerContact` | KtEnKoopa vtable +0x74 reached by thunk 800A7118 at event-12 slot +0x40: when the same test as KtEnKoopa_CanDamagePlayer passes, calls EnThought_SendHitDamageToPlayer for the target player (+0x950). |
+| `800A7118` | `KtEnKoopa_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnKoopa vtable +0x40 (event 12) branching to KtEnKoopa_OnPlayerContact. |
+| `800A7E7C` | `KtEnKoopahead_EnterClearFlags_S02` | KtEnKoopahead state 2 enter: clears bytes +0x2A0 and +0x2A1, returns 1. |
+| `800A8C70` | `KtEnKoopabomb_OnPlayerContact` | KtEnKoopabomb vtable +0x74 reached by thunk 800A9C74 at event-12 slot +0x40: if KtEnKoopa_CanDamagePlayer(owner strategy) sends EnThought_SendHitDamageToPlayer to the target player (+0x950). |
+| `800A9C74` | `KtEnKoopabomb_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnKoopabomb vtable +0x40 (event 12) branching to KtEnKoopabomb_OnPlayerContact. |
+| `800A9DE0` | `KtEnPillar_DropRandomItem` | KtEnPillar vtable +0x74 (thunk 800AA120 at observer slot +0x38): emits Koopa effect 4 at the owner, by Rand_Next chance spawns item type 0xCD (sheart) or 0xC1 (mkinoko) above it with Item_SpawnCharacterAt, plays sound 0x4A06. |
+| `800AA120` | `KtEnPillar_DropRandomItemThunk` | this-adjusting thunk (subi r3,0x1C) at KtEnPillar vtable +0x38 branching to KtEnPillar_DropRandomItem. |
+| `800AA6D4` | `CommonModelSet_SelectDrawBuf0` | stores the CommonModelSet draw-buffer pair +0x0/+0x4 into J3DSys_Instance +0x44/+0x48; used by PlayerScanWarp_Draw. |
+| `800AA6F0` | `CommonModelSet_SelectDrawBuf2` | stores the CommonModelSet draw-buffer pair +0x10/+0x14 into J3DSys_Instance +0x44/+0x48; used by HandLight_Draw and the KtKiryuu draw slot. |
+| `800AA70C` | `CommonModelSet_SelectDrawBuf3` | stores the CommonModelSet draw-buffer pair +0x18/+0x1C into J3DSys_Instance +0x44/+0x48; used by fn_80089F44. |
+| `800AA728` | `CommonModelSet_SelectDrawBuf4` | stores the CommonModelSet draw-buffer pair +0x20/+0x24 into J3DSys_Instance +0x44/+0x48; used by Money_CalcAll. |
+| `800AA744` | `CommonModelSet_SelectDrawBuf1` | stores the CommonModelSet draw-buffer pair +0x8/+0xC into J3DSys_Instance +0x44/+0x48; used by fn_80089F44 and KtNuno_Draw. |
+| `800AA760` | `CommonModelSet_Draw` | called from MainGameMgr_Draw with MainGameMgr+0x30 and the pass number: switches on the pass (jumptable_8035993C), applies lights to its models and draws its J3DDrawBufs (J3DDrawBuf_Draw), with an ortho projection for the last pass. |
+| `800AAD50` | `Model_SetMaterialLightMask` | (model, lightMask, colours): for every material of the model's shapes rewrites the colour-channel control bits with the given light mask and channel settings. |
+| `800AAEB4` | `Model_ApplyActiveLights` | Light_LoadActive with the default colour lbl_804D81C4 and Model_SetMaterialLightMask with the returned mask. |
+| `800AAF04` | `Model_ApplyActiveLightsPlayerTint` | like Model_ApplyActiveLights but takes the colour word from player 0 (Mission_GetPlayer, Character +0xE9). |
+| `800AAF5C` | `Light_LoadFixedDirLight` | sets the ambient colours of GX channels 4/5 and loads a fixed directional light (position, direction, colour, attenuation from lbl_8020C648) into GX light slot 0x80 with GXLoadLightObjImm; used by CommonModelSet_Draw, MdlEffectMgr_DrawBuf0/1 and fn_8002FA34. |
+| `800AB0C0` | `OyadamaCleaner_Ctor` | Constructor called from fn_8000C078 and stored at MainGameMgr+0x34: allocates a VacBeam (fn_8008971C, +0xC) and a KtKuda hose owner (fn_80076D98, +0x10) and clears the active flag +0x3C that KtOyadama_SetCleaner/StartBeam test. |
+| `800AB1EC` | `OyadamaCleaner_Dtor` | Destructor of the MainGameMgr+0x34 object: destroys the hose (+0x10) and the VacBeam (+0xC) with delete flags and frees itself when the s16 flag is positive. |
+| `800AB418` | `OyadamaCleaner_Update` | Update of the MainGameMgr+0x34 object: while active, steps the hose and, when beam flag +0x3D is set, reads the joint position of beam target +0x40 and starts/updates the VacBeam (VacBeam_Start/VacBeam_Update). |
+| `800AB6C4` | `OyadamaCleaner_Draw` | When active flag +0x3C is set, draws the hose (fn_8007738C) and the VacBeam (VacBeam_Draw). |
+| `800AC0F0` | `Player_ClearGlobal` | Stores 0 to lbl_804D8C28, the global player pointer that Player_Get returns for ids >= 0x100. |
+| `800AC130` | `Player_DrawGlobal` | If the global player lbl_804D8C28 is non-null, calls Player_DrawPass on it with the passed draw argument. |
+| `800B9BB8` | `Player_PlayRumble` | Calls Rumble_PlayPattern on the player's rumble object at +0x7A0 (returns 0 when absent). |
+| `800C74AC` | `EnGhostA_IsSubARunning` | EnGhostA-family override of EnemyStrategy vtable +0x14: returns whether the sub-A strategy pointer +0x590 (set by StartSubA, cleared by EnGhostA_StartVanish) is non-null. |
+| `800C74C4` | `EnGhostA_OnPlayerContact` | EnGhostA-family vtable +0x74 reached by thunk 800C9B18 at event-12 slot +0x40: unless a sub-strategy (+0x590) runs or +0x5A0 is set, sends EnThought_SendHitDamageToPlayer to the player index from message +8 and goes to state 6 (state 5 forwards to the embedded |
+| `800C777C` | `EnGhostA_TryStartSubBOnEvent0D` | EnGhostA vtable +0x78 reached by thunk 800C9B10 at event-13 slot +0x44: calls EnGhostA_TryStartSubB with the embedded strategy at +0x51C. |
+| `800C77B4` | `EnGhostA_TryStartSubBOnEvent0E` | EnGhostA vtable +0x7C reached by thunk 800C9B08 at event-14 slot +0x48: calls EnGhostA_TryStartSubB with the embedded strategy at +0x53C. |
+| `800C77EC` | `EnGhostA_TryStartSubBOnEvent0F` | EnGhostA vtable +0x80 reached by thunk 800C9B00 at event-15 slot +0x4C: calls EnGhostA_TryStartSubB with the embedded strategy at +0x55C. |
+| `800C7824` | `EnGhostA_TryStartSubAOnEvent02` | EnGhostA vtable +0x84 reached by thunk 800C9B30 at event-2 slot +0x30: if no sub B (+0x594), CanStartSubA (+0x98) agrees and +0x5A0 is clear, calls StartSubA (+0xA0); returns early with 1 when sub A (+0x590) already runs. |
+| `800C7A0C` | `EnGhostA_StartVanish` | EnGhostA vtable +0x70 reached by thunk 800C9AF8 at event-9 slot +0x5C (same event as KtEnKihon_StartVanish): sets +0x5A0, pushes a type sub-strategy (EnStrategy_PushTypeContainer), enters state 7 (exec waits for result 0x102 then goes to state 0xB -> 0xA Kieru |
+| `800C7AAC` | `EnGhostA_FinishKieruOnEvent0A` | EnGhostA vtable +0x90 reached by thunk 800C9AF0 at event-10 slot +0x60: in state 5 forwards to the embedded strategy slot +0x3C, then calls EnGhostA_FinishKieru. |
+| `800C90D4` | `EnGhostA_HasAccessName` | reads the map entry's ToolData string "access_name" and returns 1 when it exists and differs from "(null)". |
+| `800C9AF0` | `EnGhostA_FinishKieruOnEvent0AThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x60 (event 10) of the EnGhostA family branching to EnGhostA_FinishKieruOnEvent0A. |
+| `800C9AF8` | `EnGhostA_StartVanishThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x5C (event 9) of the EnGhostA family branching to EnGhostA_StartVanish. |
+| `800C9B00` | `EnGhostA_TryStartSubBOnEvent0FThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x4C (event 15) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0F. |
+| `800C9B08` | `EnGhostA_TryStartSubBOnEvent0EThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x48 (event 14) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0E. |
+| `800C9B10` | `EnGhostA_TryStartSubBOnEvent0DThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x44 (event 13) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0D. |
+| `800C9B18` | `EnGhostA_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x40 (event 12) of EnGhostA and its subclasses, branching to EnGhostA_OnPlayerContact. |
+| `800C9B30` | `EnGhostA_TryStartSubAOnEvent02Thunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x30 (event 2) of the EnGhostA family branching to EnGhostA_TryStartSubAOnEvent02. |
+| `800CA30C` | `EnHeypo_DropMaskOnEvent08` | EnHeypo override of vtable +0x88 (thunk 800CACE0, event-8 slot +0x3C): EnHeypo_DropMask then the EnGhostA handler fn_800C7974. |
+| `800CA350` | `EnHeypo_OnPlayerContact` | EnHeypo override of vtable +0x74 (thunk 800CACD8, event 12): sets +0x5DC and calls EnGhostA_OnPlayerContact. |
+| `800CA3D0` | `EnHeypo_EnterAttachParts_S00` | EnHeypo state 0 enter (table lbl_8035BCB8): EnHeypo_AttachMask, EnHeypo_AttachLance, clears +0x5DC, returns 0 so the base enter also runs. |
+| `800CA420` | `EnHeypo_ExecCopyAlphaToParts_S04` | EnHeypo state 4 exec: EnHeypo_CopyAlphaToParts, returns 0 so the base exec runs. |
+| `800CA44C` | `EnHeypo_ExecCopyAlphaToParts_S0A` | EnHeypo state 0xA exec: EnHeypo_CopyAlphaToParts, returns 0 so the base exec runs. |
+| `800CA470` | `EnHeypo_AttachMask` | if the mask child exists resets its strategy to state 0, else spawns the mask type with EnManager_SpawnCharacter, hides it (alpha 0) and attaches it to the owner at joint 0xD. |
+| `800CA50C` | `EnHeypo_AttachLance` | if no heylance (0xA5) child is attached, spawns one, hides it and attaches it to the owner at joint 8. |
+| `800CA580` | `EnHeypo_FindMask` | EnThought_FindAttachedCharByType(owner, EnHeypo_GetMaskObjType()). |
+| `800CA5BC` | `EnHeypo_FindLance` | EnThought_FindAttachedCharByType(owner, 0xA5); type 0xA5 is heylance in docs/object_table.md. |
+| `800CA5E8` | `EnHeypo_CopyAlphaToParts` | finds the mask and lance children and calls Character_CopyParentAlpha on each. |
+| `800CA668` | `EnHeypo_DropMask` | finds the mask child, fades it out with EnThought_FadeOutAndRequestVanish(0x1E) and detaches it from the owner. |
+| `800CA6E0` | `EnHeypo_GetMaskObjType` | returns object type 0xA3 (heymask) when the owner's type index (+0x3C) is 0x19/0x1A (heypo1/heypo2) and 0xA4 (heymask2) otherwise (docs/object_table.md). |
+| `800CACD8` | `EnHeypo_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at EnHeypo vtable +0x40 (event 12) branching to EnHeypo_OnPlayerContact. |
+| `800CACE0` | `EnHeypo_DropMaskOnEvent08Thunk` | this-adjusting thunk (subi r3,0x1C) at EnHeypo vtable +0x3C (event 8) branching to EnHeypo_DropMaskOnEvent08. |
+| `800CDAB4` | `EnAtkToritsuki_OnPlayerContact` | EnAtkToritsuki vtable +0x74 reached by thunk 800CE974 at event-12 slot +0x40: when fn_800CE27C accepts the player and the owner has no sub-strategy, enters state 2 and sets the owner action "KAMAE". |
+| `800CE974` | `EnAtkToritsuki_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x14) at EnAtkToritsuki vtable +0x40 (event 12) branching to EnAtkToritsuki_OnPlayerContact. |
 
 </details>
 

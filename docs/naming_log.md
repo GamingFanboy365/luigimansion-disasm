@@ -2686,7 +2686,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8000F1F8` | `MainGame_DrawAccount` | SceneMainGame_Draw calls it instead of the normal draw while the account flag lbl_804D8140 (set by EvtAccount_Start) is non-zero; draws the camera view, all Character_List models (Mdl_DrawOpa/Mdl_DrawXlu) and the save screen draw fn_8000CCDC |
 | `8000F3CC` | `MainGame_ExitAccount` | SceneMainGame_Exit helper: MainGame_CloseSaveScreen and clears lbl_804D8140 |
 | `8000F874` | `StaffRoll_Run` | only callee of SceneStaffRoll_Update with logic: advances the staff-roll model's animation frame (wrapping at the key length), MdlInst_SetFrame/MdlInst_Calc, Clk_Play/Txp_Play every other frame, then a state machine on lbl_804D814C |
-| `8000FB58` | `StaffRoll_Draw` | from SceneStaffRoll_Draw: viewport, Camera_SetPerspective, Mdl_DrawOpa/Mdl_DrawXlu of the staff-roll model and 2D overlays (fn_80116E90..fn_80117314) |
+| `8000FB58` | `StaffRoll_Draw` | from SceneStaffRoll_Draw: viewport, Camera_SetPerspective, Mdl_DrawOpa/Mdl_DrawXlu of the staff-roll model and 2D overlays (SceneData_ApplyCamera..SceneData_ApplyFog) |
 | `8000FC38` | `Math_MaxInPlace` | if *p < f, stores f into *p |
 | `8000FC4C` | `Math_MinInPlace` | if *p > f, stores f into *p |
 | `8000FC60` | `Rand_UnitFloat` | (float)(u32)Rand_Next() / 4294967296.0f |
@@ -3150,8 +3150,8 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `80156324` | `SaEnTelesa2_ExecTere` | exec handler of state 0x4 in the SaEnTelesa2 state table (8037CD90, 0x1C-byte entries filled by its .ctors init); the same entry's enter handler sets the character action "TERE" |
 | `80156A00` | `StaticInit_SaEnTelesa2StateTable` | .ctors entry: copies the PTMF templates into the SaEnTelesa2 state table at 8037CD90 (the table SaEnTelesa2_ExecState/SaEnTelesa2_EnterState index) |
 | `80156B3C` | `SaEnTelesa2_DtorThunk` | this-adjusting thunk (subi r3 by 0x64) that branches to SaEnTelesa2_Dtor; it sits in __vt__11SaEnTelesa2[6] |
-| `80156BA8` | `CoinManager_Init` | called with the CoinManager at 0x803D9604 from fn_801587A0 (boot): creates a solid heap, builds the coin J3DModels (J3DModel_Ctor, fn_801578BC) and adjusts the heap |
-| `80156E1C` | `CoinManager_Update` | per-frame update of the CoinManager at 0x803D9604 (called from fn_801587D4, itself called by SceneMainGame_Update): runs fn_80156F10 for each coin and fn_801577B8 |
+| `80156BA8` | `CoinManager_Init` | called with the CoinManager at 0x803D9604 from Money_InitAll (boot): creates a solid heap, builds the coin J3DModels (J3DModel_Ctor, fn_801578BC) and adjusts the heap |
+| `80156E1C` | `CoinManager_Update` | per-frame update of the CoinManager at 0x803D9604 (called from Money_UpdateAll, itself called by SceneMainGame_Update): runs CoinManager_UpdateGroup for each coin and fn_801577B8 |
 | `80158620` | `MapCoinMgr_CreateForTool` | MapCoinMgr vtable slot 3: for map tool entries whose "name" is "coin" reads room_no and pos_x/y/z and spawns the coin through fn_801589E4 (same slot-3 role as PECandleMgr_CreateForTool) |
 | `8015873C` | `MapCoinMgr_RemoveForTool` | MapCoinMgr vtable slot 4: for a "coin" tool entry calls CoinManager_ReleaseByIndex with the entry index (same slot-4 role as PEFirepMgr_RemoveForTool) |
 | `80158A88` | `CoinManager_ReleaseByIndex` | only caller MapCoinMgr_RemoveForTool: walks the active coin list of the CoinManager at 0x803D9604 and moves the coin whose index (+0x70) matches the argument to the free list at +0xDC |
@@ -3861,9 +3861,9 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8002CB84` | `Event00_OnStart` | EventMgr_StartHooks[0] (start hook of /Event/event00.szp): only calls EventMgr_GetCurrentArchive and discards the result |
 | `8002CBA4` | `Event00_OnFrame` | EventMgr_EndHooks[0], which EventMgr_Update calls on every frame after the first: only reads EventMgr_GetCurrentFrame |
 | `8002CBCC` | `Event01_OnFrame` | EventMgr_EndHooks[1] per-frame hook of event01: only reads EventMgr_GetCurrentFrame |
-| `8002CBF0` | `Event02_OnStart` | EventMgr_StartHooks[2]: news the 0x17C-byte object lbl_804D8D50 (fn_80121D08 with mode 0) after EventMgr_GetCurrentArchive |
-| `8002CC14` | `Event02_OnFrame` | EventMgr_EndHooks[2] per-frame hook: EventMgr_GetCurrentFrame then fn_80122654, which updates lbl_804D8D50 |
-| `8002CC38` | `Event02_OnTeardown` | EventMgr_TeardownHooks[2]: fn_80121CD0 deletes lbl_804D8D50 |
+| `8002CBF0` | `Event02_OnStart` | EventMgr_StartHooks[2]: news the 0x17C-byte object lbl_804D8D50 (EvtActors_Ctor with mode 0) after EventMgr_GetCurrentArchive |
+| `8002CC14` | `Event02_OnFrame` | EventMgr_EndHooks[2] per-frame hook: EventMgr_GetCurrentFrame then EvtActors_UpdateEvent02, which updates lbl_804D8D50 |
+| `8002CC38` | `Event02_OnTeardown` | EventMgr_TeardownHooks[2]: EvtActors_Destroy deletes lbl_804D8D50 |
 | `8002CC5C` | `Event03_OnFrame` | EventMgr_EndHooks[3] per-frame hook of event03: only reads EventMgr_GetCurrentFrame |
 | `8002CC8C` | `Event05_OnStart` | EventMgr_StartHooks[5]: news a 0x30-byte object (EvtModelTex_Init) into lbl_804D86C8 with type word 2 (MainGame_DrawNormal draws it with EvtModelTex_Render), then EvtModelTex_SpawnShower |
 | `8002CCD8` | `Event05_OnFrame` | EventMgr_EndHooks[5] per-frame hook: builds a matrix (fn_80028908) and applies it (fn_80059710) to the model at +0x24 of lbl_804D86C8 |
@@ -3873,9 +3873,9 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8002CEB0` | `Event06_OnTeardown` | EventMgr_TeardownHooks[6]: fn_80060B6C, then deletes lbl_804D86C8 and lbl_804D86CC (EvtModelTex_Dtor) |
 | `8002CFD4` | `Event25_OnStart` | EventMgr_StartHooks[25]: only calls fn_800376A4 |
 | `8002D06C` | `Event35_OnFrame` | EventMgr_EndHooks[35] per-frame hook: only calls fn_8003783C |
-| `8002D150` | `Event52_OnStart` | EventMgr_StartHooks[52]: news lbl_804D8D50 with fn_80121D08 mode 1 (Event02_OnStart uses mode 0) |
-| `8002D174` | `Event52_OnFrame` | EventMgr_EndHooks[52] per-frame hook: EventMgr_GetCurrentFrame then fn_80122680 on lbl_804D8D50 |
-| `8002D198` | `Event52_OnTeardown` | EventMgr_TeardownHooks[52]: fn_80121CD0 deletes lbl_804D8D50 |
+| `8002D150` | `Event52_OnStart` | EventMgr_StartHooks[52]: news lbl_804D8D50 with EvtActors_Ctor mode 1 (Event02_OnStart uses mode 0) |
+| `8002D174` | `Event52_OnFrame` | EventMgr_EndHooks[52] per-frame hook: EventMgr_GetCurrentFrame then EvtActors_UpdateEvent52 on lbl_804D8D50 |
+| `8002D198` | `Event52_OnTeardown` | EventMgr_TeardownHooks[52]: EvtActors_Destroy deletes lbl_804D8D50 |
 | `8002D244` | `Event64_OnTeardown` | EventMgr_TeardownHooks[64]: Character_FindByName("dbaby"), takes its strategy (fn_80098058) and EnemyStrategy_SetNextState(1) |
 | `8002D2A0` | `Event68_OnTeardown` | EventMgr_TeardownHooks[68]: only calls fn_800377C4 |
 | `8002D310` | `Event75_OnTeardown` | EventMgr_TeardownHooks[75]: Character_FindByName("dkopabody"), its strategy (fn_80098058), EnemyStrategy_SetNextState(0xC) |
@@ -3946,7 +3946,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `800493E8` | `DataSelect_UpdateModels` | only caller DataSelect_Update (with the data-select object lbl_804D85E8): MdlInst_SetFrame/MdlInst_Calc of the screen's model instances in lbl_803CF9F4 |
 | `800494E4` | `DataSelect_Draw3D` | first step of DataSelect_Draw: Camera_SetPerspective, viewport/scissor, lights (fn_80057F90), MdlInst_CalcViewMtx and Mdl_DrawOpa/Mdl_DrawXlu of the data-select models, then a GXCopyTex of the frame |
 | `8004CC2C` | `DataSelect_Draw2D` | DataSelect_Draw step after particles: J2D ortho set-up, J2DScreen_Draw of the menu layout plus HudTexture_DrawAt and SysText text |
-| `8004CDD4` | `DataSelectMenu_Dtor` | called by DataSelect_Destroy on lbl_804D85E8 before __dl: destroys the model instances (MdlInst_Dtor), fn_801155F8 and unmounts the res_slct archive lbl_804D85E0 |
+| `8004CDD4` | `DataSelectMenu_Dtor` | called by DataSelect_Destroy on lbl_804D85E8 before __dl: destroys the model instances (MdlInst_Dtor), SceneData_Dtor and unmounts the res_slct archive lbl_804D85E0 |
 | `8004D070` | `DataSelect_GetArchive` | returns lbl_804D85E0, the archive (/Kawano/ENGLISH/res_slct.szp) DataSelectMenu_Load mounts with DvdLoad_SzpSync and fn_8004CDD4 frees; DataSelect_EmitMenuSmoke calls its vtable to fetch a resource |
 | `8004D0EC` | `SaveData_SetWasReset` | stores the flag lbl_804D85F8; MemCard_ReadSaveFile sets it to 1 after re-initialising all slots and the options block, to 0 after a normal CARDRead, and DataSelect_Run clears it |
 | `8004D0F8` | `SaveData_WasReset` | returns lbl_804D85F8; fn_80047798 switches the data-select menu to state 0x15 when it is set |
@@ -4856,18 +4856,18 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `80112FF8` | `AGeHideSeek_EnterNop_S04` | enter handler of state 0x4 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `801133E0` | `AGeHideSeek_EnterNop_S06` | enter handler of state 0x6 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `801133E8` | `AGeHideSeek_ExecNop_S06` | exec handler of state 0x6 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
-| `80113680` | `DemoObj_Destroy` | deleting destructor of the 0x2C-byte demo object made by Demo_QueueArchiveLoad: frees the scene data (+0x24, fn_801155F8), the morph/actor objects at +0x20 and +0x1C (fn_800F2560/fn_800F249C, JKRHeap_Free), the buffers +0x10/+0x14 (Heap_Free) and the object it |
+| `80113680` | `DemoObj_Destroy` | deleting destructor of the 0x2C-byte demo object made by Demo_QueueArchiveLoad: frees the scene data (+0x24, SceneData_Dtor), the morph/actor objects at +0x20 and +0x1C (fn_800F2560/fn_800F249C, JKRHeap_Free), the buffers +0x10/+0x14 (Heap_Free) and the object it |
 | `801137FC` | `Demo_OnArchiveLoaded` | DVD completion callback registered by Demo_QueueArchiveLoad: when the demo state lbl_804D8D18 is 1 sets it to 2 (and copies the pending mode, fn_80114BF4), then stores DvdLoad_GetBuffer into lbl_804D8CD8 |
 | `80113848` | `Demo_QueueArchiveLoad` | news the 0x2C-byte demo object for a demo-table entry (entry pointer kept at +0x28), clears the loaded-buffer global lbl_804D8CD8 and queues a DvdLoad_ReadQueued of the entry's archive path (+0x8) with the completion callback Demo_OnArchiveLoaded; called by De |
 | `801138E0` | `Demo_MountLoadedArchive` | takes the loaded archive buffer (lbl_804D8CD8), Yay0-decompresses it (Yay0_GetDecompSize/Heap_Alloc/Yay0_Decompress), mounts it with JKRMemArchive_Mount and loads the demo actors (DemoActor_LoadMorph, fn_800F2AD8); called by the demo load/update steps |
 | `80114E18` | `Demo_Draw` | Called from SceneMainGame_Draw and SceneOpening_Draw; returns 0 unless demo state lbl_804D8D18==4, then copies Camera_Main, calls Camera_SetPerspective/Camera_UpdateView, sets GX ambient colour and fog. |
 | `801151DC` | `Demo_Release` | destroys both demo objects (DemoObj_Destroy on lbl_804D8CE0 and lbl_804D8CE4), resets the demo globals like Demo_ResetGlobals and, outside the opening, calls fn_801893F0(0); called by SceneMainGame_Draw and SceneOpening_Exit |
 | `80115264` | `Demo_ResetGlobals` | clears the demo object pointers lbl_804D8CE0/lbl_804D8CE4, the active flag lbl_804D8D18 and lbl_804D8CF1 and sets lbl_804CFFA0 to 1; called by ATestData_Create and SceneOpening_Init |
-| `80124918` | `ATestData_Dtor` | Deleting destructor called only by ATestData_Destroy: frees the +4 object (fn_80117D4C), the +8 object and lbl_804D8D48, then __dl__FPv when r4>0. |
+| `80124918` | `ATestData_Dtor` | Deleting destructor called only by ATestData_Destroy: frees the +4 object (TailFxMgr_Dtor), the +8 object and lbl_804D8D48, then __dl__FPv when r4>0. |
 | `80124B34` | `ATestData_Destroy` | Called from SceneMainGame_Exit; if global lbl_804D8D60 is set calls its deleting dtor fn_80124918 with r4=1 and then clears the global. |
 | `80124B88` | `ATestData_GetWaterManager` | Returns field +8 of the ATestData global lbl_804D8D60 (0 if none); ATestData_Init fills +8 from fn_8011E204 just before the "cannot new memory (mWaterManager)" panic, and ~19 water functions call this getter. |
-| `80124BA4` | `ATestData_Update` | Wrapper called only from SceneMainGame_Update that calls fn_80118698 (which reads the ATestData +4 object through fn_80124B6C). |
-| `80124BC4` | `ATestData_Draw` | Wrapper called only from MainGame_DrawView that calls fn_80118D10 (which reads the ATestData +4 object through fn_80124B6C). |
+| `80124BA4` | `ATestData_Update` | Wrapper called only from SceneMainGame_Update that calls TailFxMgr_Update (which reads the ATestData +4 object through ATestData_GetTailFxMgr). |
+| `80124BC4` | `ATestData_Draw` | Wrapper called only from MainGame_DrawView that calls TailFxMgr_Draw (which reads the ATestData +4 object through ATestData_GetTailFxMgr). |
 | `80125634` | `SaEnDust_EnterNop` | enter handler of state 0x1 in the SaEnDust state table (803742F8); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `80125C30` | `SaEnCandle_ExecNop` | exec handler of state 0x0 in the SaEnCandle state table (80374558); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `80126C24` | `SaEnKoopaTelesa_ExecNop` | exec handler of state 0x4 in the SaEnKoopaTelesa state table (80374818); body is only li r3,1; blr (does nothing, reports the state as handled) |
@@ -5494,6 +5494,168 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `8018FF88` | `AudioSys_PopFreeToActive` | unlinks the head of list[0] (next link +0x2C) and pushes it onto list[1] (prev +0x28), clearing +0x38; returns the node or 0 when list[0] is empty |
 | `8018FFE0` | `AudioSys_MoveActiveToFree` | clears node +0x30/+0x38, unlinks it from the doubly linked list[1] (+0x28/+0x2C) and pushes it onto the head of list[0]; inverse of AudioSys_PopFreeToActive |
 | `801903C8` | `AudioSys_GetFrameCount` | returns the +0x4C counter that AudioSys_Update increments each pass |
+
+</details>
+
+### Round 5: demo playback, money, generators, player contact (0x80100000-0x80160000)
+
+Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispatch sends it to observer slot +0x40, and every handler damages the player whose index is at message +8 (Player_SendMessage id 3 with EnemyParam_GetHitDamage), so those handlers are <Class>_OnPlayerContact. Also: demo/cutscene playback and its cue commands, scene-data evaluation (camera, ambient, lights, fog), the ATestData tail-effect and water-emitter managers, the money classes (bills, leaves, coins), generator state handlers, event actors for events 02 and 52, and SaEnZakoUtility helpers.
+
+149 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `801029E0` | `AEnHustler_RespawnAtMapPos` | same reset as AEnDog_RespawnAtMapPos for AEnHustler: clears hit counter +0xE3, places the Character at its map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity and action "WAIT" or "DASH"; callers states 0 and 0xA and vtable slot 31. |
+| `8010301C` | `Math_AbsS32` | returns r3 if positive, otherwise -r3; called by eight *_EnterKieru state handlers. |
+| `80104F90` | `AEnFamily_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80106294); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `80105168` | `AEnFamily_RespawnAtMapPos` | same reset for AEnFamily: hit counters +0xE3/+0xE8, map pos/dir via EnThought_GetMapPos/GetMapDirXYZ, zero velocity, action "NORMAL"; callers state 0 exec and fn_801052E8. |
+| `80106294` | `AEnFamily_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnFamily vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnFamily_OnPlayerContact. |
+| `80108A08` | `AEnDog_OnPlayerContact` | handler for CharMessage id 0xC (CharEventObserver_Dispatch, thunk 801098BC); in state 0x11 sends player message 0x28 then 7 to the player index from message +8 and goes to state 0x13 (the CLINCH state). |
+| `80108B68` | `AEnDog_RespawnAtMapPos` | resets the Character's hit counters (+0xE3 cleared, +0xE8 from AEnDog_Params), puts it at its map placement (EnThought_GetMapPos/GetMapDirXYZ, Character_SetPos), zeroes velocity, sets action "NORMAL" and clears the strategy's work fields; callers are states 0, |
+| `801098BC` | `AEnDog_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnDog vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnDog_OnPlayerContact. |
+| `8010E420` | `AEnBuilder_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8010F13C); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8010E580` | `AEnBuilder_RespawnAtMapPos` | same reset for AEnBuilder: hit counters, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "CHANCE" or "NORMAL"; callers state 0 exec and fn_8010E6F0. |
+| `8010F13C` | `AEnBuilder_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnBuilder vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnBuilder_OnPlayerContact. |
+| `8010FA40` | `AEnPoltergeist_RespawnAtMapPos` | same reset for AEnPoltergeist: clears +0xE3, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "NORMAL"; callers state 0 exec and fn_8010FB70. |
+| `801110A0` | `AGeSimple1_EnterRandomAppearDelay` | AGeSimple1 state 0x107 enter: stores Rand_Next() % appear_time (Character_GetToolInt "appear_time") + 1 into the countdown +0x28. |
+| `80111100` | `AGeSimple1_ExecSpawnAtPathPoint` | AGeSimple1 state 0x107 exec: reads pos_x/y/z and dir_x/y/z of a point picked with Generator_PickRandomPathPoint, spawns an enemy there with EnemyGenerator_SpawnOne (Character_SetPos/SetVelocity, Effect_EmitById) and re-arms the "appear_time" delay. |
+| `80111808` | `AGeSimple2_EnterRandomAppearDelay` | AGeSimple2 state 0x107 enter: random spawn delay from the "appear_time" tool value (Character_GetToolInt, Rand_Next) stored in the countdown. |
+| `80111888` | `AGeSimple2_ExecSpawnAtPathPoint` | AGeSimple2 state 0x107 exec: same as AGeSimple1_ExecSpawnAtPathPoint (pos_x/y/z, dir_x/y/z of a Generator_PickRandomPathPoint point, EnemyGenerator_SpawnOne) with extra EnemyStrategy_SetNextState exits, then re-reads "appear_time". |
+| `80111EE8` | `AGeMinigame1_EnterReadMaxEnemyOnce` | AGeMinigame1 state 0x104 enter: reads the "max_enemy_once" tool value (Character_GetToolInt) after Character_GetPathData and sets the next state. |
+| `801128CC` | `AGeHideSeek_EnterReadPos` | AGeHideSeek state 0 enter: reads pos_x/pos_y/pos_z from its tool entry (Character_GetToolEntry, ToolData_GetFloat) and moves on with EnemyStrategy_SetNextState. |
+| `80113AC4` | `DemoObj_RunCues` | walks the demo entry's 12-byte cue list (+0xC; f32 time, cut id +4, command +0xA, 0xFF end) from cue index lbl_804D8D26 and, for cues of the current cut whose time was reached, calls the command's member function from the 12-entry table lbl_8036D9E8. |
+| `80113BE0` | `DemoObj_ResetTime` | zeroes the demo object's time fields +0/+4, resets every actor in +0x20 (count at *(+0x28)) to frame 0 with fn_800F2BB4 and clears event flag 0x55. |
+| `80113C6C` | `DemoCue_SetActorAnim` | demo cue command 0 (lbl_8036D9E8 entry 0): calls fn_800F2BB4 (MdlInst_SetKey + MdlInst_SetFrame on the actor) on actor[cue+8] with the animation index cue+9. |
+| `80113D3C` | `DemoCue_HoldTimeUntilFlag55` | demo cue command 4: while event flag 0x55 is clear it steps the cue index back so the cue repeats and sets object flag bit 0 (which stops DemoObj_AdvanceTime); clears the bit once the flag is set. |
+| `80113DA8` | `DemoCue_FreezeActorsUntilFlag55` | demo cue command 5: like command 4 but sets object flag bit 1, which makes DemoObj_UpdateActors step actors by 0, until event flag 0x55 is set. |
+| `80113E14` | `DemoCue_LoopUntilFlag55` | demo cue command 6: sets object flag bit 2 (loop the cut in DemoObj_AdvanceTime) while event flag 0x55 is clear and clears it once the flag is set. |
+| `80113F4C` | `DemoObj_UpdateActors` | steps every demo actor with fn_800F2D7C, using step 0 when object flag bit 1 is set (freeze) and the .sco frame step (+0x210 word) otherwise. |
+| `80113FF8` | `DemoObj_AdvanceTime` | unless flags bit 0/1 hold time, adds the .sco frame step to time +0; at the end of the cut with loop flag bit 2 set it rewinds the time, the cue counters and all actors and clears event flag 0x55. |
+| `80114C00` | `Demo_BeginPlayback` | called by SceneOpening_Update/SceneMainGame_Draw once the archive is loaded: mounts the loaded demo archive (Demo_MountLoadedArchive), rewinds the current cut (fn_80115284), queues the next cut (fn_801152B0) and sets the demo state lbl_804D8D18 to 4 (playing). |
+| `80114C70` | `Demo_UpdatePlayback` | per-frame demo step that returns 0 unless demo state is 4; swaps in a preloaded cut, runs the cue list (fn_80113AC4), updates actors and advances time, and returns the "finished" byte lbl_804D8CE8 which SceneOpening_Update tests. |
+| `80115284` | `Demo_RewindCurrentCut` | clears lbl_804D8D20 and calls DemoObj_ResetTime on the current demo object lbl_804D8CE0; only caller Demo_BeginPlayback. |
+| `801152B0` | `Demo_QueueNextCut` | destroys the old preload object lbl_804D8CE4, reads the next cut index from the demo-table entry (0x80373AA4, 0x18 stride, +8 cut list, 0xFF = end/loop by flags) and calls Demo_QueueArchiveLoad for it into lbl_804D8CE4. |
+| `8011536C` | `Demo_SwitchToNextCut` | when a cut was preloaded swaps lbl_804D8CE4 into the current slot lbl_804D8CE0 and mounts it (Demo_MountLoadedArchive), resets its time, then queues the following cut exactly like Demo_QueueNextCut. |
+| `801155F8` | `SceneData_Dtor` | deleting destructor of the scene-data object (no members freed, __dl__FPv when r4>0); called from DemoObj_Destroy, DataSelectMenu_Dtor and the Game Boy Horror model teardown. |
+| `80115638` | `Scd_Relocate` | called by SceneData_LoadScdSco on the loaded .scd: turns the six offsets at +0x8..+0x1C into pointers (adds the file base when non-zero and below 0x80000000). |
+| `801156FC` | `Sco_EvalCamera` | only callee of SceneData_ApplyCamera: KeyEval_F32 on the .sco camera tracks, builds the view with PSVECCrossProduct/PSMTXMultVec and calls Camera_SetPerspective and Camera_UpdateView. |
+| `80115B14` | `Sco_EvalAmbient` | callee of both SceneData_ApplyAmbient variants: KeyEval_S16 on a colour track and GXSetChanAmbColor. |
+| `80115CAC` | `Sco_EvalLight` | only callee of SceneData_ApplyLights: KeyEval_F32/KeyEval_S16 on one light record, then GXInitLightPos/Dir/Color/SpecularDir. |
+| `80116220` | `Sco_EvalFog` | only callee of SceneData_ApplyFog: KeyEval_S16/KeyEval_F32 on the fog tracks, then GXSetFog and GXSetFogRangeAdj. |
+| `80116E90` | `SceneData_ApplyCamera` | if the object has a .sco (+0x210) evaluates its camera keys (fn_801156FC on .sco+4 with the .scd) else writes a default eye/target/fov into Camera_Main; called by StaffRoll_Draw, DataSelect_UpdateModels and the demo draw passes. |
+| `80116F20` | `SceneData_ApplyAmbient` | for the two colour channels (GX_COLOR0A0/1A0) evaluates the .sco ambient keys (+0x34, stride 0xC) with alpha 0xFF via fn_80115B14, or sets a default with GXSetChanAmbColor when there is no .sco. |
+| `80116FF0` | `SceneData_ApplyAmbientScoAlpha` | same as SceneData_ApplyAmbient but passes the alpha byte stored at .sco+0x290; only caller is the demo draw pass fn_801142C4. |
+| `801170C0` | `SceneData_ApplyLights` | evaluates the eight .sco light records (+0x4C, stride 0x38) through fn_80115CAC (GXInitLight*), then sets the channel controls with fn_8005A5D4/fn_8005A720 depending on which lights are on; default channel setup when there is no .sco. |
+| `80117314` | `SceneData_ApplyFog` | evaluates the .sco fog keys (+0x20C) with fn_80116220 (GXSetFog/GXSetFogRangeAdj), or disables fog with GXSetFog(0) when there is no .sco. |
+| `80117C50` | `TailFxMgr_Ctor` | built by ATestData_Init: pool size 400 when lbl_804D80C8==10 else 100, loads five textures (mapu_tail.bti, test_t1.bti, rampbase.bti, startail.bti, tail_sb.bti) with BtiRes_Load and allocates the 0xA8-byte segment pool. |
+| `80117D4C` | `TailFxMgr_Dtor` | only caller ATestData_Dtor: frees the texture array and the segment pool with JKRHeap_Free and deletes the object. |
+| `80118188` | `TailFxSeg_TryStart` | starts a tail segment in one 0xA8-byte pool slot from two point pairs; returns 0 if the slot is busy (+1 set), the texture index is >= 5 or the count is 0; callers loop over the pool until it returns non-zero. |
+| `80118698` | `TailFxMgr_Update` | only callee of ATestData_Update: starts a segment from the constant table lbl_8036DC58 in the first free slot (TailFxSeg_TryStart) and then updates all segments. |
+| `8011875C` | `TailFxMgr_UpdateSegments` | loops over the segment pool and calls fn_801187CC for every active (+1 != 0) segment. |
+| `801187CC` | `TailFxSeg_Update` | per-segment update called only by TailFxMgr_UpdateSegments for active segments (vector moves with PSVECSubtract/Scale/Add). |
+| `80118D10` | `TailFxMgr_Draw` | only callee of ATestData_Draw: gets the tail manager (ATestData_GetTailFxMgr) and draws it with fn_80118D3C. |
+| `80118D3C` | `TailFxMgr_DrawSegments` | for each of the five textures: if any active segment uses it, sets up GX for that texture (fn_80118E9C) and draws each such segment (fn_80118E44); restores the ambient colours afterwards. |
+| `80118E44` | `TailFxSeg_Draw` | draws one segment through fn_801191B4 (GXBegin strip) using the strip table lbl_8036DCEC and sets segment flag bit 1. |
+| `80118E9C` | `TailFxMgr_SetupDraw` | GX setup before drawing segments of one texture: Camera_SetPerspective, GXLoadPosMtxImm/GXLoadNrmMtxImm, channel and cull settings; only caller TailFxMgr_DrawSegments. |
+| `801191B4` | `TailFxSeg_DrawStrip` | only callee of TailFxSeg_Draw: GXSetTevColor then emits the segment's vertex strip with GXBegin. |
+| `8011940C` | `TailFxEmitter_InitZeroOffset` | variant of TailFxEmitter_Init used by fn_8009D4A8 that sets both local offsets to the zero vector lbl_8021DA40. |
+| `80119478` | `TailFxEmitter_Init` | fills a tail emitter: owner thought +0x2C, joint indices +0xC/+0x10, two local offsets +0x14/+0x20, texture byte +3, colour +4, width +8, delay +0/+1; callers AEnAtUpper_LoadParams, EnNegativeItem_LoadParams, AEnToy_EnterAppear and others. |
+| `801194EC` | `TailFxEmitter_Restart` | sets the skip counter +1 to +0 + 2, so TailFxEmitter_Update records fresh previous points before it starts segments again. |
+| `801194FC` | `TailFxEmitter_Update` | computes the two attachment points (joint matrix of the owner's Character, or the raw offsets), starts a segment in the ATestData tail pool (TailFxSeg_TryStart) when the skip counter +1 is below 2, then stores the points as the previous points +0x30/+0x3C. |
+| `8011E904` | `WaterMgr_AddEmitter` | gets the water manager (ATestData_GetWaterManager) and tries fn_8011E998 on each of its 18 0xB8-byte emitter slots (+0x24) until one accepts, returning that result or -1; callers AIShower_Ctor and the khGenElWater code. |
+| `8011E998` | `WaterEmitter_TryActivate` | per-slot step of WaterMgr_AddEmitter and of the player-water setup (fn_80121384): fills a free 0xB8-byte water emitter slot and returns its id, or a negative value when the slot is in use. |
+| `8011EC3C` | `WaterMgr_RemoveEmitter` | finds the emitter slot whose id word +4 equals the argument, clears its active byte +0, sets +4 and +3 to -1 and returns 1; callers AIShower_Dtor and khGenElWater_Dtor. |
+| `8011ECD0` | `WaterMgr_SetEmitterPos` | finds the emitter slot with the given id (+4) and copies a Vec into its position +0x20 (the position fn_8011F270 tests with Room_FindAtPos); caller AIShower state code fn_8006B924. |
+| `8011EE18` | `WaterMgr_SetEmitterStrength` | finds the emitter slot with the given id and stores f1 into +0x44, the value the emitter update clamps and uses as the random drop rate; caller fn_8017F760. |
+| `8011F1E8` | `WaterMgr_CountEmittersInRoom` | counts water emitter slots that pass fn_8011F270 (active, kind byte +3 == r3, in room r4 by Room_FindAtPos, +0x44 above f1); only caller CondWaterAllOff_ExecState. |
+| `8011F270` | `WaterEmitter_IsActiveInRoom` | per-slot test for WaterMgr_CountEmittersInRoom: active byte +0 set, kind +3 equal, Room_FindAtPos of +0x20 equal to the room and strength +0x44 greater than the threshold. |
+| `8011F32C` | `WaterMgr_Update` | called from SceneMainGame_Update: runs the player water step fn_80120EEC, then fn_8011F3A0 for every active one of the 18 emitter slots. |
+| `8011F3A0` | `WaterEmitter_Update` | per-slot update called by WaterMgr_Update: switches on the emitter mode byte (+0x54)->+1 and runs the spray/drop/hit sub-steps (fn_801196B4, fn_8011A4B0, fn_8011B488, fn_8011CB68, fn_8011B280). |
+| `8011F820` | `WaterMgr_Draw` | gets the water manager, calls fn_8011F8A0 (GX/camera setup), fn_8011FAF8 for every slot whose active byte is 2, then fn_8011F9CC. |
+| `8011FAF8` | `WaterEmitter_Draw` | called by WaterMgr_Draw for each drawn slot: runs the two water draw passes fn_8011FB40 and fn_80120514. |
+| `80121C38` | `EvtActors_CreateForEvent02` | only caller Event02_OnStart: news the 0x17C-byte event actor object and constructs it with mode 0 (fn_80121D08), storing it in lbl_804D8D50. |
+| `80121C84` | `EvtActors_CreateForEvent52` | only caller Event52_OnStart: same as EvtActors_CreateForEvent02 but constructs the object with mode 1. |
+| `80121CD0` | `EvtActors_Destroy` | called by Event02_OnTeardown and Event52_OnTeardown: deletes the object in lbl_804D8D50 (fn_80122530) and clears the global. |
+| `80121D08` | `EvtActors_Ctor` | constructor used by both create functions: stores the mode at +0, fills counters/timing defaults (+0x8..+0x48) and two Vec defaults from lbl_8020CA80/lbl_8020CA8C, then clears an event flag with EvtScr_ClearFlag. |
+| `80122530` | `EvtActors_Dtor` | deleting destructor called only by EvtActors_Destroy: frees the object's buffers with JKRHeap_Free and deletes it. |
+| `801225DC` | `EvtActors_RequestCharArc` | marks an object type as requested in the byte table +0x74 (indexed by ObjType_GetId) and starts CharArc_LoadAsync for it the first time; called four times by the actor loader fn_80121E14. |
+| `80122654` | `EvtActors_UpdateEvent02` | called by Event02_OnFrame: runs the mode-0 frame update fn_801226AC on lbl_804D8D50 when it exists. |
+| `80122680` | `EvtActors_UpdateEvent52` | called by Event52_OnFrame: runs the mode-1 frame update fn_80122ADC (uses the "ENDING" action) on lbl_804D8D50 when it exists. |
+| `80124B6C` | `ATestData_GetTailFxMgr` | returns field +4 of the ATestData global lbl_804D8D60 (0 if none); ATestData_Init fills +4 with the object built by fn_80117C50, which loads the *tail*.bti textures. |
+| `801276E4` | `SaEnKoopaTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80127838); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `80127838` | `SaEnKoopaTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnKoopaTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnKoopaTelesa_OnPlayerCo |
+| `80127870` | `Math_SqrtF` | returns sqrt(f1) computed as f1*frsqrte(f1) when f1 is greater than the constant lbl_804DC21C (0), otherwise returns f1 unchanged; 20 callers use it on squared distances. |
+| `80135238` | `SaEnTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801354C8); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `801354C8` | `SaEnTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnTelesa_OnPlayerContact. |
+| `80135564` | `LeafManager_CreateModels` | vtable slot 8 of LeafManager: allocates and creates the leaf piece models (JKRSolidHeap_Create, J3DModel_Ctor, JKRSolidHeap_AdjustSize); called by LeafManager_Activate. |
+| `8013611C` | `LeafManager_Activate` | if the LeafManager global's active byte (+0x2A8) is clear, creates its models (LeafManager_CreateModels) and sets it; caller AEnFamily code fn_80105590. |
+| `80136164` | `LeafManager_UpdateIfActive` | calls MoneyManager_Update on the LeafManager global when its active byte +0x2A8 is set; caller Money_UpdateAll. |
+| `80136198` | `LeafManager_CalcIfActive` | calls BillManager_CalcModels on the LeafManager global when active; caller Money_CalcAll. |
+| `801361CC` | `LeafManager_ViewCalcIfActive` | calls MoneyManager_ViewCalcModels on the LeafManager global when active; caller Money_ViewCalcAll. |
+| `80136200` | `LeafManager_Deactivate` | when active, frees the leaf models (MoneyManager_FreeModels) and clears the active byte; callers Money_FreeAll and AEnFamily code fn_8010562C. |
+| `80136248` | `LeafManager_SetActive` | stores r3 into the LeafManager global's active byte +0x2A8; caller Money_FreeAll. |
+| `80136258` | `LeafManager_SpawnIfActive` | forwards its arguments to MoneyManager_SpawnGroup on the LeafManager global when it is active; caller AEnFamily code fn_801056BC. |
+| `801362B4` | `StaticInit_LeafManager` | static initialiser: BillManager_Ctor on lbl_803D887C, stores __vt__11LeafManager, clears the active byte and registers LeafManager_Dtor with __register_global_object. |
+| `80138DF0` | `SaEnBossTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8013A688); the message carries the player index at +8 and the handler answers by damaging that player with Player_SendMessage(id 3). |
+| `8013A688` | `SaEnBossTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnBossTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnBossTelesa_OnPlayerCont |
+| `8013D1DC` | `SaEnBossMiniTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8013D7CC); the message carries the player index at +8 and the handler answers by damaging that player with Player_SendMessage(id 3). |
+| `8013D7CC` | `SaEnBossMiniTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnBossMiniTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnBossMiniTelesa_OnPl |
+| `8014262C` | `SaEnDancer_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80142F68); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `80142F68` | `SaEnDancer_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnDancer vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnDancer_OnPlayerContact. |
+| `8014308C` | `SaEnZakoUtility_Init` | Called with this = a zako strategy whose first base is SaEnZakoUtility (e.g. SaEnRat_EnterNormal_S00 passes the strategy, whose RTTI at vtable +0x60 names SaEnZakoUtility) and initialises the same fields as SaEnZakoUtility_Ctor (+0x41=0xFF) plus room +0x1C/+0x |
+| `80143EDC` | `SaEnZakoUtility_RegrowScale` | Multiplies the utility's current scale +0x34 by 1.1, clamps it to the maximum +0x38 (1.0 after SaEnZakoUtility_Init) and writes it to the enemy Character scale +0x90/+0x94/+0x98. |
+| `8014724C` | `SaEnSituji_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801474E0); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `801474E0` | `SaEnSituji_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnSituji vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnSituji_OnPlayerContact. |
+| `8014984C` | `SaEnCook_OnPlayerContact` | primary-vtable implementation shared by SaEnCook, SaEnKeito1, SaEnWaiter and KtEnKeito (slot 29), reached from the message-0xC thunk fn_8009D438: passes the player index from message +8 to fn_800E730C (Player_SendMessage id 3 with EnemyParam_GetHitDamage). |
+| `8014AD84` | `SaEnEater_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8014B998); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8014B998` | `SaEnEater_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnEater vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnEater_OnPlayerContact. |
+| `801500E0` | `BillManager_Ctor` | calls MoneyManager_Ctor then stores __vt__11BillManager at +0x58; used by the LeafManager static initialiser before it stores __vt__11LeafManager (LeafManager derives from BillManager). |
+| `80150180` | `BillManager_CreateModels` | vtable slot 8 of BillManager: JKRSolidHeap_Create, fn_8013631C and J3DModel_Ctor for the piece models, then JKRSolidHeap_AdjustSize (same shape as the Bill2/Bill3/Leaf slot-8 functions). |
+| `8015027C` | `MoneyManager_Update` | thin wrapper that calls MoneyManager_UpdateGroups; only caller is the leaf-manager update wrapper fn_80136164. |
+| `8015029C` | `BillManager_CalcModels` | vtable slot 3 of BillManager/Bill2Manager/Bill3Manager/LeafManager: walks the active groups and calls fn_801502FC (J3DModel_Calc on each visible piece). |
+| `801502FC` | `MoneyManager_CalcGroupModels` | only callee of BillManager_CalcModels: J3DModel_Calc on the model (+0x44) of every piece in the group whose visible byte +0x5C is set. |
+| `80150364` | `MoneyManager_ViewCalcModels` | walks the active groups (after J3D_PSMtx34Copy of the view matrix) and calls fn_801503E0, which runs J3DModel_ViewCalc on each piece model; reached through the leaf-manager view wrapper. |
+| `801503E0` | `MoneyManager_ViewCalcGroupModels` | only callee of MoneyManager_ViewCalcModels: J3DModel_ViewCalc on each visible piece model of a group. |
+| `80150448` | `MoneyManager_FreeModels` | frees the two model buffers +0x5C/+0x60 with JKRHeap_Free and destroys the solid heap at +0 (JKRSolidHeap_Destroy); called by the leaf-manager release wrapper. |
+| `80150488` | `MoneyManager_UpdateGroups` | unless the pause byte lbl_804D8DAC is set, walks the active group list (+0x24C), counts down each group's lifetime/delay and calls MoneyManager_UpdateGroup on it; called for the three bill managers and the leaf manager. |
+| `80150558` | `MoneyManager_UpdateGroup` | for each piece of a group: Room_FindAtPos on its position, two piece helpers (fn_801523EC, fn_801527B0) and the manager's vtable slot 4 (+0x10); when the group has no pieces left it is moved back to the free list and 0 is returned. |
+| `8015066C` | `BillManager_UpdatePiece` | vtable slot 4 of the bill managers, called through +0x10 for each piece by MoneyManager_UpdateGroup: piece movement and player interaction (calls slot 6, Player_SendMessage). |
+| `80150E70` | `MoneyManager_SpawnGroup` | takes a group from the free list (+0x194), sets position +0x84, velocity +0x90, piece count +0xAC, lifetime +0xAE and delay +0xB2, calls the manager's vtable slot 5 (+0x14) to fill it with pieces and links it into the active list (+0x24C); returns 1, or 0 when |
+| `80150FA0` | `BillManager_FillGroup` | vtable slot 5 of the bill managers (called by MoneyManager_SpawnGroup through +0x14): takes +0xAC pieces from the piece free list (+0xDC) and initialises each through vtable slot 7 (+0x1C). |
+| `80151044` | `BillManager_InitPiece` | vtable slot 7 of the bill managers, called through +0x1C for every piece by BillManager_FillGroup: random scatter (Rand_Next) and room lookup (Room_FindAtPos) for a new piece. |
+| `801514E4` | `Bill2Manager_CreateModels` | vtable slot 8 of Bill2Manager: same model-creation sequence as BillManager_CreateModels (JKRSolidHeap_Create, J3DModel_Ctor, JKRSolidHeap_AdjustSize). |
+| `801515E0` | `Bill3Manager_CreateModels` | vtable slot 8 of Bill3Manager: same model-creation sequence as BillManager_CreateModels. |
+| `801516DC` | `Bills_CreateAll` | called once from fn_801587A0 after CoinManager_Init: creates the piece models of the three bill managers (JKRSolidHeap_Create, fn_8013631C, J3DModel_Ctor). |
+| `80151954` | `Bills_UpdateAll` | called by fn_801587D4 every frame: MoneyManager_UpdateGroups on each of the three bill managers (lbl_803D8DB4 +0, +0x2B4, +0x568). |
+| `80151998` | `Bills_CalcAll` | called by fn_80158810: J3DModel_Calc on the pieces of the three bill managers. |
+| `80151AE4` | `Bills_ViewCalcAll` | called by fn_801588C8: J3D_PSMtx34Copy and J3DModel_ViewCalc for the pieces of the three bill managers. |
+| `80151C54` | `Bills_FreeAll` | called by fn_80158954 on exit: JKRHeap_Free on both model buffers and JKRSolidHeap_Destroy for each of the three bill managers. |
+| `80151CC8` | `Bills_Spawn` | splits a money amount between the bill managers: the remainder of n/3 is spawned with fn_80151DD4 one by one, then each of the three managers gets a group of n/3 pieces (MoneyManager_SpawnGroup); callers fn_800316FC and the tree drop fn_801542A8. |
+| `80151DD4` | `Bills_SpawnOneRandomKind` | Rand_Next picks one of the three bill managers and spawns a group there with MoneyManager_SpawnGroup; only caller Bills_Spawn. |
+| `80151EE8` | `StaticInit_BillManagers` | static initialiser: constructs the three globals at lbl_803D8DB4 (+0, +0x2B4, +0x568) with MoneyManager_Ctor and the BillManager/Bill2Manager/Bill3Manager vtables and registers their destructors with __register_global_object. |
+| `8015209C` | `MoneyManager_Ctor` | stores lbl_8037C3C4 (vtable whose RTTI string at 0x8037C3B4 is "MoneyManager", pure slots 0) at +0x58; base constructor called by BillManager_Ctor, the Bill2/Bill3 static init and the CoinManager static init. |
+| `801520AC` | `MoneyManager_Dtor` | base destructor called by BillManager_Dtor, Bill2Manager_Dtor, Bill3Manager_Dtor and CoinManager_Dtor: restores the MoneyManager vtable lbl_8037C3C4 at +0x58 and deletes when r4>0. |
+| `801532A8` | `TelesaGenerator_EnterReadPos` | TelesaGenerator state 0 enter: reads pos_x/pos_y/pos_z from its tool entry (Character_GetToolEntry, ToolData_GetFloat) into +0x1C..+0x24 and looks up the room there (Room_FindAtPos). |
+| `8015341C` | `TelesaGenerator_EnterRandomAppearDelay` | TelesaGenerator state 2 enter: countdown +0x28 = random fraction (Rand_Next) of ("appear_time" + 1). |
+| `801534BC` | `TelesaGenerator_ExecSpawn` | TelesaGenerator state 2 exec: when the countdown +0x28 runs out spawns a boo with EnemyGenerator_SpawnOne at the generator position (Character_SetPos/SetVelocity) and re-reads "appear_time". |
+| `80156DA0` | `CoinManager_ViewCalcModels` | called by Money_ViewCalcAll: J3DModel_ViewCalc on the coin models. |
+| `80156F10` | `CoinManager_UpdateGroup` | called by CoinManager_Update: same per-piece loop as MoneyManager_UpdateGroup (Room_FindAtPos, fn_801523EC, fn_801527B0) with fn_80157030 as the coin piece update. |
+| `801587A0` | `Money_InitAll` | called from fn_8000C078: initialises the MessageReceiver lbl_804D8DC4 (fn_800B9F18), runs CoinManager_Init on lbl_803D9604 and Bills_CreateAll. |
+| `801587D4` | `Money_UpdateAll` | called from SceneMainGame_Update: ParticlePool_Update, CoinManager_Update, Bills_UpdateAll and the leaf-manager update. |
+| `80158810` | `Money_CalcAll` | called from MainGame_DrawNormal: J3DModel_Calc for the coins, Bills_CalcAll and the leaf-manager calc wrapper. |
+| `801588C8` | `Money_ViewCalcAll` | called from MainGame_DrawNormal/MainGame_DrawView: view calc for coins (fn_80156DA0), Bills_ViewCalcAll and the leaf-manager view-calc wrapper. |
+| `80158954` | `Money_FreeAll` | called from SceneMainGame_Exit: frees the coin models (JKRHeap_Free, JKRSolidHeap_Destroy), Bills_FreeAll and LeafManager_Deactivate. |
+| `80158B14` | `StaticInit_CoinManagers` | static initialiser: MoneyManager_Ctor on the CoinManager global lbl_803D95C8 (+vtables __vt__11CoinManager/__vt__10MapCoinMgr), constructs the MessageReceiver lbl_804D8DC4 and registers both destructors. |
+| `80159F5C` | `RatGenerator_EnterRandomAppearDelay` | RatGenerator state 2 enter: random spawn delay from the "appear_time" tool value (Rand_Next, Character_GetToolInt). |
+| `80159FFC` | `RatGenerator_ExecSpawn` | RatGenerator state 2 exec: counts the delay down, spawns a rat with EnemyGenerator_SpawnOne and places it on its path (fn_8015A0FC), re-reading "appear_time". |
+| `8015B9C8` | `BatGenerator1_EnterReadToolParams` | BatGenerator1 state 0 enter: reads pos_x/pos_y/pos_z and arg0 from its tool entry (ToolData_GetFloat/GetInt) and looks up the room at that position. |
+| `8015BB40` | `BatGenerator1_EnterRandomAppearDelay` | BatGenerator1 state 2 enter: random spawn delay from the "appear_time" tool value. |
+| `8015BBE0` | `BatGenerator1_ExecSpawn` | BatGenerator1 state 2 exec: when the delay has run out spawns a bat with EnemyGenerator_SpawnOne and gives it a random velocity (Rand_Next, Character_SetVelocity), re-reading "appear_time". |
+| `8015C030` | `BatGenerator2_EnterReadToolParams` | BatGenerator2 state 0 enter: reads pos_x/pos_y/pos_z, arg0, arg1 and max_enemy from its tool entry and looks up the room at that position. |
+| `8015CFA0` | `SaEnAtBodyPress_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8015D0F4); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8015D0F4` | `SaEnAtBodyPress_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnAtBodyPress vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnAtBodyPress_OnPlayerCo |
 
 </details>
 

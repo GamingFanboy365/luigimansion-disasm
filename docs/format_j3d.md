@@ -49,7 +49,7 @@ No file has `MDL3`, which is only used by `bdl` files.
 | `J3DMat_CountUniqueEntries` (`801C0894`) | Counts the distinct material entries: the first index `i` where `remap[i] < i`. | |
 | `J3DMat3_GetCullMode`, `J3DMat3_GetColorChanNum`, `J3DMat3_GetTexGenNum`, `J3DMat3_GetTexCoord`, `J3DMat3_GetColorChan`, `J3DMat3_GetMatColor`, `J3DMat3_GetTexNo` | MAT3 field accessors | Read cull index at +1, numChans at +2, numTexGens at +3, texcoord gens at +0x28 (4-byte table entries), colour channels at +0xC (8-byte entries; byte 5 = 0xFF is turned into 0), mat colours at +8 (RGBA8), texNo at +0x84 (u16 table). |
 | `J3DMat2_GetTexNo` (`801C3444`) | MAT2 texNo accessor | entry stride 0x138, texNo at +0x70, table at MAT2+0x3C. |
-| `J3DDrawBuf_DrawReverse` etc. (`lbl_80392EF8`, `lbl_80392F34`) | J3D draw-buffer sort/draw method tables | Not decoded further. See "Unknowns". |
+| `J3DDrawBuf_DrawReverse` etc. (`J3DDrawBuf_EntryPtmfConsts`, `J3DDrawBuf_EntryPtmfs`) | J3D draw-buffer sort/draw method tables | Not decoded further. See "Unknowns". |
 
 ## Common conventions
 

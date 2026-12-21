@@ -373,6 +373,26 @@ misspelling the interpreter does not know) sit after the script's first
 across the scripts were disabled by deleting their `<`. `event53` asks for
 message lines 140-143, past the end of its 140-line message file.
 
+## Unused data tables in `main.dol`
+
+- **Two character collision definitions that no character uses.** A
+  collision definition is a 0x14-byte record (shape count and sphere list,
+  then two optional blocks) that the game finds through two pointer tables,
+  `CharColDef_ByChar` (262 entries) and `CharColDef_ByObjType` (382
+  entries). Two complete definitions, at `0x80216888` and `0x802171A0` in
+  `.rodata`, are in neither table, and no 32-bit word anywhere in `main.dol`
+  holds either address. Each has one sphere (radius 100 and 55) and one
+  cylinder block. They sit among the per-character definitions, so they look
+  like definitions for characters that were dropped from the tables. Which
+  characters is not known: the records carry no name.
+- **A float table copied into every unit and read by none.** The data of
+  each ghost strategy unit starts with the same 14 floats (seven 1.0, then
+  0.95, 0.9, 0.85, 1, 0.9, 0.75, 0.3), or a 6- or 8-float form of it. In
+  the 36 strategy units and the hand-named units that were checked, every
+  access through the unit's base address uses an offset past this header;
+  no function reads the floats. It looks like a constant table defined in
+  a shared header and never used.
+
 ## Unused text in `main.dol`
 
 Translations and addresses are in `docs/japanese_text.md`.

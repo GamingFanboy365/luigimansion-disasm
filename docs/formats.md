@@ -53,7 +53,7 @@ Counts are files on the USA disc, including files inside archives.
   lookup tables via `Hvqm4_InitTables`), `Hvqm4_SetVideoInfo`, `Hvqm4_GetWorkSize`, and
   `Hvqm4_SetupContext` (uses the 70x38 basis "nest" dimensions). Four functions
   with no direct callers (`Hvqm4_McCopy4x4`, `Hvqm4_McCopy4x4AvgV`, `Hvqm4_McCopy4x4AvgH`,
-  `Hvqm4_McCopy4x4Avg2x2`) are reached through the pointer table `lbl_803962D0`;
+  `Hvqm4_McCopy4x4Avg2x2`) are reached through the pointer table `Hvqm4_McCopyFuncs`;
   they are the 4x4 motion-compensation copies. The original names of
   these library functions are not publicly documented, so they keep
   their `fn_` names.

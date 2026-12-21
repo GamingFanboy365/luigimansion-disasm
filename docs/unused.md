@@ -198,7 +198,7 @@ turns on.
 | Gate | Draws | Evidence |
 |---|---|---|
 | bit `0x08` of the u16 at `+0x1324` (`0x800B17E4`) | text overlay, see below | `+0x1324` is set to `0x14` at creation (`0x800ADED8`); the only other writes toggle (`0x800B3158`) or clear (`0x800B76FC`) bit `0x20`. Bit `0x08` is never set. |
-| bit `0x40` of the same field (`0x800B17CC`) | calls `fn_8007BDA4` on the object at `+0x7D0` | bit `0x40` is never set either |
+| bit `0x40` of the same field (`0x800B17CC`) | calls `FurnCtrl_DebugDrawBoxes` on the object at `+0x7D0` | bit `0x40` is never set either |
 | `+0x1328` > 0 (`0x800B1794`) | a loop over `+0x1328` entries | `+0x1328` is written only once, as 0 (`0x800ADEE4`) |
 
 The text overlay prints four counters with Japanese labels from the string
@@ -235,7 +235,7 @@ curtains, door).
 Functions that ran only in these debug sessions, and never in normal play
 from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 `SysText_Print`, `HudTex_EmitQuadVtxColors`, `HudTex_DrawQuadVtxColors`, `HudTexture_DrawAt`, `HudTexture_DrawVtxColors`,
-`fn_8007BDA4` (the scan-box drawer), `DebugDraw_SetupColor`, `DebugDraw_CubeMtx`,
+`FurnCtrl_DebugDrawBoxes` (the scan-box drawer), `DebugDraw_SetupColor`, `DebugDraw_CubeMtx`,
 `DebugDraw_MtxAxes`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
 `fn_80205338`, `strtol`). These are mostly debug draw paths.

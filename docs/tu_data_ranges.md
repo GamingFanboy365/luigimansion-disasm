@@ -6,11 +6,73 @@ USA). For each unit the tool proposes ranges in `.rodata`, `.data`, `.bss`,
 assembly in `build/GLME01/asm`, `config/GLME01/symbols.txt`, `splits.txt`
 and the project's own tools and docs.
 
+## Update: the window rule and the second build
+
+This section describes the current state of `splits.txt`. The numbers in the
+sections below it are from the first pass, before the window rule.
+
+| Section | Units with a range | Bytes | Share of section |
+|---|---|---|---|
+| `.rodata` | 54 | 3,512 | 7.0% |
+| `.data` | 145 | 121,940 | 7.8% |
+| `.bss` | 61 | 272,048 | 21.2% |
+| `.sdata` | 137 | 13,112 | 39.9% |
+| `.sbss` | 37 | 864 | 13.7% |
+
+180 of the 219 units have at least one data range.
+
+**The window rule (kind W).** Being the only unit whose code uses a variable
+does not prove that the unit defines it (control U in the self-test misses
+often). It does much better together with link order: the unit must also lie
+strictly between the owners of the nearest anchors on both sides, not
+counting its own anchors.
+
+| Test on objects whose unit is known from a static initialiser or a link | Count |
+|---|---|
+| Rule claims the object, and is right | 197 |
+| Rule claims the object, and is wrong | 0 |
+| Sole user is the wrong unit, and the rule refuses it | 5 |
+
+This is strong evidence, not proof. The rule made 1,797 claims, and a few of
+them contradicted each other: eight had to go to put the rest in order. Every
+claim that is out of order with any other claim is therefore dropped (103),
+because nothing says which side is wrong. A small number of wrong claims with
+no contradiction may remain. They would show up as `W` in the `kinds` column
+of the `--tsv` table.
+
+**The second build.** `tools/version_gaps.py` compares the distance between
+neighbouring objects in the USA and Japanese builds. Inside one file that
+distance is fixed, so a change means that a file boundary lies between them.
+It proves four boundaries, and no range crosses any of them:
+
+| Section | Last object before | First object after |
+|---|---|---|
+| `.data` | `AudioDvd_PathBuffer` (`8038F320`) | `AudioDsp_Microcode` (`8038F340`) |
+| `.bss` | `lbl_803DAF88` | `MemCard_State` (`803DAFA0`) |
+| `.bss` | `lbl_803F0248` | `StereoStream_Work` (`803F0260`) |
+| `.bss` | `Ecb` (`804CB188`) | `lbl_804CB240` |
+
+It finds so few because most files are the same in both builds, and the
+padding between two files only changes when the sizes before it change by
+something other than a multiple of the alignment.
+
+**Large objects still without a unit.** These make up most of what the Splits
+score is missing.
+
+| Object | Why it is not assigned |
+|---|---|
+| `StaticDataArc` (`.data`, 0xDD380 bytes plus padding) | It lies between data used by the boot scene, so it belongs to that file. The end of that file's code is not known: nothing separates it from the title scene. |
+| `StereoStream_Work` (`.bss`) | The evidence points to two different runs of code. |
+| `AudioSeqTrack_Pool`, `AudioFileStream_Slots`, `AudioChMgr_GlobalChannels` and other audio buffers | They belong to the sound engine (`80195248`-`801ADEE4`), which is several files that could not be told apart. |
+| `SystemFontData` (`.data`) | Only used by a unit that link order rules out, so it is probably a file of its own. |
+| `MemCard_State` (`.bss`) | Only used by the first functions of `auto/tu_801858E4.cpp`, and those are not proven to belong to that unit. |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `config/GLME01/splits.txt` | now holds the 332 data ranges of tier **high** |
+| `tools/version_gaps.py` | file boundaries proven by comparing two builds |
+| `config/GLME01/splits.txt` | holds the data ranges of tier **high** |
 | `tools/tu_data_ranges.py` | the tool; `--tsv` writes the per-unit table (unit, section, start, end, evidence, confidence, bytes, anchors, kinds, pins) |
 
 The tier **medium** ranges (388 in all) are not applied; see "Tiers". The

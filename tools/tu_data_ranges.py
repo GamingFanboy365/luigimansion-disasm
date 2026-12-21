@@ -39,6 +39,10 @@ Anchor kinds:
            classes' RTTI records
       A group of linked objects takes the region of any member that is an
       anchor or lies inside a region's span; repeated until nothing changes.
+  W   sole user inside the link-order window: only one region's code uses
+      the variable, and that region also lies strictly between the regions
+      of the nearest S/J/F/P/G/I/L anchors on both sides (the region's own
+      anchors are not counted). See add_window_rule()
   V   vtable rule (tier medium only), see add_vtable_rule()
 
   GA, IA (address in r3 at a call inside a guarded block or a static
@@ -56,7 +60,7 @@ cannot be shown to belong to it. Anchors claimed by those functions get a
 
 Tiers:
 
-  high    kinds S J F P G I from proven functions, plus L
+  high    kinds S J F P G I W from proven functions, plus L
   medium  also the `?` kinds and V. These are right if the unit's .text
           start is the true start of its translation unit.
 
@@ -82,7 +86,8 @@ the span predicted for the same region), `edge` (next to that span, in
 order), `between` (the region has no other span; in order, proves little),
 MISS-in (inside another region's span or claimed by two), MISS-ord (out of
 order). The same is done per section through the links, for the links
-themselves and for the vtable rule.
+themselves and for the vtable rule. The window rule has its own test,
+window_test(), on objects placed by a static initialiser or a link.
 
 Usage:
     python3 tools/tu_data_ranges.py                         # summary
@@ -119,7 +124,8 @@ CTORS_START, CTORS_END = 0x8020BAC0, 0x8020BDE0
 OUT_SECTIONS = (".rodata", ".data", ".bss", ".sdata", ".sbss")
 DATA_SECTIONS = OUT_SECTIONS + (".sdata2",)
 POOL_SECTIONS = (".rodata", ".data", ".bss")
-HIGH_KINDS = ("S", "J", "F", "P", "G", "I")
+BASE_KINDS = ("S", "J", "F", "P", "G", "I")
+HIGH_KINDS = BASE_KINDS + ("W",)
 MEDIUM_KINDS = HIGH_KINDS + ("S?", "J?", "F?", "P?", "G?", "V")
 DEFAULT_KINDS = HIGH_KINDS
 TEST_ONLY_KINDS = ("GA", "IA", "U")
@@ -475,6 +481,7 @@ class Model:
         """(object address, kind) -> [(region, reason)]"""
         raw: Dict[Tuple[int, str], List[Tuple[int, str]]] = defaultdict(list)
         users: Dict[int, set] = defaultdict(set)         # object -> regions using it
+        users_ns: Dict[int, set] = defaultdict(set)      # the same without static initialisers
         mns: Dict[int, set] = defaultdict(set)           # object -> (mnemonic, at symbol start)
         pool: Dict[int, list] = defaultdict(list)        # base object -> [(region, func, target, offset)]
         for f in self.funcs:
@@ -490,6 +497,8 @@ class Model:
                 if o is None:
                     continue
                 users[o.addr].add((r, q))
+                if f.addr not in self.sinits:
+                    users_ns[o.addr].add((r, q))
                 if a.mode != "addr":
                     mns[o.addr].add((a.mn, a.addr == o.addr, a.mode))
                 # P: pooled addressing across symbols
@@ -505,6 +514,7 @@ class Model:
             if f.addr in self.sinits:
                 self._sinit(f, r, accs, raw)
         self.users = users
+        self.users_no_sinit = users_ns
         self.pool_bases: Dict[int, dict] = {}
         self.shared_bases: Dict[int, dict] = {}
         for b, lst in pool.items():
@@ -997,6 +1007,85 @@ def add_vtable_rule(model: Model, links: Links) -> Dict[str, int]:
     return dict(stats)
 
 
+def sole_user(model: Model, oa: int, skip_sinits: bool = False) -> Optional[int]:
+    """The one region whose proven functions use the object, or None."""
+    rs = model.users_no_sinit.get(oa, set()) if skip_sinits else model.users.get(oa, set())
+    if len({r for r, _ in rs}) != 1 or any(q for _, q in rs):
+        return None
+    return next(iter(rs))[0]
+
+
+def in_window(lay: Layout, oa: int, sec: str, region: int) -> bool:
+    """True if link order allows the object to belong to the region, judged by
+    the nearest anchors of *other* regions on each side."""
+    lst = lay.by_sec[sec]
+    i = bisect.bisect_left([a.obj.addr for a in lst], oa)
+    below = next((a.region for a in reversed(lst[:i]) if a.region != region), None)
+    above = next((a.region for a in lst[i:] if a.obj.addr != oa and a.region != region), None)
+    return (below is None or below < region) and (above is None or above > region)
+
+
+def add_window_rule(model: Model, links: Links) -> Dict[str, int]:
+    """Kind W. A variable can be used by one unit only and still be defined in
+    another, so being the sole user proves nothing alone (control U). But the
+    defining unit must also fit the link order, and in window_test() no object
+    passed both conditions and turned out to belong elsewhere."""
+    lay, _ = solve(model, BASE_KINDS, links)
+    stats = Counter()
+    claims: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
+    vt = set(links.vtables)
+    for o in model.objs:
+        if o.section not in OUT_SECTIONS or o.addr in lay.anchors or o.addr in vt or o.addr in model.multi \
+                or "data:string" in o.attrs or o.name.startswith(("jumptable_", "gap_")):
+            continue
+        r = sole_user(model, o.addr)
+        if r is None:
+            continue
+        if in_window(lay, o.addr, o.section, r):
+            claims[o.section].append((o.addr, r))
+        else:
+            stats["outside the window"] += 1
+    # Two claims out of order with each other: at least one is wrong, and nothing
+    # says which, so both go.
+    for sec, lst in claims.items():
+        for i, (oa, r) in enumerate(lst):
+            if any(x > r for _, x in lst[:i]) or any(x < r for _, x in lst[i + 1:]):
+                stats["contradicted by another claim"] += 1
+                continue
+            model.raw[(oa, "W")].append((r, "sole user, inside the link-order window"))
+            stats["claimed"] += 1
+    return dict(stats)
+
+
+def window_test(model: Model, links: Links) -> List[str]:
+    """Score the window rule on objects whose unit is known without it: those
+    placed only by a static initialiser (I) or a link (L). Uses by static
+    initialisers are ignored, so the rule cannot see the evidence it is
+    scored against."""
+    lay, _ = solve(model, BASE_KINDS, links)
+    vt = set(links.vtables)
+    rows: Dict[str, Counter] = defaultdict(Counter)
+    out = [f"{'section':9}{'right':>7}{'WRONG':>7}{'refused, sole user is right':>29}{'refused, sole user is wrong':>29}"]
+    bad = []
+    for a in lay.anchors.values():
+        o = a.obj
+        if a.kinds - {"I", "L"} or o.addr in vt or "data:string" in o.attrs:
+            continue
+        r = sole_user(model, o.addr, skip_sinits=True)
+        if r is None:
+            continue
+        ok, inside = r == a.region, in_window(lay, o.addr, o.section, r)
+        rows[o.section][(ok, inside)] += 1
+        if inside and not ok:
+            bad.append(f"  wrong: {o.section} {hx(o.addr)} {o.name}: {model.regions[r].label()}, "
+                       f"known {model.regions[a.region].label()}")
+    for sec in OUT_SECTIONS:
+        c = rows.get(sec)
+        if c:
+            out.append(f"{sec:9}{c[(True, True)]:>7}{c[(False, True)]:>7}{c[(True, False)]:>29}{c[(False, False)]:>29}")
+    return out + bad
+
+
 # -- ranges -------------------------------------------------------------------
 class Range:
     __slots__ = ("region", "section", "start", "end", "kinds", "n_anchors", "start_pin", "end_pin", "evidence",
@@ -1232,6 +1321,19 @@ def repair_for_roundtrip(model: Model, live: Liveness, ranges: List[Range]) -> L
     """Shrink ranges until no piece would be dropped by the round-trip link."""
     notes = []
     fixed = existing_ranges(model)
+    for sec, lst in live.pieces(ranges, fixed).items():
+        # dtk emits no unit for a leftover of a few bytes that ends in padding, so
+        # an object in there would be lost: give it a neighbour to share a piece with
+        for s, e, gap in lst:
+            objs = [o for o in model.objs if o.section == sec and s <= o.addr < e] if gap and e - s < 8 else []
+            below = next((r for r in ranges if r.section == sec and r.end == s), None)
+            if objs and below is not None and objs[-1].addr + objs[-1].size < e:
+                below.end = model.obj_at(below.end - 1).addr
+                below.end_pin = "-"
+                notes.append(f"{model.regions[below.region].name} {sec}: end moved back to {hx(below.end)} so that "
+                             f"{objs[-1].name} is not left in a piece too small to be emitted")
+                if below.end <= below.start:
+                    ranges.remove(below)
     for _ in range(2000):
         dead = live.dead(ranges, fixed)
         if not dead:
@@ -1466,6 +1568,7 @@ def main():
 
     model = Model(args.dol, args.symbols, args.splits, args.asm)
     links = Links(model)
+    wstats = add_window_rule(model, links)
     vstats = add_vtable_rule(model, links)
     live = Liveness(model, args.asm)
     out: List[str] = []
@@ -1494,6 +1597,7 @@ def main():
         out += ["  " + x for x in summary_lines(model, fit)]
         out += ["  note: " + n for n in notes]
     out.append("")
+    out.append(f"window rule: {wstats}")
     out.append(f"vtable rule: {vstats}")
 
     if args.selftest:
@@ -1504,6 +1608,8 @@ def main():
             out += crosstest(model, links, kinds)
         out += ["", "== links: pairs with both ends placed by code anchors (tier high) =="]
         out += link_test(model, links, HIGH_KINDS)
+        out += ["", "== window rule on objects placed only by a static initialiser or a link =="]
+        out += window_test(model, links)
         out += ["", "== vtable rule against vtables placed by the other evidence (tier medium without V) =="]
         out += vtable_test(model, MEDIUM_KINDS, links)
         out += ["", "== pooled addressing =="]

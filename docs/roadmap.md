@@ -50,11 +50,12 @@ disassembly is complete.
   call evidence failed that test (`tools/tu_confirm.py --validate`, and
   the "named directly" and "callers on one side" kinds of `tu_pins.py`).
   148 low TUs still wait: the functions around their boundaries use
-  nothing that belongs to one unit. Data ranges: 169 of the 219 units have
-  `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges from compiler-emitted
-  anchors (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`); each
-  range stops at its own anchors, so most of each data section is still
-  unassigned.
+  nothing that belongs to one unit. Data ranges: 180 of the 219 units have
+  `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges, from compiler-emitted
+  anchors and from variables that only one unit uses and that link order
+  allows it to own (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`).
+  Each range stops at its own anchors, so most of each data section is still
+  unassigned. The large objects that remain are listed there with the reason.
 - **Unit starts that were early (fixed where provable).** At ten boundaries
   the first functions of a unit were the previous unit's destructors and
   other compiler-emitted members. Those boundaries were moved and the units

@@ -163,6 +163,15 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   `RoomArc_ClearSharedList`. So furniture can never take its model parts from
   a shared archive in the retail game.
 
+- **Frighten effect that is never created (confirmed in the code).** When a
+  ghost starts its frighten action, `EnFrighten_StartFrighten` (`800D4AD0`)
+  looks up a joint matrix, passes it to `Effect_EmitFrightenStub`
+  (`80174670`) and stores the result as the action's effect with
+  `EnThought_SetActionEffect`. The stub is two instructions long and always
+  returns 0, so no effect is ever made. That call is the only reference to
+  the stub anywhere in the code or data. The effect this call once created
+  was removed, and the call was left in place.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

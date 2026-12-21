@@ -129,7 +129,7 @@ from `Mdl_SetShapeVtxDesc` (`80058A60`):
 
 1. `PNMTXIDX` u8: slot × 3.
 2. Two texture-matrix index bytes, `TEX0/1MTXIDX` or `TEX6/7MTXIDX`
-   depending on a global mode (`fn_8005DC80`). They are always present and
+   depending on a global mode (`LightDepthMap_IsEnabled`). They are always present and
    ignored here.
 3. Position index, u16.
 4. Normal index, u16, if the normal count is non-zero; three u16 (N, B, T)
@@ -246,7 +246,7 @@ header pointers.
 - Layer kind 1 (no occurrences); the exact TEV combine for multi-layer
   materials (`fn_8005BE90`, `fn_8005BB74`, not traced).
 - Node flag modes 1-3 in `fn_80059068`.
-- What `fn_8005DC80` selects (it switches the texture-matrix index
+- What `LightDepthMap_IsEnabled` selects (it switches the texture-matrix index
   attributes between TEX0/1 and TEX6/7).
 - The `/key` joint animations (`Key_CalcJointTree` (`8005B660`), which calls the per-joint
   evaluator `Key_CalcJointLocal` (`8005AF0C`)) are described in

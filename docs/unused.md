@@ -172,6 +172,16 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   the stub anywhere in the code or data. The effect this call once created
   was removed, and the call was left in place.
 
+- **Depth-of-field screen pass that is never switched on (confirmed in the
+  code).** `MainGame_DrawNormal` calls `ScreenFx_DrawDepthOfField`
+  (`8005E9EC`) every frame, but the function returns at once unless the word
+  at `0x804D86B0` is non-zero. When it runs it copies the frame's depth and
+  colour to textures, draws the colour copy at half size to blur it, and
+  then draws a full-screen quad that picks between the sharp and the blurred
+  picture by depth. The word is in `.sbss`, so it starts at 0. The read in
+  this function is the only reference to it in all the code and data, and no
+  code takes its address, so the pass never runs in the retail game.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

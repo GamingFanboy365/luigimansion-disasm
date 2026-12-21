@@ -76,7 +76,7 @@ On each call the interpreter first looks at the state (`+0x1C`):
 | 6 | `EVENTWAIT(n)` | Run when flag n has been cleared. |
 | 7 | `CHOICE` | Wait for a choice (`MsgWindow_GetChoice` returns -1 until then), copy that choice's label and jump to it. |
 | 8 | `WARPMOVE` | Finish the warp (`Wipe_StartIn`), then run. |
-| 9 | `END` | Wait until `MsgWindow_IsAnyActive()` returns 0 and `lbl_803A3810` is 0 (apparently the windows closing), then go to state 0. |
+| 9 | `END` | Wait until `MsgWindow_IsAnyActive()` returns 0 and `Wipe_State` is 0 (apparently the windows closing), then go to state 0. |
 | 10 | `ENDLESS` | Never run again. |
 
 In the run state the interpreter executes **one command per frame**: after
@@ -256,8 +256,8 @@ flag" means a bit in `actor+0x40`.
 | 26 | `BGMSTOP` | | `800644BC` | - | 13 | Stop music (`Sound_StopBgm`). | M |
 | 27 | `KEYLOCK` | `(d)` | `800644C8` | - | 1 | `Door_SetLocked(d, 1)`: lock door d. | M |
 | 28 | `KEYUNLOCK` | `(d)` | `80064530` | - | 0 | `Door_SetLocked(d, 0)`: unlock door d. | M |
-| 29 | `LIGHT` | `(n)` | `800645A0` | - | 0 | Store n in `lbl_804D07C8`. | L |
-| 30 | `WARP` | `(n)` | `80064768` | - | 67 | Set `lbl_804D80A0 = 0`, `lbl_804D80A4 = n` (a map change request; used after `SETLUIGI`/`WIPEKIND`). | M |
+| 29 | `LIGHT` | `(n)` | `800645A0` | - | 0 | Store n in `CharLight_OwnSpotEnabled`. | L |
+| 30 | `WARP` | `(n)` | `80064768` | - | 67 | Set `Scene_Current = 0`, `MainGame_NextMode = n` (a map change request; used after `SETLUIGI`/`WIPEKIND`). | M |
 | 31 | `POS` | `(x)(y)(z)` | - | `80063318` | 27 | Set the actor's position (`Character_SetPos`). | H |
 | 32 | `EVENTWAIT` | `(f)` | `800648C8` | - | 28 | Set flag f, then wait until game code clears it (state 6). | H |
 | 33 | `ANYKEY` | | `8006496C` | - | 717 | Wait for A/B (state 3). | H |
@@ -287,7 +287,7 @@ flag" means a bit in `actor+0x40`.
 | 57 | `PATHLIGHTEND` | | `80064760` | - | 0 | Stop the light file (`EvtPathLight_Stop` (`800F3D2C`)). | M |
 | 58 | `REPLACE` | | `80064BC0` | - | 0 | Calls `Mission_ExecReplaceCommand`. | L |
 | 59 | `EFFECT` | `"obj""cmd"` | `80064BC8` | - | 88 | Send command string cmd to object obj (`Character_SendCommand`). | M |
-| 60 | `TITLE` | | `800648A4` | - | 0 | `lbl_804D8728 = 1`. | L |
+| 60 | `TITLE` | | `800648A4` | - | 0 | `SceneMainGame_EndRequest = 1`. | L |
 | 61 | `FULLSCREEN` | | `80064C9C` | - | 41 | `GameHud_SetFullScreen` (letterbox off/on pair with 62). | L |
 | 62 | `NORMALSCREEN` | | `80064CA4` | - | 48 | `GameHud_SetNormalScreen`. | L |
 | 63 | `MASKON` | | - | `800632D8` | 7 | Clear actor flag `0x400`. | M |
@@ -298,7 +298,7 @@ flag" means a bit in `actor+0x40`.
 | 68 | `LUIGELTOFF` | | `80064D10` | - | 0 | Player message `0x1A`. | L |
 | 69 | `GHOSTTOTAL` | `(n)"ge""lt"` | `80064D24` | - | 24 | Jump on a player-data count. | H |
 | 70 | `PDEMO` | `"name"` | `80064EC0` | - | 16 | `Demo_PlayByName(name, 0)`. | L |
-| 71 | `OPENING` | | `800648BC` | - | 4 | `lbl_804D8728 = 4`. | L |
+| 71 | `OPENING` | | `800648BC` | - | 4 | `SceneMainGame_EndRequest = 4`. | L |
 | 72 | `CAMTARGET` | `"actor"(dy)` | `80064F30` | - | 35 | Point the camera at the actor's position raised by dy (`EvtCamera_SetTarget`, mode 0). | M |
 | 73 | `GHOSTRESET` | | `80065218` | - | 30 | Player message `0x14`. | L |
 | 74 | `GENON` | `"obj"` | `8006522C` | - | 59 | `EFFECT"obj""start"`. | M |
@@ -308,37 +308,37 @@ flag" means a bit in `actor+0x40`.
 | 78 | `HLIGHTOFF` | | `80064CE8` | - | 67 | Player message `0x1E`. | L |
 | 79 | `ALLSTOP` | | `80065308` | - | 24 | Set actor flag `0x40` on every actor (`Character_StopAll`). | M |
 | 80 | `ALLSTART` | | `80065310` | - | 76 | Clear it on every actor (`Character_StartAll`). | M |
-| 81 | `TIMESTOP` | | `80065328` | - | 11 | `lbl_804D0840 = 0`: stops the play-time counter (`PlayTime_Update`). | M |
-| 82 | `TIMEACTIVE` | | `80065334` | - | 30 | `lbl_804D0840 = 1`. | M |
+| 81 | `TIMESTOP` | | `80065328` | - | 11 | `PlayTime_Running = 0`: stops the play-time counter (`PlayTime_Update`). | M |
+| 82 | `TIMEACTIVE` | | `80065334` | - | 30 | `PlayTime_Running = 1`. | M |
 | 83 | `ACTIVE` | | - | `80063258` | 63 | Clear actor flag `0x40` on one actor and re-init it (`Mission_FindThoughtByCharacter`, `fn_800BF66C`). | M |
 | 84 | `COUNTJMP2` | `(c)"l"...` | `80064B24` | - | 39 | Jump by counter c. | H |
 | 85 | `DISPOFF` | | - | `800631F8` | 52 | Set actor flags `0xC000` (hide). | M |
 | 86 | `DISPON` | | - | `80063208` | 53 | Clear actor flags `0xC000`. | M |
 | 87 | `ACCOUNT` | | `80065340` | - | 2 | `EvtAccount_Start`. | L |
-| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `lbl_804D872C = n`, read once by `StartPoint_Take` (caller `EnManager_InitPlayerStartPoints`); used before `WARP`. | L |
+| 88 | `SETLUIGI` | `(n)` | `80065348` | - | 4 | `StartPoint_Pending = n`, read once by `StartPoint_Take` (caller `EnManager_InitPlayerStartPoints`); used before `WARP`. | L |
 | 89 | `ALLNOCONTROL` | | `80065318` | - | 7 | Set actor flag `0x10` on every actor and reset actions. | M |
 | 90 | `ALLCONTROL` | | `80065320` | - | 7 | Clear actor flag `0x10` on every actor. | M |
 | 91 | `WARPMOVE` | `(n)` | `800647D4` | - | 18 | Look up position n (`Mission_GetLuigiAppearPoint`), move Luigi there, then state 8. | M |
 | 92 | `KILL` | | - | `80063660` | 12 | Remove the actor (`Character_Remove`). | M |
 | 93 | `THUNDERN` | `(x)(y)(z)` | `800653B0` | - | 5 | Lightning at a position (`Thunder_Strike`). | L |
-| 94 | `MENUON` | | `8006577C` | - | 154 | `lbl_804D8088 = 0`. | M |
-| 95 | `MENUOFF` | | `80065770` | - | 121 | `lbl_804D8088 = 1` (event teardown clears it). | M |
+| 94 | `MENUON` | | `8006577C` | - | 154 | `MainGame_MenuActive = 0`. | M |
+| 95 | `MENUOFF` | | `80065770` | - | 121 | `MainGame_MenuActive = 1` (event teardown clears it). | M |
 | 96 | `WIPEKIND` | `(n)` | `80065788` | - | 42 | Screen wipe type (`Wipe_SetKind`). | M |
 | 97 | `CAMENDFAST` | | `80065858` | - | 14 | End the event camera immediately (`EvtCamera_EndFast`). | M |
 | 98 | `LLIGHTON` | | `80065860` | - | 12 | Player message `0x1C`. | L |
 | 99 | `LLIGHTOFF` | | `80065874` | - | 11 | Player message `0x1B`. | L |
-| 100 | `SAVE` | | `80065888` | - | 10 | `lbl_804D80C4 = 5`, `lbl_804D80E8 = 0`. | L |
+| 100 | `SAVE` | | `80065888` | - | 10 | `MainGame_SubMode = 5`, `MainGame_SaveScreenKind = 0`. | L |
 | 101 | `NECKOFF` | | `800658B0` | - | 25 | Player message `0x36`. | L |
 | 102 | `NECKON` | | `800658C4` | - | 68 | Player message `0x37`. | L |
 | 103 | `CAMTARGET2` | `"actor"(dy)` | `800650A4` | - | 16 | As `CAMTARGET`, mode 1. | M |
 | 104 | `CHECKTELESA` | `(t0)...(t4)` | `800658D8` | - | 8 | Set counter 0 from thresholds (above). | H |
-| 105 | `ENDING` | | `800648B0` | - | 1 | `lbl_804D8728 = 5`. | L |
+| 105 | `ENDING` | | `800648B0` | - | 1 | `SceneMainGame_EndRequest = 5`. | L |
 | 106 | `WIPETIME` | `(n)` | `800657F0` | - | 33 | Screen wipe time (`Wipe_SetTime`). | M |
-| 107 | `GALLERY` | | `8006596C` | - | 1 | `lbl_804D80C4 = 6`, `fn_8002BF74`, `UpModel_Load` (`8018712C`). | L |
-| 108 | `CONTEXP` | | `80065980` | - | 4 | `lbl_804D80C4 = 7`, `ControllerScreen_Create` (`80051774`). | L |
+| 107 | `GALLERY` | | `8006596C` | - | 1 | `MainGame_SubMode = 6`, `fn_8002BF74`, `UpModel_Load` (`8018712C`). | L |
+| 108 | `CONTEXP` | | `80065980` | - | 4 | `MainGame_SubMode = 7`, `ControllerScreen_Create` (`80051774`). | L |
 | 109 | `LUIGISTOP2` | | `80063F8C` | - | 79 | Player message 4, reset Luigi's action. | M |
 | 110 | `LUIGIFREE2` | | `80063FE4` | - | 149 | Player message 5. | M |
-| 111 | `OVERLAP` | | `80065990` | - | 1 | `lbl_804D86D8 = 1`. | L |
+| 111 | `OVERLAP` | | `80065990` | - | 1 | `Event06_AnimTrigger = 1`. | L |
 | 112 | `CAMMODEON` | `(n)` | `8006599C` | - | 1 | `PlayerCam_SetSpecialMode(n)`. | L |
 | 113 | `CAMMODEOFF` | `(n)` | `80065A04` | - | 1 | `PlayerCam_ClearSpecialMode(n)`. | L |
 | 114 | `ENDLESS` | | `80065A6C` | - | 2 | Stop forever (state 10). | H |
@@ -346,7 +346,7 @@ flag" means a bit in `actor+0x40`.
 | 116 | `FORCEMOVE` | `(x)(y)(z)(n)` | `80065A8C` | - | 8 | Player message `0x0B` with a target position and n. | M |
 | 117 | `TURNOFF` | | `80065C74` | - | 1 | `GameFlag_SetPowerOutage(1)`. | L |
 | 118 | `TURNON` | | `80065C80` | - | 2 | `GameFlag_SetPowerOutage(0)`. | L |
-| 119 | `HSAVE` | | `8006589C` | - | 2 | `lbl_804D80C4 = 5`, `lbl_804D80E8 = 1`. | L |
+| 119 | `HSAVE` | | `8006589C` | - | 2 | `MainGame_SubMode = 5`, `MainGame_SaveScreenKind = 1`. | L |
 | 120 | `TIMERSTOP` | `(n)` | `80065C8C` | - | 2 | Player message 6 with n. | L |
 | 121 | `THUNDERN2` | `(x)(y)(z)(n)` | `80065558` | - | 3 | As `THUNDERN` with a fourth value, then `Light_StartThunderInRoom`. | L |
 | 122 | `ALPHAF` | `(a)` | - | `800632A4` | 3 | Set the actor's alpha now and as target (`+0xE3`, `+0xE7`). | M |
@@ -355,11 +355,11 @@ flag" means a bit in `actor+0x40`.
 | 125 | `GAMEBOYON` | | `80065D34` | | 1 | Player message `0x40`. | L |
 | 126 | `CANCEL` | | `80065D48` | | 8 | Set `+0x24`. At teardown (`Event_Finish`, `Event_ForceEnd`, via `EvtScr_IsCancelled`), Luigi's actor flags `0xC00` (`MASKOFF`/`SHADOWOFF`) are cleared only if it is **not** set. A note beside it in event64 says it skips the shadow reset when the event is released. | H |
 | 127 | `LUIGISTOP3` | | `80063FC0` | | 21 | Player message 4 and reset action, without `LUIGISTOP2`'s `Character_SetAction`. | M |
-| 128 | `URALUIGI` | | `80065D54` | | 2 | `lbl_804D80C0 = 1` (*ura*, the hidden mansion). | M |
-| 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `lbl_804D80C0 = 0` (*omote*, the normal mansion). | M |
+| 128 | `URALUIGI` | | `80065D54` | | 2 | `EvtScr_TimeStopFlag = 1` (*ura*, the hidden mansion). | M |
+| 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `EvtScr_TimeStopFlag = 0` (*omote*, the normal mansion). | M |
 | 130 | `END` | | `80065D6C` | | 362 | Close windows (`MsgWindow_CloseAll`) and end (state 9). | H |
 
-Teardown also clears flag 94 (`0x5E`) and `lbl_804D8088` (the `MENUOFF`
+Teardown also clears flag 94 (`0x5E`) and `MainGame_MenuActive` (the `MENUOFF`
 state), and ends the camera and light files.
 
 ### Tags the interpreter knows that no script uses
@@ -405,7 +405,7 @@ would reach `+0x648`).
 - The state 2 value is set only by `SPEAK`; who reads it (`MsgWindow_Run` (`8004225C`),
   `MsgWindow_Render` (`800433B4`) via `EvtScr_GetState`) and why was not traced.
 - Many player messages (`0x19`-`0x40`) and the scene-request variables
-  (`lbl_804D8728`, `lbl_804D80C4`) are named only by their tags.
+  (`SceneMainGame_EndRequest`, `MainGame_SubMode`) are named only by their tags.
 - The values compared by `GHOSTTOTAL` (`+0x6C0`) and `CHECKTELESA` (`+0x74`)
   are fields of the object returned by `Player_GetDataByIndex(0)`; which counts they
   are was inferred from tag names and comments, not traced.

@@ -41,8 +41,8 @@ Paths can be archive members, written as `ARCHIVE.szp:member`, just like models.
 Each animation sits in the same archive folder as its model. Joint counts or material names
 always identify the model, and all 139 files bind. The game's own data confirms the pairings:
 
-- **Sky boxes:** main.dol has a table at `lbl_80300C7C` that points to config records such as
-  `lbl_80300B60`. Each record holds:
+- **Sky boxes:** main.dol has a table at `SkyBox_DescByMap` that points to config records such as
+  `SkyBoxDesc_VrballM`. Each record holds:
   - +0x00: the archive path
   - +0x20: the `.bmd` name
   - +0x30/+0x34: the count and list of `.btk` files
@@ -362,7 +362,7 @@ function does.
 | `J3DMtxCalcAnm_Create` (`801CC844`) | Creates `J3DMtxCalc{Basic,Softimage,Maya}Anm` from the INF1 calc type for a bck | Vtables |
 | `MapEffect_Load` (`801730C4`) | Map J3D-effect loader: model, then bck, btk, bpk, brk | Calls `J3DAnmLoader_Load` (`801C5574`) and the bind and attach functions above |
 | `MapEffect_StepFrames` (`801736E4`) / `MapEffect_SetFrame` (`801734A8`) | Effect update: advances the integer counters with a wrap, then sets `anm->frame` | |
-| `SkyBox_Load` (`8002F4DC`), `SkyBox_Init` (`8002F924`) | Sky-box loader and init: config table `lbl_80300C7C`, f32 frame step at config +0x48 | |
+| `SkyBox_Load` (`8002F4DC`), `SkyBox_Init` (`8002F924`) | Sky-box loader and init: config table `SkyBox_DescByMap`, f32 frame step at config +0x48 | |
 
 ## Validation
 

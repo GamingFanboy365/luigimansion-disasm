@@ -56,7 +56,7 @@ for each is in `docs/naming_log.md`.
 | 0x2A | u16 | draw-element count | equals the sum of the nodes' element counts in every file |
 | 0x2C | u16 | 0 | |
 | 0x30 | ptr | nodes, 0x10 bytes each | `Mdl_DrawOpa` (`80059C54`), `Mdl_DrawNodeTree` (`80059AE8`) |
-| 0x34 | ptr | packets, 0x20 bytes each | stored to `lbl_804D8698` and indexed in `Mdl_DrawPacket` (`80059468`) |
+| 0x34 | ptr | packets, 0x20 bytes each | stored to `Mdl_CurrentDrawData` and indexed in `Mdl_DrawPacket` (`80059468`) |
 | 0x38 | ptr | inverse bind matrices, 3x4 f32, one per joint | `MdlInst_CalcEnvelopes` (`80058850`) |
 | 0x3C | ptr | envelope weights, f32 | `MdlInst_CalcEnvelopes` (`80058850`) |
 | 0x40 | ptr | envelope joint indices, u16 | `MdlInst_CalcEnvelopes` (`80058850`) |

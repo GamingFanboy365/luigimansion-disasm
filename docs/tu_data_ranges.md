@@ -271,12 +271,12 @@ Three bases are addressed from two regions and are not anchors:
 |---|---|---|
 | `SinTableS16` (.data 80218238) | tu_80057CFC, tu_80160EA4 | `SinTableS16+0x3800` lands in `CosTableS16`: one object that `symbols.txt` holds as two |
 | `khEnGoldRat_StaticData` (.data) | tu_8018503C (`StaticInit_khEnGoldRatStateTable`), tu_80185864 (`khEnGoldRat_Dtor`) | the destructor at the start of tu_80185864 uses the previous unit's pool base, so it belongs to the previous unit |
-| `lbl_803A4CC0` (.bss) | tu_80020920, tu_80024774 | one object seen from both units (or the two are one unit) |
+| `PlayerCam_SpecialMode` (.bss) | tu_80020920, tu_80024774 | one object seen from both units (or the two are one unit) |
 
 A fourth risk stays: P treats two symbols as two objects. If `symbols.txt`
 cuts one object of another unit in two and a single region addresses it
 through a base, P would claim it. Only the `SinTableS16` and
-`lbl_803A4CC0` cases were caught, by having users in two regions.
+`PlayerCam_SpecialMode` cases were caught, by having users in two regions.
 
 ## Left out, and why
 

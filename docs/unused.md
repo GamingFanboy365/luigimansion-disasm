@@ -134,7 +134,7 @@ Details and the checks behind each line are in
   normals scaled by 100. Its only route in is `RailInfo_DebugDrawAll`
   (`8007B158`), which the draw dispatcher `MainGameMgr_Draw` calls when bit `0x02`
   of the halfword at `+0x40` of a 0x44-byte manager object is set. That
-  object is created by `MainGameMgr_Create` and held only in `lbl_804D8BF0`. Its
+  object is created by `MainGameMgr_Create` and held only in `MainGameMgr_Instance`. Its
   `+0x40` halfword is written in one place, the initialiser at `80072394`,
   which stores 0. No code copies the pointer or returns it from a getter, so
   the bit is never set and the overlay never draws in the retail game.
@@ -187,6 +187,22 @@ Details and the checks behind each line are in
   instructions at `801DE7C4`, which are a function ending that follows a
   reboot jump that never returns. The last three are leftovers of how the
   compiler laid out the functions before them, not removed features.
+
+- **Debug print object that is never created.** `JUTDbPrint_Print`, the
+  routine the particle statistics above would print through, takes its
+  printer object from `JUTDbPrint_Instance` (`0x804D9550`). That load is the
+  only reference to the variable; no code stores to it, so the pointer stays
+  zero in the retail game.
+- **Play-time seconds that nothing reads.** `PlayTime_Update` turns the frame
+  counter into hours, minutes and seconds every frame. The hours and minutes
+  are read (by `HudTimer_Update` and the play-time window checks), but the
+  seconds word `PlayTime_Seconds` (`0x804D8720`) is only ever written.
+- **A graphics table built at start-up and never read.** A function called
+  once from `J3DSys_Ctor` fills the 0x1DC8-byte `J3D_TexGenComboTable`
+  (`0x804C8A00`) with 2,541 three-byte records, one for every combination of
+  11, 21 and 11 values (the counts match the texture-coordinate generation
+  type, source and matrix ids of the graphics API). The fill loop holds the
+  only references to the table.
 
 ## Unreachable game code
 

@@ -22,7 +22,7 @@ Everything here comes from the game data and the loader and renderer in
 | `RoomBin_Load` (`8001D3F4`) | Load: relocates the offsets (`RoomBin_Relocate` (`8001D150`)), builds node world matrices from node 0 (`RoomBin_CalcNodeTree` (`8001CFB4`)), then calls `DCFlushRange`. |
 | `RoomBin_Relocate` (`8001D150`) | Turns header words into pointers. 0x0C, 0x10, 0x14 and 0x34..0x44 are always added to the base. 0x18, 0x1C, 0x24, 0x28, 0x2C and 0x30 are added only when nonzero. 0x20 is never read. |
 | `RoomBin_SetArrays` (`8001D4C0`) | `GXSetArray` for each vertex array and its stride. Header word 0x48 bit 1 selects f32 positions (stride 12) over s16 positions (stride 6). |
-| `lbl_802FFB50` | The vertex-format list given to `GXSetVtxAttrFmtv`: POS xyz s16 (no fraction bits), NRM xyz f32, CLR0 RGBA8, TEX0..TEX7 st f32. |
+| `RoomBin_VtxAttrFmtList` | The vertex-format list given to `GXSetVtxAttrFmtv`: POS xyz s16 (no fraction bits), NRM xyz f32, CLR0 RGBA8, TEX0..TEX7 st f32. |
 | `RoomBin_SetBatchVtxDesc` (`8001D5B8`) | Batch vertex descriptor. POS, NRM, CLR0 and TEX0..3 are `GX_INDEX16`, enabled by bits 9..16 of the batch attribute mask. A nonzero batch byte 0x0B switches to NBT (attribute 25, format NBT3, f32). |
 | `RoomBin_CallBatchDL` (`8001D92C`) | `GXCallDisplayList(batches + dl_offset, dl_blocks * 32)`. |
 | `RoomBin_SetBatchCullMode` (`8001D894`) | `GXSetCullMode(batch[0x09])`. |
@@ -177,12 +177,12 @@ coordinates**:
 
 | Bit | Effect |
 |---|---|
-| 0x02 | In draw mode `lbl_804D8230 == 1`, only nodes with this bit draw. |
-| 0x04 | Drawn only when an alpha override (`lbl_804D8184`) is set, or in the other mode. |
+| 0x02 | In draw mode `MainGame_LightDepthPass == 1`, only nodes with this bit draw. |
+| 0x04 | Drawn only when an alpha override (`RoomMgr_FadeLevel`) is set, or in the other mode. |
 | 0x08 | Drawn only in pass 2, with alpha capped at 100. |
 | 0x10 | Not drawn in mode 0 (not seen on the disc). |
-| 0x40 | Sets a renderer state bit (`lbl_804D81B5 \|= 2`). |
-| 0x80 | Alpha limited by `lbl_804D0050`. Not drawn when that is 0. |
+| 0x40 | Sets a renderer state bit (`RoomRender_ChanCtrlFlags \|= 2`). |
+| 0x80 | Alpha limited by `RoomMgr_FadeAlpha`. Not drawn when that is 0. |
 
 0x20 also occurs (25 nodes) but this function does not test it.
 

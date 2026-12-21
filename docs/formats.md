@@ -135,7 +135,7 @@ header + 0x48. Each stream is a `u32` size followed by data.
      - The 4x4 nest samples (and their min/max) are fetched.
      - A basis code is added to a running per-block sum.
      - `coef = ±(sum + ((v >> 13) & 3)) * scale[max - min]`, where
-       `scale[d] = (0x1000 / (16 d)) << 4` (`lbl_804CD308`).
+       `scale[d] = (0x1000 / (16 d)) << 4` (`Hvqm4_DivTables`).
      - The weighted vectors are summed, their mean is replaced by the DC,
        and the result becomes `clip((acc + (dc << basis_shift) - mean) >> basis_shift)`.
 
@@ -281,4 +281,4 @@ executable as whole strings.
 whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
 `scale_z`, which the code never asks for by name). `EventNo` is the event archive number
 (`/Event/event%02d.szp`, opened by `EventMgr_Update` (`8002B7BC`)), and the event-entry array
-at `lbl_804D8370` is written only by `EventMgr_AddEvent` from those records.
+at `EventMgr_Events` is written only by `EventMgr_AddEvent` from those records.

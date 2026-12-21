@@ -116,13 +116,18 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   call to `fn_800ACF04` (its only caller), which walks a list and calls
   `fn_800ACB38` or `fn_800ACBC8` by an entry type at `+0x2C`. It is dead for
   the same reason. What it draws has not been worked out yet.
-- **`TestGenerator` (not yet confirmed).** A class with this RTTI name has a
-  constructor (`TestGenerator_Ctor`, `800C32B8`), state functions and a
-  factory entry (`TestGenerator_Create`, `800EEEC8`, slot 22 of the strategy
+- **`TestGenerator`: a leftover name, not unused code.** A class with this
+  RTTI name has a constructor (`TestGenerator_Ctor`, `800C32B8`) and a
+  factory entry (`TestGenerator_Create`, `800EEEC8`, id 0x16 of the strategy
   factory table at `0x80365A60`). Its state handlers make it a minimal
   one-shot spawner: the start state spawns one enemy and the others are stubs
-  or go straight to the stop state. Whether any map data selects slot 22 has
-  not been checked.
+  or go straight to the stop state. It looked like a test class, but the
+  object-type table at `0x80364258` gives generator id 0x16 to 332 of its 381
+  types, and the generator builder (`EnemyGenManager_CreateGenerator`,
+  reached through `EnemyGenManager`'s virtual table) creates generators from
+  that id. So it is the standard generator for ordinary enemies and almost
+  certainly runs in normal play; only the "Test" in its name is a leftover.
+  Not yet confirmed in an emulator.
 - **Random-byte buffer with no reader found.** `NoiseBytes_Fill`, called from
   `SceneBoot_Init`, fills the 0x2000-byte `NoiseBytes_Buffer` (`0x803CFD40`)
   with random 4-bit values at boot. No code addresses the buffer directly

@@ -30,7 +30,7 @@ archives in `Ajioka/ADemo`, `Effect/door.key`, and `/keyd/oba.key` in
 | `Key_EvalAngle` (`8005AC34`) | Evaluates a rotation channel with at least two keys: a Hermite curve on s16 keys, with a per-joint cache of the last key index. It returns a 16-bit angle. |
 | `Mtx_MakeSRT_S16` (`8000A40C`) | Builds `T · Rz · Ry · Rx · S` from three 16-bit angles, a scale and a translation. |
 | `Mtx_MakeRT_S16` (`8000A330`) | Builds `T · Rz · Ry · Rx` from three 16-bit angles and a translation. |
-| `fn_800F2DCC`, `fn_800605BC`, `StaffRoll_Run`, `DataSelect_UpdateModels` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `fn_800F2DCC` holds the last frame when flags bit 0 is set and wraps otherwise. |
+| `DemoMorphInst_UpdateKey`, `fn_800605BC`, `StaffRoll_Run`, `DataSelect_UpdateModels` | Actor and menu code that advances the frame. They compare it with the header's length at 0x04. `DemoMorphInst_UpdateKey` holds the last frame when flags bit 0 is set and wraps otherwise. |
 
 The sine and cosine tables used by the matrix builders are at `0x80218238`.
 Both are indexed by `(angle >> 4) & 0xFFF`, so a full turn has 4096 steps.
@@ -57,9 +57,9 @@ and the joint's matrix slot. The world matrix is copied to +0x44.
 |---|---|---|---|
 | 0x00 | u16 | 0 | all 2015 files |
 | 0x02 | u16 | joint count | per-joint tables below; equals the model's joint count |
-| 0x04 | u16 | length in frames | frame wrap/hold in `fn_800F2DCC`, `fn_800605BC`; equals the last key time in nearly every track |
+| 0x04 | u16 | length in frames | frame wrap/hold in `DemoMorphInst_UpdateKey`, `fn_800605BC`; equals the last key time in nearly every track |
 | 0x06 | u16 | length + joint count | 2015/2015 files; no reader found |
-| 0x08 | u32 | flags: bit 0 play once, bit 1 scale in SRT | bit 0: `fn_800F2DCC`; bit 1: `Key_CalcJointLocal` (`8005AF0C`), `Key_CalcJointTree` (`8005B660`) |
+| 0x08 | u32 | flags: bit 0 play once, bit 1 scale in SRT | bit 0: `DemoMorphInst_UpdateKey`; bit 1: `Key_CalcJointLocal` (`8005AF0C`), `Key_CalcJointTree` (`8005B660`) |
 | 0x0C | ptr | scale value pool, f32 | `Key_CalcJointLocal` (`8005AF0C`) |
 | 0x10 | ptr | rotation value pool, s16 | `Key_CalcJointLocal` (`8005AF0C`) |
 | 0x14 | ptr | translation value pool, f32 | `Key_CalcJointLocal` (`8005AF0C`) |
@@ -238,13 +238,13 @@ mdl.py render Game/game.szp out.png --anim vhead.arc:vhead/key/bk_vhd.key
 `--anim` takes a `.key` file, `ARCHIVE:NAME`, or a name inside the model's
 archive (full path, path tail, file name or stem). A frame past the end
 wraps for looping animations and holds for play-once ones, as
-`fn_800F2DCC` does. Without `--anim`, the output is unchanged: the bind
+`DemoMorphInst_UpdateKey` does. Without `--anim`, the output is unchanged: the bind
 pose.
 
 ## Still unknown
 
 - Header field 0x06 (always length + joint count) has no reader.
-- What drives the frame speed per actor. `fn_800F2DCC` and `DataSelect_UpdateModels`
+- What drives the frame speed per actor. `DemoMorphInst_UpdateKey` and `DataSelect_UpdateModels`
   add a caller-supplied step. The callers were not traced.
 - The runtime override block at instance +0x28 (+0x08): which actors set
   it (head turning, look-at, hand-held objects) and what each flag means

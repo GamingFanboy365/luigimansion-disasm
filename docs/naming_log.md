@@ -615,7 +615,7 @@ stores or occupies. The rules, applied mechanically:
 | `800E9224` | `ItemInfo_IsMoney` | true when the reference is valid and its name is "money" |
 | `800E97B0` | `Character_Remove` | event_scripts.md: KILL removes the actor (manager call EnManager_ReleaseSlot) |
 | `800E97DC` | `Character_FindByName` | event_scripts.md: ACTOR looks the actor up by name (compares "CodeName" fields) |
-| `800E9914` | `Character_SendCommand` | event_scripts.md: EFFECT/GENON/GENOFF send a command string to the named object (fn_800EAA00 on the global manager) |
+| `800E9914` | `Character_SendCommand` | event_scripts.md: EFFECT/GENON/GENOFF send a command string to the named object (JmpMessageSender_SendCommandByCodeName on the global manager) |
 | `800EA1DC` | `CharEventObserver_Dispatch` | first slot of the Koga::Observer<CharacterEvent,bool> sub-vtable in every observer class: switch on the event id (+0x00, 0..0x1D) calling the matching virtual handler slot |
 | `80185988` | `SaveMgr_SaveGame` | SaveData_StoreCurrentGame, then MemCard_RequestSave |
 | `801859B4` | `SaveMgr_EraseSlot` | SaveData_ClearSlot, then MemCard_RequestSave (called from the data-select screen) |
@@ -851,7 +851,7 @@ stores or occupies. The rules, applied mechanically:
 | `800DA3FC` | `EnOtobira_Dtor` | destructor shape (null check, stores __vt__9EnOtobira first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800DB170` | `EnCircleMove_ExecState` | vtable slot 7 of EnCircleMove (EnCircleMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `800DB1D4` | `EnCircleMove_EnterState` | vtable slot 8 of EnCircleMove (EnCircleMove); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
-| `800DB5A0` | `EnChase_Ctor` | constructor called by the factory fn_800F1398: stores __vt__EnChase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, Rand_Float01, fn_800E7FC0 |
+| `800DB5A0` | `EnChase_Ctor` | constructor called by the factory fn_800F1398: stores __vt__EnChase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, Rand_Float01, TargetTracker_Ctor |
 | `800DB6A0` | `EnChase_ExecState` | vtable slot 7 of EnChase (EnChase, EnRotationFar, EnRotationNear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_sca |
 | `800DB704` | `EnChase_EnterState` | vtable slot 8 of EnChase (EnChase, EnRotationFar, EnRotationNear); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800DBA3C` | `EnLight_ExecState` | vtable slot 7 of EnLight (EnLight); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
@@ -880,7 +880,7 @@ stores or occupies. The rules, applied mechanically:
 | `800DE0BC` | `EnAtkPunch_ExecState` | vtable slot 7 of EnAtkPunch (EnAtkPunch); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `800DE120` | `EnAtkPunch_EnterState` | vtable slot 8 of EnAtkPunch (EnAtkPunch); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800DE994` | `EnAtkPunch_Dtor` | destructor shape (null check, stores __vt__10EnAtkPunch first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `800DEB2C` | `EnAtkChakasuBase_Ctor` | constructor called by the factory fn_800F0AF4: stores __vt__EnAtkChakasuBase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_800E7FC0 |
+| `800DEB2C` | `EnAtkChakasuBase_Ctor` | constructor called by the factory fn_800F0AF4: stores __vt__EnAtkChakasuBase (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, TargetTracker_Ctor |
 | `800DEBA0` | `EnAtkChakasuBase_ExecState` | vtable slot 7 of EnAtkChakasuBase (EnAtkChakasu, EnAtkChakasuBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_sc |
 | `800DEC04` | `EnAtkChakasuBase_EnterState` | vtable slot 8 of EnAtkChakasuBase (EnAtkChakasu, EnAtkChakasuBase); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scal |
 | `800DF150` | `EnAtkActionBase_Dtor` | destructor shape (null check, stores __vt__15EnAtkActionBase first, extsh. flag test, then operator delete) and slot 2 of that vtable |
@@ -913,7 +913,7 @@ stores or occupies. The rules, applied mechanically:
 | `800E2B98` | `EnAtkKarakuri_EnterState` | vtable slot 8 of EnAtkKarakuri (EnAtkKarakuri); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800E33A0` | `EnAtkSpear2_Dtor` | destructor shape (null check, stores __vt__11EnAtkSpear2 first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800E344C` | `EnAtkSpear_Dtor` | destructor shape (null check, stores __vt__10EnAtkSpear first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `800EA5D8` | `MessageSender_Ctor` | constructor: calls base constructor(s) fn_800EA7B8, then stores __vt__MessageSender as the final vtable at this+0x00 |
+| `800EA5D8` | `MessageSender_Ctor` | constructor: calls base constructor(s) ReceiverList_Init, then stores __vt__MessageSender as the final vtable at this+0x00 |
 | `800ECF6C` | `AEnNegativeItemRandom_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__AEnNegativeItemRandom as the final vtable at this+0x00 |
 | `800ED1A0` | `CondEventFlagOff_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOff as the final vtable at this+0x00 |
 | `800ED1E8` | `CondEventFlagOn_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOn as the final vtable at this+0x00 |
@@ -2482,7 +2482,7 @@ that came from coincidental values in image data, and the old
 | `lbl_8035F970` | `EnTree_StateTable` | EnTree_EnterState and EnTree_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 5 states; the table is only the first 0x8C bytes, the rest of the 0xD4-byte object is other data |
 | `lbl_803624C0` | `EnAtkActionBase_StateTable` | EnAtkActionBase_EnterState and EnAtkActionBase_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 2 states; the table is only the first 0x38 bytes, the rest of the 0xDC-byte object is other data |
 | `lbl_80362EA8` | `EnAtkSpearBase_StateTable` | EnAtkSpearBase_EnterState and EnAtkSpearBase_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 5 states; the table is only the first 0x8C bytes, the rest of the 0x1B8-byte object is other data |
-| `lbl_80364258` | `ObjType_CallbackTable` | 381 16-byte entries indexed by object type: fn_800DAC14 calls word 0 for the type at actor->+0x808->+0x3C, fn_800DB034 calls word 2, fn_800DAC54/fn_800DAC6C return words 1 and 3. |
+| `lbl_80364258` | `ObjType_CallbackTable` | 381 16-byte entries indexed by object type: ObjType_GetDefaultStrategyId calls word 0 for the type at actor->+0x808->+0x3C, ObjType_CreateThought calls word 2, ObjType_GetGeneratorStrategyFunc/fn_800DAC6C return words 1 and 3. |
 | `lbl_80366FE0` | `AEnBeam1_StateTable` | AEnBeam1_EnterState and AEnBeam1_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 6 states; the table is only the first 0xA8 bytes, the rest of the 0x180-byte object is other data |
 | `lbl_80367DA8` | `AEnSimple1_StateTable` | AEnSimple1_EnterState and AEnSimple1_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 4 states; the table is only the first 0x70 bytes, the rest of the 0xE8-byte object is other data |
 | `lbl_80368420` | `AEnAtUpper_StateTable` | AEnAtUpper_EnterState and AEnAtUpper_ExecState search it for the state id at +0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 9 states; the table is only the first 0xFC bytes, the rest of the 0x158-byte object is other data |
@@ -3566,7 +3566,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800BFBF4` | `EnThought_ShowAttachedNormal` | acquires the attached helper character into +0x814 on first call (also sets flag +0x906), then sets its action to "NORMAL" and sets its alpha bytes +0xE3/+0xE7 to 0xFF |
 | `800BFCCC` | `EnThought_AcquireAttachedChar` | reference-counted (+0x930) acquire of a helper character: on first use spawns type 0x3E via EnManager_SpawnCharacter, stores it at +0x92C and attaches it to the owner Character via Character_AttachChild; returns the +0x92C character |
 | `800C0F08` | `EnThought_HandleMessageDefault` | 93 callers pass (thought, message); dynamic-casts the current strategy, then switches on message id at +0 (0..0x1D, jumptable_8035A298) to set "OU" action, notify the nearest player via Player_SendMessage, drop items via the "sheart" item table, release the En |
-| `800C1E00` | `EnZako_Ctor` | EnThought base constructor (fn_800BEF6C) then stores __vt__6EnZako at this+0x804 and constructs a Koga::ToolData at +0x95C; called by the factory fn_800EBD90 |
+| `800C1E00` | `EnZako_Ctor` | EnThought base constructor (fn_800BEF6C) then stores __vt__6EnZako at this+0x804 and constructs a Koga::ToolData at +0x95C; called by the factory ObjTypeCb_NewEnZako |
 | `800C1EBC` | `EnZako_Update` | EnZako vtable slot 3: copies +0x954 to +0x958, calls virtual slot 4 (Update) of the current strategy at +0x800 and then post-update fn_800C1FFC |
 | `800C1F08` | `EnZako_ResetStrategyState` | EnZako vtable slot 4: sets the current strategy's owner pointer (+0x04) to this and clears the +0x93C..+0x954 working fields |
 | `800C1F5C` | `EnThought_AttachMapPath` | reads "path_name" from the enemy's map entry (EnThought_GetMapEntryRef), resolves it with Mission_GetPathResource and attaches it to the path reference at +0x95C; returns 1 on success |
@@ -3705,7 +3705,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800DE618` | `EnAtkPunch_ExecKamaeru2_S03` | exec of state 0x3 in the EnAtkPunch state table (built by fn_800DEA28); the state enter sets action "KAMAERU2" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
 | `800DE6BC` | `EnAtkPunch_EnterKogeki` | enter of state 0x4 in the EnAtkPunch state table (built by fn_800DEA28); the state enter sets action "KOGEKI" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
 | `800DE728` | `EnAtkPunch_ExecKogeki` | exec of state 0x4 in the EnAtkPunch state table (built by fn_800DEA28); the state enter sets action "KOGEKI" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
-| `800DE84C` | `EnAtkPunch_IsAttackTiming` | called from EnAtkPunch vtable slot 29 (fn_800DE184) and fn_800DE728: returns whether EnThought_GetTmbValue(owner, "attack") reaches the threshold constant |
+| `800DE84C` | `EnAtkPunch_IsAttackTiming` | called from EnAtkPunch vtable slot 29 (EnAtkPunch_OnTouchPlayer) and fn_800DE728: returns whether EnThought_GetTmbValue(owner, "attack") reaches the threshold constant |
 | `800DEA28` | `StaticInit_EnAtkPunchStateTable` | .ctors entry; copies enter/exec member-pointer pairs into the state table at 0x80362058 read by EnAtkPunch_EnterState/ExecState (state 0 enter is EnAtkPunch_LoadParams) |
 | `800DEC70` | `EnAtkChakasuBase_ExecGotoSt1` | exec of state 0x0 in the EnAtkChakasuBase state table (built by fn_800DEFA4); only calls EnemyStrategy_SetNextState(this, 0x1) and returns 1 |
 | `800DEC98` | `EnAtkChakasuBase_EnterOu` | enter of state 0x1 in the EnAtkChakasuBase state table (built by fn_800DEFA4); the state enter sets action "OU" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
@@ -3742,7 +3742,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800E3298` | `EnAtkKarakuri_EnterOroro` | enter of state 0x4 in the EnAtkKarakuri state table (built by StaticInit_EnAtkSpear); the state enter sets action "ORORO" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
 | `800E32F0` | `EnAtkKarakuri_ExecOroro` | exec of state 0x4 in the EnAtkKarakuri state table (built by StaticInit_EnAtkSpear); the state enter sets action "ORORO" via EnThought_SetAction (fn_800BFB98) or Character_SetActionByName |
 | `800E44C8` | `Room_IdsEquivalent` | returns true when two room-id bytes are equal, treating room ids 2 and 0x1E as the same room; only caller EnManager_CountInRoom compares Character +0xB4 against the requested room |
-| `800E4514` | `EnManager_Ctor` | MessageReceiver base then __vt__Q24Koga9EnManager; constructs 0x80 0x10-byte slots at +0x04 (ctor fn_800E61FC, dtor fn_800E99A0), the table at +0x804, and a Koga::ToolData at +0xE40; created by MissionMode_Ctor |
+| `800E4514` | `EnManager_Ctor` | MessageReceiver base then __vt__Q24Koga9EnManager; constructs 0x80 0x10-byte slots at +0x04 (ctor EnSlot_Ctor, dtor fn_800E99A0), the table at +0x804, and a Koga::ToolData at +0xE40; created by MissionMode_Ctor |
 | `800E465C` | `EnManager_LoadCharacterInfo` | loads the "CharacterInfo" resource (resource-manager virtual slot 6 with type 'JMP '), attaches it to the EnManager tool data at +0xE40 and initialises the per-player start points (EnManager_InitPlayerStartPoints); called from MissionMode_LoadMap |
 | `800E4A04` | `PlayerData_TestObjTypeBit` | tests bit [objtype] of the bit array at +0x60->+0x4 of fn_800AD39C(0) (only when fn_8006A3BC accepts the type) |
 | `800E4A80` | `EnManager_AddCharacterEntry` | EnManager vtable slot 3: for a non-"luige" CharacterInfo entry, checks player/room conditions and random chance, then either queues it in the pending table at +0x804 (when its name field is "----"-like) or spawns it from the pool with EnManager_SpawnFromPool |
@@ -3761,7 +3761,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800E59D4` | `EnManager_ReleaseSlot` | EnSlot_Release on slot n (mgr + 0x04 + n*0x10); used by Character_Remove (KILL) |
 | `800E5A00` | `EnManager_GetSlotRange` | stores {mgr+0x04, mgr+0x804}, the begin/end of the 0x80 character slots, into the output pair |
 | `800E5A80` | `EnManager_GetThought` | returns the EnThought in slot n (0..0x7F, word +0x04 of the 0x10-byte entry at +0x04) or the global dummy EnObjThought at 0x803D7004 when out of range or empty |
-| `800E5BF8` | `EnManager_CountInRoom` | counts active slots (state 2, alive per fn_800E9F90) whose Character room (+0xB4) matches, plus entries of the +0x804 table (count +0xE04) whose pos_x/y/z room (fn_800E601C) equals the argument |
+| `800E5BF8` | `EnManager_CountInRoom` | counts active slots (state 2, alive per EnSlot_IsCountedGhost) whose Character room (+0xB4) matches, plus entries of the +0x804 table (count +0xE04) whose pos_x/y/z room (fn_800E601C) equals the argument |
 | `800E5D18` | `EnManager_CountByCreateName` | counts active slots whose map entry "create_name" string equals the argument (strcmp), plus +0x804 table entries with the same create_name (fn_800E60A4) |
 | `800E5E78` | `EnManager_CreateByCreateName` | walks the pending table at +0x804 and, for each entry whose "create_name" (EnEntry_GetCreateName) equals the string argument, activates it in a free slot (EnSlot_Activate) and erases it from the table (EnEntryTable_Erase) |
 | `800E5FC4` | `EnEntry_Init` | copies an 8-byte tool-data reference into the entry and stores ObjType_FindByJmpName of it at +0x8 |
@@ -3797,12 +3797,12 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800E9948` | `Mission_CountEnemiesInRoom` | forwards its argument to EnManager_CountInRoom on the global MissionMode's EnManager (lbl_804D8C60->+0x08); callers CondEnemyDie_ExecState and CondNotComplete_ExecState |
 | `800E9974` | `Mission_CountByCreateName` | forwards to EnManager_CountByCreateName on the global EnManager; only caller CondEnemyGroupDie_ExecState |
 | `800E99A0` | `EnSlot_Dtor` | array element destructor registered by EnManager_Ctor: calls the slot's EnThought virtual destructor (vtable at +0x804) with 1, then __dl__FPv when the flag is positive |
-| `800E9A0C` | `EnSlot_Attach` | stores the EnThought in the slot, the type info fn_800DAC84(thought->char->+0x3C) at +0x08, sets state +0x04 = 2 and clears byte +0x0C |
+| `800E9A0C` | `EnSlot_Attach` | stores the EnThought in the slot, the type info ObjType_GetPoolCategory(thought->char->+0x3C) at +0x08, sets state +0x04 = 2 and clears byte +0x0C |
 | `800E9A58` | `EnSlot_Activate` | sets slot state 2, initialises the EnThought (EnThought_Activate), applies the "invisible" map flag (fn_800E9CDC) and calls its strategy's virtual slot 3; returns 0 on failure |
 | `800E9ACC` | `EnSlot_Release` | sets slot state 1, shuts the EnThought down (EnThought_Deactivate) and moves its Character to the slot's reset position with Character_SetPos |
 | `800E9C38` | `EnSlot_HandleMessageDefault` | passes the message to EnThought_HandleMessageDefault for the thought stored at +0x0 of the EnManager slot |
 | `800E9C5C` | `EnSlot_GetCharacter` | returns slot->thought->+0x808 (the Character) or 0 when the slot has no EnThought; 64 callers |
-| `800E9CDC` | `EnSlot_ApplyInvisibleFlag` | resets the character's map position (fn_800E6ED0) and sets alpha bytes +0xE3/+0xE7 of the Character to 0 or 0xFF from the entry's "invisible" bool (ToolData_GetBool) |
+| `800E9CDC` | `EnSlot_ApplyInvisibleFlag` | resets the character's map position (EnThought_ResetToMapPos) and sets alpha bytes +0xE3/+0xE7 of the Character to 0 or 0xFF from the entry's "invisible" bool (ToolData_GetBool) |
 | `800EA0A8` | `ObjType_IsKeyType` | returns whether the ObjType id is one of the 5 entries of lbl_8020C98C; the types for which ItemInfo_IsFlaggedInPlayerData reads an "OpenDoorNo" door number |
 | `800EA1B4` | `CharMessage_Init` | initialises a 0x1C-byte message: copies the id word from *arg2 to +0x0 and zeroes +0x4..+0x18; built right before calls to EnThought_HandleMessageDefault, whose switch reads the id at +0x0 |
 | `800EA510` | `EnEntry_Equals` | compares two entry records: equal when their index words (+4) match and the referenced tool data objects have the same +4 word |
@@ -4612,7 +4612,7 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `80187BAC` | `ObjArc_ClearAllSlots` | calls ObjArc_ClearSlot for slot indices 0..0x105 (all 262 ObjArc_SlotTable slots); called by SceneMainGame_Exit |
 | `80187BE8` | `ObjArc_ClearSlot` | clears one 0x40-byte ObjArc_SlotTable slot: deletes the objects in the +0x18/+0x1C array through their virtual destructor and zeroes the archive pointer (+4), geb (+0xC) and the txp/pth/... pointer arrays; called by CharArc_Unload |
 | `801884A0` | `KeyLink_GetTxpIndex` | returns word +0x4 of the 0x18-byte KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetTxp |
-| `801884C4` | `KeyLink_GetPthIndex` | returns word +0x8 of the KeyLink_ByChar[char] record for key n; its caller fn_800F405C passes the result to ObjArc_GetPth |
+| `801884C4` | `KeyLink_GetPthIndex` | returns word +0x8 of the KeyLink_ByChar[char] record for key n; its caller ObjArcPth_Eval passes the result to ObjArc_GetPth |
 | `801884E8` | `KeyLink_GetTmbIndex` | returns word +0xC of the KeyLink_ByChar[char] record for key n; Tmb_GetValue/Tmb_GetPeak pass the result to ObjArc_GetTmb |
 | `8018850C` | `KeyLink_GetClkIndex` | returns word +0x10 of the KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetClk |
 | `80188530` | `KeyLink_GetBasIndex` | returns word +0x14 of the KeyLink_ByChar[char] record for key n; Character_ApplyAction passes the result to ObjArc_GetBas |
@@ -4636,13 +4636,13 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `800C0C28` | `EnThought_GetScaledSpeed` | clamps f1 to [lbl_804DB698, lbl_804DB69C] and returns clamp * EnemyParam_GetSpeed(owner type) scaled by constants; callers are fly/move handlers (SaEnBat_EnterFly, EnBasicTsuri_Enteriribiri ...) |
 | `800C0CAC` | `EnThought_GetEyesightRange` | returns EnemyParam_GetEyesight(owner type) converted to float and scaled by constants (same scaling as in EnThought_FindPlayerInEyesight); callers in AEnDog |
 | `800C0D00` | `EnThought_GetMoveSpeed` | returns a float speed for mode r4 from the owner type's Enemy.prm: 0 EnemyParam_GetSpeed, 1 EnemyParam_GetSpeedUnseen, 2 EnemyParam_GetSpeedFight, converted to float and scaled by constants; 19 callers are move/dash state enter handlers |
-| `800C0D98` | `EnThought_FindPlayerInEyesight` | EnManager_FindPlayerInRange from the owner Character position with range = constant + scaled EnemyParam_GetEyesight; returns -1 unless fn_800E7174(char pos, char +0xB4) succeeds; 19 callers (chase/find-player states) |
-| `800C0E48` | `EnThought_FindPlayerInRange` | EnManager_FindPlayerInRange from the owner Character position with the caller's range, returning -1 unless fn_800E7174(char pos, char +0xB4) succeeds (same check as EnThought_FindPlayerInEyesight) |
+| `800C0D98` | `EnThought_FindPlayerInEyesight` | EnManager_FindPlayerInRange from the owner Character position with range = constant + scaled EnemyParam_GetEyesight; returns -1 unless Room_IsVisibleAtPos(char pos, char +0xB4) succeeds; 19 callers (chase/find-player states) |
+| `800C0E48` | `EnThought_FindPlayerInRange` | EnManager_FindPlayerInRange from the owner Character position with the caller's range, returning -1 unless Room_IsVisibleAtPos(char pos, char +0xB4) succeeds (same check as EnThought_FindPlayerInEyesight) |
 | `800C0EBC` | `EnThought_Despawn` | if the thought was spawned by a generator (+0x810) removes it from that generator (EnemyGenerator_RemoveSpawned), then frees its slot with EnManager_ReleaseSlot; called by EnemyGenManager_RemoveGenerator and EnThought_UpdateDespawnTimer |
 | `800C15E0` | `EnThought_Activate` | called by EnSlot_Activate: fetches the map attachments (fn_800E7698, fails -> 0), clears Character +0x40 flag bits, creates the default strategy (EnThought_CreateDefaultStrategy), sends message 7 to itself (EnThought_HandleMessageDefault), copies EnemyParam_Ge |
 | `800C17EC` | `EnThought_Deactivate` | called by EnSlot_Release when a slot is freed: destroys the current strategy at +0x800, releases the helper/effect objects at +0x81C/+0x820/+0x824 and the +0x828 list, frees attached characters (fn_800C1D10 -> EnManager_ReleaseSlot) and stops the owner's sound |
 | `800C19CC` | `EnThought_CreateStrategy` | destroys the current strategy (+0x800), placement-creates factory entry id (StrategyFactory_GetEntry) into the thought's 0x800-byte buffer, stores it at +0x800 and calls the thought's virtual slot 4 (EnZako_ResetStrategyState in EnZako); only caller EnManager_ |
-| `800C1A60` | `EnThought_CreateDefaultStrategy` | same create sequence as EnThought_CreateStrategy but takes the factory id from the per-type ObjType_CallbackTable word 0 (fn_800DAC14) and uses the IncludeStrategy buffer helpers fn_800C1B94/fn_800C1B9C; only caller EnThought_Activate |
+| `800C1A60` | `EnThought_CreateDefaultStrategy` | same create sequence as EnThought_CreateStrategy but takes the factory id from the per-type ObjType_CallbackTable word 0 (ObjType_GetDefaultStrategyId) and uses the IncludeStrategy buffer helpers fn_800C1B94/fn_800C1B9C; only caller EnThought_Activate |
 | `800C1B8C` | `EnThought_GetStrategy` | returns the current strategy pointer at +0x800 (the IncludeStrategy slot); callers EnThought_Ctor, its destructor and EnThought_CreateStrategy |
 | `800C1B94` | `IncludeStrategy_GetBufferSize` | returns 0x800, the size of the in-object strategy buffer passed to the factory create function by EnThought_CreateDefaultStrategy |
 | `800C1B9C` | `IncludeStrategy_GetBuffer` | empty body that returns this unchanged in r3: the in-object strategy buffer (offset 0) passed to the factory create function by EnThought_CreateDefaultStrategy |
@@ -4653,7 +4653,7 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `800C2500` | `EnemyGenerator_Reset` | clears the generator fields +0x808/+0x80C/+0x810, detaches its ToolData at +0x818, clears +0x85C/+0x870, destroys the current strategy (IncludeStrategy_DestroyStrategy) and clears +0x860; only caller EnemyGenerator_Ctor |
 | `800C25F0` | `EnemyGenerator_SpawnOne` | reads "max_enemy"/"max_enemy_once" from the generator entry, checks the room (Room_FindAtPos/RoomState_IsLightOn) and type bits, spawns a character through EnManager_SpawnCharacter and records its thought in the spawned list (EnGenSpawnList_Push); used by TestGenerato |
 | `800C287C` | `EnemyGenerator_RemoveSpawned` | finds the given thought (dynamic cast) in the generator's spawned list at +0x820 (count +0x85C), erases it (fn_800C3258) and forwards an event {0, thought} to the generator strategy's observer Dispatch (vtable +0x8); only caller EnThought_Despawn |
-| `800C2F44` | `EnemyGenManager_Update` | when the manager is enabled (byte +0x8) walks its 20 generator records of 0x874 bytes (+0x4): for each with a strategy, clears +0x860 when fn_800E7174(+0x864, -1) fails, then calls the strategy's Update (vtable +0x10); only caller MissionMode_Update |
+| `800C2F44` | `EnemyGenManager_Update` | when the manager is enabled (byte +0x8) walks its 20 generator records of 0x874 bytes (+0x4): for each with a strategy, clears +0x860 when Room_IsVisibleAtPos(+0x864, -1) fails, then calls the strategy's Update (vtable +0x10); only caller MissionMode_Update |
 | `800C31DC` | `EnemyGenerator_GetStrategy` | returns the IncludeStrategy pointer at +0x800 of a generator; only caller EnemyGenManager_CreateGenerator |
 | `800C31F0` | `EnGenSpawnList_Clear` | stores 0 to the list count at +0x3C; called by EnemyGenerator_Ctor |
 | `800C323C` | `EnGenSpawnList_Push` | appends a word to the list whose count is at +0x3C (stored at this + 4*count, count++); used by EnemyGenerator_SpawnOne on the generator's spawned-thought list at +0x820 |
@@ -4856,10 +4856,10 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `80112FF8` | `AGeHideSeek_EnterNop_S04` | enter handler of state 0x4 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `801133E0` | `AGeHideSeek_EnterNop_S06` | enter handler of state 0x6 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
 | `801133E8` | `AGeHideSeek_ExecNop_S06` | exec handler of state 0x6 in the AGeHideSeek state table (8036D618); body is only li r3,1; blr (does nothing, reports the state as handled) |
-| `80113680` | `DemoObj_Destroy` | deleting destructor of the 0x2C-byte demo object made by Demo_QueueArchiveLoad: frees the scene data (+0x24, SceneData_Dtor), the morph/actor objects at +0x20 and +0x1C (fn_800F2560/fn_800F249C, JKRHeap_Free), the buffers +0x10/+0x14 (Heap_Free) and the object it |
+| `80113680` | `DemoObj_Destroy` | deleting destructor of the 0x2C-byte demo object made by Demo_QueueArchiveLoad: frees the scene data (+0x24, SceneData_Dtor), the morph/actor objects at +0x20 and +0x1C (DemoMorphInst_Dtor/DemoMorphRes_Dtor, JKRHeap_Free), the buffers +0x10/+0x14 (Heap_Free) and the object it |
 | `801137FC` | `Demo_OnArchiveLoaded` | DVD completion callback registered by Demo_QueueArchiveLoad: when the demo state lbl_804D8D18 is 1 sets it to 2 (and copies the pending mode, fn_80114BF4), then stores DvdLoad_GetBuffer into lbl_804D8CD8 |
 | `80113848` | `Demo_QueueArchiveLoad` | news the 0x2C-byte demo object for a demo-table entry (entry pointer kept at +0x28), clears the loaded-buffer global lbl_804D8CD8 and queues a DvdLoad_ReadQueued of the entry's archive path (+0x8) with the completion callback Demo_OnArchiveLoaded; called by De |
-| `801138E0` | `Demo_MountLoadedArchive` | takes the loaded archive buffer (lbl_804D8CD8), Yay0-decompresses it (Yay0_GetDecompSize/Heap_Alloc/Yay0_Decompress), mounts it with JKRMemArchive_Mount and loads the demo actors (DemoActor_LoadMorph, fn_800F2AD8); called by the demo load/update steps |
+| `801138E0` | `Demo_MountLoadedArchive` | takes the loaded archive buffer (lbl_804D8CD8), Yay0-decompresses it (Yay0_GetDecompSize/Heap_Alloc/Yay0_Decompress), mounts it with JKRMemArchive_Mount and loads the demo actors (DemoActor_LoadMorph, DemoMorphRes_Relocate); called by the demo load/update steps |
 | `80114E18` | `Demo_Draw` | Called from SceneMainGame_Draw and SceneOpening_Draw; returns 0 unless demo state lbl_804D8D18==4, then copies Camera_Main, calls Camera_SetPerspective/Camera_UpdateView, sets GX ambient colour and fog. |
 | `801151DC` | `Demo_Release` | destroys both demo objects (DemoObj_Destroy on lbl_804D8CE0 and lbl_804D8CE4), resets the demo globals like Demo_ResetGlobals and, outside the opening, calls fn_801893F0(0); called by SceneMainGame_Draw and SceneOpening_Exit |
 | `80115264` | `Demo_ResetGlobals` | clears the demo object pointers lbl_804D8CE0/lbl_804D8CE4, the active flag lbl_804D8D18 and lbl_804D8CF1 and sets lbl_804CFFA0 to 1; called by ATestData_Create and SceneOpening_Init |
@@ -5453,7 +5453,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `8017B3B0` | `MdlImpulseWave_IsFree` | MdlImpulseWave slot 12 (+0x30, IsFree): returns 1 when the in-use byte +0x14 (set by MdlImpulseWave_Spawn) is 0. |
 | `8017B3C0` | `MdlImpulseWave_EmitParts` | only caller MdlImpulseWave_Spawn: spawns the model child (MdlEffectMgr_Spawn) and emits mopdm.pcr/mopdm2.pcr/mopdm3.pcr with p_hsbs3/hitmark/hit.bti. |
 | `8017B734` | `ElemBullet_Spawn` | takes a free entry from the ElemBullet pools held in lbl_804D8DF0 (built by ElemBullet_InitPools) by kind, marks it used and calls ElemBullet_EmitParts; caller fn_80147614. |
-| `8017B84C` | `MdlImpulseWave_Spawn` | takes the first of the three 0x18-byte MdlImpulseWave entries at lbl_803DA8EC (effect block +0x3EC) whose in-use byte +0x14 is not 1, marks it and calls MdlImpulseWave_EmitParts; caller fn_800D60A8. |
+| `8017B84C` | `MdlImpulseWave_Spawn` | takes the first of the three 0x18-byte MdlImpulseWave entries at lbl_803DA8EC (effect block +0x3EC) whose in-use byte +0x14 is not 1, marks it and calls MdlImpulseWave_EmitParts; caller EnAtkSyougeki_SpawnShockwave. |
 | `8017B954` | `MdlImpulseWave_SetMtx` | MdlImpulseWave slot 3 (+0xC, SetMtx): empty. |
 | `8017B958` | `MdlImpulseWave_SetPos` | MdlImpulseWave slot 4 (+0x10, SetPos): empty. |
 | `8017B95C` | `ElemBullet_IsFree` | ElemBullet slot 12 (+0x30, IsFree): returns 1 when the in-use byte +0x14 is 0. |
@@ -5509,13 +5509,13 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 |---|---|---|
 | `801029E0` | `AEnHustler_RespawnAtMapPos` | same reset as AEnDog_RespawnAtMapPos for AEnHustler: clears hit counter +0xE3, places the Character at its map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity and action "WAIT" or "DASH"; callers states 0 and 0xA and vtable slot 31. |
 | `8010301C` | `Math_AbsS32` | returns r3 if positive, otherwise -r3; called by eight *_EnterKieru state handlers. |
-| `80104F90` | `AEnFamily_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80106294); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `80104F90` | `AEnFamily_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80106294); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `80105168` | `AEnFamily_RespawnAtMapPos` | same reset for AEnFamily: hit counters +0xE3/+0xE8, map pos/dir via EnThought_GetMapPos/GetMapDirXYZ, zero velocity, action "NORMAL"; callers state 0 exec and fn_801052E8. |
 | `80106294` | `AEnFamily_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnFamily vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnFamily_OnPlayerContact. |
 | `80108A08` | `AEnDog_OnPlayerContact` | handler for CharMessage id 0xC (CharEventObserver_Dispatch, thunk 801098BC); in state 0x11 sends player message 0x28 then 7 to the player index from message +8 and goes to state 0x13 (the CLINCH state). |
 | `80108B68` | `AEnDog_RespawnAtMapPos` | resets the Character's hit counters (+0xE3 cleared, +0xE8 from AEnDog_Params), puts it at its map placement (EnThought_GetMapPos/GetMapDirXYZ, Character_SetPos), zeroes velocity, sets action "NORMAL" and clears the strategy's work fields; callers are states 0, |
 | `801098BC` | `AEnDog_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnDog vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnDog_OnPlayerContact. |
-| `8010E420` | `AEnBuilder_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8010F13C); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8010E420` | `AEnBuilder_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8010F13C); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `8010E580` | `AEnBuilder_RespawnAtMapPos` | same reset for AEnBuilder: hit counters, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "CHANCE" or "NORMAL"; callers state 0 exec and fn_8010E6F0. |
 | `8010F13C` | `AEnBuilder_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnBuilder vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnBuilder_OnPlayerContact. |
 | `8010FA40` | `AEnPoltergeist_RespawnAtMapPos` | same reset for AEnPoltergeist: clears +0xE3, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "NORMAL"; callers state 0 exec and fn_8010FB70. |
@@ -5526,12 +5526,12 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `80111EE8` | `AGeMinigame1_EnterReadMaxEnemyOnce` | AGeMinigame1 state 0x104 enter: reads the "max_enemy_once" tool value (Character_GetToolInt) after Character_GetPathData and sets the next state. |
 | `801128CC` | `AGeHideSeek_EnterReadPos` | AGeHideSeek state 0 enter: reads pos_x/pos_y/pos_z from its tool entry (Character_GetToolEntry, ToolData_GetFloat) and moves on with EnemyStrategy_SetNextState. |
 | `80113AC4` | `DemoObj_RunCues` | walks the demo entry's 12-byte cue list (+0xC; f32 time, cut id +4, command +0xA, 0xFF end) from cue index lbl_804D8D26 and, for cues of the current cut whose time was reached, calls the command's member function from the 12-entry table lbl_8036D9E8. |
-| `80113BE0` | `DemoObj_ResetTime` | zeroes the demo object's time fields +0/+4, resets every actor in +0x20 (count at *(+0x28)) to frame 0 with fn_800F2BB4 and clears event flag 0x55. |
-| `80113C6C` | `DemoCue_SetActorAnim` | demo cue command 0 (lbl_8036D9E8 entry 0): calls fn_800F2BB4 (MdlInst_SetKey + MdlInst_SetFrame on the actor) on actor[cue+8] with the animation index cue+9. |
+| `80113BE0` | `DemoObj_ResetTime` | zeroes the demo object's time fields +0/+4, resets every actor in +0x20 (count at *(+0x28)) to frame 0 with DemoMorphInst_PlayKey and clears event flag 0x55. |
+| `80113C6C` | `DemoCue_SetActorAnim` | demo cue command 0 (lbl_8036D9E8 entry 0): calls DemoMorphInst_PlayKey (MdlInst_SetKey + MdlInst_SetFrame on the actor) on actor[cue+8] with the animation index cue+9. |
 | `80113D3C` | `DemoCue_HoldTimeUntilFlag55` | demo cue command 4: while event flag 0x55 is clear it steps the cue index back so the cue repeats and sets object flag bit 0 (which stops DemoObj_AdvanceTime); clears the bit once the flag is set. |
 | `80113DA8` | `DemoCue_FreezeActorsUntilFlag55` | demo cue command 5: like command 4 but sets object flag bit 1, which makes DemoObj_UpdateActors step actors by 0, until event flag 0x55 is set. |
 | `80113E14` | `DemoCue_LoopUntilFlag55` | demo cue command 6: sets object flag bit 2 (loop the cut in DemoObj_AdvanceTime) while event flag 0x55 is clear and clears it once the flag is set. |
-| `80113F4C` | `DemoObj_UpdateActors` | steps every demo actor with fn_800F2D7C, using step 0 when object flag bit 1 is set (freeze) and the .sco frame step (+0x210 word) otherwise. |
+| `80113F4C` | `DemoObj_UpdateActors` | steps every demo actor with DemoMorphInst_Update, using step 0 when object flag bit 1 is set (freeze) and the .sco frame step (+0x210 word) otherwise. |
 | `80113FF8` | `DemoObj_AdvanceTime` | unless flags bit 0/1 hold time, adds the .sco frame step to time +0; at the end of the cut with loop flag bit 2 set it rewinds the time, the cue counters and all actors and clears event flag 0x55. |
 | `80114C00` | `Demo_BeginPlayback` | called by SceneOpening_Update/SceneMainGame_Draw once the archive is loaded: mounts the loaded demo archive (Demo_MountLoadedArchive), rewinds the current cut (fn_80115284), queues the next cut (fn_801152B0) and sets the demo state lbl_804D8D18 to 4 (playing). |
 | `80114C70` | `Demo_UpdatePlayback` | per-frame demo step that returns 0 unless demo state is 4; swaps in a preloaded cut, runs the cue list (fn_80113AC4), updates actors and advances time, and returns the "finished" byte lbl_804D8CE8 which SceneOpening_Update tests. |
@@ -5584,10 +5584,10 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `80122654` | `EvtActors_UpdateEvent02` | called by Event02_OnFrame: runs the mode-0 frame update fn_801226AC on lbl_804D8D50 when it exists. |
 | `80122680` | `EvtActors_UpdateEvent52` | called by Event52_OnFrame: runs the mode-1 frame update fn_80122ADC (uses the "ENDING" action) on lbl_804D8D50 when it exists. |
 | `80124B6C` | `ATestData_GetTailFxMgr` | returns field +4 of the ATestData global lbl_804D8D60 (0 if none); ATestData_Init fills +4 with the object built by fn_80117C50, which loads the *tail*.bti textures. |
-| `801276E4` | `SaEnKoopaTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80127838); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `801276E4` | `SaEnKoopaTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80127838); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `80127838` | `SaEnKoopaTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnKoopaTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnKoopaTelesa_OnPlayerCo |
 | `80127870` | `Math_SqrtF` | returns sqrt(f1) computed as f1*frsqrte(f1) when f1 is greater than the constant lbl_804DC21C (0), otherwise returns f1 unchanged; 20 callers use it on squared distances. |
-| `80135238` | `SaEnTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801354C8); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `80135238` | `SaEnTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801354C8); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `801354C8` | `SaEnTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnTelesa_OnPlayerContact. |
 | `80135564` | `LeafManager_CreateModels` | vtable slot 8 of LeafManager: allocates and creates the leaf piece models (JKRSolidHeap_Create, J3DModel_Ctor, JKRSolidHeap_AdjustSize); called by LeafManager_Activate. |
 | `8013611C` | `LeafManager_Activate` | if the LeafManager global's active byte (+0x2A8) is clear, creates its models (LeafManager_CreateModels) and sets it; caller AEnFamily code fn_80105590. |
@@ -5602,14 +5602,14 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `8013A688` | `SaEnBossTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnBossTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnBossTelesa_OnPlayerCont |
 | `8013D1DC` | `SaEnBossMiniTelesa_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8013D7CC); the message carries the player index at +8 and the handler answers by damaging that player with Player_SendMessage(id 3). |
 | `8013D7CC` | `SaEnBossMiniTelesa_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnBossMiniTelesa vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnBossMiniTelesa_OnPl |
-| `8014262C` | `SaEnDancer_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80142F68); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8014262C` | `SaEnDancer_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80142F68); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `80142F68` | `SaEnDancer_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnDancer vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnDancer_OnPlayerContact. |
 | `8014308C` | `SaEnZakoUtility_Init` | Called with this = a zako strategy whose first base is SaEnZakoUtility (e.g. SaEnRat_EnterNormal_S00 passes the strategy, whose RTTI at vtable +0x60 names SaEnZakoUtility) and initialises the same fields as SaEnZakoUtility_Ctor (+0x41=0xFF) plus room +0x1C/+0x |
 | `80143EDC` | `SaEnZakoUtility_RegrowScale` | Multiplies the utility's current scale +0x34 by 1.1, clamps it to the maximum +0x38 (1.0 after SaEnZakoUtility_Init) and writes it to the enemy Character scale +0x90/+0x94/+0x98. |
-| `8014724C` | `SaEnSituji_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801474E0); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8014724C` | `SaEnSituji_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 801474E0); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `801474E0` | `SaEnSituji_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnSituji vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnSituji_OnPlayerContact. |
-| `8014984C` | `SaEnCook_OnPlayerContact` | primary-vtable implementation shared by SaEnCook, SaEnKeito1, SaEnWaiter and KtEnKeito (slot 29), reached from the message-0xC thunk fn_8009D438: passes the player index from message +8 to fn_800E730C (Player_SendMessage id 3 with EnemyParam_GetHitDamage). |
-| `8014AD84` | `SaEnEater_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8014B998); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8014984C` | `SaEnCook_OnPlayerContact` | primary-vtable implementation shared by SaEnCook, SaEnKeito1, SaEnWaiter and KtEnKeito (slot 29), reached from the message-0xC thunk fn_8009D438: passes the player index from message +8 to EnThought_SendHitDamageToPlayer (Player_SendMessage id 3 with EnemyParam_GetHitDamage). |
+| `8014AD84` | `SaEnEater_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8014B998); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `8014B998` | `SaEnEater_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnEater vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnEater_OnPlayerContact. |
 | `801500E0` | `BillManager_Ctor` | calls MoneyManager_Ctor then stores __vt__11BillManager at +0x58; used by the LeafManager static initialiser before it stores __vt__11LeafManager (LeafManager derives from BillManager). |
 | `80150180` | `BillManager_CreateModels` | vtable slot 8 of BillManager: JKRSolidHeap_Create, fn_8013631C and J3DModel_Ctor for the piece models, then JKRSolidHeap_AdjustSize (same shape as the Bill2/Bill3/Leaf slot-8 functions). |
@@ -5654,7 +5654,7 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `8015BB40` | `BatGenerator1_EnterRandomAppearDelay` | BatGenerator1 state 2 enter: random spawn delay from the "appear_time" tool value. |
 | `8015BBE0` | `BatGenerator1_ExecSpawn` | BatGenerator1 state 2 exec: when the delay has run out spawns a bat with EnemyGenerator_SpawnOne and gives it a random velocity (Rand_Next, Character_SetVelocity), re-reading "appear_time". |
 | `8015C030` | `BatGenerator2_EnterReadToolParams` | BatGenerator2 state 0 enter: reads pos_x/pos_y/pos_z, arg0, arg1 and max_enemy from its tool entry and looks up the room at that position. |
-| `8015CFA0` | `SaEnAtBodyPress_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8015D0F4); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
+| `8015CFA0` | `SaEnAtBodyPress_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8015D0F4); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
 | `8015D0F4` | `SaEnAtBodyPress_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnAtBodyPress vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnAtBodyPress_OnPlayerCo |
 
 </details>
@@ -5748,7 +5748,7 @@ Descriptive names (ours). KtEnKihon family slot map and overrides, KtEnTsuri mov
 | `8009AA28` | `KtEnKihon_IsEnLightRunning` | KtEnKihon-family vtable +0x14: returns byte +0x1A8, which KtEnKihon_StartEnLight sets when it starts the EnLight member (+0x1B0) and the St104 exec clears when EnLight reports 0x100/0x101 |
 | `8009AA30` | `KtEnKihon_StartEnLight` | KtEnKihon CharacterEvent handler (vtable +0x74, reached through thunk fn_8009B670 for event id 2): sets +0x1A9 and, when enabled (+0x1AA) and not running (+0x1A8), marks it running, copies the owner pointers into the EnLight member (+0x1B4/+0x1B8) and sets its |
 | `8009AA94` | `KtEnKihon_StartVanish` | KtEnKihon CharacterEvent handler (vtable +0x70, thunk fn_8009B660, event id 9): pushes a sub-strategy with EnStrategy_PushTypeContainer, sets state 0x105 (whose exec then goes to the KIERU state 0x106), calls hook vtable +0x94 and clears the EnLight enable byte +0x1AA |
-| `8009AAEC` | `KtEnKihon_OnPlayerContact` | KtEnKihon CharacterEvent handler (vtable +0x78, thunk fn_8009B668, event id 12): in state 0x104 or when +0x1AD is set, sends the hit-damage player message (fn_800E730C) to the target player (+0x950) and calls hook vtable +0xA4 |
+| `8009AAEC` | `KtEnKihon_OnPlayerContact` | KtEnKihon CharacterEvent handler (vtable +0x78, thunk fn_8009B668, event id 12): in state 0x104 or when +0x1AD is set, sends the hit-damage player message (EnThought_SendHitDamageToPlayer) to the target player (+0x950) and calls hook vtable +0xA4 |
 | `8009AD14` | `KtEnKihon_EnterStartTimer_S104` | enter of state 0x104 in the KtEnKihon table (80355980): sets owner alpha targets, latches +0x1CC (so KtEnKihon_EnterNormal returns here), loads the timer +0x1D0 from +0x1D4 and calls hook vtable +0x8C |
 | `8009ADD8` | `KtEnKihon_ExecRunEnLight_S104` | exec of state 0x104: counts the +0x1D0 timer down, updates the EnLight member while running and on its result 0x101 goes to state 0x107 calling hook vtable +0xA0, then runs KtEnKihon_UpdateHideWhenWatched and hook vtable +0x90 |
 | `8009AEBC` | `KtEnKihon_EnterNop_S105` | enter of state 0x105 in the KtEnKihon table (80355980): body is only li r3,1; blr |
@@ -5886,7 +5886,7 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800BA07C` | `DoorObb_SetFromShape` | builds box idx of lbl_804D8C50 with DoorObb_Build from shape entry n of the 0x18-byte table lbl_802FFA88 (centre +0, half extents +0xC) and a matrix; caller the door loader fn_8001A6F8 |
 | `800BA0C0` | `DoorObb_Build` | fills a 0x40-byte oriented box: centre = mtx * shape centre (PSMTXMultVec) at +4, the three matrix columns as axes at +0x10/+0x20/+0x30 and the shape extents at +0x1C/+0x2C/+0x3C |
 | `800BA184` | `DoorObb_GetArray` | writes the box array pointer lbl_804D8C50 to *out and returns the box count lbl_804D8C58; callers are player door-interaction code |
-| `800BA194` | `DoorObb_BuildForCharacter` | if fn_800E9ED0(character type) passes, builds a box from shape 0 of lbl_802FFA88 and the character's joint-0 world matrix (DoorObb_Build); returns 1, else 0 |
+| `800BA194` | `DoorObb_BuildForCharacter` | if ObjType_IsFakeDoor(character type) passes, builds a box from shape 0 of lbl_802FFA88 and the character's joint-0 world matrix (DoorObb_Build); returns 1, else 0 |
 | `800BA210` | `DoorObb_IsEnabled` | returns the flag byte lbl_804D8C54[idx]; the player door test fn_8007999C skips boxes whose flag is 0 |
 | `800BA21C` | `DoorObb_EnableByDoorNo` | maps a door number to its two door instances (fn_8001B31C over Door_InstancePairs) and sets their flag bytes in lbl_804D8C54 to 1; called from khEnElDoorBase_Dtor |
 | `800BA278` | `DoorObb_DisableByDoorNo` | same lookup as DoorObb_EnableByDoorNo but clears the two flag bytes to 0; callers fn_8017FF50, fn_801808AC (khEnElDoor code) |
@@ -5902,7 +5902,7 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800BA888` | `GameMode_InstanceCounterCtor` | called by GameMode_Ctor on this; only calls GameMode_IncInstanceCount and returns this |
 | `800BA8B8` | `GameMode_IncInstanceCount` | increments lbl_804D8C4C, the counter GameMode_Dtor decrements and MissionMode_CreateSingleton tests for 0 |
 | `800BAAFC` | `MissionMode_CreateSingleton` | if the Koga::GameMode instance counter lbl_804D8C4C is 0, news 0x24 bytes and runs MissionMode_Ctor, keeping the object in lbl_804D8C60; returns lbl_804D8C60 |
-| `800BAFFC` | `MissionMode_AddJmpMsgReceiver` | passes its argument to fn_800EA684 on the JmpMessageSender at MissionMode +0x20, which appends it to a list at +4 when the count at +0x34 is below 12 |
+| `800BAFFC` | `MissionMode_AddJmpMsgReceiver` | passes its argument to MessageSender_AddReceiver on the JmpMessageSender at MissionMode +0x20, which appends it to a list at +4 when the count at +0x34 is below 12 |
 | `800BB12C` | `MissionMode_Update` | MissionMode vtable slot +0x14 (called by Mission_Update): updates the EnManager (+0x8), calls the JmpMessageSender (+0x20) slot +0xC, EnemyGenManager_Update (+0xC) and the MapCol singleton step |
 | `800BB180` | `MissionMode_Draw` | MissionMode vtable slot +0x18 (called by Mission_Draw from MainGame_DrawView): draws and clears the SimpleModeler queues (SimpleModeler_DrawAll on lbl_804D8C68) |
 | `800BB1A8` | `MapCol_GetPolygonInt` | reads integer attribute arg2 of map-collision polygon arg1 from the MapCol singleton's polygon info (MapCol_GetPolygonInfo + ToolData_GetInt); returns 0 when absent (int twin of MapCol_GetPolygonBool) |
@@ -5967,7 +5967,7 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800BF5F0` | `EnThought_DetachEffect` | finds the +0x828 record whose effect pointer matches and erases it (EnThoughtEffectList_Erase); returns 1 if found |
 | `800BF704` | `EnThought_SetActionEffect` | releases the previous +0x894 object (virtual +0x28), stores the new one and records the character's current action (+0xC4) in +0x898 |
 | `800BF76C` | `EnThought_TakeActionEffect` | returns the +0x894 object and clears +0x894 / sets +0x898 to -1 without releasing it |
-| `800BF8B8` | `EnThought_SetMapEntryRef` | stores the 8-byte map-entry reference at +0x8C0/+0x8C4 that EnThought_GetMapEntryRef copies out; callers fn_800E46C0, EnManager_SpawnFromPool, EnManager_CreateByCreateName |
+| `800BF8B8` | `EnThought_SetMapEntryRef` | stores the 8-byte map-entry reference at +0x8C0/+0x8C4 that EnThought_GetMapEntryRef copies out; callers EnManager_CreateAllSlots, EnManager_SpawnFromPool, EnManager_CreateByCreateName |
 | `800BFB3C` | `EnThought_GetPosPtr` | returns the owner character (+0x808) + 0x44, its position vector |
 | `800BFB48` | `EnThought_SetAlpha` | writes the alpha byte +0xE7 and the blend mode byte +0xE8 (default 4 when 0 is passed) of the owner character; 14 callers including KtEnKihon_EnterKieru |
 | `800BFB68` | `EnThought_SetActionByIndex` | stores the frame timer at +0x8CC, clears the done flag +0x8D0 and calls Character_SetAction on the owner character; index-based twin of EnThought_SetAction |
@@ -6005,13 +6005,13 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800C8024` | `EnGhostA_EnterResetSubStrategies` | enter of EnGhostA state 3: EnemyStrategy_SetNextState(…,0) on both sub-strategies at +0x57C and +0x588. |
 | `800C8658` | `Vec_ScaleInPlace` | leaf: multiplies the three floats at r3 (+0,+4,+8) by f1 in place; used by EnGhostA state 6 exec and EnThrowUp states 1/2 on velocity vectors. |
 | `800C890C` | `EnGhostA_EnterKieru` | enter of EnGhostA state 0xA: only calls EnThought_StartKieru on the owning EnThought. |
-| `800C8934` | `EnGhostA_ExecKieru` | exec of EnGhostA state 0xA: zeroes velocity, steps the "alfa2_timing" fade via fn_800E6FCC and calls EnGhostA_FinishKieru once the EnThought done flag +0x8D0 is set. |
+| `800C8934` | `EnGhostA_ExecKieru` | exec of EnGhostA state 0xA: zeroes velocity, steps the "alfa2_timing" fade via EnThought_SetAlphaFromTmbValue and calls EnGhostA_FinishKieru once the EnThought done flag +0x8D0 is set. |
 | `800C8B08` | `EnGhostA_UpdateSubA` | called from EnGhostA states 3/4/5 exec: returns 0 when no sub-strategy at +0x590, else calls its Update (vtable +0x10) and on its state id 0x100 calls this->vtable +0xA8 (EnGhostA_OnSubAEnd100), on 0x101 vtable +0xAC (EnGhostA_OnSubAEnd101). |
 | `800C8BA4` | `EnGhostA_UpdateSubB` | same as EnGhostA_UpdateSubA for the second sub-strategy slot +0x594, dispatching state 0x100 to vtable +0xB0 and 0x101 to vtable +0xB4. |
 | `800C8EC0` | `EnGhostA_OnSubAEnd100` | ghost-family vtable +0xA8 base, called by EnGhostA_UpdateSubA when the +0x590 sub-strategy reaches state 0x100: only clears +0x590. |
 | `800C8ECC` | `EnGhostA_OnSubAEnd101` | ghost-family vtable +0xAC base (EnItemObake overrides it), called by EnGhostA_UpdateSubA when the +0x590 sub-strategy reaches state 0x101: sends message 8 (lbl_804D309C) through EnThought_HandleMessageDefault and sets action "NONE" (lbl_804D3084). |
 | `800C8F28` | `EnGhostA_OnSubBEnd100` | ghost-family vtable +0xB0 base, called by EnGhostA_UpdateSubB on sub state 0x100: clears +0x594 and re-requests the current state (+0xE) via EnemyStrategy_SetNextState. |
-| `800C8F54` | `EnGhostA_OnSubBEnd101` | ghost-family vtable +0xB4 base, called by EnGhostA_UpdateSubB on sub state 0x101: clears +0x594 and calls fn_800F4374(owner, 0x1E, -1). |
+| `800C8F54` | `EnGhostA_OnSubBEnd101` | ghost-family vtable +0xB4 base, called by EnGhostA_UpdateSubB on sub state 0x101: clears +0x594 and calls EnThought_FadeOutAndRequestVanish(owner, 0x1E, -1). |
 | `800C8F88` | `EnGhostA_CanStartSubA` | ghost-family vtable +0x98 base (EnGhostA/EnMiniGameGhost/EnItemObake etc.): returns 1 only in states 5, 8 or 9; queried by the event-2 handler fn_800C7824 before it calls vtable +0xA0 (EnGhostA_StartSubA). |
 | `800C8FB8` | `EnGhostA_CanStartSubB` | ghost-family vtable +0x9C base: returns 1 only in states 5, 8 or 9; queried by EnGhostA_TryStartSubB before installing a strategy into +0x594. |
 | `800C8FE8` | `EnGhostA_StartSubA` | ghost-family vtable +0xA0 base, called by fn_800C7824 once vtable +0x98 allowed it: stores the embedded strategy this+0x504 into +0x590, copies owner fields +4/+8 into it and SetNextState(sub,0). |
@@ -6021,7 +6021,7 @@ Descriptive names (ours). EnemyStrategy slot +0xC is OnActivate (EnSlot_Activate
 | `800C9B98` | `EnGhostB_CanStartSubA` | EnGhostB override of ghost-family vtable +0x98: returns 1 in state 4, otherwise defers to EnGhostA_CanStartSubA. |
 | `800CA378` | `EnHeypo_CanStartSubA` | EnHeypo override of ghost-family vtable +0x98: returns EnGhostA_CanStartSubA only when fn_800CA580 returns 0, otherwise 0. |
 | `800CA97C` | `EnHeypo_OnSubBStarted` | EnHeypo override of ghost-family vtable +0xA4 (base EnGhostA_OnSubBStarted is empty): sets byte +0x5DC to 1. |
-| `800CFD00` | `EnItem_ExecCreateCondAppearStrategies` | exec of EnItem state 0: unless flag bit 0x4 at +0x94 jumps to state 3, otherwise reads "cond_type" (default 2) and "appear_type" (default 3) via EnThought_GetMapEntryRef/ToolData_GetInt, stores fn_800D023C(cond) at +0x88 and fn_800D0284(appear) at +0x8C, then  |
+| `800CFD00` | `EnItem_ExecCreateCondAppearStrategies` | exec of EnItem state 0: unless flag bit 0x4 at +0x94 jumps to state 3, otherwise reads "cond_type" (default 2) and "appear_type" (default 3) via EnThought_GetMapEntryRef/ToolData_GetInt, stores EnItem_CreateCondStrategy(cond) at +0x88 and EnItem_GetAppearStrategy(appear) at +0x8C, then  |
 | `800CFDFC` | `EnItem_EnterResetCondStrategy` | enter of EnItem state 1: EnemyStrategy_SetNextState(this->+0x88 condition sub-strategy created in state 0, 0). |
 | `800CFE28` | `EnItem_ExecRunCondStrategyThenGotoSt2` | exec of EnItem state 1: calls Update (vtable +0x10) of the +0x88 condition sub-strategy, goes to state 2 once its state id is 0x100, otherwise zeroes the owner's velocity. |
 | `800CFEA0` | `EnItem_EnterResetAppearStrategy` | enter of EnItem state 2: EnemyStrategy_SetNextState(this->+0x8C appear sub-strategy created in state 0, 0); pairs with existing EnItem_ExecRunSub8CThenGotoSt3. |
@@ -6142,6 +6142,545 @@ Room manager and room-info getters, furniture pools, loading and drawing, camera
 | `8003B744` | `Hud_SetDigitPanes` | Same digit split and per-digit JUTTexture_StoreTIMG into the J2DPicture panes as Hud_SetDigitPanesNoLeadZeros, but without the leading-zero hiding; only caller fn_800540C8. |
 | `8003BA40` | `Hud_SetDigitPanesNoLeadZeros` | Splits a value (clamped to 10^digits-1, 1..9 digits) into decimal digits, loads each digit's image by name through the archive's vtable +0x14 call and JUTTexture_StoreTIMG into the matching J2DPicture texture (+0xEC), hiding leading-zero panes via byte +0xC; c |
 | `8003D79C` | `ListScreen_DrawJ2DScreen` | ListScreen_Draw helper: Gfx_Begin2D, builds a temporary 640x480 J2DOrthoGraph (Ctor/SetOrtho/SetPort) and J2DScreen_Draw of the screen in lbl_803CE3B0 when it exists. |
+
+</details>
+
+### Round 5: enemy framework, items, generators (0x800D0000-0x80100000)
+
+Enemy thought helpers, item pickups, attack classes, element effects, the enemy manager, message senders and the object-type callback thunks (named with the factory id they return and the class built at that id). Our own descriptive names, not the original ones. 34 names that only recorded an event or virtual-slot number (OnEventNNThunk, SlotNNThunk, IgnoreEventNN, ForwardEventNNToNN) were left out.
+
+526 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `800D0070` | `EnItem_IsShownAndSettled` | returns 1 only when the Character alpha byte (+0xE3) is 0xFF and the state frame counter (+0x10) is at least 30; first test of the pickup check fn_800CFFDC run by EnItem state 3 |
+| `800D00A8` | `EnItem_StartActive` | EnItem vtable slot 31 (+0x7C), empty in the base; the slot is called only by the enter handler of EnItem state 3 (fn_800CFF28), and the EnFiniteItem/EnKey/EnJewel overrides start the EnThrowUp physics sub-strategy there |
+| `800D00AC` | `EnItem_UpdateActive` | EnItem vtable slot 32 (+0x80), empty in the base; called every frame by the exec handler of EnItem state 3 (fn_800CFF58) before the pickup check, overrides update the EnThrowUp sub-strategy and the life timer |
+| `800D00B0` | `EnItem_OnCollected` | EnItem vtable slot 33 (+0x84), empty in the base; EnItem_TryCollect calls it right after Player_SendMessage(0, 0x2D) accepted the item (overrides send heal amount, set event flags, emit effects) |
+| `800D00B4` | `EnItem_FillCollectMsg` | EnItem vtable slot 34 (+0x88), returns 0 in the base; EnItem_TryCollect calls it with the PlayerMessage before sending message 0x2D (EnPearl overrides it to store its grade at +0xD0/+0xCC) |
+| `800D00BC` | `EnItem_TryCollect` | unless the Character is held (+0x5C4), expired (+0x91) or already collected (+0x90): fills a PlayerMessage (Character id, flag bit), calls slot 34, sends Player_SendMessage(0, 0x2D); on acceptance sets +0x90, calls slot 33 (OnCollected) and fn_800D01EC, and po |
+| `800D01EC` | `EnItem_SendTypeToPlayer` | sends Player_SendMessage(0, 0x15) with the item's object type (Character +0x3C) in the message; only caller EnItem_TryCollect after a successful pickup |
+| `800D023C` | `EnItem_CreateCondStrategy` | EnCondStrategies_Create on the member at +0x2C for the map entry's cond_type and copies the EnThought/Character links (+4/+8) into the new strategy; called by EnItem state 0 (fn_800CFD00) which stores the result at +0x88 |
+| `800D0284` | `EnItem_GetAppearStrategy` | returns the appear sub-strategy for appear_type: member +0x74 when the type is 4, else +0x18, after copying the EnThought/Character links into it; called by EnItem state 0 which stores the result at +0x8C |
+| `800D02B8` | `EnFiniteItem_StartActive` | EnFiniteItem slot 31: links the EnThrowUp physics sub-strategy at +0xA0 to the EnThought/Character, sets it to state 0 and clears the frame counter +0x144 |
+| `800D0304` | `EnFiniteItem_UpdateActive` | EnFiniteItem slot 32: runs Update (+0x10) of the EnThrowUp sub-strategy at +0xA0, calls slot 35 (OnGround) while that strategy is in its grounded state 2, and increments +0x144 |
+| `800D036C` | `EnFiniteItem_OnGround` | EnFiniteItem slot 35 (+0x8C), empty; the UpdateActive overrides call it every frame the EnThrowUp sub-strategy (+0xA0) is in state 2, the state EnThrowUp enters when the Character's grounded flag (+0x40 bit 15) is set |
+| `800D0768` | `EnKey_StartActive` | EnKey slot 31: starts the EnThrowUp sub-strategy (+0xA0) at state 0, clears +0x144 and resets the life timer with EnFiniteItem_ResetLife |
+| `800D07C4` | `EnKey_UpdateActive` | EnKey slot 32 (while the Character alpha +0xE3 is non-zero): updates the EnThrowUp sub-strategy, calls OnGround in state 2, then sets action "NORMAL" (or "NOMAPCOL" without a map entry) after a delay and runs EnFiniteItem_UpdateLife |
+| `800D08D8` | `EnKey_OnGround` | EnKey slot 35: plays sound 0x1829 at the Character (Sound_PlaySeAtPosOrListener fn_8018A1E0) when \|velocity.y\| exceeds a threshold, i.e. a landing/bounce sound |
+| `800D0934` | `EnKey_OnCollected` | EnKey slot 33: sets the byte at +0x210 to 1 after the key was picked up |
+| `800D0940` | `EnKey_IsPermanent` | EnKey slot 43 (+0xAC): returns 1; EnFiniteItem_UpdateLife skips the life countdown when this slot returns non-zero |
+| `800D09FC` | `EnMarioItem_StartActive` | EnMarioItem slot 31: plays sound 0x1875, starts the EnThrowUp sub-strategy (+0xA0), resets the life timer and remembers Character +0xB4 at +0x210 |
+| `800D0A80` | `EnMarioItem_UpdateActive` | EnMarioItem slot 32: updates the EnThrowUp sub-strategy (OnGround in state 2), runs EnFiniteItem_UpdateLife and posts an EnThought message when Character +0xB4 no longer matches the value saved at +0x210 |
+| `800D0B34` | `EnMarioItem_OnGround` | EnMarioItem slot 35: plays sound 0x18B3 at the Character when \|velocity.y\| exceeds a threshold |
+| `800D0B90` | `EnMarioItem_OnCollected` | EnMarioItem slot 33: sets the event flag stored at +0x230 (EvtScr_SetFlag) when non-zero and emits effect 0x46 at the Character |
+| `800D0BE4` | `EnMarioItem_IsPermanent` | EnMarioItem slot 43: returns 1 so EnFiniteItem_UpdateLife never counts its life down |
+| `800D0CDC` | `EnNegativeItem_StartActive` | EnNegativeItem slot 31: starts the EnThrowUp sub-strategy (+0xA0), plays sound 0x1898, resets the life timer and starts the helper at +0x210 (fn_801194EC) |
+| `800D0D58` | `EnNegativeItem_UpdateActive` | EnNegativeItem slot 32: updates the EnThrowUp sub-strategy (OnGround in state 2), runs EnFiniteItem_UpdateLife and updates the +0x210 helper (fn_801194FC) while Room_IsVisibleAtPos holds for the Character |
+| `800D0DF0` | `EnNegativeItem_OnGround` | EnNegativeItem slot 35: plays sound 0x1876 at the Character when \|velocity.y\| exceeds a threshold |
+| `800D0E4C` | `EnNegativeItem_OnCollected` | EnNegativeItem slot 33: unless player 0 byte +0x709 is set, sends Player_SendMessage(0, 0x38) with values from lbl_803D6640, then emits effect 0x46 at the Character |
+| `800D114C` | `EnFiniteItem_TryCollect` | EnFiniteItem vtable slot 40: forwards to EnItem_TryCollect; reached through the SaEnZakoUtility sub-vtable thunk fn_800D3024 |
+| `800D116C` | `EnFiniteItem_ResetLife` | initialises the SaEnZakoUtility member at +0x148 (fn_8014308C), sets the life counter +0x1AC to the mLife parameter value (+0x1E4) and clears the blink counter +0x1B0 |
+| `800D11AC` | `EnFiniteItem_UpdateLife` | per-frame: updates the SaEnZakoUtility member (+0x148, fn_80143174) when EnFiniteItem_IsIgnoreTimeOver, then (unless slot 43 IsPermanent or collected +0x90) decrements life +0x1AC, blinks once below mBlinkLife (+0x20C) and expires at 0 |
+| `800D12A0` | `EnFiniteItem_LoadParamFile` | Param_Load of the given path from GameArc_Get into the EnFiniteItem parameter block at +0x1B4 (mIgnoreTime/mLife/mBlinkFeq/mBlinkLife registered in EnFiniteItem_Ctor); only caller EnNegativeItem_LoadParams |
+| `800D12E8` | `EnFiniteItem_BlinkShow` | EnFiniteItem slot 42 (+0xA8): sets Character alpha bytes +0xE3/+0xE7 to 0xFF; called by EnFiniteItem_UpdateBlink on the frames between blink toggles |
+| `800D1300` | `EnFiniteItem_BlinkHide` | EnFiniteItem slot 41 (+0xA4): sets Character alpha bytes +0xE3/+0xE7 to 0; called by EnFiniteItem_UpdateBlink each time the blink counter reaches mBlinkFeq |
+| `800D1318` | `EnFiniteItem_IsPermanent` | EnFiniteItem slot 43 (+0xAC): returns 0, so EnFiniteItem_UpdateLife counts the life down (EnKey/EnMarioItem/EnElementJewel/EnCrown override it with 1) |
+| `800D1320` | `EnFiniteItem_UpdateBlink` | increments the blink counter +0x1B0; when it reaches mBlinkFeq (+0x1F8) resets it and calls slot +0xA4 (BlinkHide), otherwise calls slot +0xA8 (BlinkShow) |
+| `800D1380` | `EnFiniteItem_Expire` | clears flag bit 0 of +0x94, sets the expired byte +0x91 and posts an EnThought message (CharMessage_Init, EnThought_HandleMessageDefault); called when the life counter reaches 0 |
+| `800D13D4` | `EnFiniteItem_IsIgnoreTimeOver` | returns 1 when no player has byte +0xBD set (fn_800E7054), the state frame counter exceeds the mIgnoreTime value (+0x1D0) and the Character alpha (+0xE3) is non-zero; gates the SaEnZakoUtility update in EnFiniteItem_UpdateLife |
+| `800D1458` | `EnHeartItem_SetupAmount` | EnemyStrategy slot 3 override (called by EnSlot_Activate): sets the amount at +0x238 by object type: 0xCD -> 20 or 10 depending on fn_800E70BC (player 0 +0x6C8 compared with 400/200), 0xCE -> 50; EnHeartItem_OnCollected sends this value |
+| `800D166C` | `EnHeartItem_StartActive` | EnHeartItem slot 31: resets the spin angle +0x210 and sets spin speed +0x214 from the parameter at +0x258, starts the EnThrowUp sub-strategy, initialises SaEnZakoUtility and the life timer, and plays sound 0x1875 |
+| `800D1704` | `EnHeartItem_UpdateActive` | EnHeartItem slot 32: updates the EnThrowUp sub-strategy (OnGround in state 2), advances and damps the spin (+0x210 += +0x214, +0x214 *= +0x26C) via EnHeartItem_ApplySpin, then the same life/blink/expire logic as EnFiniteItem_UpdateLife |
+| `800D1938` | `EnHeartItem_OnGround` | EnHeartItem slot 35: plays sound 0x1876 at the Character when \|velocity.y\| exceeds a threshold |
+| `800D1994` | `EnHeartItem_ApplySpin` | writes spin angle +0x210 times a constant into the Character yaw halfwords +0x88/+0x8A; only caller EnHeartItem_UpdateActive |
+| `800D19C8` | `EnHeartItem_ApplyParams` | copies loaded parameter values (+0x280, +0x294, +0x2A8..+0x2B0) into the working block at +0x224 and sets +0x218 = 1, +0x21C = &+0x224; only caller EnHeartItem_LoadParams |
+| `800D1A24` | `EnHeartItem_OnCollected` | EnHeartItem slot 33: resets the spin and sends Player_SendMessage(0, 0xD) carrying the amount from +0x238 (set by EnHeartItem_SetupAmount) |
+| `800D1BC4` | `EnJewel_OnCollected` | EnJewel slot 33 (shared by EnCrown/EnGold/EnPearl; EnJewel is the base whose vtable these constructors store first): zeroes the spin angle +0x210 and speed +0x214 |
+| `800D1BD4` | `EnJewel_StartActive` | EnJewel slot 31 (also EnCrown/EnElementJewel/EnGold/EnPearl): sets spin speed, starts the EnThrowUp sub-strategy, initialises SaEnZakoUtility and the life timer, and plays sound 0x1875 unless the type is 0xCC |
+| `800D1C78` | `EnJewel_UpdateActive` | EnJewel slot 32: updates the EnThrowUp sub-strategy (OnGround in state 2), advances the spin (EnJewel_ApplySpin) and runs the same life/blink/expire logic as EnFiniteItem_UpdateLife |
+| `800D1E9C` | `EnJewel_OnGround` | EnJewel/EnPearl slot 35: plays sound 0x1879 at the Character when \|velocity.y\| exceeds a threshold |
+| `800D1EF8` | `EnJewel_ApplySpin` | writes spin angle +0x210 times a constant into the Character yaw halfwords +0x88/+0x8A; only caller EnJewel_UpdateActive |
+| `800D22D8` | `EnPearl_FillCollectMsg` | EnPearl slot 34: stores EnPearl_GetGradeFromType(object type) at message +0xD0 and, when +0x218 >= 0, that value at +0xCC; returns 1 |
+| `800D2334` | `EnPearl_GetGradeFromType` | maps object type 0xC2 -> 1, 0xC3 -> 2, 0xC4 -> 3, anything else -> 0; only caller EnPearl_FillCollectMsg |
+| `800D23F4` | `EnGold_OnGround` | EnGold slot 35: plays sound 0x18CB at the Character when \|velocity.y\| exceeds a threshold |
+| `800D26AC` | `EnElementJewel_SetCollectedEventFlag` | EnElementJewel slot 28: emits effect 0x46 when flag bit 0 of +0x94 is set and, once collected (+0x21C), sets the event flag from EnElementJewel_GetEventFlagForType (EvtScr_SetFlag) |
+| `800D2764` | `EnElementJewel_OnCollected` | EnElementJewel slot 33: sets the collected byte +0x21C and zeroes the spin angle/speed |
+| `800D277C` | `EnElementJewel_OnGround` | EnElementJewel slot 35: plays sound 0x18BC at the Character when \|velocity.y\| exceeds a threshold |
+| `800D27D8` | `EnElementJewel_IsPermanent` | EnElementJewel slot 43: returns 1, so the life countdown never runs |
+| `800D27E0` | `EnElementJewel_GetEventFlagForType` | maps object type 0x75/0x76/0x77 to event flag 0x2B/0x2C/0x2D (0 otherwise); only caller EnElementJewel_SetCollectedEventFlag |
+| `800D2824` | `EnCrown_IsPermanent` | EnCrown slot 43: returns 1, so the life countdown never runs |
+| `800D282C` | `EnCrown_OnGround` | EnCrown slot 35: when the Character is not held (+0x5C4 == 0) plays sound 0x1879 if \|velocity.y\| exceeds a threshold |
+| `800D2FFC` | `EnElementJewel_SetCollectedEventFlagThunk` | this-adjusting thunk (subi r3, 0x14) to EnElementJewel_SetCollectedEventFlag in the CharEventObserver sub-vtable |
+| `800D3024` | `EnFiniteItem_TryCollectThunk` | this-adjusting thunk (subi r3, 0x148) to EnFiniteItem_TryCollect in the SaEnZakoUtility sub-vtable |
+| `800D302C` | `EnThrowUp_InitParams` | builds the EnThrowUp parameter block: TBaseParam_Init + TParamT<f> for sGravity, sResistance, sFriction, sReflect, sEpsilon, sAccelResistance with default values; called by EnFiniteItem_Ctor for the EnThrowUp member |
+| `800D317C` | `TParamTl_Init` | TBaseParam_Init, then stores the TParamT<l> vtable and the default value (r7) at +0x10; used by six constructors to register integer parameters |
+| `800D31C8` | `TParamTColor_Read` | TParamT<JUtility::TColor> vtable slot 2: reads a 4-byte header from the JSUInputStream, then 4 bytes (the colour) into this+0x10 |
+| `800D3430` | `EnRandomMove_ExecInit` | exec of EnRandomMove state 0: stores EnThought_GetFloatingHeight at +0x1C and switches to state 1 |
+| `800D347C` | `EnRandomMove_ExecMove` | exec of EnRandomMove state 1: hovers (EnThought_CalcHoverVelY at height +0x1C) and accelerates along the current yaw; goes to state 2 when the Character wall-hit index (+0xB0) is valid after 10 frames, and to state 3 with 2% chance per frame |
+| `800D3598` | `EnRandomMove_ExecBounceOffWall` | exec of EnRandomMove state 2: looks up the hit collision triangle (index +0x18) in MapCol; for a floor-like normal returns to state 1, otherwise picks a new heading (+0x94C) from the wall normal plus a random offset and goes to state 3 |
+| `800D369C` | `EnRandomMove_EnterTurn` | enter of EnRandomMove state 3: copies the target heading +0x94C into the Character target yaw +0x8A |
+| `800D36B4` | `EnRandomMove_ExecTurn` | exec of EnRandomMove state 3: hovers and accelerates while the Character yaw (+0x88) turns toward +0x94C; returns to state 1 once they match |
+| `800D3B48` | `EnTopoo_DetachFromPlayer` | when the Character is held (+0x5C4 != 0): Character_DetachChild from player 0's Character and Player_SendMessage(0, 0x29); called by EnTopoo_Dtor and the EnTopoo slot-36 override fn_800D3B04 |
+| `800D4A94` | `EnFrightenBase_StartFrighten` | EnFrightenBase vtable slot 29 (+0x74), empty; the slot is called only by EnFrightenBase_EnterOdokasi2_S02 right after it sets action "ODOKASI2" |
+| `800D4A98` | `EnFrightenBase_UpdateFrighten` | EnFrightenBase slot 30 (+0x78), called every frame by EnFrightenBase_ExecOdokasi2_S02: turns the Character toward the target player (+0x950) with EnThought_FacePlayer |
+| `800D4AC4` | `EnFrightenBase_DidFrightenHit` | EnFrightenBase slot 31 (+0x7C), returns 1; EnFrightenBase_ExecOdokasi2_S02 asks it when the action ends and goes to state 4 (Tyakasu) on 1, state 5 (Sippai) on 0 |
+| `800D4ACC` | `EnFrighten_StartFrighten` | EnFrighten slot 29: clears the hit flag +0x3C, creates an effect at the Character joint matrix (fn_80174670) stored at +0x38 and registers it with fn_800BF704 |
+| `800D4B30` | `EnFrighten_UpdateFrighten` | EnFrighten slot 30: faces the target player, grows a radius with the state frame counter, sets hit flag +0x3C from EnThought_SendScareToPlayer when the player is inside it, and scales the +0x38 effect and a ground marker (fn_800BB6A4) |
+| `800D4C98` | `EnFrighten_DidFrightenHit` | EnFrighten slot 31: returns the hit flag +0x3C set by EnFrighten_UpdateFrighten |
+| `800D4ED8` | `EnReplace_EnterHide` | enter of EnReplace state 0: sets Character flag bits 0xC400 (+0x40) and both alpha bytes (+0xE3/+0xE7) to 0 |
+| `800D4F08` | `EnReplace_ExecWaitThenResetPos` | exec of EnReplace state 0: stops the Character, waits lbl_804D35A8 frames, then puts it back at its map position (EnThought_ResetToMapPos, posting an EnThought message when there is none) and goes to state 1 |
+| `800D4FA8` | `EnReplace_ExecWaitPlayerAway` | exec of EnReplace state 1: stays while EnThought_FindPlayerInRange finds a player within the range constant, otherwise switches to 0x100 (finished) |
+| `800D51CC` | `EnFakeDoor_StartSubStrategyOnce` | EnFakeDoor slot 28: if no sub-strategy is active (+0x38 == 0), points +0x38 at the member at +0x18, links it to the EnThought/Character and sets its state 0; returns 1, or 0 if one was already running |
+| `800D52C8` | `EnFakeDoor_StartSubStrategyOnceThunk` | this-adjusting thunk (subi r3, 0x14) to EnFakeDoor_StartSubStrategyOnce in the CharEventObserver sub-vtable |
+| `800D5450` | `EnItemObake_SpawnTableItem` | EnItemObake slot 35: looks up the iyapootable entry for its object type (IyapooTable_FindByObjType) and spawns the treasure it names with fn_800E7ED8 |
+| `800D549C` | `EnItemObake_GotoSt0AOnce` | called by EnItemObake_ExecState: the first time (byte +0x5DC clear) sets the byte and switches to state 0xA |
+| `800D551C` | `EnItemObake_SendTypeToPlayer` | sends Player_SendMessage(0, 0x15) with the object type (Character +0x3C) in the message, like EnItem_SendTypeToPlayer |
+| `800D5638` | `IyapooTable_FindByObjType` | Mission_FindToolData("iyapootable") and ToolData_FindEntryByString on column "name" with the name of object type r4 (fn_800DAAF8 -> ObjType_GetName); stores table and entry index into the 8-byte ref at r3; EnItemObake passes its Character type |
+| `800D59AC` | `EnItemObake_SpawnTableItemThunk` | this-adjusting thunk (subi r3, 0x1C) to EnItemObake_SpawnTableItem in the CharEventObserver sub-vtable |
+| `800D5B94` | `EnAtkSyougeki_OnTouchPlayer` | EnAtkSyougeki slot 29, reached from the CharEventObserver event 0xC thunk: outside state 2 sends EnThought_SendHitDamageToPlayer to the player in the event record (+8) and returns 0, returns 1 in state 2 |
+| `800D5BD8` | `EnAtkSyougeki_GetAttackParams` | EnAtkSyougeki slot 28 (EnAttackBase slot 28 GetAttackParams): returns the static EnAtkSyougeki parameter block lbl_803D66A0 |
+| `800D5EEC` | `EnAtkSyougeki_UpdateShockwave` | called by EnAtkSyougeki_ExecHado: at the "attack_timing" TMB value spawns the wave (EnAtkSyougeki_SpawnShockwave), then grows its radius each frame, sends the attack to player 0 when inside it (EnAttackBase_SendAttackToTarget) and returns 1 when the wave frame |
+| `800D6028` | `EnAtkSyougeki_UpdateRadius` | eases the wave radius +0x94 toward EnAtkSyougeki_GetTargetRadius using the smoothing parameter at lbl_803D66A0+0x80 and returns it |
+| `800D6088` | `EnAtkSyougeki_GetTargetRadius` | returns float parameter +0x58 of the static EnAtkSyougeki parameter block lbl_803D66A0 |
+| `800D6098` | `EnAtkSyougeki_GetWaveFrames` | returns integer parameter +0x6C of lbl_803D66A0, the frame count after which EnAtkSyougeki_UpdateShockwave reports the wave finished |
+| `800D60A8` | `EnAtkSyougeki_SpawnShockwave` | unless an effect is already attached (+0x894): takes the midpoint of Character joints 0xD and 0x16, spawns an effect there (fn_8017B84C), stores the centre at +0x9C and calls Camera_Shake with parameter +0x94 |
+| `800D61DC` | `EnAtkSyougeki_ScaleShockwaveEffect` | sets the scale of the attached effect (+0x894, vtable +0x14) from the current radius while the effect is still alive (vtable +0x30 == 0) |
+| `800D653C` | `EnAtkSyougeki_OnTouchPlayerThunk` | this-adjusting thunk (subi r3, 0x14) to EnAtkSyougeki_OnTouchPlayer in the CharEventObserver sub-vtable |
+| `800D6624` | `EnTree_OnWaterHit` | EnTree vtable slot 30 (shared by EnSeed/EnBlossom/EnNut/EnKareki), reached through the observer thunk fn_800D7B78: subtracts parameter mWaterDamage (+0x44 of the block returned by slot 32; names from StaticInit_EnTreeParams) from the life value +0xE0 via EnTre |
+| `800D666C` | `EnTree_OnWaterBallHit` | EnTree vtable slot 31, reached through the observer thunk fn_800D7B70: subtracts parameter mWaterBallDamage (+0x58 of the slot-32 parameter block) from the life value +0xE0 via EnTree_ReduceLife |
+| `800D66B4` | `EnTree_ReduceLife` | life +0xE0 -= f1, clamped at the lower bound constant; shared helper of EnTree_OnWaterHit and EnTree_OnWaterBallHit |
+| `800D66D8` | `EnTree_EnterLoadParams` | enter of EnTree state 0: Param_Load of the path stored at the start of the slot-32 parameter block (e.g. "/param/th/EnSeed.prm") and initialises life +0xE0 from mLife (+0x30) |
+| `800D6750` | `EnTree_ExecCheckStage` | exec of EnTree state 0: asks EnTree_GetExpectedType which tree type the current progress needs; posts an EnThought message when it is not this Character's type, then goes to state 0xA or 7 depending on the returned flag |
+| `800D6B34` | `EnTree_IsBelowGragraLife` | returns 1 when life +0xE0 is below mLife (+0x30) times mGragraRange (+0x6C) of the parameter block; called by EnTree_ExecWait |
+| `800D6BA8` | `EnTree_IsLifeDepleted` | returns 1 when the object type is not 0xEE and life +0xE0 has reached 0; called by EnTree_ExecWait and EnTree_ExecGragra |
+| `800D6BE0` | `EnTree_AddLight` | Light_Add at the Character position plus a height offset using mLightColor (+0x80), mDist (+0x94) and mBright (+0xA8) from the parameter block; called by EnTree_ExecState |
+| `800D6CB0` | `EnTree_GetExpectedType` | from Player_GetProgressStage and event flags 0x4E, 0x4F and 0x30 picks which tree object type (0xEB..0xEE, or -1) should exist and a second flag byte; only caller EnTree_ExecCheckStage |
+| `800D6E58` | `EnTree_UpdateGrowup` | EnTree vtable slot 33 (+0x84), empty; called every frame by EnTree_ExecGrowup (EnNut overrides it to drop its treasure) |
+| `800D6E5C` | `EnSeed_GetParams` | EnSeed slot 32 (+0x80): returns the static parameter block lbl_803D6738 ("/param/th/EnSeed.prm", built by StaticInit_EnTreeParams) |
+| `800D6E68` | `EnBlossom_GetParams` | EnBlossom slot 32: returns the static parameter block lbl_803D67E4 ("/param/th/EnBlossom.prm", StaticInit_EnTreeParams) |
+| `800D6E74` | `EnNut_GetParams` | EnNut slot 32: returns the static parameter block lbl_803D6890 ("/param/th/EnNut.prm", StaticInit_EnTreeParams) |
+| `800D6F4C` | `EnNut_UpdateGrowup` | EnNut slot 33: when EnNut_IsDropTiming, sets the dropped flag +0xE4 and calls EnNut_DropTreasure |
+| `800D6F90` | `EnNut_IsDropTiming` | returns 1 when the dropped flag +0xE4 is clear and the TMB value "null1" has reached the threshold |
+| `800D6FE8` | `EnNut_DropTreasure` | unless the room record (lbl_804D8178 + room*0x14C) already has bit 0x20, takes joint 9's world position, finds the room's treasure (TreasureTable_FindByRoom), spawns it (fn_800E7ED8) and marks the room (fn_80018F38) |
+| `800D70BC` | `EnKareki_GetParams` | EnKareki slot 32: returns the static parameter block lbl_803D693C ("/param/th/EnKareki.prm", StaticInit_EnTreeParams) |
+| `800D7B70` | `EnTree_OnWaterBallHitThunk` | this-adjusting thunk (subi r3, 0x14) to EnTree_OnWaterBallHit in the CharEventObserver sub-vtable |
+| `800D7B78` | `EnTree_OnWaterHitThunk` | this-adjusting thunk (subi r3, 0x14) to EnTree_OnWaterHit in the CharEventObserver sub-vtable |
+| `800D7C5C` | `EnAtkEscape_EnterResetMoveParams` | enter of EnAtkEscape state 0: copies the EnThought movement values +0x944 -> +0x93C and +0x948 -> +0x940 (the pair EnRandomMove/EnChase pass to the hover and accelerate helpers) |
+| `800D8130` | `EnAtkEscape_ExecFlee` | exec of EnAtkEscape state 2: takes the direction away from the player found by EnThought_FindPlayerInEyesight, adds it (times speed +0x93C) to the velocity with damping, hovers, faces the move direction and returns to state 1 when fn_800BA488 accepts the playe |
+| `800D8360` | `EnAtkEscape_ExecEvade` | exec of EnAtkEscape state 3: moves along the direction from EnAtkEscape_CalcEvadeDir with damping and hover, faces it, and switches to state 2 after 300 frames |
+| `800D84E0` | `EnAtkEscape_CalcEvadeDir` | builds a normalised escape direction from the Character's offset to its home point (+0x30), the player's side and random factors (Rand_Float01), minus the component toward the eyesight-detected player; only caller EnAtkEscape_ExecEvade |
+| `800D92B4` | `EnAppear_EmitAppearEffects` | called by EnAppear_Enterppear2: emits effects 0x16/0x17 at the Character position when EnAppear_IsAltEffectType, else effects 0x18/0x19 |
+| `800D9368` | `EnAppear_IsAltEffectType` | returns 1 when the object type (Character +0x3C) is one of the two values in lbl_804DB940 |
+| `800D9470` | `EnAppearAlpha_EnterFadeIn` | enter of EnAppearAlpha state 0: zeroes both Character alpha bytes and sets the target alpha 0xFF with step 4 (fn_800BFB48 stores +0xE7/+0xE8) |
+| `800D9704` | `EnAppearInPair_ExecWaitPartner` | exec of EnAppearInPair state 2: switches to state 1 once EnAppearInPair_IsPartnerReady |
+| `800D9748` | `EnAppearInPair_IsPartnerReady` | looks up the partner for the object type (fn_800CA8A0); returns 1 when there is none or its strategy (+0x800) is in state 4 |
+| `800D9BC8` | `EnDoActionSet_Dtor` | destructor of the do-action member set (CondAlwaysTrue at +0, EnDoLightOn +0x14, SaEnTelephone +0x28, EnFallChandelier +0x54, EnSetEventFlagOn +0x68, EnChangeMotion +0x7C, EnDoLockDoors +0x90, EnDoUnlockDoors +0xA4, EnDoCreateCharacters +0xB8); deletes when th |
+| `800DA108` | `EnKinopio_UpdateJointEffect` | called by EnKinopio_ExecState: keeps effect 0xE at Character joint 0x18 (handle +0x138), removing it while Character +0xC4 is non-zero and creating it when fn_800DA21C reports the room state |
+| `800DA2A0` | `EnOtobira_UpdateCollision` | called by EnOtobira_ExecState: when Character +0xC4 == 1 transforms two points by joints 1 and 2 and registers collision shapes there (fn_800ACD24 on lbl_804D8BF0+0x2C), setting the Character's shape pointer +0x788; otherwise clears +0x788 |
+| `800DAAF8` | `EnObjType_GetName` | Thin wrapper returning ObjType_GetName(type) (the name string at ObjType_Table +0x18) for the enemy code (EnHeartItem/EnMarioItem LoadParams, Character_FindByName, IyapooTable_FindByObjType). |
+| `800DAC14` | `ObjType_GetDefaultStrategyId` | Calls ObjType_CallbackTable[type].word0 with the thought; EnThought_CreateDefaultStrategy passes the result to StrategyFactory_GetEntry. |
+| `800DAC54` | `ObjType_GetGeneratorStrategyFunc` | Returns the ObjType_CallbackTable[type].word1 function pointer (the thunk returning a generator StrategyFactory id) to EnemyGenManager_CreateGenerator. |
+| `800DAC84` | `ObjType_GetPoolCategory` | Looks up the type's ObjArc_SlotTable word and returns the first of the 4 pool categories in lbl_80360DB0 whose limit (0x5/0x20/0x82/0x13E) is not exceeded, or -1. |
+| `800DAD00` | `ObjType_GetPoolCategoryLimit` | Same category search as ObjType_GetPoolCategory but returns the category's limit word (lbl_80360DB0[cat].word0), which EnManager_CreateThoughtForType passes to Character_Create. |
+| `800DB034` | `ObjType_CreateThought` | Calls ObjType_CallbackTable[type].word2, the thought factory (EnObjThought for luige, EnZako otherwise); used by EnManager_CreateThoughtForType. |
+| `800DB06C` | `PoolCategory_GetPlaceholderType` | Returns word1 of the pool category record lbl_80360DB0[cat] (ball1/telesa/yapoo1/dmario types), the type EnManager_CreateAllSlots pre-creates for that pool. |
+| `800DB084` | `TParamTUs_Read` | TParamT<unsigned short> vtable slot 2: reads a 4-byte header from the JSUInputStream, then 2 bytes (the value) into this+0x10 (same shape as TParamTUc_Read) |
+| `800DB168` | `ObjTypeCb_ReturnStrategyId` | Returns its second argument; tail of every ObjType_CallbackTable word1 thunk (li r4,id; bl). |
+| `800DB238` | `EnCircleMove_EnterInit` | enter of EnCircleMove state 0: sets +0x18 and +0x20 to constants and stores EnThought_GetFloatingHeight at +0x1C |
+| `800DB280` | `EnCircleMove_ExecCircle` | exec of EnCircleMove state 0: faces the target player (+0x950, EnThought_FacePlayer), builds a tangential/radial velocity toward the orbit radius +0x14 limited by +0x93C/+0x944, damps +0x18 after a wall hit (+0xB0), adds EnThought_CalcHoverVelY at height +0x1C |
+| `800DB768` | `EnChase_EnterInitHeight` | enter of EnChase state 0: stores EnThought_GetFloatingHeight at +0x70 |
+| `800DB7C8` | `EnChase_EnterStartChase` | enter of EnChase state 1: points the target tracker at +0x38 at the target player's Character (EnManager_GetPlayerCharacter of +0x950) and its own Character (TargetTracker_Init) |
+| `800DB820` | `EnChase_ExecChase` | exec of EnChase state 1: updates the tracker (TargetTracker_Update), switches to state 2 once the horizontal distance (+0x58) is below +0x28, otherwise accelerates along the heading to the target (Vec_AccelAlongYawXZ), hovers at +0x70 and turns the Character t |
+| `800DB940` | `EnChase_ExecCircleMove` | exec of EnChase state 2: runs Update (+0x10) of the sub-strategy at +0x14, which EnChase_EnterStartCircleMove started |
+| `800DBB34` | `EnLight_EnterBind` | enter of EnLight state 1: sets Character +0xD8, EnThought_ShowAttachedNormal, sends Player_SendMessage(target player, 0xA) with the Character id and clears the bind counter +0x14 |
+| `800DBBAC` | `EnLight_ExecBind` | exec of EnLight state 1: stops the Character and shakes it (EnLight_ApplyShake); each accepted EnThought query bumps +0x14 and resets the frame counter; goes to state 3 once +0x14 exceeds EnLight_CalcBindFrames and to state 2 when the frame counter does |
+| `800DBC74` | `EnLight_EnterRelease` | enter of EnLight state 2: sets Character +0xD8 and calls fn_800BFC70 (clears EnThought +0x814/+0x906 state) |
+| `800DBCA8` | `EnLight_ExecFinish` | exec of EnLight state 2: switches to 0x100 (finished) and stops the Character |
+| `800DBCF0` | `EnLight_EnterFadeOut` | enter of EnLight state 3: plays sound 0x4823 at the Character (Sound_PlaySeAtPos fn_8018A138) and runs the EnThought clean-up helpers fn_800BFC70/fn_800BF4E0/fn_800BF410/fn_800BF704(0) |
+| `800DBD58` | `EnLight_ExecFadeOut` | exec of EnLight state 3: sets the target alpha to 0, makes the attached props of the two types in lbl_804DB998 follow the Character alpha (Character_CopyParentAlpha), stops the Character and switches to 0x101 when the alpha reached the target |
+| `800DBE34` | `EnLight_ApplyShake` | writes sin(+0x14 * 0x9000) * const into the Character tilt halfwords +0x8C/+0x8E; only caller EnLight_ExecBind |
+| `800DBE8C` | `EnLight_CalcBindFrames` | returns EnemyParam_GetLightBindFrame for the type, scaled down by the distance between the Character and player 0's light position (+0x70C) between EnLight_GetMinBindRange and EnLight_GetMaxBindRange (also scaled when lbl_804D80C0 is set, floored at lbl_804D39 |
+| `800DC024` | `EnLight_GetMinBindRange` | EnemyParam_GetMinLightBindRange of the Character's object type |
+| `800DC050` | `EnLight_GetMaxBindRange` | EnemyParam_GetMaxLightBindRange of the Character's object type |
+| `800DC254` | `EnElementBase_EnterLoadParams` | enter of EnElementBase state 0: Param_Load of the path at the start of the slot-13 parameter block, sets EnThought +0x906, removes the attached effect +0x894 (vtable +0x28) and calls fn_800BF76C |
+| `800DC30C` | `EnElementBase_EnterStart` | enter of EnElementBase state 1: calls vtable slot 9 (+0x24, Start) and resets the accumulator +0x18 |
+| `800DC350` | `EnElementBase_ExecActive` | exec of EnElementBase state 1: calls slot 10 (+0x28, Update), EnElementBase_TickDamage, and once the frame counter exceeds EnElementBase_GetDuration calls EnElementBase_Stop and switches to 0x100 |
+| `800DC3C4` | `EnElementBase_EnterVanish` | enter of EnElementBase state 2: removes the effect at +0x14 if it is still registered (fn_800BF5F0, vtable +0x28) and plays sound 0x4824 at the Character |
+| `800DC438` | `EnElementBase_ExecVanish` | exec of EnElementBase state 2: sets target alpha 0, makes attached props copy the alpha (fn_800C1D94 with Character_CopyParentAlpha), stops the Character and, when the alpha reached 0, calls slot 12 (+0x30, OnVanished) and switches to 0x101 |
+| `800DC4D0` | `EnElementBase_TickDamage` | when +0x1C is set, adds parameter +0x44 to the accumulator +0x18 and, each time it reaches 1.0, subtracts the whole part from Character +0xFC; switches to state 2 when that value reaches 0 |
+| `800DC590` | `EnElementBase_GetDuration` | returns the s16 parameter at +0x1C or +0x30 of the slot-13 parameter block depending on the +0x1C flag; EnElementBase_ExecActive ends the state after that many frames |
+| `800DC5E8` | `EnElementBase_Stop` | removes the effect at +0x14 if still registered, calls slot 11 (+0x2C, Stop) and clears EnThought +0x906 |
+| `800DC6E0` | `EnElementFire_Update` | EnElementFire slot 10 (+0x28, called every frame by EnElementBase_ExecActive): zeroes the Character velocity |
+| `800DC710` | `EnElementFire_Stop` | EnElementFire slot 11 (+0x2C, called by EnElementBase_Stop): empty |
+| `800DC714` | `EnElementFire_OnVanished` | EnElementFire slot 12 (+0x30, called by EnElementBase_ExecVanish when fully faded): posts an EnThought message carrying lbl_804D39CC |
+| `800DC75C` | `EnElementFire_GetParams` | EnElementFire slot 13 (+0x34): returns the static parameter block lbl_803D69E8 |
+| `800DC768` | `EnElementIce_Start` | EnElementIce slot 9 (+0x24, called by EnElementBase_EnterStart): emits the element-ghost effect 2 for its type (Effect_EmitElementGhost), keeps it at +0x14, attaches it (fn_800BF528) and sets Character +0xD8 |
+| `800DC7E0` | `EnElementIce_Update` | EnElementIce slot 10: zeroes the Character velocity |
+| `800DC810` | `EnElementIce_Stop` | EnElementIce slot 11: restores Character +0xD8 to a constant |
+| `800DC824` | `EnElementIce_OnVanished` | EnElementIce slot 12: posts an EnThought message carrying lbl_804D39D4 |
+| `800DC86C` | `EnElementIce_GetParams` | EnElementIce slot 13: returns the static parameter block lbl_803D6A30 |
+| `800DC8F4` | `EnElementWater_Update` | EnElementWater slot 10: zeroes the Character velocity |
+| `800DC924` | `EnElementWater_Stop` | EnElementWater slot 11: empty |
+| `800DC928` | `EnElementWater_OnVanished` | EnElementWater slot 12: posts an EnThought message carrying lbl_804D39DC |
+| `800DC970` | `EnElementWater_GetParams` | EnElementWater slot 13: returns the static parameter block lbl_803D6A78 |
+| `800DD9EC` | `EnKansi_RestartIfInRoom2B010428` | EnKansi slot 28 (shared by EnKinopio/EnOtobira) that restarts the strategy when the character room id equals 0x2B010428. |
+| `800DDA38` | `EnKansi_IsRoomId2B010428` | Returns true when the owner character's room id (+0xB4) equals 0x2B010428. |
+| `800DDA64` | `EnKansi_ExecSetupFromMap` | exec of EnKansi state 0: reads "cond_type" and "do_type" from the map entry, creates the condition strategy (+0x18, EnKansi_CreateCondStrategy) and picks the action strategy (+0x1C, EnKansi_GetDoStrategy), then switches to state 1 |
+| `800DDB40` | `EnKansi_EnterStartCond` | enter of EnKansi state 1: sets the condition strategy (+0x18) to state 0 |
+| `800DDBC8` | `EnKansi_EnterStartDo` | enter of EnKansi state 2: sets the action strategy (+0x1C) to state 0 |
+| `800DDBF4` | `EnKansi_ExecRunDo` | exec of EnKansi state 2: calls Update (+0x10) of the action strategy +0x1C every frame |
+| `800DDC28` | `EnKansi_CreateCondStrategy` | EnCondStrategies_Create on the member at +0x20 for cond_type and links the result to the EnThought/Character |
+| `800DDC70` | `EnKansi_GetDoStrategy` | EnDoActionSet_GetByType on the member set at +0x68 for do_type and links the result to the EnThought/Character |
+| `800DDD54` | `EnAttackBase_GetAttackParams` | EnAttackBase vtable slot 28 (+0x70): returns this+0x20; EnAttackBase_SendAttackToTarget and EnAttackBase_GetHitKind read the attack record it returns (+0x1C, +0x30), EnAtkSyougeki overrides it with its static parameter block |
+| `800DDD5C` | `EnAttackBase_HitTestTargetPlayer` | shape-vs-shape test (fn_800AC194, also used by the item pickup check) between the attack shape at this+0x18 positioned at r4 and the collision shape of the target player (EnThought +0x950) |
+| `800DDE3C` | `EnAttackBase_SendAttackToTarget` | fills a PlayerMessage with the Character id, attack record +0x1C (via slot 28) and EnAttackBase_GetHitKind, and sends Player_SendMessage(target player +0x950, 3); 12 attack handlers call it after a hit test |
+| `800DDEC8` | `EnAttackBase_ResetDisappearCounter` | clears the counter at +0x1C used by EnAttackBase_CheckDisappear |
+| `800DDED4` | `EnAttackBase_CheckDisappear` | increments +0x1C and, once it exceeds EnemyParam_GetDisappearFrame for the Character type (0 disables), switches to state 0x102 with a random chance (Rand_Float01) and returns 1 |
+| `800DDF58` | `EnAttackBase_GetHitKind` | maps the attack record's kind (+0x30 of slot 28's record) through the 4-entry table lbl_8020C8B0 {6, 7, 5, 0}; only caller EnAttackBase_SendAttackToTarget |
+| `800DE184` | `EnAtkPunch_OnTouchPlayer` | EnAtkPunch slot 29 (event 0xC) override that sends hit damage to the touched player via EnThought_SendHitDamageToPlayer. |
+| `800DE884` | `EnAtkPunch_SpawnKogekiEffect` | Spawns the punch impact effect at the attack joint of the owner during the punch state. |
+| `800DE90C` | `EnAtkPunch_AccelTowardTarget` | Accelerates the owner along the yaw toward the target player during the punch lunge. |
+| `800DEB24` | `EnAtkPunch_OnTouchPlayerThunk` | CharEventObserver thunk (subi r3,0x14) at EnAtkPunch vtable [16] (event 0xC) branching to EnAtkPunch_OnTouchPlayer. |
+| `800DF2CC` | `EnAtkActionBase_EnterAction` | State enter that calls virtual slot 31 (+0x84, StartAction) on the EnAtkActionBase strategy. |
+| `800DF2FC` | `EnAtkActionBase_ExecAction` | State exec that polls slot 29 (+0x74, IsActionTiming) then calls slot 30 (+0x78, DoAction) and goes to state 0x100 when the EnThought anim-done bit (+0x8D0 bit0) is set. |
+| `800DF370` | `EnAtkBanaoba_GetAttackParams` | EnAtkBanaoba override of EnAttackBase slot 28 (+0x70) returning its static attack param block. |
+| `800DF3E4` | `EnAtkBanaoba_DoAction` | EnAtkBanaoba override of slot 30 (DoAction) that forwards to the projectile-throw helper 800DF404. |
+| `800DF404` | `EnAtkBanaoba_ThrowProjectile` | Spawns a character of object type 0xA8 at joint 0x19 of the owner and gives it a launch velocity toward the target. |
+| `800DF628` | `EnBanana_OnTouchPlayer` | EnBanana handler reached through the CharEventObserver thunk for event 0xC (touch player) at 800E0B3C. |
+| `800DF940` | `EnBanana_PostMsgThenFadeOut` | EnBanana CharEventObserver handler (thunk 800E0B4C) that posts a message and switches the strategy to its fade-out state. |
+| `800DFBA8` | `EnBanana_EnterIdle` | State enter of the EnBanana idle state, sets the OPEN action and resets the life counter +0x16C. |
+| `800DFBF0` | `EnBanana_ExecIdle` | State exec of the EnBanana idle state, toggling the OPEN/CLOSE actions and counting down life +0x16C. |
+| `800DFCF0` | `EnBanana_EnterThrown` | State enter of the EnBanana thrown state, giving the banana its launch velocity. |
+| `800DFE50` | `EnBanana_ExecThrown` | State exec of the EnBanana thrown state that runs the physics helper and leaves when grounded. |
+| `800DFEA4` | `EnBanana_EnterFadeOut` | State enter of the EnBanana fade-out state setting a zero target alpha. |
+| `800DFED4` | `EnBanana_ExecFadeOut` | State exec of the EnBanana fade-out state that finishes once the fade helper fn_800F4374 reports done. |
+| `800DFF24` | `EnBanana_UpdatePhysics` | Applies gravity to the banana velocity and moves the character, called from the thrown state exec. |
+| `800DFFBC` | `EnBanana_AlignToGround` | Tilts the banana (+0x8C/+0x8E) to match the floor triangle under it. |
+| `800E0154` | `EnBanana_UpdateBlink` | Toggles banana visibility on a frame counter when life is nearly exhausted. |
+| `800E01AC` | `EnBanana_Expire` | Ends the banana when its life counter has run out by moving to the fade-out state. |
+| `800E01EC` | `EnBanana_HasNoMapEntry` | Returns true when the banana character has no map/placement record. |
+| `800E02F8` | `EnAtkKage_IsActionTiming` | EnAtkKage slot 29 override returning true while the thrown-flag byte +0x78 is still zero. |
+| `800E0308` | `EnAtkKage_ThrowBomb` | EnAtkKage slot 30 override that spawns object type 0xD0 (the bomb item type) via Item_SpawnCharacterAt, emits effects 0x54/0x55 and sets the thrown flag +0x78=1. |
+| `800E0B3C` | `EnBanana_OnTouchPlayerThunk` | CharEventObserver thunk (subi r3,0x14) at EnBanana vtable [16] (event 0xC) branching to EnBanana_OnTouchPlayer. |
+| `800E0B4C` | `EnBanana_PostMsgThenFadeOutThunk` | Sub-object thunk (subi r3,0x54) at EnBanana vtable [31] branching to EnBanana_PostMsgThenFadeOut. |
+| `800E0B54` | `TParamTs_Init` | Constructor for a signed-16-bit TParam entry storing the default value (r7) at +0x10, used by StaticInit param tables. |
+| `800E0BA0` | `EnAtkKage_GetAttackParams` | EnAtkKage override of EnAttackBase slot 28 returning its static attack param block. |
+| `800E0BAC` | `EnBanana_GetAttackParams` | EnBanana override of EnAttackBase slot 28 returning its static attack param block. |
+| `800E0E88` | `EnDoActionSet_GetByType` | switch on do_type 0..0xC (jumptable_80362B94) returning the matching member of the do-action set (+0x14, +0x28, +0x54, +0x68, +0x7C, +0x90, +0xA4, +0xB8 or the set itself); NULL above 0xC |
+| `800E10DC` | `EnAtkSpearBase_GetAttackParams` | EnAtkSpearBase override of EnAttackBase slot 28 (+0x70) that returns the result of its own slot 31 (+0x7C, the per-class GetParams of EnAtkSpear/EnAtkSpear2/EnAtkSpearDance). |
+| `800E1108` | `EnAtkSpearBase_OnTouchPlayer` | EnAtkSpearBase slot 29 (event 0xC handler, thunk 800E4000) that checks slot 30 timing before damaging the player. |
+| `800E16B8` | `EnAtkSpearBase_IsInAttackState` | EnAtkSpearBase slot 30, checked by EnAtkSpearBase_OnTouchPlayer before damaging: returns true when the current state (+0xE) is 3. |
+| `800E16CC` | `EnAtkSpear_FindHeldMask` | Returns the attached Character of the type given by EnAtkSpear_GetMaskTypeForOwner via EnThought_FindAttachedCharByType. |
+| `800E18B0` | `Vec_Copy` | Copies three floats from the source vector (r4) to the destination (r3). |
+| `800E18CC` | `EnAtkSpear_GetMaskTypeForOwner` | Maps the owner object type to a held prop type: 0xA3 (heymask), 0xA4 (heymask2) or 0xA7 (zenmai) by type range (0x19.., 0x1B.., 0x39..0x3B). |
+| `800E1918` | `EnAtkSpear_GetWeaponTypeForOwner` | Returns object type 0xA6 (gun) for owner types 0x39..0x3B (doll1-3) and 0xA5 (heylance) otherwise; used to find the held weapon before attacking. |
+| `800E1B7C` | `EnAtkSpear_GetParams` | EnAtkSpear override of EnAtkSpearBase slot 31 returning its static parameter block. |
+| `800E1DE0` | `EnAtkSpear2_GetParams` | EnAtkSpear2 override of EnAtkSpearBase slot 31 returning its static parameter block. |
+| `800E2078` | `EnAtkSpearDance_GetParams` | EnAtkSpearDance override of EnAtkSpearBase slot 31 returning its static parameter block. |
+| `800E22D0` | `EnAtkSpearDance_EnterFaceCenter` | State-5 enter of EnAtkSpearDance that plays ATTACK2 or FLINCH depending on the direction flag and sets target yaw toward the path point. |
+| `800E2514` | `EnAtkSpearDance_InitOrbit` | Sets the orbit angular speed +0xA2 from params, the orbit angle +0xA0 to the yaw toward the path point plus 0x8000, and the direction flag +0xAC. |
+| `800E257C` | `EnAtkSpearDance_ReverseOrbit` | Negates the orbit angular speed +0xA2 and toggles the direction flag +0xAC. |
+| `800E265C` | `EnAtkSpearDance_CalcYawToPathPoint` | Returns Math_Atan2S16 of the owner position against the point obtained from the EnThought path reference. |
+| `800E26E0` | `EnAtkSpearDance_UpdateOrbit` | Moves the owner around the path point by advancing the orbit angle +0xA0 by +0xA2 and setting velocity/yaw from the sin/cos tables. |
+| `800E2CA8` | `EnAtkKarakuri_GetParams` | EnAtkKarakuri slot 31 override that forwards to EnAtkKarakuri_GetParamsForType. |
+| `800E2CC8` | `EnAtkKarakuri_GetParamsForType` | Returns one of three static parameter blocks depending on object type 0x39..0x3B (else null). |
+| `800E4000` | `EnAtkSpearBase_OnTouchPlayerThunk` | CharEventObserver thunk (subi r3,0x14) at vtable [16] (event 0xC) of EnAtkSpearBase and its subclasses, branching to EnAtkSpearBase_OnTouchPlayer. |
+| `800E4008` | `EnemyStrategy_FindStateEntry` | Searches a 0x1C-stride state table (r4, count r5) for the entry whose id halfword matches r3 and returns it or null. |
+| `800E46C0` | `EnManager_CreateAllSlots` | Sets the players-spawned flag +0xE44, resolves each player start point's room, creates and places one type-0 (luige) character per player at the start points, then pre-creates and releases pooled slots for 4 categories (types from lbl_80360DB0, counts from lbl |
+| `800E5564` | `EnManager_GetPlayerPos` | Returns the live player's position pointer (Player data +0) once players are spawned (+0xE44), else the stored start-point position (+0xE14 + idx*0x1C); callers read x/z from it to aim at the player. |
+| `800E55AC` | `EnManager_GetPlayerRoomId` | Returns the live player's room id (Player data +0x24) once players are spawned, else the start point's room (+0xE20 + idx*0x1C); SaEnBat compares it with Character +0xB4. |
+| `800E55F0` | `EnManager_GetPlayerCharIndex` | Returns word 0 of the player's start-point record (+0xE08 + idx*0x1C), which EnManager_CreateAllSlots fills with the player Character's id (+0x38). |
+| `800E5A14` | `EnManager_CreateThoughtForType` | Creates the EnThought for an object type via the ObjType callback-table factory (fn_800DB034), creates its Character and stores the Character (+0x808) and the manager (+0x80C) in the thought. |
+| `800E5ABC` | `EnManager_UpdateSlot` | Calls EnSlot_Update on slot index r4 (mgr+4 + idx*0x10). |
+| `800E5E60` | `EnManager_GetPoolSlotCount` | Returns the pooled-slot count for a pool category from the 4-entry table lbl_80363B50 (loop bound in EnManager_CreateAllSlots). |
+| `800E5FB8` | `EnEntry_Ctor` | Element constructor for the 0x80-entry character entry list (stride 0xC) that sets the entry index word +8 to -1. |
+| `800E6134` | `EnEntry_CopyToolDataRef` | Copies the two-word {ToolData*, row index} reference (same body as ToolDataRef_Copy at 800E8D08, separate copy in the EnManager unit) for EnEntry_GetCreateName and EnManager_AddCharacterEntry. |
+| `800E616C` | `PlayerStartPoint_UpdateRoom` | Stores Room_FindAtPos(start point position +0xC) into the start-point record's room field +0x18. |
+| `800E61FC` | `EnSlot_Ctor` | Element constructor passed to Runtime_ConstructArray for EnManager's 0x80 EnSlots (stride 0x10, dtor EnSlot_Dtor); zeroes +0/+4/+8. |
+| `800E6210` | `EnEntryList_Ctor` | Constructs 0x80 entries of 0xC bytes with EnEntry_Ctor and clears the entry count +0x600; EnManager_Ctor calls it on mgr+0x804 (count read as +0xE04). |
+| `800E625C` | `EnEntryList_Dtor` | Deleting destructor of the EnManager entry list (frees itself when the delete flag is positive), called from the EnManager destructor. |
+| `800E634C` | `EnThought_ApplyHoverVelY` | copies the Character velocity (+0x6C), runs EnThought_CalcHoverVelY on it with the given bob speed and stores it back with Character_SetVelocity |
+| `800E63AC` | `EnThought_CalcHoverVelY` | computes velocity.y for a floating enemy: ground height from MapCol (lbl_804D8C70, fn_800BBE08/fn_800BBE2C) at the Character position plus target height f3, adds a sine bob (SinTableS16 of frame counter lbl_804D809C) of amplitude f1, and clamps \|vy\| to f2 (M |
+| `800E655C` | `EnThought_ApplyAccelAlongYaw` | copies the Character velocity (+0x6C), runs Vec_AccelAlongYawXZ with heading r4 and stores it back with Character_SetVelocity, returning the clamp flag |
+| `800E65C8` | `Vec_AccelAlongYawXZ` | projects the XZ part of the velocity in r3 onto the heading r5 (Sin/CosTableS16), adds f1*const, clamps to the maximum f2 and writes back vx=sin*speed, vz=cos*speed, returning 1 when the clamp hit; sits next to Vec_BlendClampLength and is used by 31 enemy move |
+| `800E66FC` | `EnThought_ApplySeekHeightVelY` | copies the Character velocity (+0x6C), runs EnThought_CalcSeekHeightVelY and stores it back with Character_SetVelocity, returning the settled flag |
+| `800E6764` | `EnThought_CalcSeekHeightVelY` | steps velocity.y toward ground height (MapCol query) + f1: subtracts f2 when the Character Y (+0x48) is above the band, adds f2 when below, otherwise damps vy and returns 1; \|vy\| is clamped to f3 |
+| `800E689C` | `ToolData_PickRandomPnt0` | Picks a random pnt0 row index (different from r5 when valid), writes that point's position via ToolData_GetPnt0Pos and returns the index. |
+| `800E6948` | `ToolData_GetRandomPosOnPnt0Path` | Picks a random segment of the pnt0 point list and writes a random interpolation between its two end points. |
+| `800E6AB8` | `ToolData_InterpolatePnt0Path` | Reads pnt0_x/y/z of rows floor(t) and floor(t)+1 and writes their linear interpolation by the fractional part of t (last row returned as is). |
+| `800E6D24` | `EnThought_FacePlayer` | takes Player_GetDataByIndex(r4) position minus the Character position (+0x44), stores Math_Atan2S16(dz,dx) as the Character yaw (+0x8A) and optionally writes the difference vector to r5; 17 callers in enemy state handlers |
+| `800E6ED0` | `EnThought_ResetToMapPos` | when the enemy map entry is valid, reads EnThought_GetMapPos and EnThought_GetMapDirXYZ and applies them with Character_SetPos and the Character rotation slot (+0xC); returns 0 when there is no map entry |
+| `800E6FCC` | `EnThought_SetAlphaFromTmbValue` | Converts EnThought_GetTmbValue (clamped 0..1) to 0..255 and writes it to the Character alpha and target alpha (+0xE3/+0xE7), 255 when no value. |
+| `800E7174` | `Room_IsVisibleAtPos` | copies the position in r3, finds its room (Room_FindAtPos), reads the room status record via fn_8001CEAC(room, 0) and returns bit 0 of its first halfword, the same bit LPSDynamics_CheckRoomVisible requires for a room to be visible; used by eyesight/range check |
+| `800E71D4` | `Player_IsPosBehind` | Returns true when (pos - player position) dotted with the player's facing vector (+0x10, or +0x710 in the alternate mode) is negative. |
+| `800E730C` | `EnThought_SendHitDamageToPlayer` | fills a PlayerMessage with the Character id (+0x38) and EnemyParam_GetHitDamage of its type (+0x3C), kind 3, and sends Player_SendMessage(player r4, 3); 19 callers are attack-hit handlers |
+| `800E7378` | `EnThought_SendScareToPlayer` | when the room at the Character position is visible (fn_8001CEAC bit 0) sends Player_SendMessage(player r4, 2) with the Character id and returns the result, else 0; used by EnFrighten_UpdateFrighten (ODOKASI) and EnAppear_Enterppear2 |
+| `800E7414` | `EnThought_FindAttachedCharByType` | scans the 7 attached-Character slots (+0x5C8, +0x608, ... stride 0x40) and returns the first whose object type (+0x3C) equals r4, else NULL; used by attack handlers that drive held props |
+| `800E7510` | `EnThought_FindAttachedChar` | scans the same 7 attached-Character slots as EnThought_FindAttachedCharByType and returns the slot value equal to r4 (else NULL); only caller EnThought_Deactivate |
+| `800E75B8` | `Character_GetRotationDir` | Converts the Character's s16 Euler rotation (+0x84/+0x88/+0x8C) to a direction vector via EulerS16_ToDir. |
+| `800E760C` | `Character_CopyParentAlpha` | when the Character has a holder (+0x5C4) copies the holder's alpha byte (+0xE3) into its own +0xE3/+0xE7; passed as callback to fn_800C1D94 (applied to every attached Character) and called directly by AEnToy_ExecAppear |
+| `800E7ED8` | `Treasure_SpawnFromToolData` | Builds a temporary SaEnTakara1 descriptor, applies every int field of the 12-entry field table lbl_80363D64 present in the ToolData row (floating_height ...), handles the "other" string and spawns it via fn_801548B4; used by EnItemObake and EnNut drops. |
+| `800E7FC0` | `TargetTracker_Ctor` | Constructor of the TargetTracker embedded in EnChase/EnAtk* strategies (at +0x54): constructs its FrameTimer at +0x28 started. |
+| `800E7FF8` | `TargetTracker_Dtor` | Deleting destructor of the TargetTracker, destroying the FrameTimer at +0x28; called from all EnAtk*/EnChase destructors. |
+| `800E8050` | `TargetTracker_Init` | stores the target Character (r4) and the own Character (r5) in the tracker at r3; used by EnChase and the EnAtk* "Ou" (chase) states before TargetTracker_Update |
+| `800E805C` | `TargetTracker_Restart` | Stores r4 in +0x34 and clears and restarts the tracker's FrameTimer at +0x28; called right after TargetTracker_Init in the chase states. |
+| `800E8098` | `TargetTracker_Update` | stores target position (or the fixed point +8 when no target) minus own position at +0x14, its length at +0x20 and the XZ length at +0x24 |
+| `800E8180` | `StaticInit_TreasureFieldTable` | .ctors-style initializer copying the 12-byte member-function pointers into the field table lbl_80363D64 used by Treasure_SpawnFromToolData. |
+| `800E82AC` | `Math_SignF` | returns 1 when f1 > 0.0 (lbl_804DBA98), -1 when f1 < 0.0, else 0; used by the vertical-velocity helpers fn_800E63AC/fn_800E6764 to re-apply the sign after clamping the magnitude |
+| `800E9174` | `Vec_Set` | Stores f1/f2/f3 into the three floats at r3. |
+| `800E9184` | `Vec_SubInPlace` | Subtracts the vector at r4 from the vector at r3 component-wise. |
+| `800E9568` | `Mission_GetPlayerPos` | Wrapper calling EnManager_GetPlayerPos on the mission's EnManager (lbl_804D8C60+8), alongside the other Mission_* wrappers. |
+| `800E9594` | `Mission_GetPlayerRoomId` | Wrapper calling EnManager_GetPlayerRoomId on the mission's EnManager (lbl_804D8C60+8); SaEnBat compares the result with its room id. |
+| `800E9B74` | `EnSlot_UpdateRoomVisibility` | For an active slot (state 2) reads the visible bit of its Character's room status (fn_8001CEAC) and sends message 0xA or 0xB to the slot when it differs from the stored flag +0xC. |
+| `800E9C78` | `EnSlot_IsCharacterVisible` | Returns true when the slot's Character has neither hide flag (0xC000 in +0x40) set and non-zero alpha (+0xE3). |
+| `800E9DC8` | `EnSlot_HasKind` | EnSlot wrapper of ObjType_HasKind for the slot Character's object type (false for an empty slot). |
+| `800E9E04` | `ObjType_HasKind` | Returns true when the ObjType_Table entry kind halfword (+0x14) is not -1. |
+| `800E9E48` | `ObjType_IsNamedGhostKind` | Returns true when the ObjType kind field (+0x14) is 3, the kind shared by situji/pianist/father/mother/doll1-3/dancer etc. |
+| `800E9E8C` | `ObjType_IsCommonGhostKind` | Returns true when the ObjType kind field (+0x14) is 2, the kind shared by yapoo/topoo/heypo/iyapoo/banaoba etc. |
+| `800E9ED0` | `ObjType_IsFakeDoor` | Returns true for object types 0xE1..0xE3 (named fakedoor/fkdoor2/fkdoor3 in ObjType_Table) listed at lbl_8020C980. |
+| `800E9F08` | `EnSlot_IsFakeDoor` | EnSlot wrapper of the fakedoor/fkdoor2/fkdoor3 type test (table lbl_8020C980) on the slot Character. |
+| `800E9F5C` | `ObjType_IsTelesa` | Returns true for object types 0xDE/0xDD (telesa/kptelesa in ObjType_Table) listed at lbl_804DBB08. |
+| `800E9F90` | `EnSlot_IsCountedGhost` | EnSlot wrapper of ObjType_IsCountedGhost for the slot Character (used by EnManager_CountInRoom). |
+| `800E9FCC` | `ObjType_IsCountedGhost` | Returns true when the type is not one of iyapoo1..15 (table lbl_8020C9A0) and its kind field is neither -1 nor 1; used by EnManager_CountInRoom. |
+| `800EA134` | `ObjType_IsKindNot` | Returns true when the ObjType_Table kind halfword (+0x14) of the type differs from the value in the passed record (+4); used by ObjType_HasKind and ObjType_IsCountedGhost. |
+| `800EA174` | `ObjType_IsKind` | Returns true when the ObjType_Table kind halfword (+0x14) of the type equals the value in the passed record (+4); used by ObjType_IsNamedGhostKind/IsCommonGhostKind. |
+| `800EA454` | `FrameTimer_Ctor` | Clears the timer and starts it when the second argument is true. |
+| `800EA4A0` | `FrameTimer_Dtor` | Deleting destructor of the FrameTimer. |
+| `800EA4E0` | `FrameTimer_Clear` | Zeroes the timer's start frame +0, elapsed +4 and running flag +8. |
+| `800EA4F4` | `FrameTimer_Start` | Sets the running flag +8, clears elapsed +4 and records the global 64-bit frame counter low word (lbl_804D809C) as start frame +0. |
+| `800EA684` | `MessageSender_AddReceiver` | Appends a receiver to the sender's 12-entry list at +4 (count +0x34), returning false when full; called when MissionMode loads map/collision. |
+| `800EA6C8` | `MessageSender_SendUntilHandled` | MessageSender vtable slot 5: calls a member-function pointer with one argument on each receiver and returns true at the first that returns true. |
+| `800EA73C` | `MessageSender_SendUntilHandled2` | MessageSender vtable slot 6: same as slot 5 but passes two arguments to the member-function pointer. |
+| `800EA7B8` | `ReceiverList_Init` | Clears the receiver count +0x30, called by MessageSender_Ctor. |
+| `800EA7C4` | `ReceiverList_Dtor` | Deleting destructor of the receiver list, called by the MessageSender destructor. |
+| `800EA804` | `ReceiverList_Push` | Appends one pointer to a fixed array and increments its count at +0x30. |
+| `800EA900` | `JmpMessageSender_AddJmpTable` | Appends a non-null JMP table pointer to the list at +0xCBC (count +0xCE4, max 10), returning false when full or null. |
+| `800EA958` | `JmpMessageSender_RemoveJmpTable` | Removes a JMP table from the +0xCBC list and re-runs the placement update for it in removal mode, returning false when not listed. |
+| `800EAA00` | `JmpMessageSender_SendCommandByCodeName` | Searches all registered JMP tables for the row whose CodeName string matches and sends the command to that row's character (caller Character_SendCommand). |
+| `800EB0DC` | `JmpMessageSender_Update` | JmpMessageSender slot 3: when any player has data byte +0x720 set, refreshes all table placements and the needed-type table, and syncs character archives when +0xCE8 changes. |
+| `800EB1A0` | `JmpMessageSender_ForceUpdate` | JmpMessageSender slot 4: unconditionally refreshes all table placements, the needed-type table and the character archives. |
+| `800EB1DC` | `JmpMessageSender_UpdateAllPlacements` | Runs the per-table placement update (fn_800EB634) for every registered JMP table in two passes (mode 0 then 1). |
+| `800EB528` | `JmpMessageSender_SyncCharArcs` | Unloads archives of types not flagged in the needed-type table +0xCE9 and starts async loads of flagged ones. |
+| `800EB564` | `CharArc_LoadFlaggedTypes` | For each of the 0x106 object types flagged in the byte table r4 whose archive is not present, calls CharArc_LoadAsync. |
+| `800EB5CC` | `CharArc_UnloadUnflaggedTypes` | For each of the 0x106 object types not flagged in the byte table r4 whose archive is present, calls CharArc_Unload. |
+| `800EB634` | `JmpMessageSender_UpdateTablePlacements` | For each row of a JMP table reads pos_x/y/z, appear_flag, disappear_flag, event_set_no and stay, checks room/flags and adds or removes the row in the placed-entry list. |
+| `800EBB40` | `JmpTableList_Init` | Clears the count +0x28 of the 10-entry JMP table pointer list, called by JmpMessageSender_Ctor. |
+| `800EBB4C` | `JmpTableList_Dtor` | Deleting destructor of the JMP table list, called from the JmpMessageSender destructor. |
+| `800EBB8C` | `JmpTableList_Push` | Appends one pointer to the JMP table list and increments its count +0x28. |
+| `800EBBA8` | `JmpTableList_Erase` | Removes the element at the given address by shifting the rest down and decrementing the count +0x28. |
+| `800EBC08` | `PlacedEntryList_Ctor` | Constructs 200 entries of 0x10 bytes (element ctor 800EBD44) and clears the count +0xC80, called by JmpMessageSender_Ctor. |
+| `800EBC54` | `PlacedEntryList_Dtor` | Deleting destructor of the 200-entry placed-entry list, called from the JmpMessageSender destructor. |
+| `800EBC94` | `PlacedEntryList_Push` | Appends a 0x10-byte entry and increments the count +0xC80; used by the placement update. |
+| `800EBCCC` | `PlacedEntryList_Erase` | Removes a 0x10-byte entry by shifting later entries down and decrementing the count +0xC80. |
+| `800EBD44` | `PlacedEntry_Ctor` | Element constructor of the placed-entry list that zeroes the first word. |
+| `800EBD50` | `ObjTypeCb_NewEnObjThought` | ObjType_CallbackTable word2 (thought factory) for type 0 (luige): allocates 0x93C bytes and runs EnObjThought_Ctor. |
+| `800EBD90` | `ObjTypeCb_NewEnZako` | ObjType_CallbackTable word2 (thought factory) for every other type: allocates 0x964 bytes and runs EnZako_Ctor. |
+| `800EBDD0` | `ObjTypeCb_GeneratorStrategy9A_khGenDemoTelesa2` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x9A (khGenDemoTelesa2_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBDF4` | `ObjTypeCb_GeneratorStrategy94_khGenDemoTelesa` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x94 (khGenDemoTelesa_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBE18` | `ObjTypeCb_GeneratorStrategyA4_khGenElDoorBase` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0xA4 (khGenElDoorBase_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBE3C` | `ObjTypeCb_GeneratorStrategy8A_khGenStar` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x8A (khGenStar_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBE60` | `ObjTypeCb_GeneratorStrategy30_TelesaManager` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x30 (TelesaManager_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBE84` | `ObjTypeCb_GeneratorStrategy71_AGeSimple2` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x71 (AGeSimple2_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBEA8` | `ObjTypeCb_GeneratorStrategy4E_khGenElWater` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x4E (khGenElWater_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBECC` | `ObjTypeCb_GeneratorStrategy4D_khGenElIce` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x4D (khGenElIce_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBEF0` | `ObjTypeCb_GeneratorStrategy4C_khGenElFire` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x4C (khGenElFire_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBF14` | `ObjTypeCb_GeneratorStrategy22_BatGenerator2` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x22 (BatGenerator2_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBF38` | `ObjTypeCb_GeneratorStrategy1F_BatGenerator1` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x1F (BatGenerator1_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBF5C` | `ObjTypeCb_GeneratorStrategy76_TelesaGenerator` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x76 (TelesaGenerator_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBF80` | `ObjTypeCb_GeneratorStrategy1C` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x1C (Fn800EF004_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBFA4` | `ObjTypeCb_GeneratorStrategy29_AGeMinigame1` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x29 (AGeMinigame1_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBFC8` | `ObjTypeCb_GeneratorStrategy1D_AGeSimple1` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x1D (AGeSimple1_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EBFEC` | `ObjTypeCb_GeneratorStrategy43_AGeHideSeek` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x43 (AGeHideSeek_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EC010` | `ObjTypeCb_GeneratorStrategy16_TestGenerator` | ObjType_CallbackTable word1 thunk: returns StrategyFactory id 0x16 (TestGenerator_Create), read by EnemyGenManager_CreateGenerator via fn_800DAC54 |
+| `800EC034` | `ObjTypeCb_FixedStrategy25_EnHakase` | ObjType_CallbackTable word0 entry returning StrategyFactory id 0x25 (EnHakase_Create) directly, without the attack_type filter |
+| `800EC03C` | `ObjTypeCb_DefaultStrategyB5_SaEnDust` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB5 (SaEnDust_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC060` | `ObjTypeCb_DefaultStrategy99_khEnDemoTelesa2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x99 (khEnDemoTelesa2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC084` | `ObjTypeCb_DefaultStrategy57_khEnDemoTelesaBig` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x57 (khEnDemoTelesaBig_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC0A8` | `ObjTypeCb_DefaultStrategy93_khEnDemoTelesa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x93 (khEnDemoTelesa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC0CC` | `ObjTypeCb_DefaultStrategy60_khEnKekkai` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x60 (khEnKekkai_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC0F0` | `ObjTypeCb_DefaultStrategyA3_khEnElDoorBase` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA3 (khEnElDoorBase_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC114` | `ObjTypeCb_DefaultStrategy8D_EnItemObake` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x8D (EnItemObake_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC138` | `ObjTypeCb_DefaultStrategy9E_EnKareki` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9E (EnKareki_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC15C` | `ObjTypeCb_DefaultStrategy9D_EnNut` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9D (EnNut_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC180` | `ObjTypeCb_DefaultStrategy9C_EnBlossom` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9C (EnBlossom_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC1A4` | `ObjTypeCb_DefaultStrategy9B_EnSeed` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9B (EnSeed_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC1C8` | `ObjTypeCb_DefaultStrategyBA_KtEnPillar` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xBA (KtEnPillar_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC1EC` | `ObjTypeCb_DefaultStrategyA1_KtEnKoopabomb` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA1 (KtEnKoopabomb_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC210` | `ObjTypeCb_DefaultStrategy9F_KtEnKoopa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9F (KtEnKoopa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC234` | `ObjTypeCb_DefaultStrategyA0_KtEnKoopahead` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA0 (KtEnKoopahead_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC258` | `ObjTypeCb_DefaultStrategy89_khEnStar` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x89 (khEnStar_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC27C` | `ObjTypeCb_DefaultStrategy79_EnFakeDoor` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x79 (EnFakeDoor_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC2A0` | `ObjTypeCb_DefaultStrategy73_SaEnTelesa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x73 (SaEnTelesa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC2C4` | `ObjTypeCb_DefaultStrategyA2_SaEnKoopaTelesa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA2 (SaEnKoopaTelesa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC2E8` | `ObjTypeCb_DefaultStrategy6E_SaEnBossTelesa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6E (SaEnBossTelesa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC30C` | `ObjTypeCb_DefaultStrategy70_AIIce` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x70 (AIIce_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC330` | `ObjTypeCb_DefaultStrategy85_AILamp` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x85 (AILamp_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC354` | `ObjTypeCb_DefaultStrategy6F_AISnowman` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6F (AISnowman_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC378` | `ObjTypeCb_DefaultStrategy6A_AIFall` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6A (AIFall_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC39C` | `ObjTypeCb_DefaultStrategy69_AITurara` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x69 (AITurara_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC3C0` | `ObjTypeCb_DefaultStrategy68_SaEnBossMiniTelesa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x68 (SaEnBossMiniTelesa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC3E4` | `ObjTypeCb_DefaultStrategy5C_AIFire` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5C (AIFire_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC408` | `ObjTypeCb_DefaultStrategy5D_AIShadow` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5D (AIShadow_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC42C` | `ObjTypeCb_DefaultStrategy5B_SaEnDancer` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5B (SaEnDancer_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC450` | `ObjTypeCb_DefaultStrategy97_SaEnDancer2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x97 (SaEnDancer2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC474` | `ObjTypeCb_DefaultStrategyAF_AEnItemBomb` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xAF (AEnItemBomb_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC498` | `ObjTypeCb_DefaultStrategy74_EnHeartItem` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x74 (EnHeartItem_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC4BC` | `ObjTypeCb_DefaultStrategyB6_AEnHeartItemEscape` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB6 (AEnHeartItemEscape_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC4E0` | `ObjTypeCb_DefaultStrategyB2_EnCrown` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB2 (EnCrown_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC504` | `ObjTypeCb_DefaultStrategy61_EnGold` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x61 (EnGold_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC528` | `ObjTypeCb_DefaultStrategy75_EnJewel` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x75 (EnJewel_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC54C` | `ObjTypeCb_DefaultStrategyAE_EnPearl` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xAE (EnPearl_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC570` | `ObjTypeCb_DefaultStrategyB7_AEnNegativeItemRandom` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB7 (AEnNegativeItemRandom_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC594` | `ObjTypeCb_DefaultStrategy5A_EnMarioItem` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5A (EnMarioItem_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC5B8` | `ObjTypeCb_DefaultStrategy56_KtEnDenwa` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x56 (KtEnDenwa_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC5DC` | `ObjTypeCb_DefaultStrategy52_KtEnUranai` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x52 (KtEnUranai_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC600` | `ObjTypeCb_DefaultStrategy64_AEnEBone` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x64 (AEnEBone_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC624` | `ObjTypeCb_DefaultStrategy3F_AEnESkull` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3F (AEnESkull_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC648` | `ObjTypeCb_DefaultStrategy40_SaEnFood` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x40 (SaEnFood_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC66C` | `ObjTypeCb_DefaultStrategy3E_AIGirl` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3E (AIGirl_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC690` | `ObjTypeCb_DefaultStrategy8C_KtEnKeito` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x8C (KtEnKeito_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC6B4` | `ObjTypeCb_DefaultStrategy3C_SaEnKeito1` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3C (SaEnKeito1_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC6D8` | `ObjTypeCb_DefaultStrategy6B_EnBanana` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6B (EnBanana_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC6FC` | `ObjTypeCb_DefaultStrategy88_EnZenmai` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x88 (EnZenmai_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC720` | `ObjTypeCb_DefaultStrategy67_EnHeySpear` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x67 (EnHeySpear_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC744` | `ObjTypeCb_DefaultStrategy04_EnHeyMask` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x4 (EnHeyMask_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC768` | `ObjTypeCb_DefaultStrategy34_AEnBeam1` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x34 (AEnBeam1_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC78C` | `ObjTypeCb_DefaultStrategy59_AEnBarbell` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x59 (AEnBarbell_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC7B0` | `ObjTypeCb_DefaultStrategy36_SaEnTelephone` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x36 (SaEnTelephone_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC7D4` | `ObjTypeCb_DefaultStrategy21_EnOtobira` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x21 (EnOtobira_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC7F8` | `ObjTypeCb_DefaultStrategy32_AEnKaguBase` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x32 (AEnKaguBase_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC81C` | `ObjTypeCb_DefaultStrategy38_AEnBeam2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x38 (AEnBeam2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC840` | `ObjTypeCb_DefaultStrategyA7_AEnPoltergeist` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA7 (AEnPoltergeist_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC864` | `ObjTypeCb_DefaultStrategy2F_SaEnTakara1` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x2F (SaEnTakara1_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC888` | `ObjTypeCb_DefaultStrategy2D_EnKansi` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x2D (EnKansi_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC8AC` | `ObjTypeCb_DefaultStrategy2B_AEnDog` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x2B (AEnDog_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC8D0` | `ObjTypeCb_DefaultStrategyAD_EnElementJewel` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xAD (EnElementJewel_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC8F4` | `ObjTypeCb_DefaultStrategy4B_khEnElWater` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x4B (khEnElWater_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC918` | `ObjTypeCb_DefaultStrategy4A_khEnElIce` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x4A (khEnElIce_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC93C` | `ObjTypeCb_DefaultStrategy3D_khEnElFire` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3D (khEnElFire_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC960` | `ObjTypeCb_DefaultStrategy20_SaEnBat2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x20 (SaEnBat2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC984` | `ObjTypeCb_DefaultStrategy19_SaEnBat` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x19 (SaEnBat_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC9A8` | `ObjTypeCb_DefaultStrategy58_khEnGoldRat` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x58 (khEnGoldRat_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC9CC` | `ObjTypeCb_DefaultStrategy72_SaEnRat3` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x72 (SaEnRat3_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800EC9F0` | `ObjTypeCb_DefaultStrategy1E_SaEnRat2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x1E (SaEnRat2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECA14` | `ObjTypeCb_DefaultStrategy18_SaEnRat` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x18 (SaEnRat_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECA38` | `ObjTypeCb_DefaultStrategyB9_KtEnIsu02` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB9 (KtEnIsu02_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECA5C` | `ObjTypeCb_DefaultStrategy2E_AEnNoMove1` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x2E (AEnNoMove1_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECA80` | `ObjTypeCb_DefaultStrategy15_EnKey` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x15 (EnKey_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECAA4` | `ObjTypeCb_DefaultStrategy11_AEnKiSentak` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x11 (AEnKiSentak_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECAC8` | `ObjTypeCb_DefaultStrategy10_AEnKiBase` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x10 (AEnKiBase_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECAEC` | `ObjTypeCb_DefaultStrategy0B_EnMiniGameGhost` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB (EnMiniGameGhost_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECB10` | `ObjTypeCb_DefaultStrategy1B_AEnSimple2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x1B (AEnSimple2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECB34` | `ObjTypeCb_DefaultStrategy1A_AEnSimple1` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x1A (AEnSimple1_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECB58` | `ObjTypeCb_DefaultStrategyB1_EnTelesaBall` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB1 (EnTelesaBall_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECB7C` | `ObjTypeCb_DefaultStrategyB8_KtEnMoku2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xB8 (KtEnMoku2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECBA0` | `ObjTypeCb_DefaultStrategy6C_KtEnMoku` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6C (KtEnMoku_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECBC4` | `ObjTypeCb_DefaultStrategy6D_KtEnBabyball` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x6D (KtEnBabyball_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECBE8` | `ObjTypeCb_DefaultStrategy5F_KtEnBaby` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5F (KtEnBaby_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECC0C` | `ObjTypeCb_DefaultStrategy33_AEnBeamBase` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x33 (AEnBeamBase_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECC30` | `ObjTypeCb_DefaultStrategy87_EnKarakuri` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x87 (EnKarakuri_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECC54` | `ObjTypeCb_DefaultStrategy3B_SaEnWaiter` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3B (SaEnWaiter_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECC78` | `ObjTypeCb_DefaultStrategy3A_AEnHustler` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3A (AEnHustler_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECC9C` | `ObjTypeCb_DefaultStrategy28_AEnBuilder` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x28 (AEnBuilder_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECCC0` | `ObjTypeCb_DefaultStrategy54_KtEnGaka` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x54 (KtEnGaka_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECCE4` | `ObjTypeCb_DefaultStrategy53_KtEnObaasan` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x53 (KtEnObaasan_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECD08` | `ObjTypeCb_DefaultStrategy2A_AEnFamily` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x2A (AEnFamily_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECD2C` | `ObjTypeCb_DefaultStrategy50_AIShower` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x50 (AIShower_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECD50` | `ObjTypeCb_DefaultStrategy49_SaEnEater` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x49 (SaEnEater_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECD74` | `ObjTypeCb_DefaultStrategy92_EnKinopio` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x92 (EnKinopio_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECD98` | `ObjTypeCb_DefaultStrategy0A_EnPianist` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA (EnPianist_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECDBC` | `ObjTypeCb_DefaultStrategy55_KtEnTubone` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x55 (KtEnTubone_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECDE0` | `ObjTypeCb_DefaultStrategy09_AITubone` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x9 (AITubone_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECE04` | `ObjTypeCb_DefaultStrategy03_EnHeypo` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x3 (EnHeypo_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECE28` | `ObjTypeCb_DefaultStrategyA5_EnTopoo3` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA5 (EnTopoo3_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECE4C` | `ObjTypeCb_DefaultStrategy8B_EnTopoo2` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x8B (EnTopoo2_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECE70` | `ObjTypeCb_DefaultStrategy5E_EnTopoo` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x5E (EnTopoo_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECE94` | `ObjTypeCb_DefaultStrategyA8_SaEnCandle` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0xA8 (SaEnCandle_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECEB8` | `ObjTypeCb_DefaultStrategy51_SaEnSituji` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x51 (SaEnSituji_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECEDC` | `ObjTypeCb_DefaultStrategy4F_AEnSkull` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x4F (AEnSkull_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECF00` | `ObjTypeCb_DefaultStrategy01_EnemyTypicalStrategy` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x1 (EnemyTypicalStrategy_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECF24` | `ObjTypeCb_DefaultStrategy12_AEnKiEtc` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x12 (AEnKiEtc_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ECF48` | `ObjTypeCb_DefaultStrategy00_EnNoMove` | ObjType_CallbackTable word0 thunk: returns StrategyFactory id 0x0 (EnNoMove_Create) through EnThought_FilterByAttackType, which substitutes 0 when the map entry attack_type is 3 |
+| `800ED190` | `Vec_SetXYZ` | Stores f1/f2/f3 into the three floats at r3 (separate copy used by the EnHeartItem/AEnHeartItemEscape constructors for mTrans defaults). |
+| `800F2280` | `DemoMorphRes_Ctor` | Zeroes the resource set and allocates its key (+4), bas (+8), txp (+0xC), sls (+0x10) and slk (+0x14) pointer arrays from the counts at header bytes +4..+7; called by DemoActor_LoadMorph before the DemoRes_Load* calls fill them. |
+| `800F234C` | `DemoMorphInst_Ctor` | Builds a playback instance for a DemoMorphRes: JAIAnimeSound at +0xC, MdlInst (0x114 bytes) at +8 for the model, and 8-byte state arrays for txp (+0x98) and sls (+0x9C) entries. |
+| `800F249C` | `DemoMorphRes_Dtor` | Frees the five pointer arrays of the demo morph resource set (+0x14..+4) and deletes it when the delete flag is positive; called by DemoObj_Destroy. |
+| `800F2560` | `DemoMorphInst_Dtor` | Destroys the instance's anime sound (+0xC), MdlInst (+8) and the two state arrays (+0x98/+0x9C), deleting itself when flagged; called by DemoObj_Destroy. |
+| `800F2AD8` | `DemoMorphRes_Relocate` | Relocates the loaded model (Mdl_Relocate), every key (Key_Relocate), the txp entries (DemoTxp_Relocate) and the remaining entries of a demo morph resource set after archive mount. |
+| `800F2BB4` | `DemoMorphInst_PlayKey` | Sets key index r4 and frame f1 on the instance MdlInst and starts the key's bas sound animation (+0x94) through the JAIAnimeSound at +0xC. |
+| `800F2C6C` | `DemoMorphInst_EnableTxp` | Marks txp entry r4 (bounded by header count +5) active in the +0x98 state array and returns the entry. |
+| `800F2CA4` | `DemoMorphInst_DisableTxp` | Clears the active byte of txp entry r4 in the +0x98 state array. |
+| `800F2CD0` | `DemoMorphInst_EnableSls` | Assigns sls/slk resources r4 (bounded by header count +6) to the MdlInst material slot (+0xB0/+0xB4) and marks the entry active in the +0x9C array. |
+| `800F2D7C` | `DemoMorphInst_Update` | Per-frame update at frame f1 calling the key, txp and morph update helpers in turn. |
+| `800F2DCC` | `DemoMorphInst_UpdateKey` | Calculates the MdlInst at the given frame and keeps the bas sound animation in sync (fn_8018D2AC/fn_8018D2E4). |
+| `800F2ECC` | `DemoMorphInst_UpdateTxp` | Plays every active txp entry with DemoTxp_Play / DemoTxpColor_Play at the given frame. |
+| `800F2FA8` | `DemoMorphInst_UpdateMorph` | Advances the morph targets of the instance via Morph_UpdateAll. |
+| `800F30FC` | `DemoMorphInst_DrawOpa` | Calls Mdl_DrawOpa on the instance model (+8). |
+| `800F3120` | `DemoMorphInst_DrawXlu` | Calls Mdl_DrawXlu on the instance model (+8). |
+| `800F3144` | `DemoMorphInst_DrawSilhouette` | Calls Mdl_DrawSilhouette on the instance model (+8). |
+| `800F3168` | `Vec_NormalizeNonZero` | Copies the vector and normalizes it with PSVECNormalize unless all three components equal zero. |
+| `800F3628` | `Light_InitGXSpot` | Transforms the light position by the view matrix and fills a GXLightObj with position, direction, colour, angle attenuation (GXInitLightSpot) and distance attenuation. |
+| `800F3878` | `Light_InitGXSpecular` | Transforms the light position by the view matrix and fills a GXLightObj with specular direction, colour and attenuation. |
+| `800F3A64` | `DemoLight_UpdateKeyed` | Evaluates a demo light's keyed position/colour/angle tracks (KeyEval_F32/KeyEval_S16) at the given frame, normalizes its direction and registers it with Light_Add. |
+| `800F3F9C` | `DemoLightSet_Update` | Called by EventMgr_Update: evaluates each 0x5C-byte light of the active demo light set (lbl_804D8C88) at the frame counter lbl_804D8C8C, then increments the counter. |
+| `800F405C` | `ObjArcPth_Eval` | Finds the pth track for a key link (KeyLink_GetPthIndex, ObjArc_GetPth) and evaluates its x/y/z float tracks and, when requested, its s16 rotation tracks (scaled by 16) at frame f1. |
+| `800F4374` | `EnThought_FadeOutAndRequestVanish` | When frames > 0 sets target alpha 0 with step alpha/(frames+1), zeroes the Character velocity and posts the lbl_804D40B0 message carrying the frame count to the thought; used by the vanish states of AEnZakoBase, EnBanana, EnHeyMask etc. |
+| `800F43F8` | `EnThought_AttackTargetPlayerOnContact` | Tests the thought's collision shape against the target player's shape (fn_800AC194) and, on overlap, sends Player message 3 with the given attack data; returns whether it was accepted. |
+| `800F45D8` | `Character_ReflectVelOffWallTri` | When the Character's wall-hit triangle (+0xB0) is valid, reflects the given velocity(s) off that triangle's normal scaled by f1 and returns the triangle index (-1 otherwise); drives the AEnBeamBase wall bounces. |
+| `800F594C` | `AEnZakoBase_OnActivate` | AEnZakoBase slot 35 (+0x8C, reached from EnemyStrategy slot 3 via thunk 800F6174, which EnSlot_Activate calls): stores Character id +0xAC and EnemyParam hit damage +0xB0, initialises the SaEnZakoUtility and sets active +0x1A4. |
+| `800F5BB8` | `AEnZakoBase_EnterActivate` | Enter handler of state 0 in the AEnZakoBase state table: initialises the SaEnZakoUtility (fn_8014308C) and, if not yet active (+0x1A4), records the Character id (+0xAC) and EnemyParam hit damage (+0xB0) and sets active. |
+| `800F5C3C` | `AEnZakoBase_EnterVanish` | Enter handler of state 1 in the AEnZakoBase state table: when the vanish frame count +0x90 is positive, sets target alpha 0 with step alpha/(frames+1). |
+| `800F5C78` | `AEnZakoBase_ExecVanish` | Exec handler of state 1 in the AEnZakoBase state table: once the frames in state (+0x74) reach the vanish frame count +0x90, calls EnThought_FadeOutAndRequestVanish(thought, 0). |
+| `800F5CBC` | `AEnZakoBase_Vanish` | AEnZakoBase primary vtable slot 2 (+0x8): calls slot 42 StartVanish with 0 frames. |
+| `800F5CEC` | `AEnZakoBase_VanishOnEvent0A` | AEnZakoBase slot 36 (CharEventObserver event 0xA via thunk 800F6184): when enabled by +0x7C, active and not already in state 1, calls slot 42 StartVanish with frames +0x88. |
+| `800F5D44` | `AEnZakoBase_OnTouchPlayer` | AEnZakoBase slot 37 (event 0xC via thunk 800F61A4): when attacks are enabled (+0x84, not +0x94), sends Player message 3 with the attack data +0x98 and on acceptance calls slot 41 with frames +0x8C. |
+| `800F5DD8` | `AEnZakoBase_VanishOnEvent0F` | AEnZakoBase slot 38 (event 0xF via thunk 800F618C): when enabled by +0x80, active and not vanishing, calls effect slot 44 then slot 42 StartVanish(0). |
+| `800F5E54` | `AEnZakoBase_VanishOnEvent0D` | AEnZakoBase slot 39 (event 0xD via thunk 800F619C): when enabled by +0x81, active and not vanishing, calls effect slot 45 then slot 42 StartVanish(0). |
+| `800F5ED0` | `AEnZakoBase_VanishOnEvent0E` | AEnZakoBase slot 40 (event 0xE via thunk 800F6194): when enabled by +0x82, active and not vanishing, calls effect slot 46 then slot 42 StartVanish(0). |
+| `800F5F4C` | `AEnZakoBase_VanishAfterHitPlayer` | AEnZakoBase slot 41 (+0xA4, called by OnTouchPlayer after the player accepted the hit): calls effect slot 43 then slot 42 StartVanish with the given frames. |
+| `800F5FA8` | `AEnZakoBase_StartVanish` | AEnZakoBase slot 42 (+0xA8): clears the reaction-enable bytes +0x7C..+0x84, stores the vanish frame count +0x90 and, if active and not already vanishing, switches the strategy (this+0x64) to state 1. |
+| `800F6010` | `AEnZakoBase_EmitHitPlayerEffect` | AEnZakoBase slot 43 (+0xAC, used by VanishAfterHitPlayer): emits effect 2 at the Character position. |
+| `800F6048` | `AEnZakoBase_EmitEvent0FVanishEffect` | AEnZakoBase slot 44 (+0xB0, used by VanishOnEvent0F): emits effect 2 at the Character position. |
+| `800F6080` | `AEnZakoBase_EmitEvent0DVanishEffect` | AEnZakoBase slot 45 (+0xB4, used by VanishOnEvent0D): emits effect 2 at the Character position. |
+| `800F60B8` | `AEnZakoBase_EmitEvent0EVanishEffect` | AEnZakoBase slot 46 (+0xB8, used by VanishOnEvent0E): emits effect 2 at the Character position. |
+| `800F6174` | `AEnZakoBase_OnActivateThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at vtable [7] (EnemyStrategy slot 3) branching to AEnZakoBase_OnActivate. |
+| `800F61A4` | `AEnZakoBase_OnTouchPlayerThunk` | CharEventObserver thunk at vtable [20] (event 0xC) branching to AEnZakoBase_OnTouchPlayer. |
+| `800F6608` | `AEnKaguBase_GotoNormalOnEvent0A` | AEnKaguBase slot 28 (event 0xA): when the enable byte +0x24 is set, switches to state 1 (the Normal state of its table). |
+| `800F6698` | `AEnKaguBase_IsOpen` | Returns true when the current state (+0xE) is 2, the Open state of the AEnKaguBase table. |
+| `800F66AC` | `AEnKaguBase_RequestOpen` | Switches to state 2 (Open) unless already there; returns whether it switched. |
+| `800F66E8` | `AEnKaguBase_RequestClose` | Switches from state 2 (Open) to state 3 (Close); returns whether it switched. |
+| `800F6724` | `AEnKaguBase_RequestVanish` | Calls EnThought_FadeOutAndRequestVanish on its thought with 0 frames. |
+| `800F6DEC` | `AEnBeamBase_SetLink` | AEnBeamBase slot 48 (+0xC0): stores the link object pointer r4 at +0x1CC. |
+| `800F6DF8` | `AEnBeamBase_Launch` | AEnBeamBase slot 49 (+0xC4): enables the reaction bytes, stores the launch velocity at +0x1C0 and sets it on the Character, starts flying (+0x1A8, bounce counters +0x1AB/+0x1AC cleared) with the FLY action. |
+| `800F6E94` | `AEnBeamBase_VanishAfterHitPlayer` | AEnBeamBase override of slot 41: runs AEnZakoBase_VanishAfterHitPlayer and, when the link object (+0x1CC) belongs to this thought, sets its hit byte +1. |
+| `800F6EE8` | `AEnBeamBase_ClearLink` | AEnBeamBase slot 50 (+0xC8): clears the link object pointer +0x1CC. |
+| `800F6EF8` | `AEnBeamBase_EmitHitPlayerEffect` | AEnBeamBase override of slot 43: emits type-specific hit effects (0x71/0x72 ... for object types 0x3D, 0x9D, 0xA1) at the Character position. |
+| `800F700C` | `AEnBeamBase_EmitBounceOutEffect` | AEnBeamBase slot 51 (+0xCC): called by AEnBeamBase_ExecState before StartVanish when the wall or floor bounce count reaches its limit (+0x1A9/+0x1AA); emits type-specific effects. |
+| `800F7120` | `AEnBeamBase_OnBounce` | AEnBeamBase slot 52 (+0xD0): empty in the base; called by AEnBeamBase_ExecState with the hit triangle on every bounce below the limit. |
+| `800F8AF0` | `AEnBeam1_Vanish` | AEnBeam1 override of AEnZakoBase primary slot 2 (Vanish): when the target player data flags +0x92/+0x94 match, copies two player vectors (+0x98/+0x9C) to statics and runs the player-message helper 800F8DD0 instead of a plain vanish. |
+| `800F8BAC` | `AEnBeam1_Launch` | AEnBeam1 override of slot 49: runs AEnBeamBase_Launch, emits line sparks and sets the FLYT action before changing state. |
+| `800F8D60` | `AEnBeam1_StartVanish` | AEnBeam1 override of slot 42: when linked to its launcher (+0x1CC owned by this thought) marks the link byte 3, clears the reaction bytes and flying flag and goes to state 4 instead of the base vanish. |
+| `800F911C` | `AEnBeam1_EmitHitPlayerEffect` | AEnBeam1 override of slot 43: emits type-specific effects for object types 0x9E/0x9F (htama) at the Character position. |
+| `800F9214` | `AEnBeam1_EmitBounceOutEffect` | AEnBeam1 override of slot 51: emits its type-specific effects when the bounce limit is reached. |
+| `800F930C` | `AEnBeam1_OnBounce` | AEnBeam1 override of slot 52: empty. |
+| `800F9310` | `AEnBeam1_Dtor` | Destructor at AEnBeam1 vtable slot 3: restores the AEnBeam1 vtable pointers (+0x60/+0x64/+0x78), calls AEnBeamBase_Dtor and EnemyStrategy_OperatorDelete when flagged. |
+| `800F94EC` | `AEnBeam1_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnBeam1 vtable [6] branching to AEnBeam1_Dtor. |
+| `800F9BFC` | `AEnBeam2_VanishOnEvent0A` | AEnBeam2 override of slot 36: only in state 5 calls its new slot 53 (+0xD4). |
+| `800F9C38` | `AEnBeam2_Vanish` | AEnBeam2 override of primary slot 2 (Vanish): forwards to helper 800FA198. |
+| `800F9F20` | `AEnBeam2_Launch` | AEnBeam2 override of slot 49: runs AEnBeamBase_Launch, then stops the Character, clears +0x1D4, sets FLY and changes state. |
+| `800F9FB4` | `AEnBeam2_VanishAfterHitPlayer` | AEnBeam2 override of slot 41: calls slot 53, sets the link hit byte and emits effects by mode +0x1D0 with a sound (fn_8018A1E0). |
+| `800FA220` | `AEnBeam2_EmitHitPlayerEffect` | AEnBeam2 override of slot 43: emits effects and a sound selected by mode +0x1D0. |
+| `800FA350` | `AEnBeam2_EmitBounceOutEffect` | AEnBeam2 override of slot 51: emits effects and a sound selected by mode +0x1D0. |
+| `800FA480` | `AEnBeam2_Dtor` | Destructor at AEnBeam2 vtable slot 3: restores the AEnBeam2 vtable pointers, calls AEnBeamBase_Dtor and EnemyStrategy_OperatorDelete when flagged. |
+| `800FA604` | `AEnBeam2_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnBeam2 vtable [6] branching to AEnBeam2_Dtor. |
+| `800FBCEC` | `AEnSimple1_Dtor` | Destructor at AEnSimple1 vtable slot 3: restores the AEnSimple1 vtable pointers, destroys the EnemyStrategy and SaEnZakoUtility parts and deletes when flagged. |
+| `800FBE74` | `AEnSimple1_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnSimple1 vtable [6] branching to AEnSimple1_Dtor. |
+| `800FC888` | `AEnSimple2_VanishOnEvent0F` | AEnSimple2 override of slot 38: only in state 2 forces the enable byte +0x80 and runs AEnZakoBase_VanishOnEvent0F. |
+| `800FC8C0` | `AEnSimple2_VanishOnEvent0D` | AEnSimple2 override of slot 39: only in state 2 switches the strategy to state 3 instead of vanishing. |
+| `800FC8F8` | `AEnSimple2_StartVanish` | AEnSimple2 override of slot 42: runs AEnZakoBase_StartVanish and then calls slot +0x28 of the object at +0x1D8 and clears that pointer. |
 
 </details>
 

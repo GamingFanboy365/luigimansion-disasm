@@ -85,9 +85,9 @@ staff-roll archives (`Kawano/res_stf*.szp`, 4 files) and the
 | `Txp_Play` (`8005C9E4`) | **Player (model layout)**, 16 slots. `frame += 1.0`. If `frame >= frames - 1`, then `frame = 0`. Then for each entry, `material[m].layer[l].sampler = list[int(frame)]`. |
 | `Txp_Apply` (`8005CBBC`) | The same without the frame step (the caller sets the frame). Called from `Character_DrawAll`. |
 | `Mat_SetLayerSampler` (`8005C9BC`) | Helper that sets material *m*, layer *l*, sampler *v* (`+0x22 + 0x20·l` in the 0x120-byte material). |
-| `fn_800F2AD8` → `DemoTxp_Relocate` (`800F32BC`) | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
-| `fn_800F2ECC` → `DemoTxp_Play` (`800F3304`) | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
-| `fn_800F2ECC` → `DemoTxpColor_Play` (`800F347C`) | Demo player for **type 2** files (material colour, see below). There are none on the disc. |
+| `DemoMorphRes_Relocate` → `DemoTxp_Relocate` (`800F32BC`) | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
+| `DemoMorphInst_UpdateTxp` → `DemoTxp_Play` (`800F3304`) | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
+| `DemoMorphInst_UpdateTxp` → `DemoTxpColor_Play` (`800F347C`) | Demo player for **type 2** files (material colour, see below). There are none on the disc. |
 | `Demo_FindTxp` (`800F31C4`) | Demo resource lookup by extension `.txp` (`0x804D4090`) inside the cutscene archive. |
 
 The value is written to the material layer's sampler index

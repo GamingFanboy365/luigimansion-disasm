@@ -572,7 +572,7 @@ stores or occupies. The rules, applied mechanically:
 | `80095EB0` | `Quat_RotateVec` | Mtx_FromQuat into a temporary, then PSMTXMultVec on the vector |
 | `80095EFC` | `Vec_ClampLength` | if \|v\|^2 exceeds max^2 scales v to length max (frsqrte refinement), else copies it |
 | `80095FE0` | `Vec_DirectionTo` | PSVECSubtract(to, from) then Vec_Normalize: unit vector from the second argument to the third |
-| `800966A4` | `Mtx_ApplyScale` | builds a scale matrix (fn_801E20E8) from three floats and PSMTXConcat(mtx, scale) |
+| `800966A4` | `Mtx_ApplyScale` | builds a scale matrix (C_MTXScale) from three floats and PSMTXConcat(mtx, scale) |
 | `800966E4` | `Mtx_ApplyUniformScale` | same as Mtx_ApplyScale with one float used for x, y and z |
 | `80096AA0` | `Quat_Identity` | stores (0, 0, 0, 1) |
 | `80096ABC` | `Quat_Inverse` | conjugate divided by the squared norm (-x, -y, -z, w)/\|q\|^2; identity when the norm is 0 |
@@ -722,7 +722,7 @@ stores or occupies. The rules, applied mechanically:
 | `800A22D4` | `KtEnBabyball_ExecState` | vtable slot 7 of KtEnBabyball (KtEnBabyball); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `800A239C` | `KtEnBabyball_EnterState` | vtable slot 8 of KtEnBabyball (KtEnBabyball); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800A3944` | `KtEnBabyball_Dtor` | destructor shape (null check, stores __vt__12KtEnBabyball first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `800A3BC0` | `KtEnKoopa_Ctor` | constructor called by the factory fn_800F049C: stores __vt__KtEnKoopa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, fn_801E20E8, __ct__22EnemyStra |
+| `800A3BC0` | `KtEnKoopa_Ctor` | constructor called by the factory fn_800F049C: stores __vt__KtEnKoopa (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, C_MTXScale, __ct__22EnemyStra |
 | `800A3CE4` | `KtEnKoopa_Dtor` | destructor shape (null check, stores __vt__9KtEnKoopa first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800A3DA8` | `KtEnKoopa_ExecState` | vtable slot 7 of KtEnKoopa (KtEnKoopa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `800A41F4` | `KtEnKoopa_EnterState` | vtable slot 8 of KtEnKoopa (KtEnKoopa); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
@@ -739,7 +739,7 @@ stores or occupies. The rules, applied mechanically:
 | `800A9D7C` | `KtEnPillar_EnterState` | vtable slot 8 of KtEnPillar (KtEnPillar); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `800A9FFC` | `KtEnPillar_Dtor` | destructor shape (null check, stores __vt__10KtEnPillar first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `800ADFA8` | `Player_Dtor` | destructor shape (null check, stores __vt__6Player first, extsh. flag test, then operator delete) and slot 2 of that vtable |
-| `800BE860` | `CharacterColManager_Ctor` | constructor: calls base constructor(s) fn_800BE700, JKRHeap_AllocCurrent, fn_8020050C, then stores __vt__CharacterColManager as the final vtable at this+0x00 |
+| `800BE860` | `CharacterColManager_Ctor` | constructor: calls base constructor(s) fn_800BE700, JKRHeap_AllocCurrent, Runtime_ConstructNewArray, then stores __vt__CharacterColManager as the final vtable at this+0x00 |
 | `800C230C` | `EnemyStrategy_ExecState` | vtable slot 7 of EnemyStrategy (CondCountObject, CondEventFlag, EnAttackBase, EnChangeMotion, EnDoLightOn, EnDoUnlockDoors, EnFallChandelier, EnSetEvent); EnemyStrategy slot 7 (per-frame execute, call |
 | `800C2310` | `EnemyStrategy_EnterState` | vtable slot 8 of EnemyStrategy (CondAlphaValue, CondAlwaysTrue, CondCandleAllOff, CondCandleAllOn, CondCountObject, CondEnemyDie, CondEnemyGroupDie, Con); EnemyStrategy slot 8 (state entry, called on  |
 | `800C32B8` | `TestGenerator_Ctor` | constructor: calls base constructor(s) fn_80144158, then stores __vt__TestGenerator as the final vtable at this+0x00 |
@@ -1686,7 +1686,7 @@ rejected because its slot-to-method table did not come from this binary.
 | `801B5E4C` | `J3DSys_LoadPosMtx` | GXLoadPosMtxImm(mtx, slot*3) |
 | `801B5E74` | `J3DSys_LoadPosMtxIndexed` | GXLoadPosMtxImm of entry n (0x30 stride) of the matrix array at +0x104 of the J3D system object |
 | `801B5EA8` | `J3DSys_LoadNrmMtx` | GXLoadNrmMtxImm(mtx, slot*3) |
-| `801B5ED0` | `J3DSys_LoadNrmMtx33` | calls the 3x3 normal-matrix loader fn_801FA20C with slot*3 |
+| `801B5ED0` | `J3DSys_LoadNrmMtx33` | calls the 3x3 normal-matrix loader GXInternal_LoadNrmMtxImm3x3 with slot*3 |
 | `801B5EF8` | `J3DSys_LoadNrmMtx33Indexed` | 3x3 normal-matrix load of entry n (0x24 stride) of the array at +0x108 of the J3D system object |
 | `801B5F2C` | `J3DSys_InitGXState` | resets GX to J3D defaults: vertex formats, texgens, chan ctrl, TEV, indirect, cull, tex cache regions |
 | `801B66A0` | `J3DSys_StaticInit` | listed in the static constructor table (__init_cpp_exceptions_reference area); constructs the global at 0x804C8898 |
@@ -2392,9 +2392,9 @@ that came from coincidental values in image data, and the old
 | `lbl_80213F90` | `KeyLink_kopabody` | 25 0x18-byte per-key records {+4 txp index, +0x10 clk index, ...} that KeyLink_ByChar points to for character kopabody (150); Character_ApplyAction feeds the fields to ObjArc_GetTxp/ObjArc_GetClk when the motion changes |
 | `lbl_80215778` | `KeyLink_ltelesa` | 12 0x18-byte per-key records {+4 txp index, +0x10 clk index, ...} that KeyLink_ByChar points to for character ltelesa (258); Character_ApplyAction feeds the fields to ObjArc_GetTxp/ObjArc_GetClk when the motion changes |
 | `lbl_80215910` | `KeyLink_ByChar` | 262 {count, table pointer} pairs indexed by the character-archive index (counts equal each CharArc_Table key count, e.g. 0x8D for luige); fn_80188480..KeyLink_GetBasIndex return words +0..+0x14 of the 0x18-byte record for key k, which Character_ApplyAction passes to ObjArc_GetC |
-| `lbl_80217860` | `CType_ClassTable` | 256 character-class bytes (0x01 for control codes, 0x02 for 0x09-0x0D, other values for digits/letters/punctuation) read by parse_format_80204AE8 and fn_80205728 for digit/space tests. |
-| `lbl_80217960` | `CType_ToLowerTable` | 256-byte identity map with A-Z replaced by a-z, indexed by fn_80202D88 (tolower). |
-| `lbl_80217A60` | `CType_ToUpperTable` | 256-byte identity map with a-z replaced by A-Z, indexed by fn_80202D60 (toupper). |
+| `lbl_80217860` | `CType_ClassTable` | 256 character-class bytes (0x01 for control codes, 0x02 for 0x09-0x0D, other values for digits/letters/punctuation) read by parse_format_80204AE8 and MSLInternal_StrToULongScan for digit/space tests. |
+| `lbl_80217960` | `CType_ToLowerTable` | 256-byte identity map with A-Z replaced by a-z, indexed by tolower (tolower). |
+| `lbl_80217A60` | `CType_ToUpperTable` | 256-byte identity map with a-z replaced by A-Z, indexed by toupper (toupper). |
 | `lbl_80217C38` | `Math_LogTable129` | 129 floats equal to ln(1+i/128) (verified to 3e-8), indexed by fn_802065F0 and fma'd into the result. |
 | `lbl_80217E3C` | `Math_RecipTable129` | 129 floats equal to 1/(1+i/128) (verified to 3e-8), indexed by fn_802065F0 (a log routine) together with Math_LogTable129. |
 | `lbl_80218238` | `SinTableS16` | 1024 floats equal to sin(i*2pi/4096) (verified), immediately followed by CosTableS16 so sin lookups of (angle>>4)&0xFFF read on into it; used by Quat_FromAngleY etc. |
@@ -2517,7 +2517,7 @@ that came from coincidental values in image data, and the old
 | `lbl_80394748` | `JUTDirectPrint_Glyphs100` | bitmap glyph rows that JUTDirectPrint_DrawChar indexes for character codes 100 and up (code-100). |
 | `lbl_80394CF0` | `OSContext_DumpStrings` | format strings ("------------------------- Context 0x%08x ----", "r%-2d  = 0x%08x (%14d) ...") printed with OSReport by OSDumpContext. |
 | `lbl_8039535C` | `DVDFs_PanicStrings` | string pool for the dvdfs.c panics ("DVDRead(): specified area is out of the file", "DVDSeek(): offset is out of the file", "DVDPrepareStreamAsync(): ...") passed to OSPanic by DVDReadPrio and its neighbours. |
-| `lbl_803957A8` | `VI_TimingTable` | video timing records that VIInit and fn_801E713C (switch on the TV format, values up to 9) select from; 0x140 bytes of halfword/byte timing fields. |
+| `lbl_803957A8` | `VI_TimingTable` | video timing records that VIInit and VIInternal_GetTimingTable (switch on the TV format, values up to 9) select from; 0x140 bytes of halfword/byte timing fields. |
 | `lbl_80396900` | `WaitThread_Stack` | 0x4000-byte stack passed to OSCreateThread by WaitThread_Create for WaitThread_Main (priority 1), a thread that only loops on OSReceiveMessage of its own queue. |
 | `lbl_8039A900` | `WaitThread_Thread` | OSThread (message queue at +0x310) set up by WaitThread_Init/WaitThread_Create whose entry WaitThread_Main blocks forever in OSReceiveMessage on +0x310. |
 | `lbl_8039AC38` | `DvdLoad_RequestPool` | DvdLoad_Init initialises 64 0x88-byte load requests (an OSMessageQueue at +0x3C each, next pointer at +0x7C) used by DvdLoad_ArcAsync/ReadSync/SzpAsync etc.; DvdLoad_GetRequestPool returns its address. |
@@ -2626,7 +2626,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8000783C` | `Video_WaitAndCopyXfb` | GXDrawDone, waits for Video_RetraceCallback's message, copies the EFB to the XFB and swaps buffers |
 | `80007910` | `Video_EndFrame` | called by the frame loop after drawing: Video_SetupDispCopy, then when double-buffered GXCopyDisp + Video_SwapXfb + wait for the retrace message, otherwise Video_WaitAndCopyXfb; finally JUTDirectPrint_ChangeFrameBuffer(XFB, 640, 480) |
 | `800079B0` | `Video_UpdateRenderMode` | when the render mode selected by lbl_804D8034 differs from the current one, VIConfigure and clears the screen like Video_ConfigureAndClear |
-| `80007A24` | `Gfx_Begin2D` | sets scissor/viewport from the render mode, an orthographic projection (fn_801E256C, GXSetProjection type 1), identity pos/nrm/tex matrices from lbl_8021DA4C, default vertex formats, channels and TEV; called before 2D drawing by 29 functions (GameHud_Draw, Msg |
+| `80007A24` | `Gfx_Begin2D` | sets scissor/viewport from the render mode, an orthographic projection (C_MTXOrtho, GXSetProjection type 1), identity pos/nrm/tex matrices from lbl_8021DA4C, default vertex formats, channels and TEV; called before 2D drawing by 29 functions (GameHud_Draw, Msg |
 | `80007D60` | `Gfx_SetViewport` | scales the given viewport by the render mode's framebuffer width/height and calls GXSetViewportJitter, using VIGetNextField when field rendering is on |
 | `80007E50` | `Video_SetFlags` | ORs the argument into the u16 display flags at lbl_804D8038 |
 | `80007E60` | `Video_SetFrameInterval` | stores the retrace count per frame at 0x803A3604, compared by Video_RetraceCallback |
@@ -2644,9 +2644,9 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `80008394` | `Wipe_StartOut` | sets the wipe state at 0x803A3810 to 4 (Wipe_Draw then starts a ScreenWipe out with the stored kind/time); called by Scene_CheckChange and EvtScr_Interpret |
 | `800083C4` | `StaticInit_ScreenWipe` | ctor-table entry: constructs the wipe object at 0x803A3674 with ScreenWipe_Ctor and registers ScreenWipe_Dtor with __register_global_object |
 | `80008418` | `Camera_Init` | (camera, position): sets eye/target/up from the position, projection parameters at +0x90..+0xA8 and the 640x480 viewport at +0x1EC |
-| `8000853C` | `Camera_UpdateView` | Camera_CalcAxes, builds the view matrix at +0x18C with fn_801E2120 from eye/up/target and copies it into J3DSys (lbl_804C8898) |
-| `800085D8` | `Camera_SetOrthoProjection` | fn_801E256C into +0x14C and GXSetProjection type 1 (orthographic) |
-| `80008654` | `Camera_SetPerspective` | fn_801E249C into +0x14C, GXSetProjection type 0, viewport (Gfx_SetViewport) and scissor from +0x1EC, texture projection at +0x1BC and fn_80008D58 with sin/cos of the half angle; 21 callers in draw code |
+| `8000853C` | `Camera_UpdateView` | Camera_CalcAxes, builds the view matrix at +0x18C with C_MTXLookAt from eye/up/target and copies it into J3DSys (lbl_804C8898) |
+| `800085D8` | `Camera_SetOrthoProjection` | C_MTXOrtho into +0x14C and GXSetProjection type 1 (orthographic) |
+| `80008654` | `Camera_SetPerspective` | C_MTXPerspective into +0x14C, GXSetProjection type 0, viewport (Gfx_SetViewport) and scissor from +0x1EC, texture projection at +0x1BC and fn_80008D58 with sin/cos of the half angle; 21 callers in draw code |
 | `800089DC` | `Camera_CalcAxes` | direction = Camera_Main target - eye, right = dir x up, normalised, stored as a 3x4 rotation at +0x60 |
 | `80009490` | `Camera_Reset` | Camera_Init(Camera_Main, lbl_8021DA40) then Sound_SetListener with the view matrix +0x18C; called by SceneBoot_Init, StaffRoll_LoadArchives and DataSelect_LoadSceneEnv |
 | `800094F4` | `StaticInit_CameraMain` | ctor-table entry: Camera_Init(Camera_Main, default vector lbl_8021DA40) |
@@ -2712,7 +2712,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8002B524` | `EventSlot_Ctor` | array element constructor passed by EventMgr_Init: clears the flags (+0) and archive pointer (+0x2C) of a 0x58-byte event slot |
 | `8002B6A4` | `Event_OnArchiveLoaded` | DvdLoad completion callback given by EventMgr_Update: takes the event from DvdLoad_GetUserArg and sets its flag 0x10 |
 | `8002BA54` | `Event_Finish` | EventMgr_Update teardown: EvtCamera_End, MsgWindow_CloseAll, EvtScr_Clear, EvtPathLight_Stop, flag/progress updates and the CANCEL check (fn_80066D74, event_scripts.md) |
-| `8002BC24` | `EventMgr_Init` | clears the 109-byte per-event table at 0x803CD168 and the count, then allocates count*0x58+8 bytes and constructs the slots with EventSlot_Ctor (array ctor fn_8020050C) into lbl_804D8370; from EventInfo_Load |
+| `8002BC24` | `EventMgr_Init` | clears the 109-byte per-event table at 0x803CD168 and the count, then allocates count*0x58+8 bytes and constructs the slots with EventSlot_Ctor (array ctor Runtime_ConstructNewArray) into lbl_804D8370; from EventInfo_Load |
 | `8002BD00` | `EventMgr_AddEvent` | fills the next event slot from an event record (position, room via Room_FindAtPos, per-kind trigger/update callbacks chosen by a 7-way switch, entry from the callback table at 0x803002C4) and increments lbl_804D8374 (formats.md) |
 | `8002BF68` | `EventMgr_GetCurrentEventNo` | returns the s16 event number (+0x38) of the current event lbl_804D8378; event_scripts.md: the interpreter idles while it differs from the script's event number |
 | `8002BF80` | `EventMgr_GetCurrentPos` | copies the position vector (+4..+0xC, set by EventMgr_AddEvent from the event record) of the current event to the output |
@@ -2764,7 +2764,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `800518A0` | `ControllerScreen_Destroy` | tears down and deletes the object lbl_804D862C (callers MainGame_UpdateControllerMode, DataSelect_Destroy) |
 | `800533E8` | `SaveScreen_Init` | clears the state of the 0x278-byte save screen object and picks mode 1 or 2 from Player_GetProgressStage |
 | `80054508` | `SaveScreen_Run` | save screen state machine: SaveMgr_GetStatus/SaveMgr_RequestFormat, memory-card messages and text (jump tables at 0x80338508/2C) |
-| `80055114` | `SaveScreen_Create` | news a 0x278-byte screen object (ten fn_80200354 array ctors), initialises it with SaveScreen_Init and stores it in lbl_804D8654 |
+| `80055114` | `SaveScreen_Create` | news a 0x278-byte screen object (ten Runtime_ConstructArray array ctors), initialises it with SaveScreen_Init and stores it in lbl_804D8654 |
 | `80055270` | `SaveScreen_Update` | runs SaveScreen_Run on lbl_804D8654 |
 | `80055294` | `SaveScreen_Draw` | J2DOrthoGraph and J2DScreen_Draw for the save screen object |
 | `80055338` | `SaveScreen_Destroy` | deletes the save screen object |
@@ -3356,7 +3356,7 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `801860C4` | `SaveData_IsSameFileStamp` | returns 1 when SaveData_SlotCopy+4 is 0 or equals the stamp remembered at 0x804D8E78 (set by SaveData_RememberFileStamp and MemCard_WriteSaveFile) |
 | `80186110` | `SaveData_GetSharedBlock` | returns SaveData_SlotCopy+0xB1C, the shared block that follows the three 0x3B0-byte slots (SaveData_Reset initialises it at image +0x4B5C = +0x4040+0xB1C); only caller SaveMgr_GetSharedBlock |
 | `8018677C` | `MemCard_IsFileStatusValid` | only caller MemCard_ReadSaveFile: CARDGetStatus of the open file and returns 1 only if the comment offset, banner and icon format/speed fields have the values the game writes |
-| `8018693C` | `StaticInit_SaveFile` | .ctors entry: for the three save images (SaveFile_Image +0x2020, +0x4040, +0x6060 and SaveData_SlotCopy) constructs the 3x0x3B0 slot arrays (fn_80200354 with fn_80186AFC/fn_80186AA4) and the block at +0xB1C, and registers their destructors |
+| `8018693C` | `StaticInit_SaveFile` | .ctors entry: for the three save images (SaveFile_Image +0x2020, +0x4040, +0x6060 and SaveData_SlotCopy) constructs the 3x0x3B0 slot arrays (Runtime_ConstructArray with fn_80186AFC/fn_80186AA4) and the block at +0xB1C, and registers their destructors |
 | `80186AA4` | `SaveSlot_Dtor` | element destructor paired with SaveSlot_Ctor in StaticInit_SaveFile's array construction (operator delete when the flag is set) |
 | `80186AFC` | `SaveSlot_Ctor` | element constructor passed with size 0x3B0 and count 3 to the array builder by StaticInit_SaveFile for every save image's slot array |
 | `8018A2A0` | `Sound_PlaySeNoPos` | plays sound id r3 through fn_8018D6C0 with no position or actor block (args 0,0,0,4) when the id's top two bits are clear; callers are menus and windows (PauseMenu_Run, MsgWindow_Run, SaveScreen_Run, TitleScreen_Run ...) |
@@ -3839,7 +3839,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8001F35C` | `RoomArc_CreateFromAram` | news a 0x40-byte handle, RoomArc_Clear, then RoomArc_InitFromAram; callers MapScreen_LoadArchive and MapScreen_LoadRooms |
 | `8001F3C4` | `RoomArc_OnArcLoaded` | DvdLoad completion callback passed by RoomArc_StartLoad for .arc and .szp-without-buffer: stores DvdLoad_GetArchive into handle +8, calls the handle's callback +4 and sets state 2 |
 | `8001F424` | `RoomArc_OnSzpLoaded` | DvdLoad completion callback for .szp with a buffer: Yay0_Decompress into the handle's buffer (+0x18), mounts a new JKRMemArchive on it into +8, calls the callback and sets state 2 |
-| `8001F4C8` | `RoomArc_Unload` | if the handle is in use: unmounts the archive through its vtable +0xC unless borrowed, frees the +0xC/+0x10 arrays (fn_80200260) and the +0x14 block, then clears all fields |
+| `8001F4C8` | `RoomArc_Unload` | if the handle is in use: unmounts the archive through its vtable +0xC unless borrowed, frees the +0xC/+0x10 arrays (Runtime_DestroyNewArray) and the +0x14 block, then clears all fields |
 | `8001F59C` | `RoomArc_Dtor` | same release as RoomArc_Unload followed by RoomArc_Clear and __dl when the delete flag is positive; callers MapScreen destroy (fn_8002A1F4) and the room teardown |
 | `8001F658` | `RoomArc_StartLoad` | state +2 = 1, then by file extension: ".szp" -> DvdLoad_ReadQueued with RoomArc_OnSzpLoaded (when a buffer is given) or DvdLoad_SzpAsync, ".arc" -> DvdLoad_ArcAsync, both with RoomArc_OnArcLoaded; stores the callback at +4 |
 | `8001F734` | `RoomArc_InitFromArchive` | marks the handle as borrowed (flag 1 in +0), stores an already-mounted archive at +8 and the callback at +4, calls the callback and sets state +2 = 2 (loaded) |
@@ -3855,7 +3855,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `800208DC` | `CamCtrl_DestroyAll` | Deletes the three objects of lbl_803A4C80 created by CamCtrl_CreateAll; only caller GameWorld_Destroy. |
 | `80029C08` | `MapScreen_IsArchiveLoaded` | returns 1 when the map archive handle lbl_804D8308 (created by RoomArc_CreateFromAram in MapScreen_LoadArchive/LoadRooms) exists and its state byte +2 is 2; MainGame_CloseMap only closes the map when this is true |
 | `80029C38` | `MapScreen_Update` | called by MainGame_UpdateMapMode once the map phase is 2 (map screen running) |
-| `8002A1F4` | `MapScreen_Destroy` | only caller MainGame_CloseMap: RoomArc_Dtor on the map archive handle lbl_804D8308 and frees the two map object arrays (lbl_804D830C, lbl_804D832C) with fn_80200260 |
+| `8002A1F4` | `MapScreen_Destroy` | only caller MainGame_CloseMap: RoomArc_Dtor on the map archive handle lbl_804D8308 and frees the two map object arrays (lbl_804D830C, lbl_804D832C) with Runtime_DestroyNewArray |
 | `8002BF48` | `EventMgr_GetCurrentFrame` | returns +0x3C of the current event slot lbl_804D8378; EventMgr_Update clears it when the event archive load starts, calls the start hook while it is 0 and increments it once per frame |
 | `8002BF54` | `EventMgr_FinishCurrent` | sets flag 2 in word +0 of the current event slot; EventMgr_Update calls it when EvtScr_Run returns non-zero and calls Event_Finish for a slot with that flag |
 | `8002CB84` | `Event00_OnStart` | EventMgr_StartHooks[0] (start hook of /Event/event00.szp): only calls EventMgr_GetCurrentArchive and discards the result |
@@ -3869,7 +3869,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8002CCD8` | `Event05_OnFrame` | EventMgr_EndHooks[5] per-frame hook: builds a matrix (fn_80028908) and applies it (fn_80059710) to the model at +0x24 of lbl_804D86C8 |
 | `8002CD14` | `Event05_OnTeardown` | EventMgr_TeardownHooks[5]: deletes lbl_804D86C8 (EvtModelTex_Dtor) and calls EvtModelTex_RemoveShower |
 | `8002CD48` | `Event06_OnStart` | EventMgr_StartHooks[6]: news two 0x30-byte objects (EvtModelTex_Init) of type 5 into lbl_804D86C8 and lbl_804D86CC, then fn_80060564 |
-| `8002CDB8` | `Event06_OnFrame` | EventMgr_EndHooks[6] per-frame hook: builds two matrices from the constant vectors at 0x8020C008 (fn_801E2120) and applies them to the models of lbl_804D86C8 and lbl_804D86CC |
+| `8002CDB8` | `Event06_OnFrame` | EventMgr_EndHooks[6] per-frame hook: builds two matrices from the constant vectors at 0x8020C008 (C_MTXLookAt) and applies them to the models of lbl_804D86C8 and lbl_804D86CC |
 | `8002CEB0` | `Event06_OnTeardown` | EventMgr_TeardownHooks[6]: fn_80060B6C, then deletes lbl_804D86C8 and lbl_804D86CC (EvtModelTex_Dtor) |
 | `8002CFD4` | `Event25_OnStart` | EventMgr_StartHooks[25]: only calls fn_800376A4 |
 | `8002D06C` | `Event35_OnFrame` | EventMgr_EndHooks[35] per-frame hook: only calls fn_8003783C |
@@ -3912,7 +3912,7 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8003EAB4` | `StaticInit_GameHud` | .ctors entry: HudTexture_Init on nine GameHud_TexSlots slots and a four-entry array at +0x120 |
 | `8003F7C4` | `HudNumber_FreeTextures` | called by GameHud_Destroy; HudTexture_Free on the HudNumber_TexSlots digit slots |
 | `80040560` | `StaticInit_HudNumber` | .ctors entry: two arrays of ten HudTexture_Ctor slots in HudNumber_TexSlots, one more slot at +0x1E0 and a two-entry array at lbl_804D8480 |
-| `800405F0` | `HudTexture_Ctor` | array element constructor passed to fn_80200354 (stride 0x18) for the HUD texture slot arrays; calls HudTexture_Init and returns this |
+| `800405F0` | `HudTexture_Ctor` | array element constructor passed to Runtime_ConstructArray (stride 0x18) for the HUD texture slot arrays; calls HudTexture_Init and returns this |
 | `80040F14` | `LifeMeter_Update` | GameHud_Update calls it with the LifeMeter object lbl_804D84CC (from LifeMeter_Create); reads player data and sets LifeMeter_Work slot positions/colours |
 | `800417F8` | `LifeMeter_Draw` | GameHud_DrawParts calls it with lbl_804D84CC; draws LifeMeter_Work slots |
 | `80041D38` | `StaticInit_LifeMeter` | .ctors entry: HudTexture_Init on seven LifeMeter_Work slots and an array of six HudTexture_Ctor slots at +0xA8 |
@@ -4500,7 +4500,7 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `8016B0E8` | `Fireworks_StepL` | fireworks sequence installed by Effect_EmitFireworks(1) ("hanabiL") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
 | `8016B72C` | `Fireworks_StepM` | fireworks sequence installed by Effect_EmitFireworks(2) ("hanabiM") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
 | `8016BB78` | `Fireworks_StepS` | fireworks sequence installed by Effect_EmitFireworks(3) ("hanabiS") into lbl_804D8E2C and run from PEEventEffectMgr_Update |
-| `8016D2B8` | `PEEventEffectSlot_Ctor` | element constructor passed with size 0x24 and count 16 to the pool builder fn_8020050C by PEEventEffectMgr_Init (self-linked list node at +0x1C/+0x20, zero position) |
+| `8016D2B8` | `PEEventEffectSlot_Ctor` | element constructor passed with size 0x24 and count 16 to the pool builder Runtime_ConstructNewArray by PEEventEffectMgr_Init (self-linked list node at +0x1C/+0x20, zero position) |
 | `8016E2C8` | `PEFirepMgr_PlayNamed` | PEFirepMgr vtable slot 5 (PlayNamed slot of PECandleMgr/PEEventEffectMgr): stub returning 0 |
 | `8016E740` | `PEFirepSlot_Ctor` | element constructor passed with size 0x48 and count 2 to the pool builder by PEFirepMgr_Init (self-linked node at +0x40/+0x44, cleared fields) |
 | `8016ECFC` | `PEBurstVacuum_Stop` | Empty implementation in the Stop slot (15) of the PEBurstVacuum effect vtable. |
@@ -4937,7 +4937,7 @@ Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (app
 | `80072554` | `MainGameMgr_SpawnPlayers` | for each player n (count lbl_804D80B0): Mission_SpawnCharacter of types 6 vhead, 5 vbody and 10 gameboy, PlayerStatus_Get(n), then builds the player's setup record and creates the player |
 | `80072B54` | `PlayerStatus_Ctor` | constructor wrapper: PlayerStatus_Init(this) and returns this; used by SaveSlot_Ctor and the array element constructor |
 | `80072B84` | `PlayerStatus_Init` | initialises a 0x16C-byte status record: +0x2 = 100 copied to +0x0, clears the halfword tables from +0x32, builds its KtHata/KtKagi flag members (KtKagi_Ctor); called by SaveSlot_Init, PlayerStatus_Ctor and SceneSelect_Init |
-| `800735CC` | `PlayerStatus_ArrayCtor` | element constructor (calls PlayerStatus_Ctor, returns this) that StaticInit_PlayerStatus passes to the array builder fn_80200354 |
+| `800735CC` | `PlayerStatus_ArrayCtor` | element constructor (calls PlayerStatus_Ctor, returns this) that StaticInit_PlayerStatus passes to the array builder Runtime_ConstructArray |
 | `800735FC` | `PlayerStatus_Reset` | only caller SceneSelect_Init: tail of PlayerStatus_Init on the record passed in |
 | `80073910` | `PlayerStatus_GetProgressStage` | wraps the bit array at status+0x104 in a temporary KtHata and returns 4/3/2/1/0 from bits 0xDD, 0xDC, 0xD5 and 0x40 (bytes +0x1B, +0x1A, +0x08), the same test as Player_GetProgressStage |
 | `800739A4` | `PlayerStatus_Get` | returns &lbl_803D5CD0[n*0x16C] for 0 <= n <= player count (lbl_804D80B0) and n < 4, else NULL; SaveSlot_StoreGame/RestoreGame copy record 0, and MainGameMgr_SpawnPlayers passes record n to each player |
@@ -5011,6 +5011,271 @@ Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (app
 | `800B9468` | `Player_CheckTmbTiming` | thin wrapper that forwards (player, key) to Character_CheckTmbTiming; callers pass "Lfoot_timing", "Lhand_timing", "Ldam_timing", "Lbreath_timing" |
 | `800B9C1C` | `Player_UpdateControl` | Player/KtOyadama override of Character vtable slot 5 (+0x14): calls the large player per-frame routine fn_800AE62C |
 | `800BF81C` | `EnThought_Update` | per-frame thought step reached from Character_UpdateControl via the EnManager slot (fn_800E9B44 when the slot state is 2): runs ~13 fixed EnThought sub-steps in order |
+
+</details>
+
+### Round 5: SDK internals and C runtime (0x801D9F7C-0x8020675C)
+
+40 names are real API names: each is declared in the public, MIT-licensed aurora SDK headers (https://github.com/encounter/aurora/tree/main/include/dolphin) or defined by the ISO C standard, and its behaviour in this binary matches the declaration. The MTX names use the C_ prefix because the code is scalar (no paired-single instructions). The other 212 are descriptive names (ours) for static helpers and functions with no public declaration; they are marked [descriptive] in the evidence and use prefixes no public API uses (CARDInternal_, DVDInternal_, GXInternal_, OSInternal_, MSLInternal_, Runtime_, ...). The stream-audio decoder at 0x801FA5EC-0x801FFAEC sits in this region but is not SDK code; it is left unnamed here.
+
+252 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `801DA6E4` | `__OSGetDIConfig` | os.h `u32 __OSGetDIConfig(void)`: body reads DI register 0xCC006024 (DI config) and returns its low byte; its only caller is EXISync (OSExi), as an OS-level helper. |
+| `801DDAB8` | `OSInternal_GetCachedDTVStatus` | [descriptive; not in headers] Caches VI DTV-status bit 1 (0xCC00206E) in a u16 unless *(0x800000CC) (TV mode) is nonzero; returns the cached value; callers are the CARD ID check (801EE7B4) and the CARD format worker (801F000C). |
+| `801DDC00` | `OSInternal_SetInterruptMaskRegs` | [descriptive; static in OSInterrupt] (mask) programs the MI/DSP/AI/EXI/PI interrupt-mask registers (0xCC00xxxx) for the groups selected by the leading-zero count; only callers are __OSMaskInterrupts/__OSUnmaskInterrupts. |
+| `801DE728` | `OSInternal_UnlockAllMutexes` | [descriptive; not in headers] (thread) walks thread->mutex queue (+0x2F4/+0x2F8), clears each mutex owner (+0x8) and count (+0xC) and OSWakeupThread()s its waiters; called by OSExitThread and OSCancelThread. |
+| `801DE798` | `OSInternal_RebootJump` | [descriptive; static in OSReboot] (entry) OSDisableInterrupts, ICFlashInvalidate, sync/isync, mtlr entry and blr: jumps to the loaded apploader; only caller __OSReboot. |
+| `801DE7D8` | `OSInternal_RebootPrepareDone` | [descriptive; static in OSReboot] Sets a flag (lbl_804D95C8)=1; __OSReboot passes its address to the DVD reset-prepare routine 801E6854 as the completion callback. |
+| `801DEA88` | `OSInternal_HotReset` | [descriptive; static in OSReset] (code) OSDisableInterrupts, writes 0 to VI 0xCC002002, ICFlashInvalidate, then Reset(code<<3); called three times from __OSReboot on failure. |
+| `801DEF70` | `OSInternal_SramWriteCallback` | [descriptive; static in OSRtc] EXI-unlock callback: writes Scb+offset..0x40 through 801DEFD0 and, on success, sets offset=0x40. |
+| `801DEFD0` | `OSInternal_WriteSram` | [descriptive; static in OSRtc] (buf, offset, size) EXILock chan 0 dev 1, EXISelect, EXIImm the write command then EXIImmEx the data, EXIDeselect, EXIUnlock. |
+| `801DF2D4` | `OSInternal_UnlockSram` | [descriptive; static in OSRtc] (commit, offset) recomputes the SRAM checksums and writes the block back through 801DEFD0 when committing; wrapped by __OSUnlockSram (offset 0) and __OSUnlockSramEx (offset 0x14) and used by OSGet/SetSoundMode, OSGet/SetProgressi |
+| `801DF87C` | `SIInternal_IsBusy` | [descriptive; not in aurora si.h] Returns 1 when the SI packet channel field (lbl_80395198) is not -1; called by the PAD reset callback. |
+| `801DF89C` | `SIInternal_CompleteTransfer` | [descriptive; static] Reads the SI status and copies the response words from the SI I/O buffer 0xCC006480 for the active packet; only caller SIIntrruptHandler. |
+| `801DFC6C` | `SIInternal_StartTransfer` | [descriptive; static] (chan, out, outBytes, in, inBytes, callback) under interrupts-off copies the output into the SI buffer and programs the SI COMCSR (0xCC006434); called by SIIntrruptHandler, the SI alarm handler and 801E00C0. |
+| `801DFE74` | `SIInternal_GetStatusReg` | [descriptive; not in aurora si.h] Returns SI status register 0xCC006438; called by PADRead. |
+| `801DFE84` | `SIInternal_SetCommandReg` | [descriptive; not in aurora si.h] (chan, cmd) writes cmd to 0xCC006400 + chan*0xC (the channel output buffer); called by PAD code. |
+| `801DFE98` | `SIInternal_TransferCommands` | [descriptive; not in aurora si.h] Writes 0x80000000 to the SI status register 0xCC006438 (write-buffer transfer bit); called by PADControlMotor. |
+| `801DFEA8` | `SIInternal_SetPollXY` | [descriptive; not in aurora si.h] (x, y) replaces the X/Y fields of the cached SI poll word with (x<<16)\|(y<<8) and returns it; only caller PADSetSamplingRate. |
+| `801DFF08` | `SIInternal_EnablePolling` | [descriptive; not in aurora si.h] (poll) ORs channel-enable bits into the cached poll word, writes 0x80000000 to SISR and the word to SI POLL 0xCC006430; returns current word when poll==0. |
+| `801DFFA4` | `SIInternal_DisablePolling` | [descriptive; not in aurora si.h] (poll) clears the given enable bits in the cached poll word and writes it to 0xCC006430. |
+| `801E0010` | `SIInternal_GetResponseRegs` | [descriptive; not in aurora si.h] (chan, u32 out[2]) copies 0xCC006404/0xCC006408 + chan*0xC (channel input buffer high/low) into out. |
+| `801E0034` | `SIInternal_RetryAlarmHandler` | [descriptive; static] Alarm callback: finds the per-channel packet from the alarm address (/0x28), and if pending, re-issues it via 801DFC6C, marking it done on success. |
+| `801E00C0` | `SIInternal_Transfer` | [descriptive; not in aurora si.h] (chan, out, outBytes, in, inBytes, callback, OSTime delay) queues a packet and either starts it now (801DFC6C) or arms an absolute alarm (OSSetAbsAlarm + OSGetTime); 9 PAD callers. |
+| `801E0478` | `OSInternal_RemoveFromRunQueue` | [descriptive; static in OSThread] (thread) unlinks thread from its run queue (+0x2E0/+0x2E4 links, +0x2DC queue), clears the RunQueueBits bit for its priority when the queue empties. |
+| `801E04E0` | `OSInternal_GetEffectivePriority` | [descriptive; static in OSThread] (thread) returns min(base priority +0x2D4, priority of the first waiter on each mutex the thread holds). |
+| `801E051C` | `OSInternal_SetEffectivePriority` | [descriptive; static in OSThread] (thread, prio) by thread state: READY -> re-queue in RunQueue[prio] and set RunQueueBits/RunQueueHint; WAITING -> reorder in its wait queue and return the mutex owner for promotion. |
+| `801E06DC` | `OSInternal_PromoteThread` | [descriptive; static in OSThread] (thread, prio) loops 801E051C up the mutex-owner chain while the thread is not suspended and its priority is lower; only caller OSLockMutex. |
+| `801E1430` | `OSInternal_DaysToDate` | [descriptive; static in OSTime] (days, OSCalendarTime*) computes week day ((days+6)%7), year (with leap-year handling), year day, month and month day; only caller OSTicksToCalendarTime. |
+| `801E17D0` | `OSInternal_ConsoleUartInit` | [descriptive; not in headers] Calls OSGetConsoleType; if the dev-board bit (0x10000000) is clear returns 2, else stores the magic 0xA5FF005A and returns 0; called by the stdio console read/write procs. |
+| `801E1818` | `OSInternal_ConsoleUartReadStub` | [descriptive; not in headers] Returns the constant 4; called by the console read proc 80205B10. |
+| `801E1820` | `OSInternal_ConsoleUartWrite` | [descriptive; not in headers] Writes console text over EXI chan 0 (EXILock/EXISelect/EXIImm, with 0x0A newline handling) when the UART magic is set; called by the console write proc 80205A78. |
+| `801E1ADC` | `__DBExceptionDestinationAux` | db/DBInterface.h `void __DBExceptionDestinationAux(void)`: sole caller is __DBExceptionDestination; prints "DBExceptionDestination\n" via OSReport, OSDumpContext, then PPCHalt. |
+| `801E1E20` | `C_MTXRotRad` | mtx.h `void C_MTXRotRad(Mtx m, char axis, f32 rad)` (MTXRotRad macro): (m, axis, f1) computes sin/cos of rad and tail-calls the RotTrig routine at 801E1E90 with the same m/axis; scalar (non-paired-single) code, so the C_ variant rather than PSMTXRotRad. |
+| `801E1E90` | `C_MTXRotTrig` | mtx.h `void C_MTXRotTrig(Mtx m, char axis, f32 sinA, f32 cosA)`: switch on the axis character (x/X, y/Y, z/Z) writing all 12 Mtx floats with plain stfs; scalar code. |
+| `801E1F94` | `C_MTXRotAxisRad` | mtx.h `void C_MTXRotAxisRad(Mtx m, const Vec* axis, f32 rad)`: sin/cos of rad, PSVECNormalize(axis), then builds the axis-angle rotation matrix with scalar fmuls. |
+| `801E20AC` | `C_MTXTrans` | mtx.h `void C_MTXTrans(Mtx m, f32 xT, f32 yT, f32 zT)`: writes identity plus f1/f2/f3 into m[0][3]/m[1][3]/m[2][3] (offsets 0xC/0x1C/0x2C), 12 stfs. |
+| `801E20E8` | `C_MTXScale` | mtx.h `void C_MTXScale(Mtx m, f32 xS, f32 yS, f32 zS)`: writes f1/f2/f3 on the diagonal and zero elsewhere (12 stfs). |
+| `801E2120` | `C_MTXLookAt` | mtx.h `void C_MTXLookAt(Mtx m, const Point3d* camPos, const Vec* camUp, const Point3d* target)`: look = camPos-target normalised, two PSVECCrossProduct + PSVECNormalize for right/up, translation column = -dot(axis, camPos). |
+| `801E22AC` | `C_MTXLightPerspective` | mtx.h `void C_MTXLightPerspective(Mtx m, f32 fovY, f32 aspect, f32 scaleS, f32 scaleT, f32 transS, f32 transT)`: uses exactly f1..f6, tanf(0.5*fovY in radians) via 80206204, writes a 3x4 projected-texture matrix. |
+| `801E2378` | `C_MTXLightOrtho` | mtx.h `void C_MTXLightOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 scaleS, f32 scaleT, f32 transS, f32 transT)`: uses f1..f8, 1/(r-l) and 1/(t-b) scaled terms into a 3x4 matrix (12 words). |
+| `801E2400` | `C_MTXFrustum` | mtx.h `void C_MTXFrustum(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)`: writes 16 words (Mtx44), 2n/(r-l), 2n/(t-b), -1 in row 3. |
+| `801E249C` | `C_MTXPerspective` | mtx.h `void C_MTXPerspective(Mtx44 m, f32 fovY, f32 aspect, f32 n, f32 f)`: tanf(0.5*fovY in radians) via 80206204, cot/aspect terms, -1 in row 3 of a Mtx44. |
+| `801E256C` | `C_MTXOrtho` | mtx.h `void C_MTXOrtho(Mtx44 m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)`: 2/(r-l), 2/(t-b), -1/(f-n), [3][3]=1, 16 words written. |
+| `801E27B4` | `C_VECReflect` | mtx.h `void C_VECReflect(const Vec* src, const Vec* normal, Vec* dst)`: negates src, PSVECNormalize both, dot product, dst = 2*dot*n - (-src), PSVECNormalize(dst); sits among the PSVEC functions. |
+| `801E298C` | `C_MTXMultVecSR` | mtx.h `void C_MTXMultVecSR(const Mtx m, const Vec* src, Vec* dst)`: scalar 3x3 multiply (no translation column added), right after PSMTXMultVec. |
+| `801E2D30` | `DVDLowInternal_RunQueuedCommandAlarm` | [descriptive; static in dvdlow] Alarm handler: takes CommandList[NextCommandNumber]; type 1 -> issues the DI read 801E2E24, type 2 -> DVDLowSeek; increments NextCommandNumber. |
+| `801E2DB4` | `DVDLowInternal_TimeoutAlarmHandler` | [descriptive; static in dvdlow] Masks the DI interrupt (0x400), switches to a temporary OSContext and calls the saved DVD low callback with 0x10 (timeout), then restores the context. |
+| `801E2E24` | `DVDLowInternal_IssueRead` | [descriptive; static in dvdlow] (addr, length, offset, callback) programs DI 0xCC006000 registers with command 0xA8000000, starts the transfer (DICR=3) and arms the timeout alarm (801E2DB4). |
+| `801E2F2C` | `DVDLowInternal_QueueSeekThenRead` | [descriptive; static in dvdlow] Fills CommandList with a seek (type 2, offset rounded to 32 KiB plus WorkAroundSeekLocation) followed by a read (type 1), resets NextCommandNumber and issues DVDLowSeek; only caller DVDLowRead. |
+| `801E378C` | `DVDLowInternal_BreakPollAlarm` | [descriptive; static in dvdlow] Alarm handler: if DI length remaining (0xCC006018) dropped below the saved value sets DI break bits (DISR \|= 0x41) and a flag, else re-arms itself via 801E3800. |
+| `801E3800` | `DVDLowInternal_SetBreakPollAlarm` | [descriptive; static in dvdlow] (OSTime ticks) OSCreateAlarm + OSSetAlarm with handler 801E378C. |
+| `801E3D6C` | `DVDInternal_EntryToPath` | [descriptive; static in dvdfs] (entry, path, maxlen) recursive: builds the path of an FST entry by walking parents and joining names with '/'; only caller DVDGetCurrentDir. |
+| `801E4050` | `DVDInternal_ReadAsyncCallback` | [descriptive; static in dvdfs] (result, block) calls fileInfo->callback (+0x38) with the result; used by DVDReadAsyncPrio. |
+| `801E4198` | `DVDInternal_ReadSyncCallback` | [descriptive; static in dvdfs] OSWakeupThread(&__DVDThreadQueue); used by DVDReadPrio. |
+| `801E4354` | `DVDInternal_PrepareStreamAsyncCallback` | [descriptive; static in dvdfs] Calls fileInfo->callback (+0x38); used by DVDPrepareStreamAsync. |
+| `801E4480` | `DVDInternal_StateReadFST` | [descriptive; static in dvd] Records itself as the retry state (lbl_804D96C4) and DVDLowRead()s the FST (bootInfo->FSTLocation, 32-byte rounded length) with callback 801E44D4. |
+| `801E44D4` | `DVDInternal_ReadFSTCallback` | [descriptive; static in dvd] intType 0x10 -> fatal state 801E45FC; transfer complete -> completes the executing block, returns to stateReady; else requests error status (801E4698). |
+| `801E45FC` | `DVDInternal_StateFatalError` | [descriptive; static in dvd] __DVDStoreErrorCode(0x01234568), DVDReset, sets FatalErrorFlag, calls the executing block's callback with -1 and a pending cancel callback, then stateReady. |
+| `801E4698` | `DVDInternal_StateRequestError` | [descriptive; static in dvd] DVDLowRequestError(801E4774). |
+| `801E46C0` | `DVDInternal_ClassifyError` | [descriptive; static in dvd] (error) maps a DI error code to an action 0..3 (ignore/retry/stop-motor/fatal) using the previous error and a repeat counter. |
+| `801E4774` | `DVDInternal_RequestErrorCallback` | [descriptive; static in dvd] Handles the drive error status: classifies it with 801E46C0, stores the error code, and branches to stop-motor, retry (seek), cover-closed or stateReady. |
+| `801E4A08` | `DVDInternal_UnrecoveredErrorCallback` | [descriptive; static in dvd] After the recovery seek: timeout -> fatal; success -> stop motor for retry (801E4B08); else requests error status with 801E4A70. |
+| `801E4A70` | `DVDInternal_UnrecoveredErrorRetryCallback` | [descriptive; static in dvd] Reads the DI error register after a failed recovery, stores the error and stops the motor (cbForStateError). |
+| `801E4B08` | `DVDInternal_StateStopMotorForRetry` | [descriptive; static in dvd] DVDLowStopMotor(801E4B30). |
+| `801E4B30` | `DVDInternal_StopMotorForRetryCallback` | [descriptive; static in dvd] After the motor stops: sets ResetRequired, resets the error counter, then waits for cover close (801E523C) or returns to stateReady. |
+| `801E4C88` | `DVDInternal_StateCheckDiskID` | [descriptive; static in dvd] Compares the drive's disk ID buffer with the current disk ID (memcmp 802030C8); stops the motor on mismatch, otherwise sets the retry state and continues with 801E4DA0 or 801E4D6C. |
+| `801E4D6C` | `DVDInternal_StateConfigAudioBuffer` | [descriptive; static in dvd] DVDLowAudioBufferConfig(...) with callback 801E4F90. |
+| `801E4DA0` | `DVDInternal_StateReadBootInfo` | [descriptive; static in dvd] DVDLowRead() into tmpBuffer with callback 801E4EEC. |
+| `801E4DD8` | `DVDInternal_CheckIDStopMotorCallback` | [descriptive; static in dvd] Motor stopped after a disk-ID mismatch: stores errors/timeouts, otherwise waits for cover close (801E523C) or stateReady. |
+| `801E4EEC` | `DVDInternal_ReadBootInfoCallback` | [descriptive; static in dvd] On success re-reads the FST (state 801E4480, callback 801E44D4); timeout -> fatal; error -> request error status. |
+| `801E4F90` | `DVDInternal_AudioBufferConfigCallback` | [descriptive; static in dvd] After audio buffer config: on success resumes the executing command (stateBusy) or stateReady; else requests error status. |
+| `801E50D0` | `DVDInternal_StateCoverClosed` | [descriptive; static in dvd] Clears the waiting queue/executing block as needed, DVDReset, then arms an alarm (AlarmHandler) to read the disk ID after the cover closes. |
+| `801E519C` | `DVDInternal_StateReadDiskID` | [descriptive; static in dvd] DVDLowReadDiskID(tmpBuffer, 801E51CC); called from AlarmHandler. |
+| `801E51CC` | `DVDInternal_ReadDiskIDCallback` | [descriptive; static in dvd] timeout -> fatal; success -> resets the error counter and checks the ID (801E4C88); else requests error status. |
+| `801E523C` | `DVDInternal_StateMotorStopped` | [descriptive; static in dvd] DVDLowWaitCoverClose(cbForStateMotorStopped). |
+| `801E5850` | `DVDInternal_BusyCallback` | [descriptive; static in dvd] Completion callback for the executing command (read/seek/stream/inquiry...): updates transferred size, issues the next chunk or completes the block, and routes errors/cover events. |
+| `801E5E24` | `DVDInternal_IssueCommand` | [descriptive; static in dvd] (prio, block) invalidates the destination cache for read commands when auto-invalidation is on, marks the block waiting (state 2), __DVDPushWaitingQueue, and calls stateReady when idle and not paused. |
+| `801E62C4` | `DVDInternal_CancelStreamSyncCallback` | [descriptive; static in dvd] Stores the result in block+0x20 and wakes __DVDThreadQueue; used by DVDCancelStream. |
+| `801E6744` | `DVDInternal_CancelSyncCallback` | [descriptive; static in dvd] Wakes __DVDThreadQueue; used by DVDCancel. |
+| `801E6854` | `DVDInternal_PrepareResetAsync` | [descriptive; not in headers] (callback) clears the waiting queue, cancels the executing and queued blocks (DVDCancelAsync) and calls stateReady; only caller __OSReboot (with 801DE7D8). |
+| `801E6B08` | `DVDInternal_DequeueWaitingQueue` | [descriptive; not in headers] (block) unlinks a queued block (next/prev at +0/+4) under interrupts-off; returns FALSE if it is not linked; only caller DVDCancelAsync. |
+| `801E6EE8` | `VIInternal_RetraceInterruptHandler` | [descriptive; static in vi] Installed by VIInit (address taken at 801E7780): acknowledges VI display interrupts, switches to a temporary OSContext, updates field/retrace count, writes pending shadow registers, calls pre/post-retrace callbacks and wakes the ret |
+| `801E713C` | `VIInternal_GetTimingTable` | [descriptive; static in vi] (tvmode 0..9) jump table returning VI_TimingTable + n*0x26, NULL otherwise; used by VIInit, VIConfigure, VIGetNextField. |
+| `801E71A4` | `VIInternal_InitTimingRegs` | [descriptive; static in vi] (mode) programs VI timing registers from the timing table; only caller VIInit. |
+| `801E7814` | `VIInternal_CalcFrameBufferRegs` | [descriptive; static in vi] Computes top/bottom field base address registers from the frame buffer pointer, panning and field mode; called by VIConfigure and VISetNextFrameBuffer. |
+| `801E7AE8` | `VIInternal_CalcVerticalRegs` | [descriptive; static in vi] Computes vertical timing (pre/post blanking, active lines, black) registers; called by VIConfigure and VISetBlack. |
+| `801E852C` | `VIInternal_GetCurrentField` | [descriptive; static in vi] Reads the VI vertical counter (0xCC00206C) and uses the timing table to return the current field (even/odd); called by the retrace handler. |
+| `801E8724` | `PADInternal_ClampStick` | [descriptive; static in Pad] (x*, y*, max, xy, min) dead-zone and octagon clamp of one analog stick; only caller PADClamp. |
+| `801E895C` | `PADInternal_ResetNextChannel` | [descriptive; static in Pad] Picks the next channel from the reset mask (cntlzw), clears its origin, and SI-transfers the 1-byte type/status command with callback 801E914C; called by PADInit and the reset callback. |
+| `801E8A30` | `PADInternal_StatusCommandCallback` | [descriptive; static in Pad] Callback of a 3-out/8-in SI command: reads the response (SIInternal_GetResponseRegs), sets the channel command/poll, then resets the next channel. |
+| `801E8C0C` | `PADInternal_UpdateOrigin` | [descriptive; static in Pad] (chan) copies/adjusts the origin bytes in the origin table (lbl_804CC170) by analog mode. |
+| `801E8DA0` | `PADInternal_OriginCallback` | [descriptive; static in Pad] Callback of the 1-out/10-in origin command: updates origin (801E8C0C), sets command/polling, resets the next channel. |
+| `801E8EBC` | `PADInternal_OriginUpdateCallback` | [descriptive; static in Pad] On success calls 801E8C0C for the channel; used by PADRead/801E9D00 when re-reading origin. |
+| `801E8EF8` | `PADInternal_WirelessFixIDCallback` | [descriptive; static in Pad] Compares the WaveBird ID in the response with the one saved in SRAM (__OSLockSramEx, wirelessPadID) and issues the origin or status command accordingly. |
+| `801E914C` | `PADInternal_TypeAndStatusCallback` | [descriptive; static in Pad] Callback of the type/status command: decodes controller type bits (wireless/standard), handles WaveBird ID fixing via SRAM, then issues origin/status commands or resets the next channel. |
+| `801E9D00` | `PADInternal_TypeRecheckCallback` | [descriptive; static in Pad] (chan, type) used by PADRead: re-checks controller type and re-reads origin (callback 801E8EBC) when it changed; updates SRAM wireless ID. |
+| `801EA360` | `PADInternal_MakeStatusSpec0` | [descriptive; static in Pad] Status decoder installed by PADSetSpec(0) (address stored at 801EA32C). |
+| `801EA4D4` | `PADInternal_MakeStatusSpec1` | [descriptive; static in Pad] Status decoder installed by PADSetSpec(1). |
+| `801EA648` | `PADInternal_MakeStatusSpec2` | [descriptive; static in Pad] Status decoder installed by PADSetSpec(2..5); also the default in data. |
+| `801EAAB8` | `PADInternal_OnReset` | [descriptive; static in Pad] Reset function (address in data): disables polling, waits for SI idle (SIInternal_IsBusy), restarts the reset sequence (801E895C, PADInternal_ResetNextChannel), returns TRUE when done. |
+| `801EAEF4` | `AIInternal_SetStreamSampleRate` | [descriptive; static in ai] Saves stream volume/state, toggles the AI control rate bit (0xCC006C00) with 801EB2F8 under interrupts-off, restores state; called by AISetStreamSampleRate and AIInit. |
+| `801EB194` | `AIInternal_StreamInterruptHandler` | [descriptive; static in ai] Installed by AIInit: acks the AI stream interrupt in 0xCC006C00 and calls the stream callback under a temporary OSContext. |
+| `801EB210` | `AIInternal_DMAInterruptHandler` | [descriptive; static in ai] Installed by AIInit: acks the AI DMA bit in the DSP control register 0xCC00500A and calls the DMA callback via 801EB2A0 under a temporary OSContext. |
+| `801EB2A0` | `AIInternal_CallbackOnOwnStack` | [descriptive; static in ai] Swaps r1 to a private stack (lbl_804D9750), calls the AI DMA callback, restores r1. |
+| `801EB2F8` | `AIInternal_CalibrateSampleRateSwitch` | [descriptive; static in ai] Times AI control register toggles with OSGetTime to resynchronise the sample counter when the DSP sample rate changes; called by AISetStreamPlayState, AISetDSPSampleRate, 801EAEF4. |
+| `801EB77C` | `ARInternal_InterruptHandler` | [descriptive; static in ar] Installed by ARInit: acks the ARAM DMA bit in 0xCC00500A and calls the AR DMA callback under a temporary OSContext. |
+| `801EB7F4` | `ARInternal_ProbeSize` | [descriptive; static in ar] Writes/reads test patterns (0xDEADBEEF family) through ARAM DMA to detect the installed ARAM size; only caller ARInit. |
+| `801EC6C0` | `ARQInternal_ServiceQueue` | [descriptive; static in arq] Pops the next pending request (high, then low priority chunked) and starts its ARStartDMA; called by ARQPostRequest and the DMA callback. |
+| `801EC7C0` | `ARQInternal_DefaultCallback` | [descriptive; static in arq] Empty function used by ARQPostRequest (801EC944) when the caller passes no callback. |
+| `801EC7C4` | `ARQInternal_DMACallback` | [descriptive; static in arq] AR DMA completion: calls the finished request's callback, advances chunked low-priority requests, then services the queue (801EC6C0). |
+| `801ECAA0` | `CARDInternal_DefaultCallback` | [descriptive; static in CARD] Empty function (blr) whose address CARDMountAsync (801EFC64) and the format worker (801F05DC) use when no callback is given; first function of the CARD library. |
+| `801ECAA4` | `CARDInternal_SyncCallback` | [descriptive; static in CARD] (chan) OSWakeupThread(&card[chan].threadQueue) (control block +0x8C); passed by the synchronous wrappers (e.g. CARDFormat) to their async versions. |
+| `801ECAD8` | `CARDInternal_ExtHandler` | [descriptive; static in CARD] EXI external (card removed) handler set by CARDMountAsync: marks the card detached (-3, NOCARD), clears the EXI callback, cancels the alarm and calls pending callbacks with -3. |
+| `801ECBA4` | `CARDInternal_ExiHandler` | [descriptive; static in CARD] EXI interrupt handler: cancels the timeout alarm, EXILock, reads and clears the card status (801ECFB4/801ED0A4), retries (801ED1F4) or completes with an error (-5 IOERROR) and calls the transfer callback. |
+| `801ECCBC` | `CARDInternal_TxHandler` | [descriptive; static in CARD] EXI DMA-complete callback used by read/write/retry: EXIDeselect, EXIUnlock, then calls the transfer callback with 0 or -3 when the card is gone (EXIProbe). |
+| `801ECD64` | `CARDInternal_UnlockedHandler` | [descriptive; static in CARD] EXI-unlock callback: if the card is still present (EXIProbe) restarts the pending command, else completes with -3. |
+| `801ECDE8` | `CARDInternal_ReadCardID` | [descriptive; static in CARD] (chan, u32* id) EXISelect, sends the 2-byte 0x0000 ID command, reads 4 bytes, EXIDeselect; returns -3 on EXI failure or -2 for an invalid ID; used by mount. |
+| `801ECEF4` | `CARDInternal_EnableInterrupt` | [descriptive; static in CARD] (chan, enable) sends card command 0x81010000 (enable) or 0x81000000 (disable) over EXI. |
+| `801ECFB4` | `CARDInternal_ReadStatus` | [descriptive; static in CARD] (chan, u8* status) sends command 0x83 and reads the status byte over EXI. |
+| `801ED0A4` | `CARDInternal_ClearStatus` | [descriptive; static in CARD] (chan) sends command 0x89 (clear status) over EXI. |
+| `801ED150` | `CARDInternal_TimeoutHandler` | [descriptive; static in CARD] Alarm handler armed by 801ED1F4/801ED530: clears the EXI callback and completes the operation with -5 (IOERROR). |
+| `801ED1F4` | `CARDInternal_Retry` | [descriptive; static in CARD] Re-issues the current card command: EXISelect, arms the timeout alarm (801ED150) for erase/write, sends the command (EXIImmEx) and, for data commands, starts EXIDma with 801ECCBC. |
+| `801ED420` | `CARDInternal_UnlockedRetryCallback` | [descriptive; static in CARD] EXI-unlock callback that EXILocks again and calls 801ED1F4. |
+| `801ED530` | `CARDInternal_StartCommand` | [descriptive; static in CARD] (chan, callback, ...) EXILock (registering 801ED420/801ECD64 if busy), EXISelect, arms the timeout alarm for erase/write; common start of read/write/erase. |
+| `801ED6D0` | `CARDInternal_ReadSegment` | [descriptive; static in CARD] (chan, callback) builds card command 0x52 (read) with the sector address, starts it (801ED530), sends it and DMAs 0x200 bytes with 801ECCBC. |
+| `801ED808` | `CARDInternal_WritePage` | [descriptive; static in CARD] (chan, callback) builds card command 0xF2 (page program), starts it and DMAs 0x80 bytes with 801ECCBC. |
+| `801ED928` | `CARDInternal_EraseSector` | [descriptive; static in CARD] (chan, addr, callback) builds card command 0xF1 (sector erase) and sends it; used by write, format, FAT/dir update. |
+| `801EDA94` | `CARDInternal_SetDiskIDPointer` | [descriptive; not the header CARDSetDiskID(chan, id), which takes two arguments] (id) stores id, or a default ID block when NULL, in a global; CARDInit calls it with 0x80000000. |
+| `801EDAB0` | `CARDInternal_GetControlBlock` | [descriptive; static in CARD] (chan, CARDControl** out) validates chan (0..1, else -128), checks attached (-3) and busy (-1), marks the block busy (result=-1) and returns it. |
+| `801EDB60` | `CARDInternal_PutControlBlock` | [descriptive; static in CARD] (card, result) stores result into the control block when attached and returns result; 23 callers. |
+| `801EDCD0` | `CARDInternal_Sync` | [descriptive; static in CARD] (chan) OSSleepThread on the control block queue until result != -1 (busy), returns it; used by every synchronous CARD API. |
+| `801EDD68` | `CARDInternal_OnReset` | [descriptive; static in CARD] Reset function (address in data): CARDUnmount(0) and CARDUnmount(1), returning FALSE while either is busy. |
+| `801EDDB8` | `CARDInternal_ReadCallback` | [descriptive; static in CARD] Continues a multi-segment read (+0xD0/+0xD4 counters) via 801ED6D0 or finishes and calls the user callback. |
+| `801EDE94` | `CARDInternal_Read` | [descriptive; static in CARD] (chan, addr, length, dst, callback) sets up the transfer and calls 801ED6D0 with 801EDDB8. |
+| `801EDEF8` | `CARDInternal_WriteCallback` | [descriptive; static in CARD] Continues a multi-page write via 801ED808 or finishes and calls the user callback. |
+| `801EDFD4` | `CARDInternal_Write` | [descriptive; static in CARD] (chan, addr, length, src, callback) sets up the transfer and calls 801ED808 with 801EDEF8. |
+| `801EE038` | `CARDInternal_GetFatBlock` | [descriptive; static in CARD] Returns card->currentFat (+0x88). |
+| `801EE040` | `CARDInternal_WriteFatCallback` | [descriptive; static in CARD] After the FAT block is written swaps the current/backup FAT copies (memcpy 0x2000) and calls the pending callback. |
+| `801EE114` | `CARDInternal_EraseFatCallback` | [descriptive; static in CARD] After erasing the FAT sector writes the 0x2000-byte FAT via CARDInternal_Write (callback 801EE040). |
+| `801EE1DC` | `CARDInternal_AllocBlocks` | [descriptive; static in CARD] (chan, count, callback) walks the FAT free chain, links count blocks (0xFFFF terminator), updates the free count and commits with 801EE2F4; returns -9 INSSPACE/-6 BROKEN. |
+| `801EE2F4` | `CARDInternal_UpdateFat` | [descriptive; static in CARD] (chan, fat, callback) increments the check code, recomputes the checksum (801EE604), DCStoreRange and erases the FAT sector (801ED928 with 801EE114). |
+| `801EE3A0` | `CARDInternal_GetDirBlock` | [descriptive; static in CARD] Returns card->currentDir (+0x84). |
+| `801EE3A8` | `CARDInternal_WriteDirCallback` | [descriptive; static in CARD] After the directory block is written swaps current/backup directory copies (memcpy 0x2000) and calls the pending callback. |
+| `801EE478` | `CARDInternal_EraseDirCallback` | [descriptive; static in CARD] After erasing the directory sector writes the 0x2000-byte directory (callback 801EE3A8). |
+| `801EE540` | `CARDInternal_UpdateDir` | [descriptive; static in CARD] (chan, callback) increments the directory check code, checksums (801EE604), DCStoreRange and erases the directory sector (callback 801EE478). |
+| `801EE604` | `CARDInternal_CheckSum` | [descriptive; static in CARD] (ptr, length, u16* sum, u16* inv) sums 16-bit words and their complements (unrolled by 8). |
+| `801EE7B4` | `CARDInternal_VerifyID` | [descriptive; static in CARD] Checks the card ID block against SRAM flash ID (__OSLockSramEx), DTV status (801DDAB8) and checksums; called by mount verification and CARDCheckExAsync. |
+| `801EEA38` | `CARDInternal_VerifyDir` | [descriptive; static in CARD] Checksums both directory copies, picks the valid/newer one (memcpy to repair). |
+| `801EEC78` | `CARDInternal_VerifyFat` | [descriptive; static in CARD] Checksums both FAT copies, picks the valid/newer one and recounts free blocks. |
+| `801EEEFC` | `CARDInternal_VerifyAll` | [descriptive; static in CARD] Calls 801EE7B4, 801EEA38, 801EEC78 and combines the results; called from the mount callback. |
+| `801EF6F0` | `CARDInternal_DoMount` | [descriptive; static in CARD] Mount state machine step: EXIProbe/attach, read card ID (801ECDE8), SRAM flash ID check, unlock via DspCardUnlock_Start, enable interrupt (801ECEF4), then reads system blocks (801EDE94). |
+| `801EFAA8` | `CARDInternal_MountCallback` | [descriptive; static in CARD] Advances the mount step (+0xD0): verifies (801EEEFC) after loading, re-enters 801EF6F0, or detaches on error (801EFD80); called from DspCardUnlock_DspDone. |
+| `801EFD80` | `CARDInternal_DoUnmount` | [descriptive; static in CARD] (chan, result) under interrupts-off clears the EXI callback, EXIDetach, cancels the alarm and marks the card unattached. |
+| `801EFEC8` | `CARDInternal_FormatCallback` | [descriptive; static in CARD] Format sequence: erase each of the 5 system sectors and write the 0x2000-byte header/dir/FAT images, then copies them to the working buffers and completes. |
+| `801F000C` | `CARDInternal_FormatAsync` | [descriptive; aurora card.h declares only CARDFormat] (chan, callback) builds the ID block (SRAM, OSGetTime-based serial, DTV status), empty dirs and FATs, then starts the erase chain (801EFEC8); only caller CARDFormat. |
+| `801F06AC` | `CARDInternal_CompareFileName` | [descriptive; static in CARD] (dirent, name) compares dirent+0x8 with name for up to 32 chars; TRUE on match. |
+| `801F0714` | `CARDInternal_CheckFileAccess` | [descriptive; static in CARD] (card, dirent) memcmp of game code and company against the disk ID; returns 0 or -10 (NOPERM). |
+| `801F07A0` | `CARDInternal_CheckPublicFile` | [descriptive; static in CARD] (dirent) returns -4 (NOFILE) for an empty entry (0xFF), 0 when the public permission bit (0x34 & 0x4) is set, else -10. |
+| `801F0998` | `CARDInternal_CreateCallback` | [descriptive; static in CARD] After block allocation fills the new directory entry (name, game/company, OSGetTime seconds via 64-bit divide) and updates the directory (801EE540). |
+| `801F0D28` | `CARDInternal_Seek` | [descriptive; static in CARD] (fileInfo, length, offset, CARDControl** out) validates the file, walks the FAT to the block containing offset; used by CARDReadAsync/CARDWriteAsync. |
+| `801F0EE0` | `CARDInternal_ReadFileCallback` | [descriptive; static in CARD] Continues a file read across FAT-linked blocks with 801EDE94. |
+| `801F119C` | `CARDInternal_WriteFileCallback` | [descriptive; static in CARD] After each block write advances to the next block (erase 801ED928 with 801F130C) or updates the entry time and directory (801EE540). |
+| `801F130C` | `CARDInternal_EraseFileBlockCallback` | [descriptive; static in CARD] After erasing a block writes the next chunk with CARDInternal_Write (callback 801F119C). |
+| `801F1514` | `CARDInternal_UpdateIconOffsets` | [descriptive; static in CARD] (dirent, CARDStat*) computes banner and per-icon image/TLUT offsets from the format fields; called by CARDGetStatus and CARDSetStatusAsync. |
+| `801F29CC` | `GXInternal_CPUFifoInterruptHandler` | [descriptive; static in GXFifo] Installed by __GXFifoInit (801F2F78): on CP high-watermark suspends the current thread and switches interrupt enables (801F3048/801F3094); on low-watermark resumes it. |
+| `801F2B74` | `GXInitFifoPtrs` | GXFifo.h `void GXInitFifoPtrs(GXFifoObj* fifo, void* readPtr, void* writePtr)`: under interrupts-off stores read at fifo+0x14, write at +0x18 and count=write-read (wrapped by size at +0x8) at +0x1C; GXInitFifoBase calls it with (fifo, base, base). |
+| `801F2BE4` | `GXInitFifoLimits` | GXFifo.h `void GXInitFifoLimits(GXFifoObj* fifo, u32 hiWaterMark, u32 loWaterMark)`: stores r4 at fifo+0xC and r5 at +0x10; GXInitFifoBase calls it with (size-0x4000, (size/2)&~31). |
+| `801F2E78` | `GXSaveCPUFifo` | GXFifo.h `void GXSaveCPUFifo(GXFifoObj* fifo)`: one-argument wrapper that calls the internal save routine 801F2E98 (GXFlush then reads the CPU FIFO pointers back into the object); GXBeginDisplayList calls it before redirecting the CPU FIFO. |
+| `801F2E98` | `GXInternal_SaveCPUFifoState` | [descriptive; static in GXFifo] (fifo) under interrupts-off GXFlush()es and reads the PI FIFO base/end/write pointers back into the fifo object (+0x0/+0x4/+0x18/+0x14/+0x1C); called by GXSaveCPUFifo and GXEndDisplayList. |
+| `801F2FB8` | `GXInternal_EnableFifoRead` | [descriptive; static in GXFifo] Sets bit 0 (GP read enable) in the cached CP control word (gx+0x8) and writes it to the CP control register (__cpReg+2); called by GXSetGPFifo. |
+| `801F2FE0` | `GXInternal_DisableFifoRead` | [descriptive; static in GXFifo] Clears bit 0 of the cached CP control word and writes it to __cpReg+2; called by GXSetGPFifo. |
+| `801F3004` | `GXInternal_SetFifoLink` | [descriptive; static in GXFifo] (u8 enable) sets/clears bit 4 (CPU/GP FIFO link) of the CP control word and writes it; called by GXSetCPUFifo/GXSetGPFifo. |
+| `801F3048` | `GXInternal_SetFifoIntEnable` | [descriptive; static in GXFifo] (u8 hi, u8 lo) sets bits 2/3 (overflow/underflow interrupt enable) of the CP control word and writes __cpReg+2. |
+| `801F3094` | `GXInternal_ClearFifoInt` | [descriptive; static in GXFifo] (u8 hi, u8 lo) sets bits 0/1 of the cached CP clear word (gx+0x10) and writes __cpReg+4. |
+| `801F30E0` | `GXGetCPUFifo` | GXFifo.h `GXFifoObj* GXGetCPUFifo(void)`: returns the global that GXSetCPUFifo stores its fifo argument in (lbl_804D97F8); called by GXBeginDisplayList. |
+| `801F30E8` | `GXInternal_ComputeVertexSize` | [descriptive; static in GXAttr] Derives the per-attribute byte sizes from the cached vertex descriptor words (gx+0x14/0x18) for the vertex-limit calculation; only caller 801F38D4. |
+| `801F38D4` | `GXInternal_FlushVtxDesc` | [descriptive; static in GXAttr] Writes the cached vertex descriptor to CP registers 0x50 and 0x60 (VCD lo/hi) and the vertex-count limit; called by the dirty-state flush and GXBegin. |
+| `801F4384` | `GXInternal_FlushVtxAttrFmt` | [descriptive; static in GXAttr] For each of the 8 vertex formats whose dirty bit is set, writes the cached VAT words to CP registers 0x70/0x80/0x90; called by the dirty-state flush and GXBegin. |
+| `801F4BD0` | `GXPixModeSync` | GXManage.h `void GXPixModeSync(void)`: no arguments, re-sends the cached PE control BP register (gx+0x1DC, the value GXSetZCompLoc/GXSetPixelFmt build) through FIFO command 0x61 and sets the BP-sent flag; called from game draw code before EFB tricks. |
+| `801F4D34` | `GXInternal_PETokenInterruptHandler` | [descriptive; static in GXMisc] Installed by __GXPEInit: reads the PE token (0xE), acks the token interrupt and calls the draw-sync callback under a temporary OSContext. |
+| `801F4DBC` | `GXInternal_PEFinishInterruptHandler` | [descriptive; static in GXMisc] Installed by __GXPEInit: acks the PE finish interrupt, sets the draw-done flag, calls the draw-done callback and wakes the waiting thread queue. |
+| `801F4EC0` | `GXInternal_FlushDirtyState` | [descriptive; static in GXGeometry] Checks the dirty mask at gx+0x4F0 and calls the per-group flushers (801F72AC, 801F79F8, 801F5254, 801F38D4, 801F4384), then clears it; called by GXFlush, GXBegin and the display-list functions. |
+| `801F5028` | `GXInternal_SendFlushPrimitive` | [descriptive; static in GXGeometry] Writes a dummy primitive (0x98 with the current vertex limit/size from gx) to the FIFO so the CP flushes; called by GXBegin and GXCallDisplayList. |
+| `801F5254` | `GXInternal_SendGenMode` | [descriptive; static in GXGeometry] Writes the cached GEN_MODE BP register (gx+0x204) via FIFO command 0x61 and sets the BP-sent flag. |
+| `801F6828` | `GXInternal_GetTexCopyFormatParams` | [descriptive; static in GXFrameBuf] Maps a texture-copy format to its block width/height, Z/colour and intensity flags; only caller GXSetTexCopyDst. |
+| `801F6D28` | `GXInternal_LoadTexObjToRegion` | [descriptive; static in GXTexture] (obj, region, id) writes the texture mode/image/TLUT BP registers for map id from the object and region, updating the cached texmap sizes; only caller GXLoadTexObj. |
+| `801F71E0` | `GXInternal_SetTexCoordScaleRegs` | [descriptive; static in GXTexture] (coord, texmap) writes the BP SU scale registers for one texture coordinate from the cached texmap width/height (gx+0xB8/0xD8). |
+| `801F72AC` | `GXInternal_FlushTexCoordScale` | [descriptive; static in GXTexture] For each texture coordinate referenced by TEV/indirect stages calls 801F71E0; called by the dirty-state flush and GXBegin. |
+| `801F79F8` | `GXInternal_FlushIndirectTexMask` | [descriptive; static in GXBump] Builds the indirect texture-map mask from the indirect orders (gx+0x120) and writes the resulting BP mask register through FIFO command 0x61; called by the dirty-state flush and GXBegin. |
+| `801F8698` | `GXInternal_BuildFogRangeAdjTable` | [descriptive; public SDK utility but not declared in the aurora headers] (GXFogAdjTable* table, u16 width, const f32 projmtx[4][4]) reads projmtx[2][2], [2][3], [3][3] (offsets 0x28/0x2C/0x3C) and computes 10 u16 range-adjust factors, converting with the doubl |
+| `801F8DF8` | `GXInternal_SubdivideSphereTriangle` | [descriptive; static in GXDraw] (v0, v1, v2, u8 depth) recursive: emits a normalised triangle (GXBegin 0x90 TRIANGLES) at depth 0, else splits into 4 and recurses; only caller GXDrawSphere1. |
+| `801F91AC` | `GXDrawCylinder` | GXDraw.h `void GXDrawCylinder(u8 numEdges)`: saves/restores vertex descriptors, sets POS+NRM direct, one GXBegin(0x98 TRIANGLESTRIP) for the side then two GXBegin(0xA0 TRIANGLEFAN) caps; debug-draw callers pass 0x20. |
+| `801F9878` | `GXInternal_EmitCubeFace` | [descriptive; static in GXDraw] Writes four position+normal vertices of one cube face straight to the FIFO (0xCC008000); called six times by GXDrawCube. |
+| `801F9A90` | `GXDrawCube` | GXDraw.h `void GXDrawCube(void)`: no arguments, saves vertex state (incl. NBT/TEX0 descriptors), GXBegin(0x80 QUADS) then six calls to the face emitter 801F9878. |
+| `801F9CE0` | `GXDrawSphere1` | GXDraw.h `void GXDrawSphere1(u8 depth)`: u8 argument kept in r28, saves vertex state, sets POS/NRM, then calls the recursive triangle subdivider 801F8DF8 (GXBegin 0x90 TRIANGLES) with depth; debug-draw caller passes a u8. |
+| `801F9DF4` | `GXInternal_EmptyViewportHook` | [descriptive; static] Empty function (blr) called by GXSetViewportJitter. |
+| `801FA0D8` | `GXInternal_WriteMtx3x4` | [descriptive; static in GXTransform] (src, fifo) paired-single copy of 12 floats to the FIFO; used by GXLoadPosMtxImm and GXLoadTexMtxImm. |
+| `801FA10C` | `GXInternal_WriteNrmMtx3x3From3x4` | [descriptive; static in GXTransform] Copies the upper-left 3x3 of a 3x4 matrix (9 floats) to the FIFO; used by GXLoadNrmMtxImm. |
+| `801FA140` | `GXInternal_WriteMtx3x3` | [descriptive; static in GXTransform] Copies 9 contiguous floats (a 3x3 matrix) to the FIFO; used by 801FA20C. |
+| `801FA16C` | `GXInternal_WriteMtx2x4` | [descriptive; static in GXTransform] Copies 8 floats (2x4 texture matrix) to the FIFO; used by GXLoadTexMtxImm. |
+| `801FA20C` | `GXInternal_LoadNrmMtxImm3x3` | [descriptive; public-looking SDK function but not declared in the aurora headers] (const f32 mtx[3][3], u32 id) same XF write header as GXLoadNrmMtxImm (0x10, 0x80000\|(0x400+id*3)) but sends a packed 3x3 matrix via 801FA140; called by J3DSys_LoadNrmMtx33. |
+| `801FA568` | `GXInternal_SendMatrixIndex` | [descriptive; static in GXTransform] Writes the cached matrix-index words to CP (0x30/0x40) and XF (0x1018/0x1019); called by GXSetTexCoordGen2 and GXSetCurrentMtx. |
+| `80200260` | `Runtime_DestroyNewArray` | [descriptive; C++ runtime helper, no header] (block, dtor) reads element size (block-8) and count (block-4), calls dtor(elem, -1) from last to first, then frees block-8 (JKRHeap_Free); 30 callers in game delete[] paths. |
+| `802002DC` | `Runtime_DestroyArray` | [descriptive; C++ runtime helper] (ptr, dtor, size, count) calls dtor(elem, -1) for count elements from the end; called by game destructors for member arrays. |
+| `80200354` | `Runtime_ConstructArray` | [descriptive; C++ runtime helper] (ptr, ctor, dtor, size, count) calls ctor(elem, 1) for each element with a cleanup record for partial construction; 31 static-init callers. |
+| `8020050C` | `Runtime_ConstructNewArray` | [descriptive; C++ runtime helper] (block, ctor, dtor, size, count) stores size and count in the 8-byte header, then constructs each element; returns block+8; 40 callers (new[] paths). |
+| `80200840` | `Runtime_CallUnexpectedHandler` | [descriptive; C++ runtime helper] Calls the handler pointer at lbl_804D7F84 (initialised to 80200890). |
+| `80200868` | `Runtime_CallTerminateHandler` | [descriptive; C++ runtime helper] Calls the handler pointer at lbl_804D7F80 (initialised to 802008B8). |
+| `80200890` | `Runtime_DefaultUnexpectedHandler` | [descriptive; C++ runtime helper] Default value of lbl_804D7F84: calls the terminate handler (lbl_804D7F80). |
+| `802008B8` | `Runtime_DefaultTerminateHandler` | [descriptive; C++ runtime helper] Default value of lbl_804D7F80: calls abort (80202864). |
+| `802008D8` | `Runtime_CallMemberFunctionPtr` | [descriptive; C++ runtime helper] Pointer-to-member-function call thunk: r12 -> {this delta, vtable offset, func/vtable index}; adjusts r3, resolves virtual calls through the vtable, then bctr; 298 callers. |
+| `80200900` | `Runtime_DynamicCast` | [descriptive; C++ runtime helper] Walks the RTTI/class-hierarchy records of the object and target type; on failure for reference casts throws std::bad_cast (strings "!std::exception!!std::bad_cast!!", __vt__Q23std8bad_cast, via 80200CE8); 71 callers. |
+| `80200CE8` | `Runtime_Throw` | [descriptive; C++ runtime helper] Saves r13-r31, f14-f31, CR and the caller frame into a throw context and calls the throw handler 80200DE0; used by the dynamic cast and unexpected-exception paths. |
+| `80200DE0` | `Runtime_ThrowHandler` | [descriptive; C++ runtime helper] Unwinds frames using the exception tables (helpers 80200614, 8020147C, 80201BE0, 80201DFC) looking for a matching catch; calls terminate (80200868) when none is found. |
+| `80201230` | `Runtime_HandleUnexpectedException` | [descriptive; C++ runtime helper] Calls the unexpected handler (80200840) and rethrows; if that fails throws std::bad_exception ("!std::exception!!std::bad_exception!!" strings, __vt__Q23std13bad_exception), finally calls terminate. |
+| `802020E4` | `Runtime_DoubleToU32` | [descriptive; compiler runtime helper] Converts f1 to unsigned 32-bit: 0 below 0, 0xFFFFFFFF at/above 2^32, fctiwz with a 2^31 bias for values >= 2^31; 36 callers. |
+| `802022C4` | `Runtime_Div64Signed` | [descriptive; compiler runtime helper] Signed 64-bit divide (r3:r4 / r5:r6): negates negative operands, shift-subtract loop, fixes the sign; sits between __div2u and __mod2u; callers include InsertAlarm and OSTicksToCalendarTime. |
+| `802024E0` | `Runtime_Mod64Signed` | [descriptive; compiler runtime helper] Signed 64-bit remainder (sign of the dividend), placed after __mod2u; caller OSTicksToCalendarTime. |
+| `802025EC` | `Runtime_Shl64` | [descriptive; compiler runtime helper] 64-bit left shift of r3:r4 by r5 (slw/srw combination); callers include VIFlush and the VI retrace handler. |
+| `80202610` | `Runtime_ShrU64` | [descriptive; compiler runtime helper] 64-bit logical right shift of r3:r4 by r5. |
+| `80202634` | `Runtime_ShrS64` | [descriptive; compiler runtime helper] 64-bit arithmetic right shift of r3:r4 by r5 (sraw); callers PADInit, CARD ID verify and format. |
+| `802026D8` | `MSLInternal_ExitAfterAbort` | [descriptive; not ISO C] (status) runs the atexit table, __kill_critical_regions, the console-exit hook, then _ExitProcess; skips global destructors and stdio flushing (unlike exit); only caller abort. |
+| `80202864` | `abort` | ISO C 7.20.4.1 abort(): calls raise(1) (8020507C, the SIGABRT slot of the 6-entry signal table), sets the __aborting flag that exit() checks, then calls the atexit-only exit path 802026D8(1); reached from the default terminate handler 802008B8. |
+| `80202898` | `MSLInternal_DoubleToDecimal` | [descriptive; static in the printf float code] Converts a double to a decimal digit record (uses frexp 80205C70); only caller float2str. |
+| `80202C4C` | `abs` | ISO C 7.20.6.1 abs(int): `if (x < 0) x = -x; return x` (cmpwi/bgelr/neg); called from game code. |
+| `80202D60` | `toupper` | ISO C 7.4.2.2 toupper(int c): returns -1 (EOF) for -1, else indexes CType_ToUpperTable with (u8)c; called by the strtol/strtoul scanner 80205728 when reading hex digits. |
+| `80202D88` | `tolower` | ISO C 7.4.2.1 tolower(int c): EOF passthrough, else CType_ToLowerTable[(u8)c]; called by DVDConvertPathToEntrynum and the JKRArchive name hashers (case-insensitive paths). |
+| `802030C8` | `memcmp` | ISO C 7.21.4.1 memcmp(s1, s2, n): byte loop over n, returns -1/1 on the first unsigned mismatch, 0 at the end; used by CARDOpen/CARDCreateAsync (gamecode/company compare) and the DVD disk-ID check. |
+| `80203214` | `MSLInternal_CopyLongsRevUnaligned` | [descriptive; static memmove helper] Backward copy for differently aligned buffers (byte head, then shifted word merges with slw/srw, pre-decrementing pointers); called by memmove. |
+| `802032C4` | `MSLInternal_CopyLongsUnaligned` | [descriptive; static memmove helper] Forward copy for differently aligned buffers (shifted word merges, pre-incrementing pointers). |
+| `80203388` | `MSLInternal_CopyLongsRevAligned` | [descriptive; static memmove helper] Backward word copy (8 words per loop) for co-aligned buffers. |
+| `80203434` | `MSLInternal_CopyLongsAligned` | [descriptive; static memmove helper] Forward word copy (8 words per loop) for co-aligned buffers. |
+| `802034F4` | `sprintf` | ISO C 7.19.6.6 sprintf(char* s, const char* fmt, ...): varargs prologue with 2 fixed GPR args (va gpr=2), calls __pformatter with the string-write callback 80203784 and an unbounded limit (-1), then NUL-terminates. |
+| `802035C8` | `snprintf` | ISO C 7.19.6.5 snprintf(char* s, size_t n, const char* fmt, ...): 3 fixed GPR args (va gpr=3), __pformatter with limit n, terminator at min(count, n-1). |
+| `80203698` | `vsnprintf` | ISO C 7.19.6.12 vsnprintf(char* s, size_t n, const char* fmt, va_list ap): passes the caller's va_list (r6) straight to __pformatter with the string-write callback and limit n, terminator at min(count, n-1); callers are J2DPrint/JUTDirectPrint printf-style wra |
+| `80203784` | `MSLInternal_StringWriteCallback` | [descriptive; static] Output callback that sprintf/snprintf/vsnprintf pass to __pformatter: memcpy()s the chunk into the destination buffer within the remaining limit. |
+| `802044B0` | `MSLInternal_RoundDecimal` | [descriptive; static in the printf float code] Rounds a decimal digit record to n digits (carry propagation over ASCII '0'..'9'); only caller float2str. |
+| `80204FEC` | `MSLInternal_StringScanCallback` | [descriptive; static] Character source for the string-to-number scanner: action 0 = get next char (EOF at NUL), 1 = unget, 2 = query EOF; passed by strtol/strtoul/atoi to 80205728. |
+| `8020507C` | `raise` | ISO C 7.14.2.1 raise(int sig): rejects sig outside 1..6 with -1, reads handler table[sig-1], resets the slot to SIG_DFL (0) unless it is SIG_IGN (1), returns 0 for SIG_IGN, calls exit(0) for SIG_DFL, otherwise calls the handler with sig and returns 0. |
+| `8020558C` | `strtol` | ISO C 7.20.1.4 strtol(const char* nptr, char** endptr, int base): calls the shared scanner 80205728 with max 0x7FFFFFFF, stores nptr+consumed into *endptr when non-NULL, clamps to LONG_MAX/LONG_MIN and sets errno (lbl_804D9848) to 34 (ERANGE) on overflow, nega |
+| `8020567C` | `strtoul` | ISO C 7.20.1.4 strtoul(const char* nptr, char** endptr, int base): same scanner and endptr handling as strtol, but on overflow sets errno=34 and returns ULONG_MAX (-1); negates the result when '-' was read (the ISO behaviour for unsigned). |
+| `80205728` | `MSLInternal_StrToULongScan` | [descriptive; static] Core scanner for strtol/strtoul: skips white space, reads the sign and 0/0x prefixes, accumulates digits in the given base (toupper for hex) with overflow detection, reports chars consumed/negative/overflow. |
+| `80205A70` | `MSLInternal_ConsoleClose` | [descriptive; static] Console close procedure in the stdio file table (third pointer of each std stream entry): returns 0. |
+| `80205A78` | `MSLInternal_ConsoleWrite` | [descriptive; static] Console write procedure (second pointer in the stdio file table): initialises the console UART (801E17D0) and writes via 801E1820. |
+| `80205B10` | `MSLInternal_ConsoleRead` | [descriptive; static] Console read procedure (first pointer in the stdio file table): initialises the UART and calls the read stub 801E1818. |
+| `80205C70` | `frexp` | ISO C 7.12.6.4 frexp(double value, int* exp): returns 0/inf/nan unchanged with *exp=0, scales subnormals by 2^54 (exp -54), stores (biased exponent - 0x3FE) to *exp and returns the value with its exponent field set to 0x3FE (mantissa in [0.5,1)); used by the f |
+| `80205F28` | `MSLInternal_InvSqrtf` | [descriptive; static in the math library] Returns 1/sqrt(x) for x > 0 by frsqrte plus three Newton steps (0.5*y*(3-x*y*y)); returns the NaN/inf constants for x <= 0; only caller the acos routine 80205F98. |
+| `802060B4` | `floorf` | ISO C 7.12.9.2 floorf(float x): single-precision code (stfs/lfs), truncates via fctiwz when \|x\| < 2^24 (0x4B800000), subtracts 1 when x is negative and had a fraction. |
+| `8020615C` | `ceilf` | ISO C 7.12.9.1 ceilf(float x): identical to floorf at 802060B4 except it adds 1 when x is positive and had a fraction. |
+| `80206204` | `tanf` | ISO C 7.12.4.7 tanf(float x): returns sinf(x)/cosf(x) (calls 80206268 and 80206248, single fdivs); called by C_MTXPerspective/C_MTXLightPerspective on 0.5*fovY. |
+| `80206248` | `cosf` | ISO C 7.12.4.5 cosf(float x): thin wrapper whose only work is `bl cos`; called by tanf. |
+| `80206268` | `sinf` | ISO C 7.12.4.6 sinf(float x): thin wrapper whose only work is `bl sin`; called by tanf. |
+| `802065C0` | `MSLInternal_InitMathConstants` | [descriptive; static initialiser] Listed in the constructor table: copies four float constants (0.25, 0.02324, 1.7e-7, 1.9e-11) from 80217C28 into lbl_80396778. |
 
 </details>
 

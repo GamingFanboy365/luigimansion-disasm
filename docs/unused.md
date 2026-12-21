@@ -168,7 +168,7 @@ turns on.
 | `+0x1328` > 0 (`0x800B1794`) | a loop over `+0x1328` entries | `+0x1328` is written only once, as 0 (`0x800ADEE4`) |
 
 The text overlay prints four counters with Japanese labels from the string
-pool at `0x80359A68`, each formatted with `sprintf` (`fn_802034F4`) and drawn
+pool at `0x80359A68`, each formatted with `sprintf` (`sprintf`) and drawn
 by `SysText_PrintAt`:
 
 | Label (format) | Meaning | Source field |
@@ -204,7 +204,7 @@ from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 `fn_8007BDA4` (the scan-box drawer), `DebugDraw_SetupColor`, `fn_80094044`,
 `fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
-`fn_80205338`, `fn_8020558C`). These are mostly debug draw paths.
+`fn_80205338`, `strtol`). These are mostly debug draw paths.
 
 ### Event script commands no script uses
 

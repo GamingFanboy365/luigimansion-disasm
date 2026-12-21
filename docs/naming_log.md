@@ -1327,7 +1327,7 @@ stores or occupies. The rules, applied mechanically:
 | `8014872C` | `SaEnCook_Dtor` | destructor shape (null check, stores __vt__8SaEnCook first, extsh. flag test, then operator delete) and slot 2 of that vtable |
 | `8014891C` | `SaEnCook_ExecState` | vtable slot 7 of SaEnCook (SaEnCook); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `80148980` | `SaEnCook_EnterState` | vtable slot 8 of SaEnCook (SaEnCook); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
-| `80149C28` | `SaEnEater_Ctor` | constructor called by the factory fn_800EF82C: stores __vt__SaEnEater (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_8014758C, fn_80098EDC |
+| `80149C28` | `SaEnEater_Ctor` | constructor called by the factory fn_800EF82C: stores __vt__SaEnEater (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, ElemShot_Init, fn_80098EDC |
 | `80149D84` | `SaEnEater_ExecState` | vtable slot 7 of SaEnEater (SaEnEater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's execute member pointer (+0x10) via __ptmf_scall |
 | `80149E00` | `SaEnEater_EnterState` | vtable slot 8 of SaEnEater (SaEnEater); looks up the current state (+0x0E) in its 0x1C-stride state table and calls the entry's enter member pointer (+0x04) via __ptmf_scall |
 | `8014BA3C` | `SaEnFood_Ctor` | constructor called by the factory fn_800EF66C: stores __vt__SaEnFood (the most-derived of the vtables it stores) at this+0x00; base calls __ct__19EnStrategyContainerFv, CharMessage_Init, __ct__22EnemyStrat |
@@ -3781,7 +3781,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800E8658` | `ItemFishingTable_GetItem` | finds the "itemfishingtable" tool data, clamps/wraps the column index into the row's range and returns ItemInfo_FindByName of that cell, or an empty reference when the table/row is missing or the cell matches the empty-name string |
 | `800E87B0` | `ItemAppearTable_MarkRowCharTypes` | for every cell of row arg2 in "itemappeartable" that is not nothing/money and has a character type, sets byte flags[fn_8006A354(type)] = 1 in the arg1 array |
 | `800E8880` | `TreasureTable_MarkOtherCharType` | looks up the room's treasure-table entry (TreasureTable_FindByRoom), reads its "other" item name and marks that item's character type in the flag array with ItemInfo_MarkCharType |
-| `800E8904` | `Item_SpawnCharacterAt` | spawns a character of the given type through Mission_SpawnCharacter, positions it (Character_SetPos), resets its alpha bytes +0xE3/+0xE7, calls fn_8018A1E0(0x1875) for key types (ObjType_IsKeyType) and gives it a random scatter direction (Rand_Float01, sin, co |
+| `800E8904` | `Item_SpawnCharacterAt` | spawns a character of the given type through Mission_SpawnCharacter, positions it (Character_SetPos), resets its alpha bytes +0xE3/+0xE7, calls Sound_PlaySeAtPosOrListener(0x1875) for key types (ObjType_IsKeyType) and gives it a random scatter direction (Rand_Float01, sin, co |
 | `800E8E0C` | `ItemInfo_MarkCharType` | if the item is neither nothing nor money and ItemInfo_GetCharacterType >= 0, sets flags[fn_8006A354(type)] = 1 in the byte array arg2 |
 | `800E8EF4` | `ItemInfo_Spawn` | returns -1 for nothing/money items or when ItemInfo_IsFlaggedInPlayerData; otherwise resolves "character_name" to an ObjType, spawns it with fn_800E8904 (special types placed relative to the room centre) and stores the ItemInfo reference at +0x98 of the spawne |
 | `800E9290` | `ItemInfo_IsKeyOrListedType` | returns 1 when ItemInfo_IsKey, otherwise whether the item's "character_name" ObjType is one of the 8 ids in lbl_8020C950; ItemInfo_Spawn uses room-centre placement when true |
@@ -4403,7 +4403,7 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `80141F20` | `SaEnDancer_ExecUseBase_S02` | State 0x2 exec handler: returns 0 immediately so the dispatcher falls back to the base class handler. |
 | `80141F28` | `SaEnDancer_EnterNop_S09` | State 0x9 enter handler: returns 1 immediately (does nothing). |
 | `80142140` | `SaEnDancer_EnterNop_S12` | State 0x12 enter handler: returns 1 immediately (does nothing). |
-| `80142248` | `SaEnDancer_ExecWaitThenGotoSt9` | State 0xF exec handler: when the state frame counter exceeds lbl_804D5F24 it sets next state 9 and calls fn_8014294C. |
+| `80142248` | `SaEnDancer_ExecWaitThenGotoSt9` | State 0xF exec handler: when the state frame counter exceeds lbl_804D5F24 it sets next state 9 and calls SaEnDancer_ReleaseEffect. |
 | `801422DC` | `SaEnDancer_ExecWaitThenGotoSt2` | State 0x10 exec handler: when the state frame counter (+0x10) exceeds lbl_804D5F14 it sets next state 2. |
 | `801425B8` | `SaEnDancer_EnterNop_S15` | State 0x15 enter handler: returns 1 immediately (does nothing). |
 | `801425C0` | `SaEnDancer_ExecStopMoving` | State 0x15 exec handler: calls Character_SetVelocity with the zero vector lbl_8021DA40 and returns 1. |
@@ -4587,7 +4587,7 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `8018241C` | `khGenStar_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
 | `8018250C` | `khGenStar_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
 | `80182AD0` | `khGenStar_EnterNop_S04` | State 0x4 enter handler: returns 1 immediately (does nothing). |
-| `80182AD8` | `khGenStar_ExecSpawnEffectOnce` | State 0x4 exec handler: if +0x1C is empty spawns MdlEffect 0x22 at a fixed position via MdlEffect_SpawnAtPos, stores it at +0x1C and plays sound 0x18B1 via fn_8018A1E0. |
+| `80182AD8` | `khGenStar_ExecSpawnEffectOnce` | State 0x4 exec handler: if +0x1C is empty spawns MdlEffect 0x22 at a fixed position via MdlEffect_SpawnAtPos, stores it at +0x1C and plays sound 0x18B1 via Sound_PlaySeAtPosOrListener. |
 | `801831D8` | `khEnDemoTelesa_EnterNop_S01` | State 0x1 enter handler: returns 1 immediately (does nothing). |
 | `8018348C` | `khEnDemoTelesa_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
 | `80183974` | `khGenDemoTelesa_ExecNop_S00` | State 0x0 exec handler: returns 1 immediately (does nothing). |
@@ -4861,7 +4861,7 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `80113848` | `Demo_QueueArchiveLoad` | news the 0x2C-byte demo object for a demo-table entry (entry pointer kept at +0x28), clears the loaded-buffer global lbl_804D8CD8 and queues a DvdLoad_ReadQueued of the entry's archive path (+0x8) with the completion callback Demo_OnArchiveLoaded; called by De |
 | `801138E0` | `Demo_MountLoadedArchive` | takes the loaded archive buffer (lbl_804D8CD8), Yay0-decompresses it (Yay0_GetDecompSize/Heap_Alloc/Yay0_Decompress), mounts it with JKRMemArchive_Mount and loads the demo actors (DemoActor_LoadMorph, DemoMorphRes_Relocate); called by the demo load/update steps |
 | `80114E18` | `Demo_Draw` | Called from SceneMainGame_Draw and SceneOpening_Draw; returns 0 unless demo state lbl_804D8D18==4, then copies Camera_Main, calls Camera_SetPerspective/Camera_UpdateView, sets GX ambient colour and fog. |
-| `801151DC` | `Demo_Release` | destroys both demo objects (DemoObj_Destroy on lbl_804D8CE0 and lbl_804D8CE4), resets the demo globals like Demo_ResetGlobals and, outside the opening, calls fn_801893F0(0); called by SceneMainGame_Draw and SceneOpening_Exit |
+| `801151DC` | `Demo_Release` | destroys both demo objects (DemoObj_Destroy on lbl_804D8CE0 and lbl_804D8CE4), resets the demo globals like Demo_ResetGlobals and, outside the opening, calls Sound_SetBgm07MuteForDemo(0); called by SceneMainGame_Draw and SceneOpening_Exit |
 | `80115264` | `Demo_ResetGlobals` | clears the demo object pointers lbl_804D8CE0/lbl_804D8CE4, the active flag lbl_804D8D18 and lbl_804D8CF1 and sets lbl_804CFFA0 to 1; called by ATestData_Create and SceneOpening_Init |
 | `80124918` | `ATestData_Dtor` | Deleting destructor called only by ATestData_Destroy: frees the +4 object (TailFxMgr_Dtor), the +8 object and lbl_804D8D48, then __dl__FPv when r4>0. |
 | `80124B34` | `ATestData_Destroy` | Called from SceneMainGame_Exit; if global lbl_804D8D60 is set calls its deleting dtor fn_80124918 with r4=1 and then clears the global. |
@@ -5006,7 +5006,7 @@ Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (app
 | `800AE62C` | `Player_Update` | body of Player's vtable slot 5 (Player_UpdateControl): Character_UpdateControl, then about 30 fixed per-frame player sub-steps in order (vtable slot 9 among them) |
 | `800B1B3C` | `Player_SetRotation` | Player/KtOyadama override of vtable slot 3 (+0xC): calls MoveObj_SetRotation and then rebuilds the player's facing from Quat_FromEulerS16/Quat_GetZAxis |
 | `800B783C` | `Player_UpdateDamageTiming` | last Player_Update sub-step: when a pending damage value (+0x112C) is set and Player_CheckTmbTiming("Ldam_timing") passes the threshold, sends it through fn_800B9124 and clears it; also stops/starts all characters (Character_StopAll/StartAll) around player sta |
-| `800B79B8` | `Player_UpdateFootSounds` | called from fn_800AE9DC: checks "Lfoot_timing"/"vhead_timing" curves and the LAND_ON_REAR/HIP_SLIP motions and plays the matching sounds through fn_80189F78 (Sound_StartId wrapper), with ladder (MapCol_IsHashigoTopNear) special cases |
+| `800B79B8` | `Player_UpdateFootSounds` | called from fn_800AE9DC: checks "Lfoot_timing"/"vhead_timing" curves and the LAND_ON_REAR/HIP_SLIP motions and plays the matching sounds through Sound_PlayPlayerSe (Sound_StartId wrapper), with ladder (MapCol_IsHashigoTopNear) special cases |
 | `800B7D78` | `Player_UpdateBreath` | reads the "Lbreath_timing" curve and the "Lbreath_lv" Tmb value of the current motion, transforms an offset by joint 0x33's matrix and emits the breath effect when the room flag allows it |
 | `800B9468` | `Player_CheckTmbTiming` | thin wrapper that forwards (player, key) to Character_CheckTmbTiming; callers pass "Lfoot_timing", "Lhand_timing", "Ldam_timing", "Lbreath_timing" |
 | `800B9C1C` | `Player_UpdateControl` | Player/KtOyadama override of Character vtable slot 5 (+0x14): calls the large player per-frame routine fn_800AE62C |
@@ -5289,7 +5289,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 
 | Address | Name | Evidence |
 |---|---|---|
-| `80160064` | `ParticleMgr_ReloadEmitter` | re-initialises an already active emitter from a new 'KH_E' pcr resource and texture(s) (same field set-up and fn_8015EE98 call as ParticleMgr_Emit, without taking a new emitter); caller PECandleMgr_PlayNamed after it builds "<arg>.pcr". |
+| `80160064` | `ParticleMgr_ReloadEmitter` | re-initialises an already active emitter from a new 'KH_E' pcr resource and texture(s) (same field set-up and LPSDynamics_SetResource call as ParticleMgr_Emit, without taking a new emitter); caller PECandleMgr_PlayNamed after it builds "<arg>.pcr". |
 | `80160884` | `DataSelect_SetupCamera` | only caller DataSelect_Draw: copies eye/target/up vectors from lbl_8020D0D8 into Camera_Main (+0, +0x48, +0xC), calls Camera_UpdateView, stores four perspective constants at +0x90..+0x9C and calls Camera_SetPerspective. |
 | `80160AF4` | `LPSChild_Dtor` | element destructor paired with fn_80160B34 for the 0x2C-byte nodes in ParticleMgr_Init (operator delete when the flag is set). |
 | `80160B34` | `LPSChild_Ctor` | element constructor of the 0x2C-byte nodes ParticleMgr_Init links into the free list +0xB5C (count +0xB64); fn_8015F450 moves them into an emitter (count +0xB0) and ParticleMgr_Update prints 0x400 - free count as "Chldn". |
@@ -5298,7 +5298,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `80160EC8` | `LPSDynamics_SetPos` | EffectBase slot 4 (+0x10, the MdlEffectBase_SetPos slot): copies the first vector to the emitter position +0x214 (the field ParticlePool_Spawn writes) and the second to +0x220. |
 | `80160EFC` | `LPSDynamics_Show` | EffectBase slot 6 (+0x18): sets bit 0x8 of the emitter flags +0xBE, the bit ParticleMgr_Draw requires before drawing an emitter. |
 | `80160F0C` | `LPSDynamics_Hide` | EffectBase slot 7 (+0x1C): clears bit 0x8 of +0xBE, so ParticleMgr_Draw skips the emitter. |
-| `80160F1C` | `LPSDynamics_Pause` | EffectBase slot 8 (+0x20): clears bits 0x2 and 0x4 of +0xBE, the bits that make ParticleMgr_Update run the emit step (fn_8015D1C0) and the particle step (fn_8015E958). |
+| `80160F1C` | `LPSDynamics_Pause` | EffectBase slot 8 (+0x20): clears bits 0x2 and 0x4 of +0xBE, the bits that make ParticleMgr_Update run the emit step (LPSDynamics_EmitParticles) and the particle step (LPSDynamics_UpdateParticles). |
 | `80160F2C` | `LPSDynamics_Resume` | EffectBase slot 9 (+0x24): sets bits 0x2 and 0x4 of +0xBE again (undoes LPSDynamics_Pause). |
 | `80160F3C` | `LPSDynamics_Kill` | EffectBase slot 11 (+0x2C): sets bit 0x20 and clears the emit bit 0x2; ParticleMgr_Update frees an emitter with bit 0x20 at once (slot 10 sets 0x10 instead, which frees it only once its particles are gone). |
 | `80160F58` | `LPSDynamics_IsFree` | EffectBase slot 12 (+0x30, MdlEffectBase_IsFree's slot): returns 1 when the flag halfword +0xBE is 0, which ParticleMgr_Update writes when it returns the emitter to the free list. |
@@ -5320,7 +5320,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `801637A8` | `PEBase_Ctor` | stores the vtables of the PEBase class (RTTI "PEBase", bases "LPSCallBack1<LPSDynamics *>" and "LPSCallBack2<LPSDynamics *, LPSPtclMdl *>") at +0 and +4; StaticInit_EffectManagers runs it before storing __vt__8PECandle. |
 | `801637D8` | `PECandle_UpdateBurning` | state-1 handler of PECandle_OnEmitterUpdate (state byte +0x10); state 1 is the one entered when the emitter flags are set to 0xE (emitting); goes to state 4 with flags 0xC (emission off), or to states 2/3. |
 | `80164140` | `PECandle_OnEmitterUpdate` | PECandle vtable slot 2 (+8): the LPSCallBack1 hook ParticleMgr_Update calls every frame with the emitter (+0xC4 callback); runs the candle state machine (+0x10) and adds/removes its light through fn_801799AC/fn_80179A0C on lbl_804D8E58. |
-| `80164360` | `PECandle_OnParticleUpdate` | PECandle's LPSCallBack2 hook (second vtable slot 2, via thunk fn_80164EBC), called by fn_8015E958 for each particle with (emitter, particle); returns 0. |
+| `80164360` | `PECandle_OnParticleUpdate` | PECandle's LPSCallBack2 hook (second vtable slot 2, via thunk fn_80164EBC), called by LPSDynamics_UpdateParticles for each particle with (emitter, particle); returns 0. |
 | `80164EBC` | `PECandle_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to PECandle_OnParticleUpdate in the PECandle second vtable. |
 | `80164F50` | `PEDouble_SetMtx` | PEDouble vtable slot 3 (+0xC, the SetMtx slot): empty. |
 | `80164F54` | `PETriple_SetMtx` | PETriple vtable slot 3 (+0xC, the SetMtx slot): empty. |
@@ -5363,12 +5363,12 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `8016ECF8` | `PEBurstVacuum_Resume` | PEBurstVacuum slot 9 (+0x24, the Resume slot): empty. |
 | `8016F310` | `StaticInit_ParticlePools` | .ctors entry (0x8020BD60): clears and registers (destructor fn_8016F3A8) the four ParticlePool objects at lbl_803DAAC0+0xC/+0x2C/+0x4C/+0x6C (the pools ParticlePool_Init/Free use). |
 | `8016F3A8` | `ParticlePool_Dtor` | destructor that StaticInit_ParticlePools registers for each ParticlePool object (operator delete when the flag is set). |
-| `8016F3E8` | `PEVacuum_OnParticleUpdate` | PEVacuum vtable slot 2 (+8); RTTI gives PEVacuum the single base LPSCallBack2<LPSDynamics *, LPSPtclMdl *>, whose slot fn_8015E958 calls per particle; uses the particle (r5: +0xC/+0x18/+0x24, byte +0x58) with PSVECAdd and fn_8014569C. |
+| `8016F3E8` | `PEVacuum_OnParticleUpdate` | PEVacuum vtable slot 2 (+8); RTTI gives PEVacuum the single base LPSCallBack2<LPSDynamics *, LPSPtclMdl *>, whose slot LPSDynamics_UpdateParticles calls per particle; uses the particle (r5: +0xC/+0x18/+0x24, byte +0x58) with PSVECAdd and Vacuum_PullParticle. |
 | `8016F4F4` | `PEFoodResponse_OnEmitterUpdate` | PEFoodResponse vtable slot 2 (+8, LPSCallBack1 hook): tests the emitter position against player 0's object +0xA8 (its slot +0x3C) and sets emitter +0xF4 from +4 of the callback or a default. |
 | `8016F5A8` | `PEWashing_OnEmitterUpdate` | PEWashing vtable slot 2 (+8): the LPSCallBack1 hook ParticleMgr_Update calls with the emitter each frame. |
 | `8016F6D4` | `PEGetCoin_OnEmitterUpdate` | PEGetCoin vtable slot 2 (+8, LPSCallBack1 hook): once the emitter frame counter +0xBC passes 1, sets its flags to 0x1C (stop emitting, free when empty). |
 | `8016F6F0` | `PETraceKoopaFire_OnEmitterUpdate` | PETraceKoopaFire vtable slot 2 (+8, LPSCallBack1 hook): stores player 0's x/z position (y from a constant) in the callback object +8..+0x10 and clears +0x14. |
-| `8016F748` | `PETraceKoopaFire_OnParticleUpdate` | PETraceKoopaFire's LPSCallBack2 hook (called per particle by fn_8015E958): measures the particle's distance to the stored player position and sends a PlayerMessage (Player_SendMessage) when close. |
+| `8016F748` | `PETraceKoopaFire_OnParticleUpdate` | PETraceKoopaFire's LPSCallBack2 hook (called per particle by LPSDynamics_UpdateParticles): measures the particle's distance to the stored player position and sends a PlayerMessage (Player_SendMessage) when close. |
 | `8016F84C` | `PETraceKoopaFire_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to PETraceKoopaFire_OnParticleUpdate in the second vtable. |
 | `801708E0` | `StaticInit_SparkEffectTable` | .ctors entry (0x8020BD64): copies vector and float constants from lbl_8020D4E8 and .sdata2 into the 0x308-byte spark parameter table lbl_80383CC0 that SparkEffect_Alloc and SparkEffect_Emit read. |
 | `8017113C` | `MdlEffectBase_IsRoomVisible` | same room test as LPSDynamics_CheckRoomVisible (room at the model translation, flag bit 0 set and bit 1 clear) for an Mdl* instance; called by every MdlData CalcModels/Update and the MapEffect functions. |
@@ -5411,7 +5411,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `80177C4C` | `MdlIcicle_Reset` | MdlIcicle slot 17 (reset): flag byte +8 = 6, clears +0xC..+0x14. |
 | `8017823C` | `MdlDataCascade_GetInstance` | MdlDataCascade slot 6 (instance-acquire): if the embedded instance at +8 is free, stores the matrix translation, emits taki_smoke.pcr and taki_shibuki.pcr and returns the instance, else 0. |
 | `80178494` | `MdlDataCascade_Init` | called by the scene-2 setup on lbl_803DAB40+0x244 (__vt__14MdlDataCascade): resets the embedded instance and sets the id word to 0x27. |
-| `80178C08` | `MdlDataRiver_GetInstance` | MdlDataRiver slot 6 (instance-acquire): if the embedded instance at +8 is free, stores the matrix translation, emits particles (fn_80178548), sets material colours and returns the instance, else 0. |
+| `80178C08` | `MdlDataRiver_GetInstance` | MdlDataRiver slot 6 (instance-acquire): if the embedded instance at +8 is free, stores the matrix translation, emits particles (MdlDataRiver_EnsureSparkleEmitter), sets material colours and returns the instance, else 0. |
 | `80178D10` | `MdlDataRiver_Init` | called by the scene-2 setup on lbl_803DAB40+0x284 (__vt__12MdlDataRiver): resets the embedded instance and sets the id word to 0x29. |
 | `80178DC4` | `GlowSprite_SetupGX` | shared GX set-up called first by GlowSpriteMgr_Draw and GlowSprite_DrawRoom: loads ps_ball.bti (GameArc_Get) as the texture and sets vertex format, channel and TEV state. |
 | `80178FBC` | `GlowSprite_DrawRoom` | called from Effect_DrawMdlBuf1: after GlowSprite_SetupGX and additive blending, draws ps_ball sprites for player 0's current room (room record 0x14C*room in lbl_804D8178, RoomState_IsLightOn) with a fade value lbl_804D8E48 that restarts when the room changes (lbl_804D |
@@ -5432,7 +5432,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `80179D44` | `ElemObake_Release` | ElemObake slot 10 (+0x28, release): calls slot 10 on its four children. |
 | `80179DC4` | `ElemObake_SetScale` | ElemObake slot 5 (+0x14, MdlEffectBase_SetScale's slot): forwards to slot 5 of its model child. |
 | `80179E2C` | `ElemObake_EmitParts` | only caller ElemObake_Spawn: spawns MdlEffect 0x2C (MdlEffectMgr_Spawn) and emits the element particles with ParticleMgr_Emit, attaching ElemObake_OnParticleUpdate to one emitter (+0xC8). |
-| `8017A25C` | `ElemObake_OnParticleUpdate` | ElemObake's LPSCallBack2 hook (RTTI base LPSCallBack2 at +4; reached through thunk fn_8017A630, stored in emitter +0xC8 by ElemObake_EmitParts): per-particle PSVECAdd/fn_8014569C step like PEVacuum_OnParticleUpdate. |
+| `8017A25C` | `ElemObake_OnParticleUpdate` | ElemObake's LPSCallBack2 hook (RTTI base LPSCallBack2 at +4; reached through thunk fn_8017A630, stored in emitter +0xC8 by ElemObake_EmitParts): per-particle PSVECAdd/Vacuum_PullParticle step like PEVacuum_OnParticleUpdate. |
 | `8017A4E0` | `ElemObake_Spawn` | takes the first free entry (byte +8 == 0) of the 5-entry ElemObake pool chosen by the kind argument 0..2 (lbl_803DA8C8 +0/+4/+8, the pools ElemObake_InitPools builds), marks it used and calls ElemObake_EmitParts; callers are the khGenElFire/Ice/Water state cod |
 | `8017A630` | `ElemObake_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to ElemObake_OnParticleUpdate in the ElemObake second vtable. |
 | `8017A6E4` | `ElemObake_IsFree` | ElemObake slot 12 (+0x30, IsFree): returns 1 when the in-use byte +8 (set by ElemObake_Spawn) is 0. |
@@ -5452,7 +5452,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `8017B2F0` | `MdlImpulseWave_Release` | MdlImpulseWave slot 10 (+0x28, release): calls slot 10 on its four children and clears the child pointers +4..+0x10. |
 | `8017B3B0` | `MdlImpulseWave_IsFree` | MdlImpulseWave slot 12 (+0x30, IsFree): returns 1 when the in-use byte +0x14 (set by MdlImpulseWave_Spawn) is 0. |
 | `8017B3C0` | `MdlImpulseWave_EmitParts` | only caller MdlImpulseWave_Spawn: spawns the model child (MdlEffectMgr_Spawn) and emits mopdm.pcr/mopdm2.pcr/mopdm3.pcr with p_hsbs3/hitmark/hit.bti. |
-| `8017B734` | `ElemBullet_Spawn` | takes a free entry from the ElemBullet pools held in lbl_804D8DF0 (built by ElemBullet_InitPools) by kind, marks it used and calls ElemBullet_EmitParts; caller fn_80147614. |
+| `8017B734` | `ElemBullet_Spawn` | takes a free entry from the ElemBullet pools held in lbl_804D8DF0 (built by ElemBullet_InitPools) by kind, marks it used and calls ElemBullet_EmitParts; caller ElemShot_Fire. |
 | `8017B84C` | `MdlImpulseWave_Spawn` | takes the first of the three 0x18-byte MdlImpulseWave entries at lbl_803DA8EC (effect block +0x3EC) whose in-use byte +0x14 is not 1, marks it and calls MdlImpulseWave_EmitParts; caller EnAtkSyougeki_SpawnShockwave. |
 | `8017B954` | `MdlImpulseWave_SetMtx` | MdlImpulseWave slot 3 (+0xC, SetMtx): empty. |
 | `8017B958` | `MdlImpulseWave_SetPos` | MdlImpulseWave slot 4 (+0x10, SetPos): empty. |
@@ -5474,13 +5474,13 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 | `801808AC` | `khEnKekkai_EnterShowBarrier` | State 0x0 enter handler: spawns its MdlEffect at its position (MdlEffect_SpawnAtPos) and emits the bkey_p/g/b/y_senko.pcr particle chosen by Player_GetProgressStage. |
 | `80180E18` | `khGenElDoorBase_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry into +0x14..+0x1C and sets next state 1. |
 | `80180EE0` | `khGenElDoorBase_ExecSpawnAtToolPos` | State 0x1 exec handler: EnemyGenerator_SpawnOne and Character_SetPos of the new character at the position read by khGenElDoorBase_EnterReadToolPos. |
-| `80182424` | `khGenStar_ExecCheckMaxEnemyOnce` | State 0x1 exec handler: goes to state 3 when lbl_804D8E68 is set, to state 2 while the live count (+0x85C) is below the tool value "max_enemy_once", otherwise restarts stars that are in state 7 (fn_80182080). |
+| `80182424` | `khGenStar_ExecCheckMaxEnemyOnce` | State 0x1 exec handler: goes to state 3 when lbl_804D8E68 is set, to state 2 while the live count (+0x85C) is below the tool value "max_enemy_once", otherwise restarts stars that are in state 7 (khGenStar_PlaceStarOnPath). |
 | `80182514` | `khGenStar_ExecSpawnStar` | State 0x2 exec handler: spawns a khEnStar (EnemyGenerator_SpawnOne), places it at path point pnt0 (Character_GetPathData, ToolData_GetFloat) and sets next state 1. |
 | `801827CC` | `khGenStar_EnterEmitSenko` | State 0x3 enter handler: emits bkey_b_senko.pcr (hoso_senko4.bti) with ParticleMgr_Emit. |
 | `8018384C` | `khGenDemoTelesa_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry into +0x18..+0x20, finds the room there, sets flag 0x2 of generator +0x870 and sets next state 0x103. |
 | `80183984` | `khGenDemoTelesa_ExecCheckMaxEnemy` | State 0x2 exec handler: after 2 frames goes to state 1 while the live count (+0x85C) is below 10; when the spawned total (+0x860) equals the tool value "max_enemy" calls fn_8012D8B8 on +0x24/+0x28. |
 | `80183A1C` | `khGenDemoTelesa_ExecSpawnTelesa` | State 0x1 exec handler: spawns the khEnDemoTelesa character (EnemyGenerator_SpawnOne, dynamic cast to khEnDemoTelesa, path "tdemotel" via ObjArc_FindPth), places it, plays sound 0x49CB and sets next state 2. |
-| `8018441C` | `khEnDemoTelesa2_EnterPlaySound` | State 0x2 enter handler: plays sound 0x49C9 at its character position (fn_8018A138) and returns 1. |
+| `8018441C` | `khEnDemoTelesa2_EnterPlaySound` | State 0x2 enter handler: plays sound 0x49C9 at its character position (Sound_PlaySeAtPos) and returns 1. |
 | `80184B90` | `khGenDemoTelesa2_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry and sets next state 2. |
 | `80184C88` | `khGenDemoTelesa2_ExecWaitThenGotoSt1` | State 0x2 exec handler: sets next state 1 once the state frame counter reaches 4 and the generator's live count (+0x85C) is at most 15. |
 | `80184CD4` | `khGenDemoTelesa2_ExecSpawnTelesa` | State 0x1 exec handler: spawns a khEnDemoTelesa2 (EnemyGenerator_SpawnOne, dynamic cast), places it on a circle (Sin/CosTableS16) and sets next state 2. |
@@ -6169,7 +6169,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800D036C` | `EnFiniteItem_OnGround` | EnFiniteItem slot 35 (+0x8C), empty; the UpdateActive overrides call it every frame the EnThrowUp sub-strategy (+0xA0) is in state 2, the state EnThrowUp enters when the Character's grounded flag (+0x40 bit 15) is set |
 | `800D0768` | `EnKey_StartActive` | EnKey slot 31: starts the EnThrowUp sub-strategy (+0xA0) at state 0, clears +0x144 and resets the life timer with EnFiniteItem_ResetLife |
 | `800D07C4` | `EnKey_UpdateActive` | EnKey slot 32 (while the Character alpha +0xE3 is non-zero): updates the EnThrowUp sub-strategy, calls OnGround in state 2, then sets action "NORMAL" (or "NOMAPCOL" without a map entry) after a delay and runs EnFiniteItem_UpdateLife |
-| `800D08D8` | `EnKey_OnGround` | EnKey slot 35: plays sound 0x1829 at the Character (Sound_PlaySeAtPosOrListener fn_8018A1E0) when \|velocity.y\| exceeds a threshold, i.e. a landing/bounce sound |
+| `800D08D8` | `EnKey_OnGround` | EnKey slot 35: plays sound 0x1829 at the Character (Sound_PlaySeAtPosOrListener Sound_PlaySeAtPosOrListener) when \|velocity.y\| exceeds a threshold, i.e. a landing/bounce sound |
 | `800D0934` | `EnKey_OnCollected` | EnKey slot 33: sets the byte at +0x210 to 1 after the key was picked up |
 | `800D0940` | `EnKey_IsPermanent` | EnKey slot 43 (+0xAC): returns 1; EnFiniteItem_UpdateLife skips the life countdown when this slot returns non-zero |
 | `800D09FC` | `EnMarioItem_StartActive` | EnMarioItem slot 31: plays sound 0x1875, starts the EnThrowUp sub-strategy (+0xA0), resets the life timer and remembers Character +0xB4 at +0x210 |
@@ -6183,7 +6183,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800D0E4C` | `EnNegativeItem_OnCollected` | EnNegativeItem slot 33: unless player 0 byte +0x709 is set, sends Player_SendMessage(0, 0x38) with values from lbl_803D6640, then emits effect 0x46 at the Character |
 | `800D114C` | `EnFiniteItem_TryCollect` | EnFiniteItem vtable slot 40: forwards to EnItem_TryCollect; reached through the SaEnZakoUtility sub-vtable thunk fn_800D3024 |
 | `800D116C` | `EnFiniteItem_ResetLife` | initialises the SaEnZakoUtility member at +0x148 (fn_8014308C), sets the life counter +0x1AC to the mLife parameter value (+0x1E4) and clears the blink counter +0x1B0 |
-| `800D11AC` | `EnFiniteItem_UpdateLife` | per-frame: updates the SaEnZakoUtility member (+0x148, fn_80143174) when EnFiniteItem_IsIgnoreTimeOver, then (unless slot 43 IsPermanent or collected +0x90) decrements life +0x1AC, blinks once below mBlinkLife (+0x20C) and expires at 0 |
+| `800D11AC` | `EnFiniteItem_UpdateLife` | per-frame: updates the SaEnZakoUtility member (+0x148, SaEnZakoUtility_UpdateSuction) when EnFiniteItem_IsIgnoreTimeOver, then (unless slot 43 IsPermanent or collected +0x90) decrements life +0x1AC, blinks once below mBlinkLife (+0x20C) and expires at 0 |
 | `800D12A0` | `EnFiniteItem_LoadParamFile` | Param_Load of the given path from GameArc_Get into the EnFiniteItem parameter block at +0x1B4 (mIgnoreTime/mLife/mBlinkFeq/mBlinkLife registered in EnFiniteItem_Ctor); only caller EnNegativeItem_LoadParams |
 | `800D12E8` | `EnFiniteItem_BlinkShow` | EnFiniteItem slot 42 (+0xA8): sets Character alpha bytes +0xE3/+0xE7 to 0xFF; called by EnFiniteItem_UpdateBlink on the frames between blink toggles |
 | `800D1300` | `EnFiniteItem_BlinkHide` | EnFiniteItem slot 41 (+0xA4): sets Character alpha bytes +0xE3/+0xE7 to 0; called by EnFiniteItem_UpdateBlink each time the blink counter reaches mBlinkFeq |
@@ -6299,7 +6299,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800DBBAC` | `EnLight_ExecBind` | exec of EnLight state 1: stops the Character and shakes it (EnLight_ApplyShake); each accepted EnThought query bumps +0x14 and resets the frame counter; goes to state 3 once +0x14 exceeds EnLight_CalcBindFrames and to state 2 when the frame counter does |
 | `800DBC74` | `EnLight_EnterRelease` | enter of EnLight state 2: sets Character +0xD8 and calls fn_800BFC70 (clears EnThought +0x814/+0x906 state) |
 | `800DBCA8` | `EnLight_ExecFinish` | exec of EnLight state 2: switches to 0x100 (finished) and stops the Character |
-| `800DBCF0` | `EnLight_EnterFadeOut` | enter of EnLight state 3: plays sound 0x4823 at the Character (Sound_PlaySeAtPos fn_8018A138) and runs the EnThought clean-up helpers fn_800BFC70/fn_800BF4E0/fn_800BF410/fn_800BF704(0) |
+| `800DBCF0` | `EnLight_EnterFadeOut` | enter of EnLight state 3: plays sound 0x4823 at the Character (Sound_PlaySeAtPos Sound_PlaySeAtPos) and runs the EnThought clean-up helpers fn_800BFC70/fn_800BF4E0/fn_800BF410/fn_800BF704(0) |
 | `800DBD58` | `EnLight_ExecFadeOut` | exec of EnLight state 3: sets the target alpha to 0, makes the attached props of the two types in lbl_804DB998 follow the Character alpha (Character_CopyParentAlpha), stops the Character and switches to 0x101 when the alpha reached the target |
 | `800DBE34` | `EnLight_ApplyShake` | writes sin(+0x14 * 0x9000) * const into the Character tilt halfwords +0x8C/+0x8E; only caller EnLight_ExecBind |
 | `800DBE8C` | `EnLight_CalcBindFrames` | returns EnemyParam_GetLightBindFrame for the type, scaled down by the distance between the Character and player 0's light position (+0x70C) between EnLight_GetMinBindRange and EnLight_GetMaxBindRange (also scaled when lbl_804D80C0 is set, floored at lbl_804D39 |
@@ -6422,7 +6422,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800E7510` | `EnThought_FindAttachedChar` | scans the same 7 attached-Character slots as EnThought_FindAttachedCharByType and returns the slot value equal to r4 (else NULL); only caller EnThought_Deactivate |
 | `800E75B8` | `Character_GetRotationDir` | Converts the Character's s16 Euler rotation (+0x84/+0x88/+0x8C) to a direction vector via EulerS16_ToDir. |
 | `800E760C` | `Character_CopyParentAlpha` | when the Character has a holder (+0x5C4) copies the holder's alpha byte (+0xE3) into its own +0xE3/+0xE7; passed as callback to fn_800C1D94 (applied to every attached Character) and called directly by AEnToy_ExecAppear |
-| `800E7ED8` | `Treasure_SpawnFromToolData` | Builds a temporary SaEnTakara1 descriptor, applies every int field of the 12-entry field table lbl_80363D64 present in the ToolData row (floating_height ...), handles the "other" string and spawns it via fn_801548B4; used by EnItemObake and EnNut drops. |
+| `800E7ED8` | `Treasure_SpawnFromToolData` | Builds a temporary SaEnTakara1 descriptor, applies every int field of the 12-entry field table lbl_80363D64 present in the ToolData row (floating_height ...), handles the "other" string and spawns it via Treasure_SpawnNamedItemAbove; used by EnItemObake and EnNut drops. |
 | `800E7FC0` | `TargetTracker_Ctor` | Constructor of the TargetTracker embedded in EnChase/EnAtk* strategies (at +0x54): constructs its FrameTimer at +0x28 started. |
 | `800E7FF8` | `TargetTracker_Dtor` | Deleting destructor of the TargetTracker, destroying the FrameTimer at +0x28; called from all EnAtk*/EnChase destructors. |
 | `800E8050` | `TargetTracker_Init` | stores the target Character (r4) and the own Character (r5) in the tracker at r3; used by EnChase and the EnAtk* "Ou" (chase) states before TargetTracker_Update |
@@ -6671,7 +6671,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800F9BFC` | `AEnBeam2_VanishOnRoomHidden` | AEnBeam2 override of slot 36: only in state 5 calls its new slot 53 (+0xD4). |
 | `800F9C38` | `AEnBeam2_Vanish` | AEnBeam2 override of primary slot 2 (Vanish): forwards to helper 800FA198. |
 | `800F9F20` | `AEnBeam2_Launch` | AEnBeam2 override of slot 49: runs AEnBeamBase_Launch, then stops the Character, clears +0x1D4, sets FLY and changes state. |
-| `800F9FB4` | `AEnBeam2_VanishAfterHitPlayer` | AEnBeam2 override of slot 41: calls slot 53, sets the link hit byte and emits effects by mode +0x1D0 with a sound (fn_8018A1E0). |
+| `800F9FB4` | `AEnBeam2_VanishAfterHitPlayer` | AEnBeam2 override of slot 41: calls slot 53, sets the link hit byte and emits effects by mode +0x1D0 with a sound (Sound_PlaySeAtPosOrListener). |
 | `800FA220` | `AEnBeam2_EmitHitPlayerEffect` | AEnBeam2 override of slot 43: emits effects and a sound selected by mode +0x1D0. |
 | `800FA350` | `AEnBeam2_EmitBounceOutEffect` | AEnBeam2 override of slot 51: emits effects and a sound selected by mode +0x1D0. |
 | `800FA480` | `AEnBeam2_Dtor` | Destructor at AEnBeam2 vtable slot 3: restores the AEnBeam2 vtable pointers, calls AEnBeamBase_Dtor and EnemyStrategy_OperatorDelete when flagged. |
@@ -6758,7 +6758,7 @@ The vacuum object (Player+0x7DC), the vacuum tug-of-war link manager (MainGameMg
 | `8008637C` | `PlayerScanWarp_Draw` | called from Player_DrawPass: for pass 0 selects CommonModelSet draw buffer 0 and J3DModel_Calc on the enabled scan (+0x1C) / warp (+0x20) models, for pass 3 J3DModel_ViewCalc. |
 | `8008738C` | `LightningFx_Ctor` | constructor of the MainGameMgr+0x28 object (MainGameMgr_Ctor): news four KtInaduma(0x20) lightning bolts into +0x0..+0xC and clears the active byte +0x10 and timers. |
 | `80087438` | `LightningFx_Dtor` | destructor of the MainGameMgr+0x28 object (MainGameMgr_Dtor): deletes the four KtInaduma bolts, then __dl__ when flagged. |
-| `80087548` | `LightningFx_Update` | per-frame update of the MainGameMgr+0x28 lightning object (MainGameMgr_Update): while active, randomly regenerates bolt paths with Rand_Next, emits line sparks (LineSparkPool_Emit) and plays sound with fn_8018A1E0. |
+| `80087548` | `LightningFx_Update` | per-frame update of the MainGameMgr+0x28 lightning object (MainGameMgr_Update): while active, randomly regenerates bolt paths with Rand_Next, emits line sparks (LineSparkPool_Emit) and plays sound with Sound_PlaySeAtPosOrListener. |
 | `80087CF0` | `LightningFx_VecSetXYZ` | stores f1/f2/f3 into a vector (byte-identical twin of Vec_SetXYZ); only caller LightningFx_Update. |
 | `80087D00` | `LightningFx_Draw` | called from MainGameMgr_Draw: loads the camera matrix and draws the bolts with LightningFx_DrawRibbon (32 points, two passes with different widths). |
 | `800881D0` | `ShotPool_Ctor` | constructor of the MainGameMgr+0x1C object: allocates count*0x80+8 bytes and constructs that many 0x80-byte shot records (Shot_Ctor/Shot_Dtor), storing the array at +0 and the count at +4. |
@@ -7557,6 +7557,169 @@ Renamed at the same time: ten earlier names that carried only `Event0A` or `Even
 | `8012198C` | `GbhModel_ResetAndEnableTxp` | Called by GbhModel_Create after construction; zeroes field +8 and calls DemoMorphInst_EnableTxp on the model instance. |
 | `80121A30` | `GbhModel_UpdateImpl` | Body of GbhModel_Update: applies the scene camera, advances DemoMorphInst_Update and updates the +8/+0xC state words. |
 | `80121B28` | `GbhModel_DrawImpl` | Body of GbhModel_Draw: applies scene ambient, lights and fog, sets Z modes and draws the morph instance with DemoMorphInst_DrawOpa. |
+
+</details>
+
+### Round 6: capture, vacuum pull, sound zones, element shots (0x80130000-0x80190000)
+
+Capture and despawn handlers (message 4 asks an enemy to despawn; the first slot of the zako helper interface runs when a ghost is captured and sends the player message 0x13), the vacuum suction-cone state and pull helpers, positional sound effects and sound zones, the element shot shared by enemies and the player, ghost states, particles and the coin manager. Our own descriptive names, not the original ones.
+
+150 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `801300B8` | `DustlevelMgr_FindLevelAtPos` | walks the active dust records and returns arg1 (+0x1C) of the closest record whose radius arg0 (+0x18) contains the owner's position (owner +0x450 -> [0]); SceneMainGame_Update stores the result at lbl_803D8358+0x474 |
+| `801301D0` | `DustlevelMgr_CreateForTool` | DustlevelMgr vtable slot 3 (CreateForTool slot of the MessageReceiver tool managers): for a map tool entry whose "name" is "dust" takes a free record and reads arg0/arg1/pos_x/pos_y/pos_z into it, then links it into the active list |
+| `80130304` | `DustlevelMgr_RemoveForTool` | DustlevelMgr vtable slot 4 (RemoveForTool slot): for a "dust" tool entry finds the active record with the same entry index (+0x8) and moves it back to the free list |
+| `801309D8` | `StaticInit_DustlevelMgr` | .ctors entry (pointer at 0x8020BCC8): initialises the global lbl_803D8358, constructs its MessageReceiver at +0x484 with __vt__12DustlevelMgr and registers __dt__12DustlevelMgrFv |
+| `80130B98` | `MaxU32` | returns the larger of two unsigned words (r3/r4); leaf helper used by fn_8012EBF8 |
+| `80132FF4` | `SaEnTelesa_OnCaptured` | SaEnTelesa implementation of SaEnZakoUtility slot 0 (the call SaEnZakoUtility_CompleteCapture makes after the player obtain message): EnThought_HidePointer and EnThought_FadeOutAndRequestVanish |
+| `80133034` | `SaEnTelesa_IsBehindNearbyPlayer` | True only when the nearest player is within range, the Boo's facing (yaw +0x88) points at the player and the player's reversed yaw (+0x8000) points at the Boo. |
+| `801331B4` | `SaEnTelesa_ClampHeightToRoom` | Clamps the character Y between room floor +0x1E8 and ceiling +0x1F4 (with a scaled margin) and zeroes vertical velocity when clamped. |
+| `801337E8` | `SaEnTelesa_GetYawToPlayer` | Takes the player position from Player_GetDataByIndex(+0x950), subtracts the Boo position in XZ, normalises and returns Math_Atan2S16 of it. |
+| `801338C0` | `SaEnTelesa_LoadEscapePath` | Reads bounds of room +0x2E8 into +0x1E4/+0x1F0, updates the room centre and loads path resource "escape_%d" for that room via EnThought_SetPathData. |
+| `80133B24` | `SaEnTelesa_CalcRoomCenter` | Writes the midpoint (factor 0.5) of room bounds +0x1E4..+0x1F8 into +0x2C0..+0x2C8. |
+| `80133B74` | `SaEnTelesa_GetFlatDistToTargetPoint` | Returns the XZ distance (Y zeroed) between the character position +0x44 and the target point +0x2CC. |
+| `80133C78` | `SaEnTelesa_IsRoomLightOn` | Returns RoomState_IsLightOn for the room id in character +0xB4 (room-state records of 0x14C bytes at lbl_804D8178). |
+| `80133DC4` | `SaEnTelesa_DrainHp` | SaEnTelesa implementation of SaEnZakoUtility slot 2 (+0x10, called by fn_80124C98 while fn_80143628 reports suction): counts the timer +0x34C down, then decrements the HP +0x344 (copied to character +0xFC), every third point calls fn_80125108 and plays SE 0x49 |
+| `80134F10` | `SaEnTelesa_EmitEscapeEffect` | called from SaEnTelesa_EnterNigeru_S07: when no effect is held at +0x2B8 emits effect 6 at the character position (Effect_EmitById) |
+| `80134F54` | `SaEnTelesa_UpdateEscapeEffectPos` | called from SaEnTelesa_ExecNigeru_S07: moves the held effect +0x2B8 to the character position via its slot +0x10 (SetPos in the effect slot map) |
+| `80134FA4` | `SaEnTelesa_ReleaseEscapeEffect` | called from SaEnTelesa_ExecNigeru_S07: calls slot +0x28 (Release) of the held effect +0x2B8 and clears the pointer |
+| `80134FF0` | `SaEnTelesa_StopRoomBgm` | if the room-BGM flag +0x39D is set calls fn_8018C8BC and clears it; called from SaEnTelesa_Dtor and SaEnTelesa_ExecNormal_S01 |
+| `80135030` | `SaEnTelesa_UpdateRoomBgm` | when player 0 is in the Boo's room (+0x24 == character +0xB4) requests BGM 0x8000004B once (flag +0x39D), otherwise stops it through fn_8018C8BC and clears the flag |
+| `801350FC` | `SaEnTelesa_OnDespawn` | handler for CharMessage 4 (the despawn request sent by EnThought_FadeOutAndRequestVanish; observer +0x14 via thunk 801354D0): when the caught flag +0x275 is set, optionally spawns item 0xCA at the player and sends player message 0x13 (obtain) with the TelesaMa |
+| `801354D0` | `SaEnTelesa_OnDespawnThunk` | adjustor thunk in the CharEventObserver part of the SaEnTelesa vtable (word 14 = observer +0x14, message 4) jumping to SaEnTelesa_OnDespawn |
+| `801354E0` | `SaEnTelesa_OnCapturedThunk` | adjustor thunk in the SaEnZakoUtility sub-vtable of SaEnTelesa (word 31) jumping to SaEnTelesa_OnCaptured |
+| `801354F0` | `SaEnTelesa_DrainHpThunk` | adjustor thunk in the SaEnZakoUtility sub-vtable of SaEnTelesa (word 33) jumping to SaEnTelesa_DrainHp |
+| `80136DC8` | `SaEnRat3_OnCaptured` | SaEnRat3 implementation of SaEnZakoUtility slot 0 (vtable word 2, called by SaEnZakoUtility_CompleteCapture): EnThought_FadeOutAndRequestVanish on its thought |
+| `80137544` | `SaEnBossTelesa_EnterInit` | State 0 enter of the boss Boo: initialises fields and switches to state 0xC. |
+| `801379E0` | `SaEnBossTelesa_EnterHide_S0C` | Enter for state 0xC: zeroes velocity and sets hide flags 0xC400 in the character +0x40. |
+| `80137A2C` | `SaEnBossTelesa_ExecWaitThenGotoSt1` | Waits a timer, plays SE 0x494E at frame 0xAA, then switches to state 1. |
+| `80137A90` | `SaEnBossTelesa_EnterHideAtStartPos` | State enter: zeroes velocity, moves the boss to the fixed position lbl_8020CDC4 and sets hide flags 0xC400 at +0x40. |
+| `80137CDC` | `SaEnBossTelesa_EnterAppear_S02` | State 2 enter: sets up the appearance (fade-in) of the boss. |
+| `80137D0C` | `SaEnBossTelesa_ExecFadeOutAfter300ThenGotoSt3` | After 300 frames fades the boss out and switches to state 3. |
+| `8013C860` | `SaEnBossMiniTelesa_OnCaptured` | SaEnBossMiniTelesa implementation of SaEnZakoUtility slot 0 (vtable word 2): EnThought_HidePointer and EnThought_FadeOutAndRequestVanish, same body as SaEnTelesa_OnCaptured |
+| `80141B6C` | `SaEnDancer_ExecDanceToPoint` | State 3 exec: moves toward the next dance point with NORMAL/POZE1 actions, then returns to state 2. |
+| `80142148` | `SaEnDancer_ExecWaitThenRekamae` | State 0x12 exec: waits, plays action REKAMAE1 and switches to state 0xA. |
+| `80142670` | `SaEnDancer_OnDespawn` | handler for CharMessage 4 (despawn request, observer +0x14 via thunk 80142F70): releases the held effect (fn_8014294C) and calls fn_80036210(0) |
+| `801426A4` | `SaEnDancer_PushTypeStrategyOnEvent09` | handler for CharMessage 9 (observer +0x38 via thunk 80142F60): releases the held effect, detaches the partner (fn_80142A10), EnStrategy_PushTypeContainer then state 7 |
+| `8014294C` | `SaEnDancer_ReleaseEffect` | calls slot +0x28 (Release) of the effect held at +0x3D8 and clears the pointer; used by the destructor and the message 4/9 handlers |
+| `80142F60` | `SaEnDancer_PushTypeStrategyOnEvent09Thunk` | adjustor thunk in the CharEventObserver part of the SaEnDancer vtable (observer +0x38, message 9) |
+| `80142F70` | `SaEnDancer_OnDespawnThunk` | adjustor thunk in the CharEventObserver part of the SaEnDancer vtable (observer +0x14, message 4) jumping to SaEnDancer_OnDespawn |
+| `80143174` | `SaEnZakoUtility_UpdateSuction` | per-frame suction handling for zako ghosts and items (AEnZakoBase_ExecState, EnJewel_UpdateActive, ...): when the room is visible asks Vacuum_PullZako; on 1 sends player message 0xA once (+0x43), pulls the character toward the nozzle, aligns and shrinks it; on |
+| `801433D4` | `SaEnZakoUtility_UpdateSuctionDefault` | same as SaEnZakoUtility_UpdateSuction but with the height-offset factor fixed to the constant lbl_804DC640 instead of a second float argument; used by the bat and rat strategies |
+| `80143628` | `SaEnZakoUtility_UpdateSuctionNoCapture` | Boo variant used by fn_80124C98: same pull handling as SaEnZakoUtility_UpdateSuction for result 1 (player message 0xA once, pull velocity) but never completes a capture; regrows the scale otherwise and returns whether it is being pulled |
+| `8014381C` | `SaEnZakoUtility_ScaleByVacuumDist` | scales the character (+0x90/+0x94/+0x98) between the minimum +0x48 and maximum +0x38 by its distance to the nozzle over the range +0x4C, limiting how fast it shrinks while the +0x40/+0x41 counter is active; current scale kept at +0x34 |
+| `80143920` | `SaEnZakoUtility_AlignToSuction` | sets the character rotation: pitch (+0x86) from the given velocity vector and yaw (+0x8A) from the direction to the vacuum nozzle, clears roll (+0x8E) |
+| `80143CD0` | `SaEnZakoUtility_CompleteCapture` | called from the zako suction helpers when fn_80145578 reports 2: aims the character at the vacuum object (fn_8014586C +0x1C), sends player message 0x13 (the obtain message whose handler adds to the player counters) by capture type (+0x4; type 2 sets event flag |
+| `8014405C` | `SaEnZakoUtility_IsRoomVisible` | returns bit 0 (visible) of the room status (fn_8001CEAC) of the character's room (+0xB4); first check of the three SaEnZakoUtility suction updaters |
+| `80144664` | `Vacuum_CalcPullZako` | when player 0 is in vacuum mode (+0x94 == 1) and has the collision object +0xA8: returns 2 when the position is inside the capture radius of the nozzle (+0x1C of the suction cone), 1 when it lies in front of the nozzle (dot with +0x20) and passes the player ob |
+| `801454D8` | `Vec_ClampLengthInPlace` | if the vector's length exceeds f1 normalises it and rescales it to f1 in place |
+| `80145578` | `Vacuum_PullZako` | wrapper that passes lbl_803D8B40 and constant limits to Vacuum_CalcPullZako; used by the three SaEnZakoUtility suction updaters, which branch on its 0/1/2 result |
+| `8014561C` | `Vacuum_PullCoin` | wrapper used by the coin group update fn_80157030: calls fn_80144BD4 with lbl_803D8B40 and constant range limits |
+| `80145660` | `Vacuum_PullMoneyPiece` | wrapper used by BillManager_UpdatePiece and LeafManager slot 4 (fn_801359B8): calls fn_80144D90 with lbl_803D8B40 and constant limits |
+| `8014569C` | `Vacuum_PullParticle` | wrapper used by ElemObake_OnParticleUpdate and PEVacuum_OnParticleUpdate: copies a default vector from lbl_8037A2B0 into lbl_803D8B40+0xD4 and calls fn_801443E8 with lbl_803D8B40 |
+| `80145704` | `Vacuum_PullElement` | wrapper used by the khEnElement state-3 exec handler: calls fn_801449B4 with lbl_803D8B40 and the caller's position/outputs |
+| `8014573C` | `Vacuum_GetPullAtPos` | if player 0 is in vacuum mode (+0x94 == 1) and its collision object +0xA8 accepts the position (slot +0x3C), writes the nozzle point (lbl_803D8B40+0xC4) and a strength scaled by 1 - distance/range (cone +0x24) to the outputs, else writes 0; used by Furniture_U |
+| `8014586C` | `Vacuum_GetSuctionCone` | returns the object pointer stored at lbl_803D8B40+0xE0 (set to lbl_803D8B40 by StaticInit_VacuumState); every suction helper uses its +0x1C as the nozzle position, +0x20 as the suction direction and +0x24 as the strength (Vacuum_CalcPullZako, Vacuum_GetPullAtP |
+| `8014588C` | `StaticInit_VacuumState` | .ctors entry (pointer at 0x8020BCE4): clears the flag bytes +0x5B/+0xBB of lbl_803D8B40 and points +0xE0/+0xE4 at its two 0x60-byte records |
+| `801463A4` | `SaEnSituji_ExecHideThenGotoSt9` | State 8 exec: sets alpha 0, plays NORMAL and switches to state 9. |
+| `80147140` | `SaEnSituji_OnDespawn` | handler for CharMessage 4 (despawn request, observer +0x14 via thunk 801474E8): sets event flag 0xB9 |
+| `80147194` | `SaEnSituji_PushTypeStrategyOnEvent09` | handler for CharMessage 9 (thunk 801474D8): releases the three effects at +0x394..+0x39C, clears their flags, EnStrategy_PushTypeContainer, sets +0x3A4 and goes to state 7 |
+| `801474D8` | `SaEnSituji_PushTypeStrategyOnEvent09Thunk` | adjustor thunk in the CharEventObserver part of the SaEnSituji vtable (observer +0x38, message 9) |
+| `801474E8` | `SaEnSituji_OnDespawnThunk` | adjustor thunk in the CharEventObserver part of the SaEnSituji vtable (observer +0x14, message 4) jumping to SaEnSituji_OnDespawn |
+| `8014758C` | `ElemShot_Init` | Called from KtEnKoopahead_Ctor and SaEnEater_Ctor; sets scale factor +0x30 to its initial constant and clears effect handle +0x9C and state +0xB4. |
+| `801475A4` | `ElemShot_Dtor` | Deleting destructor called from KtEnKoopahead_Dtor/SaEnEater dtor: releases the +0x9C effect through slot +0x28 then __dl if the flag is positive. |
+| `80147614` | `ElemShot_Fire` | Spawns the shot via ElemBullet_Spawn, stores the handle at +0x9C and marks state +0xB4 busy. |
+| `80147774` | `ElemShot_UpdatePlayerShot` | Shot update used only by fn_801481CC (player side): moves, shrinks, checks room and calls ElemShot_HitEnemiesInVisibleRooms. |
+| `80147934` | `ElemShot_UpdateEnemyShot` | Shot update used by SaEnEater/KtEnKoopahead: moves, grows the scale and cancels the shot on room change. |
+| `80147A28` | `ElemShot_HitEnemiesInVisibleRooms` | Walks the mission enemy slots, and for enemies in a visible room that pass the hit test fn_80148030 sends them a CharMessage (id 0) via EnThought_HandleMessageDefault. |
+| `80147B40` | `ElemShot_FinishWithSe` | Plays SE 0x824/0x823 by element +0x98, releases the +0x9C effect through slot +0x28 (Release) and sets state +0xB4 to 2 or 0. |
+| `80147C00` | `ElemShot_Cancel` | Optionally plays SE 0x824/0x823 by element +0x98, then clears +0xB4 and releases/forgets the +0x9C effect; called by owner destructors. |
+| `80147E1C` | `ElemShot_ShrinkScale` | Multiplies scale factor +0x30 by a decay constant (clamped) and writes base size +0x24..+0x2C times it into matrix diagonal +0x34/+0x48/+0x5C. |
+| `80147E7C` | `ElemShot_GrowScale` | Adds a growth step to scale factor +0x30, clamps by element type +0x98, and writes the scaled diagonal +0x34/+0x48/+0x5C. |
+| `801497F8` | `SaEnCook_PushTypeStrategyOnEvent09` | shared handler (SaEnCook, SaEnKeito1, KtEnKeito, reached through thunk fn_8009D430) for CharMessage 9 (sent by fn_800C0364 from EnThought_Update): EnStrategy_PushTypeContainer then state 7 |
+| `8014A3D0` | `SaEnEater_ExecWaitThenAttack` | State 3 exec: counts down the random wait at +0x14C then plays ATTACK01 and switches to state 5. |
+| `8014A474` | `SaEnEater_ExecAttack01` | State 5 exec: drives ATTACK01, spits bullets and leaves for OKORU (state 3) or state 0xD. |
+| `8014AAB4` | `SaEnEater_SpitBullet` | Fires one bullet through the shared element-shot launcher (fn_80147614 -> ElemBullet_Spawn) and decrements +0x155. |
+| `8014AB14` | `SaEnEater_GetBulletSpawnPos` | Reads a joint matrix from the model (+0x14, +0x630) and returns its translation as the bullet origin. |
+| `8014ADAC` | `SaEnEater_PickRandomWait` | Stores a random frame count into the wait timer +0x14C. |
+| `8014AF48` | `SaEnEater_EndCameraFocusOnRoomHidden` | handler for CharMessage 0xA (sent by EnSlot_UpdateRoomVisibility when the room's visible bit goes from 1 to 0; observer +0x3C via thunk 8014B988): clears +0x168 and calls SaEnEater_EndCameraFocus |
+| `8014AF90` | `SaEnEater_OnDespawn` | handler for CharMessage 4 (despawn request, observer +0x14 via thunk 8014B9A0): ends the camera focus mode through fn_8014B564 |
+| `8014B144` | `SaEnEater_EmitAppearEffects` | The first time event flag 0x63 is set, emits effect 0x5E at the 3+3 positions from a static table. |
+| `8014B354` | `SaEnEater_SetBulletCountByAnger` | Sets bullet count +0x155 (1..5) and bullet speed +0x170 from the anger level at +0x16A. |
+| `8014B430` | `SaEnEater_FaceTargetPlayer` | Computes the direction to the player into +0x158 and writes the matching yaw short at +0x8A. |
+| `8014B4F8` | `SaEnEater_StartCameraFocus` | Calls the camera-mode setter fn_8002097C(9) with the eater as focus and sets flag +0x167. |
+| `8014B564` | `SaEnEater_EndCameraFocus` | if the flag +0x167 is set calls fn_800209EC (clears the camera mode word lbl_804D8284 that fn_8002097C sets), clears the focus target lbl_803A4CC0 and the flag; called by the destructor and the message 4/0xA handlers |
+| `8014B5B0` | `SaEnEater_IsPlayerInRoom` | Compares the eater's room id at +0x230 with the player's room id at +0x24. |
+| `8014B600` | `SaEnEater_StartBgmWhenPlayerInRoom` | When SaEnEater_IsPlayerInRoom is true and flag +0x168 is clear, starts sequence 0x8000003C and sets +0x168. |
+| `8014B67C` | `SaEnEater_StopOnEvent09` | handler for CharMessage 9 (thunk 8014B990): sets its own next state 6, puts the linked strategy +0x128 into state 0 and sets +0x169 |
+| `8014B988` | `SaEnEater_EndCameraFocusOnRoomHiddenThunk` | adjustor thunk in the CharEventObserver part of the SaEnEater vtable (observer +0x3C, message 0xA) |
+| `8014B990` | `SaEnEater_StopOnEvent09Thunk` | adjustor thunk in the CharEventObserver part of the SaEnEater vtable (observer +0x38, message 9) |
+| `8014B9A0` | `SaEnEater_OnDespawnThunk` | adjustor thunk in the CharEventObserver part of the SaEnEater vtable (observer +0x14, message 4) jumping to SaEnEater_OnDespawn |
+| `8014CE60` | `SaEnBatBase_OnCaptured` | SaEnZakoUtility slot 0 shared by SaEnBatBase, SaEnBat and SaEnBat2 (vtable word 2; their exec handlers use SaEnZakoUtility_UpdateSuctionDefault, which completes captures): EnThought_FadeOutAndRequestVanish and EnThought_HidePointer |
+| `8014E634` | `SaEnWaiter_EnterHakobuOrModoru` | State 3 enter of SaEnWaiter: selects action HAKOBU or MODORU depending on whether food is carried. |
+| `8014F114` | `SaEnWaiter_PushTypeStrategyOnEvent09` | handler for CharMessage 9 (thunk 8014F634): drops its carried state (fn_8014F3A4), EnStrategy_PushTypeContainer then state 7 |
+| `8014F168` | `SaEnWaiter_ResetOnRoomHidden` | handler for CharMessage 0xA (room became not visible, EnSlot_UpdateRoomVisibility; thunk 8014F62C): unless an active type-0xAE character is in the same room, drops its carried state (fn_8014F3A4) and returns to state 0 |
+| `8014F62C` | `SaEnWaiter_ResetOnRoomHiddenThunk` | adjustor thunk in the CharEventObserver part of the SaEnWaiter vtable (observer +0x3C, message 0xA) |
+| `8014F634` | `SaEnWaiter_PushTypeStrategyOnEvent09Thunk` | adjustor thunk in the CharEventObserver part of the SaEnWaiter vtable (observer +0x38, message 9) |
+| `8014F644` | `SaEnWaiter_FindSlotByType` | scans an EnSlot range for an active slot (state 2) whose character type (+0x3C) equals the requested type and returns it (end pointer when none); used by SaEnWaiter_ResetOnRoomHidden with type 0xAE |
+| `80152A1C` | `SaEnRatBase_EnterHide` | State 2 enter of SaEnRatBase: sets hide flags 0xC000 in the character +0x40. |
+| `80152A50` | `SaEnRatBase_EnterFadeOut` | State 5 enter: zeroes velocity and sets target alpha +0xE7 to 0. |
+| `80152D9C` | `SaEnRatBase_ExecSuction` | State 6 exec: runs SaEnZakoUtility_UpdateSuctionDefault and goes to state 3 when it reports done or after 5 frames in the state. |
+| `80152E3C` | `SaEnRatBase_OnCaptured` | SaEnZakoUtility slot 0 shared by SaEnRatBase, SaEnRat and SaEnRat2 (vtable word 2): EnThought_FadeOutAndRequestVanish on its thought |
+| `801548B4` | `Treasure_SpawnNamedItemAbove` | Called by SaEnTakara1_ExecWait and Treasure_SpawnFromToolData; if a name is given, looks it up with ItemInfo_FindByName and ItemInfo_Spawn's it at the owner position raised by a constant. |
+| `801567B0` | `SaEnTelesa2_OnCaptured` | SaEnTelesa2 vtable word 2 (the SaEnZakoUtility slot-0 position, next to its destructor): EnThought_HidePointer and EnThought_FadeOutAndRequestVanish, same body as SaEnTelesa_OnCaptured |
+| `80157AFC` | `CoinManager_SpawnGroup` | Takes a group from the free list (+0x190), fills position/velocity/count (+0x84/+0x90/+0xA4) and flags, spawns its pieces and links it into the active list (+0x244); returns success. |
+| `80157CC0` | `CoinManager_SpawnGroupPieces` | Pops pieces from the manager's free list (+0xDC) and initialises each with fn_80157D58 until the group count +0xA4 is reached. |
+| `801589A8` | `Money_SpawnGroup` | Wrapper over CoinManager_SpawnGroup on the global money manager lbl_803D9604 (the object used by Money_InitAll/Money_UpdateAll); called by Furniture_DropItem and Player_HandleMessage. |
+| `8015C290` | `SceneMainGame_RegisterManagers` | Called from SceneMainGame_Init; stores the addresses of the global managers (dust lbl_803D8358, vacuum lbl_803D8B40, money lbl_803D9604 and others) into the table at lbl_803D98D8 +0xC..+0x24. |
+| `8015D0FC` | `Rand_SphereDirFromTable` | Advances the LCG at lbl_804D8DE0 twice and builds a unit direction from the Sin/Cos S16 tables. |
+| `8015D1C0` | `LPSDynamics_EmitParticles` | ParticleMgr_Update calls it only when dynamics flag +0xBE bit 0x2 (emit) is set; it allocates and initialises new particles. |
+| `8015E958` | `LPSDynamics_UpdateParticles` | ParticleMgr_Update calls it when flag +0xBE bit 0x4 (update) is set; it steps the existing particle list. |
+| `8015EE98` | `LPSDynamics_SetResource` | Called by ParticleMgr_Emit and the emitter reload path; copies the emitter resource pointer at +4 into the +0xCC.. parameter block. |
+| `8015FA80` | `LPSDynamics_Release` | LPSDynamics vtable word10 (+0x28, the effect Release slot between Resume and Kill) sets flags 0x14 in +0xBE and clears emit bit 0x2 so live particles finish. |
+| `801645AC` | `PECandleMgr_CountInGroup` | Loops the candle manager's entries and counts those whose group field matches the argument. |
+| `80172F18` | `MdlDataPeObakeP_VirtualDtor` | Vtable word2 (destructor slot) of __vt__15MdlDataPeObakeP: restores MdlDataPeObakeP then MdlDataEffectBase vtables and __dl if flag>0; a near-identical copy MdlDataPeObakeP_Dtor (80172EB8) is the one registered by StaticInit_MdlEffectData. |
+| `80178548` | `MdlDataRiver_EnsureSparkleEmitter` | Creates the lg_eledmg_i_a.pcr / star4_i.bti particle emitter into +0x28 when it is not yet present. |
+| `8017D544` | `khEnElFire_VanishOnWaterHit` | handler for CharMessage 0xF (observer sub-vtable +0x28, reached through thunk 8017E6BC): outside state 0 stops the owner's sounds (Sound_StopByOwner), posts message 4 (despawn request) to its EnThought and emits effect 2 at the character position, the same pat |
+| `8017E6BC` | `khEnElFire_VanishOnWaterHitThunk` | adjustor thunk in the CharEventObserver part of the khEnElFire vtable (word 19 = observer +0x28, message 0xF) jumping to khEnElFire_VanishOnEvent0F |
+| `8017E7DC` | `khEnElIce_VanishOnEvent0D` | handler for CharMessage 0xD (observer sub-vtable +0x20, thunk 8017F120): same body as khEnElFire_VanishOnEvent0F (Sound_StopByOwner, message 4 to the EnThought, effect 2) |
+| `8017F120` | `khEnElIce_VanishOnEvent0DThunk` | adjustor thunk in the CharEventObserver part of the khEnElIce vtable (word 17 = observer +0x20, message 0xD) jumping to khEnElIce_VanishOnEvent0D |
+| `8017F240` | `khEnElWater_VanishOnEvent0E` | handler for CharMessage 0xE (observer sub-vtable +0x24, thunk 8017FC90): same body as khEnElFire_VanishOnEvent0F (Sound_StopByOwner, message 4 to the EnThought, effect 2) |
+| `8017FC90` | `khEnElWater_VanishOnEvent0EThunk` | adjustor thunk in the CharEventObserver part of the khEnElWater vtable (word 18 = observer +0x24, message 0xE) jumping to khEnElWater_VanishOnEvent0E |
+| `80180834` | `khEnKekkai_OnActivate` | khEnKekkai vtable word 3 (EnemyStrategy_OnActivate position in the strategy vtables): reads integer "arg0" of its map entry into +0x1A8 and calls fn_8001B5E8(arg0, 1) |
+| `801811E0` | `khEnStar_OnCaptured` | khEnStar implementation of SaEnZakoUtility slot 0 (the slot SaEnZakoUtility_CompleteCapture calls): clears +0x83/+0x84 and moves its strategy (+0x64) to state 4 |
+| `801812F0` | `khEnStar_EnterInit` | enter handler of khEnStar state 0 (state table, exec khEnStar_ExecGotoSt2): clears the status bytes, makes the character transparent (alpha +0xE3/+0xE7 = 0), initialises the tail emitter (TailFxEmitter_Init), emits and attaches effect 0x1B (+0x1FC) and picks r |
+| `80181508` | `khEnStar_EnterFly` | enter handler of khEnStar state 2: sets the flight flags, gives the character a velocity toward the target point +0x1A8, makes it opaque (target alpha 0xFF), clears the hide flags and restarts the tail emitter |
+| `80181604` | `khEnStar_ExecFly` | exec handler of khEnStar state 2: goes to state 6 near the target point, to state 3 while the byte +0x94 is set, otherwise spins the model, updates the tail emitter and plays SE 0x10A0 at its position |
+| `801816F8` | `khEnStar_ExecSlowDown` | exec handler of khEnStar state 3: returns to state 2 when +0x94 clears, otherwise damps the velocity +0x10..+0x18 by a constant factor, updates the tail emitter and plays SE 0x10A0 |
+| `80181784` | `khEnStar_EnterHeld` | enter handler of khEnStar state 4 (entered from khEnStar_OnCaptured): stops the character and sends player message 0x32 with a float parameter to its player |
+| `801817EC` | `khEnStar_ExecWaitThenLaunch` | exec handler of khEnStar state 4: once player 0 byte +0x6FD is no longer 1 takes the launch direction from player +0x700, sends player messages 4 and 0x1D and goes to state 5 |
+| `80181914` | `khEnStar_ExecLaunched` | exec handler of khEnStar state 5: moves by +0x200 while shrinking and spinning (SE 0x10AA, player message 7); after 120 frames projects it with the camera at lbl_803A4C80 (sets lbl_804D8E68 when inside the view), sends player messages 5 and 0x1E and goes to st |
+| `80181D10` | `khEnStar_EnterFadeOut` | enter handler of khEnStar state 6: clears +0x7F, sets the fade rate +0xE8 = 4 and target alpha +0xE7 = 0, keeps the current velocity in +0x200 and stops the character |
+| `80181D94` | `khEnStar_ExecFadeOutThenGotoSt7` | exec handler of khEnStar state 6: after 30 frames detaches and releases the attached effect +0x1FC and goes to state 7; until then keeps moving by +0x200, spinning and updating the tail emitter |
+| `80182080` | `khGenStar_PlaceStarOnPath` | called by khGenStar_ExecSpawnStar/khGenStar_ExecCheckMaxEnemyOnce: picks a random path point pair of its rail (pnt0_x/y/z via Character_GetPathData), places the khEnStar character (Runtime_DynamicCast) at the first and stores the second as its target +0x1A8 |
+| `80182278` | `khGenStar_EnterInit` | enter handler of khGenStar state 0: unless event flag 0x32 is set spawns MdlEffect 0x23 at the fixed point lbl_80385F98 (scaled via its slot +0x14), then caches the rail point count (+0x14) and half of it (+0x18) |
+| `80182900` | `khGenStar_ExecSenkoSequence` | exec handler of khGenStar state 3 (enter khGenStar_EnterEmitSenko): emits Effect_EmitBbbm bursts at frames 0x14..0x5D, adds a light near player 0 (Light_Add) and plays SE 0x10C2; after 0x82 frames calls fn_80037750 and goes to state 4 |
+| `80183494` | `khEnDemoTelesa_ExecBurst` | exec handler of khEnDemoTelesa state 2: clamps its position into the box lbl_803DAF70, emits tele_nuke_d.pcr with obake_s4.bti (ParticleMgr_Emit), plays SE 0x49CC and posts message 4 (despawn) to its EnThought |
+| `80183D78` | `khEnDemoTelesaBig_OnActivate` | khEnDemoTelesaBig vtable word 3 (EnemyStrategy_OnActivate position): scales its character, spawns a type-0xCC character through EnManager_SpawnCharacter, keeps it in +0x1A8 and attaches it as a child with a fixed rotation (Character_AttachChild) |
+| `80185288` | `khEnGoldRat_OnCaptured` | khEnGoldRat implementation of SaEnZakoUtility slot 0 (vtable word 2, called by SaEnZakoUtility_CompleteCapture): spawns the treasure of its iyapoo-table entry (IyapooTable_FindByObjType, Treasure_SpawnFromToolData), posts message 4 (despawn) to its EnThought a |
+| `801889FC` | `Sound_StartMainBgm` | core of Sound_PlayBgm/Sound_RequestBgm/Sound_PendingBgmCallback: only accepts sequence ids (top bits 0x80000000), handles special ids (0x1B, 0x21, sub-BGM flags of the sound entry via Sound_StartSubBgm/Sound_StopSubBgm), then starts the id into the main BGM ha |
+| `80189378` | `Sound_SetBgm07MuteForMsgWindow` | called by MsgWindow_Run: stores the flag in lbl_804D91B9 and, while the main BGM handle lbl_804D91A4 plays sequence 0x80000007, either mutes its tracks (lbl_804D7840 = 0xFF, fn_8018B9A4) or restores the saved track mix (fn_8018B83C/fn_8018B8B8) |
+| `801893F0` | `Sound_SetBgm07MuteForDemo` | called by Demo_Play/Demo_Release: same body as Sound_SetBgm07MuteForMsgWindow (flag lbl_804D91B9, mute or restore the tracks of BGM 0x80000007) |
+| `80189468` | `Sound_SetDoubleSePitch` | stores pitch factor 2.0 (true) or 1.0 (false) in lbl_804D783C, which Sound_PlayPlayerSe applies (AudioSeSound_RampPitch) to group-0x2000 SEs; callers Player_HandleMessage and fn_800B47B0 |
+| `80189E40` | `Sound_UpdateSeZoneVolumes` | walks every active sound of categories 1..N (sys+0x1E8 lists) and ramps the volume of flagged SEs to 1.0 when their zone group equals the new listener zone group, else 0.0; called by Sound_PlayPlayerSe when the listener zone changes |
+| `80189F78` | `Sound_PlayPlayerSe` | plays an SE at a position and stores that position's zone as the listener zone lbl_804D91C8 (fn_80189E40 re-mixes active SEs when it changes); ids 0x846/0x847 set the 1.0/2.0 pitch factor applied to group-0x2000 SEs; 60 of its call sites are in the player TU ( |
+| `8018A138` | `Sound_PlaySeAtPos` | plays SE id r3 (rejected unless the top two id bits are 0, i.e. the SE class) through Sound_StartId with a position record for the Vec* in r4; fn_8018A8F0 derives the zone from that position (fn_800BB324 reads x/y/z, MapCol_GetFloorHeight, Room_FindAtPos) and  |
+| `8018A1E0` | `Sound_PlaySeAtPosOrListener` | same body as Sound_PlaySeAtPos but a null position pointer is replaced by AudioSys_GetListenerPos(sys,0); 92 callers (effects, enemies) |
+| `8018A2E0` | `Sound_IsSeOutsideListenerZone` | for sound entries with flag bit 31 set compares the zone group (fn_8018D980) of the given zone with that of the listener zone lbl_804D91C8 and returns 1 when they differ; the Sound_PlaySeAtPos family skips playback on 1 |
+| `8018A8F0` | `Sound_GetZoneAtPos` | for a non-null position returns fn_800BB324(pos, flag) (room sound-env from Room_ApplyInfoSoundEnv in the low half, MapCol_GetSoundPolygon in the high half), flag from the sound entry flags/category; returns the default lbl_804D7830 for a null position |
+| `8018C54C` | `Sound_StopBgm07IfPlaying` | when the main BGM handle lbl_804D91A4 is playing sequence 0x80000007 stops it (AudioSound_Stop) and clears the callback slot lbl_803F019C+0x8 |
+| `8018C848` | `Sound_SetTrackMixForBgm52` | when the main BGM handle plays sequence 0x80000052 calls Sound_SetBgmTrackMix(0x80000052, bool argument); callers fn_800A6070/fn_800A620C |
+| `8018D980` | `SoundZone_GetGroup` | returns bits 8..10 of the low halfword of a zone value (the room sound-env part built by fn_800BB324); used to compare zones in Sound_IsSeOutsideListenerZone and Sound_PlayPlayerSe |
 
 </details>
 

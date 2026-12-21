@@ -196,6 +196,12 @@ What these checks show:
   sections also hold variables whose owner is unknown, so no ranges are
   proposed for them.
 
+Ten boundaries in the table below have since been moved forward by one to
+nine functions, where a destructor showed that a unit's first functions
+belonged to the unit before it. `config/GLME01/splits.txt` has the current
+boundaries and `docs/tu_data_ranges.md` ("Surprises") lists the moves; the
+table below still shows what this tool proposed.
+
 ## Table
 
 Start or end addresses with a range in brackets are low- or

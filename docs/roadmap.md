@@ -42,10 +42,12 @@ the disassembly is complete.
   `.bss`/`.sdata`/`.sbss` ranges from compiler-emitted anchors
   (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`); each range stops at
   its own anchors, so most of each data section is still unassigned.
-- **Unit starts that look early.** At twelve units the first one or two
-  functions are the previous unit's destructors (listed in
-  `docs/tu_data_ranges.md`, "Surprises"); those `.text` boundaries should
-  move, which would also let the tier-medium data ranges be applied.
+- **Unit starts that were early (fixed where provable).** At ten boundaries
+  the first functions of a unit were the previous unit's destructors and
+  other compiler-emitted members. Those boundaries were moved and the units
+  renamed to their new start (table in `docs/tu_data_ranges.md`,
+  "Surprises"). Other units may have the same problem without a vtable to
+  show it, so the tier-medium data ranges are still not applied.
 - **Per-TU RTTI copies → splits.** CodeWarrior emits a local copy of a
   class's RTTI record and base-class list in every translation unit that
   needs it (e.g. `EnemyStrategy`, `EnemyStrategyDecorator`,

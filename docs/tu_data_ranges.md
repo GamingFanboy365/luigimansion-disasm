@@ -332,9 +332,37 @@ through a base, P would claim it. Only the `SinTableS16` and
    unit's pool base). The others are the same pattern and are an
    inference. `tu_8006AD00` starts with `AIGirl_Dtor` in the same way.
    This fits the limitation `docs/tu_boundaries.md` already lists ("tails
-   may be longer"). The `.text` ranges were not changed. The existing
-   `.sdata2` ranges were derived from the same boundaries and were not
-   re-examined.
+   may be longer").
+
+   **These boundaries have since been moved** (the table above uses the
+   unit names from before the move). Each unit that lost its first
+   functions was renamed to its new start:
+
+   | Boundary was | Now | Functions that moved to the earlier unit | Later unit's new name |
+   |---|---|---|---|
+   | 80071920 | 80071A00 | `fn_80071920`, `AISnowman_Dtor` | tu_80071A00 |
+   | 80071DC8 | 80071E80 | `AIIce_Dtor` | tu_80071E80 |
+   | 80130A88 | 80130C14 | `DustlevelMgr_InitRecordPools`, `MaxU32`, `__dt__12DustlevelMgrFv` | tu_80130C14 |
+   | 80151FB4 | 8015209C | `Bill3Manager_Dtor`, `Bill2Manager_Dtor` | tu_8015209C |
+   | 80158BA8 | 80158D1C | `CoinManager_InitPools`, `__dt__10MapCoinMgrFv` | tu_80158D1C |
+   | 8016EC88 | 8016ED04 | `PEBurstVacuum_Dtor` and the eight one-instruction `PEBurstVacuum` methods after it | tu_8016ED04 |
+   | 80172D84 | 80172F74 | the `MdlCobwebMgr`, `MdlDataCobweb`, `MdlCobwebRec` and `MdlDataPeObakeP` destructors | (next code is unsplit) |
+   | 80185864 | 801858E4 | `khEnGoldRat_DtorThunk`, `khEnGoldRat_Dtor` | tu_801858E4 |
+   | 801B89C0 | 801B8B0C | the `J3DShapeDraw` and `J3DShapeMtx` family destructors and getters | tu_801B8B0C (the moved functions are now unsplit) |
+   | 8006AD00 | 8006ADDC | `AIGirl_Dtor` | tu_8006ADDC (the moved function is now unsplit) |
+
+   The evidence in each case is that the destructor writes a vtable that
+   only the earlier unit otherwise uses; functions lying between the
+   earlier unit's last proven function and that destructor moved with it,
+   because a unit's code is contiguous. `MdlDataPeObakeP`'s destructors
+   moved because the earlier unit's static initialiser
+   (`StaticInit_MdlEffectData`) builds that class. At 8015209C the boundary
+   stops before `MoneyManager_Ctor`: both neighbours call it, so which unit
+   it belongs to is not settled. Both builds still reproduce the retail
+   `main.dol` after the move, and re-running the tier-high pass changed one
+   range: the gold rat unit's `.data` now starts at its pool base
+   `80388458`, which was set aside before because two units appeared to
+   use it. The existing `.sdata2` ranges were not re-examined.
 2. **Pool bases mark where a unit's `.data`/`.bss`/`.rodata` starts** (see
    above). They also separate source files inside one applied unit:
    `tu_80005760` uses five `.bss` bases, each from its own run of functions,

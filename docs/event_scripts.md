@@ -285,7 +285,7 @@ flag" means a bit in `actor+0x40`.
 | 55 | `BEAMOFF` | | - | - | 0 | No handler. | H |
 | 56 | `BEAMCUT` | | - | `800635CC` | 1 | Stop the vacuum beam (`KtOyadama_StopBeam`). | L |
 | 57 | `PATHLIGHTEND` | | `80064760` | - | 0 | Stop the light file (`EvtPathLight_Stop` (`800F3D2C`)). | M |
-| 58 | `REPLACE` | | `80064BC0` | - | 0 | Calls `fn_800B9E5C`. | L |
+| 58 | `REPLACE` | | `80064BC0` | - | 0 | Calls `Mission_ExecReplaceCommand`. | L |
 | 59 | `EFFECT` | `"obj""cmd"` | `80064BC8` | - | 88 | Send command string cmd to object obj (`Character_SendCommand`). | M |
 | 60 | `TITLE` | | `800648A4` | - | 0 | `lbl_804D8728 = 1`. | L |
 | 61 | `FULLSCREEN` | | `80064C9C` | - | 41 | `GameHud_SetFullScreen` (letterbox off/on pair with 62). | L |
@@ -350,7 +350,7 @@ flag" means a bit in `actor+0x40`.
 | 120 | `TIMERSTOP` | `(n)` | `80065C8C` | - | 2 | Player message 6 with n. | L |
 | 121 | `THUNDERN2` | `(x)(y)(z)(n)` | `80065558` | - | 3 | As `THUNDERN` with a fourth value, then `Light_StartThunderInRoom`. | L |
 | 122 | `ALPHAF` | `(a)` | - | `800632A4` | 3 | Set the actor's alpha now and as target (`+0xE3`, `+0xE7`). | M |
-| 123 | `MANLIGHT` | | `80065D0C` | | 2 | `fn_800AB3A8(..., 7)`. | L |
+| 123 | `MANLIGHT` | | `80065D0C` | | 2 | `OyadamaCleaner_ChangeSecondCharType(..., 7)`. | L |
 | 124 | `GAMEBOYOFF` | | `80065D20` | | 2 | Player message `0x3F`. | L |
 | 125 | `GAMEBOYON` | | `80065D34` | | 1 | Player message `0x40`. | L |
 | 126 | `CANCEL` | | `80065D48` | | 8 | Set `+0x24`. At teardown (`Event_Finish`, `Event_ForceEnd`, via `EvtScr_IsCancelled`), Luigi's actor flags `0xC00` (`MASKOFF`/`SHADOWOFF`) are cleared only if it is **not** set. A note beside it in event64 says it skips the shadow reset when the event is released. | H |

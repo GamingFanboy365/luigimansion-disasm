@@ -218,6 +218,18 @@ name from the object-type table (`docs/object_table.md`). With the branch
 forced open in Dolphin, the four counters appear at the top left in the foyer
 (all zero at the start of a new game), matching this reading of the code.
 
+### Bowser forced fire-breath switch (confirmed never set)
+
+Nine of Bowser's state functions (`KtEnKoopa_ExecWalk_S03`, `_S10`, `_S11`,
+`KtEnKoopa_ExecJumpEd`, `KtEnKoopa_ExecireEnd`, `KtEnKoopa_ExecomThrw`,
+`KtEnKoopa_ExecKubiSet_S16`, `KtEnKoopa_ExecKubiRot` and the helper at
+`800A4388`) read the byte at `0x804D8C20`. When it is non-zero they call
+`EnemyStrategy_SetNextState` with state `0xC`, the start of the fire-breath
+attack (`KtEnKoopa_EnterireSt`), overriding whatever the state would have
+chosen. The byte is in `.sbss`, all nine accesses are reads, and no code
+stores to it or takes its address, so the switch is never on in the retail
+game. It looks like a developer switch for testing the fire attack.
+
 ### HUD test switch (likely dead)
 
 `MsgWindow_Render` (`800433B4`) tests the byte at `0x804D854A` (`0x8004381C`) and, if it is

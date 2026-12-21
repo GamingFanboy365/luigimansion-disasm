@@ -33,7 +33,7 @@ Everything here comes from the game data and the loader and renderer in
 | `fn_80015350`, `fn_80014E68`, `fn_80015058` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
 | `RoomBin_GetTexAnimEntry`, `RoomBin_CalcTexAnimMtx` | Texture-matrix animation. Header 0x48 bit 0 turns it on. |
 | `RoomBin_CalcNodeTree` (`8001CFB4`), `RoomBin_CalcNodeLocal` (`8001D96C`) | Node tree walk and node local matrix. |
-| `fn_80015844`, `fn_8001566C` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |
+| `RoomBin_DrawNodeTree`, `fn_8001566C` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |
 
 ## Header (0x60 bytes)
 
@@ -173,7 +173,7 @@ coordinates**:
 - `render --add` draws several files together.
 - Floors sit at y ≈ -600 (basement), -50 (1F), 500 (2F), 1050 (3F).
 
-### Node flags (behaviour from `fn_80015844`)
+### Node flags (behaviour from `RoomBin_DrawNodeTree`)
 
 | Bit | Effect |
 |---|---|

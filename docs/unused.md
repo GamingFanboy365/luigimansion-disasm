@@ -129,6 +129,20 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   apart from that fill loop. It could still be reached through a pointer
   computed elsewhere, so this is not yet confirmed as dead.
 
+## Unreachable game code
+
+- **Two-player split views (not yet confirmed at run time).** The view setup
+  in `GameWorld_UpdateViews` reads a count of extra players at `0x804D80B0`
+  (in `.sbss`, so it starts at 0). When it is 0 the game calls
+  `GameWorld_SetupOnePlayerViews` (`80010F20`); any other value would call
+  `GameWorld_SetupTwoPlayerViews` (`80011150`), which builds the views for a
+  second player. `CamCtrl_SetupInitialModes` (`800204B4`) checks the same
+  count and has its own two-player branch. All 23 accesses to the variable
+  are reads, and no code takes its address or the address of any variable
+  near it, so the count stays 0 and the two-player paths never run in the
+  retail game. This has been checked in the code only, not yet in an
+  emulator.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

@@ -178,7 +178,7 @@ anm `X_0.anm` / `X_1.anm` belongs to `X.bin` in the same archive. Its
 | Function | Role |
 |---|---|
 | `RoomArc_LoadAnms` (`800311B0`) | Room archive loader. It walks `/Anm` (`0x804D01BC`), allocates 0x24-byte states (`fn_8001F9D0`), and loads each `.anm` with its `.bas` (`fn_8001FA44`, extension built from `0x804D01DC` "bas"). |
-| `fn_80030368` / `fn_8003026C` | Attach `<name>_0.anm` / `<name>_1.anm` (`0x804D01C4`, `0x804D01CC`), and `kabe14_1.anm` by name, to the furniture objects (`fn_8001E908`: object +0x44[i] = state). |
+| `Furniture_CreateWithMoveHandlers` / `Furniture_FindAnmInArchive` | Attach `<name>_0.anm` / `<name>_1.anm` (`0x804D01C4`, `0x804D01CC`), and `kabe14_1.anm` by name, to the furniture objects (`fn_8001E908`: object +0x44[i] = state). |
 | `Anm_InitState` (`8001DE90`) | **Builds the 0x24-byte state:** +0x04 data, +0x0C version (byte 0), +0x0D loop (byte 1), +0x10 frame count, +0x14/+0x18/+0x1C scale/rotation/translation pools, +0x20 track table. Then calls `DCFlushRange`. |
 | `Furniture_SetAnmFrameClamp` (`8001EC34`), `Furniture_SetAnmFrame` (`8001EE28`) | Pose a furniture object at a frame. `Furniture_SetAnmFrameClamp` (`8001EC34`) clamps the frame to `frames-1`. `Furniture_SetAnmFrame` (`8001EE28`) uses the loop byte: 0 clamps to `frames-1`, non-zero restarts at 0. |
 | `Room_CalcAnimNodeTree` (`8001E9B4`) | Recursive node walk (child +2, sibling +4 of the room node). With an anm it calls `Anm_CalcNodeMatrix` (`8001E04C`) for the local matrix, otherwise the node's own SRT (`RoomBin_CalcNodeLocal` (`8001D96C`)). |

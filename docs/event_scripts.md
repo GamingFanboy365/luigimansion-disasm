@@ -344,8 +344,8 @@ flag" means a bit in `actor+0x40`.
 | 114 | `ENDLESS` | | `80065A6C` | - | 2 | Stop forever (state 10). | H |
 | 115 | `CAMSHAKE` | | `80065A78` | - | 25 | `Camera_Shake` on the camera with a constant. | M |
 | 116 | `FORCEMOVE` | `(x)(y)(z)(n)` | `80065A8C` | - | 8 | Player message `0x0B` with a target position and n. | M |
-| 117 | `TURNOFF` | | `80065C74` | - | 1 | `fn_800378D0(1)`. | L |
-| 118 | `TURNON` | | `80065C80` | - | 2 | `fn_800378D0(0)`. | L |
+| 117 | `TURNOFF` | | `80065C74` | - | 1 | `GameFlag_SetPowerOutage(1)`. | L |
+| 118 | `TURNON` | | `80065C80` | - | 2 | `GameFlag_SetPowerOutage(0)`. | L |
 | 119 | `HSAVE` | | `8006589C` | - | 2 | `lbl_804D80C4 = 5`, `lbl_804D80E8 = 1`. | L |
 | 120 | `TIMERSTOP` | `(n)` | `80065C8C` | - | 2 | Player message 6 with n. | L |
 | 121 | `THUNDERN2` | `(x)(y)(z)(n)` | `80065558` | - | 3 | As `THUNDERN` with a fourth value, then `fn_80016474`. | L |

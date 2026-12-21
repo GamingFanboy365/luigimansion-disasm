@@ -72,7 +72,7 @@ On each call the interpreter first looks at the state (`+0x1C`):
 | 2 | `SPEAK` | Run (same as 1 here; game code can read the state with `EvtScr_GetState`). |
 | 3 | `ANYKEY` | Wait for A or B (`pad+0x1C & 0x300`). If a text window has finished printing, play sound `0x380B` and run; otherwise finish the text at once and keep waiting. |
 | 4 | `WAIT(n)` | Decrement the counter; run when it reaches 0. `WAIT(0)` would wait about 2^32 frames (no script uses it). |
-| 5 | `CAMERAWAIT` | Run when the camera animation reports done (`fn_800245CC`). |
+| 5 | `CAMERAWAIT` | Run when the camera animation reports done (`EvtCamera_IsFinished`). |
 | 6 | `EVENTWAIT(n)` | Run when flag n has been cleared. |
 | 7 | `CHOICE` | Wait for a choice (`MsgWindow_GetChoice` returns -1 until then), copy that choice's label and jump to it. |
 | 8 | `WARPMOVE` | Finish the warp (`Wipe_StartIn`), then run. |
@@ -303,7 +303,7 @@ flag" means a bit in `actor+0x40`.
 | 73 | `GHOSTRESET` | | `80065218` | - | 30 | Player message `0x14`. | L |
 | 74 | `GENON` | `"obj"` | `8006522C` | - | 59 | `EFFECT"obj""start"`. | M |
 | 75 | `GENOFF` | `"obj"` | `8006529C` | - | 32 | `EFFECT"obj""stop"`. | M |
-| 76 | `PLIGHT` | `(n)` | `80064608` | - | 13 | n != 0: `fn_80019B7C`, else `fn_80019C40`. | L |
+| 76 | `PLIGHT` | `(n)` | `80064608` | - | 13 | n != 0: `Room_SetCurrentRoomLightOn`, else `Room_SetCurrentRoomLightOff`. | L |
 | 77 | `HLIGHTON` | | `80064CD4` | - | 35 | Player message `0x1D`. | L |
 | 78 | `HLIGHTOFF` | | `80064CE8` | - | 67 | Player message `0x1E`. | L |
 | 79 | `ALLSTOP` | | `80065308` | - | 24 | Set actor flag `0x40` on every actor (`Character_StopAll`). | M |
@@ -339,8 +339,8 @@ flag" means a bit in `actor+0x40`.
 | 109 | `LUIGISTOP2` | | `80063F8C` | - | 79 | Player message 4, reset Luigi's action. | M |
 | 110 | `LUIGIFREE2` | | `80063FE4` | - | 149 | Player message 5. | M |
 | 111 | `OVERLAP` | | `80065990` | - | 1 | `lbl_804D86D8 = 1`. | L |
-| 112 | `CAMMODEON` | `(n)` | `8006599C` | - | 1 | `fn_8002097C(n)`. | L |
-| 113 | `CAMMODEOFF` | `(n)` | `80065A04` | - | 1 | `fn_800209EC(n)`. | L |
+| 112 | `CAMMODEON` | `(n)` | `8006599C` | - | 1 | `PlayerCam_SetSpecialMode(n)`. | L |
+| 113 | `CAMMODEOFF` | `(n)` | `80065A04` | - | 1 | `PlayerCam_ClearSpecialMode(n)`. | L |
 | 114 | `ENDLESS` | | `80065A6C` | - | 2 | Stop forever (state 10). | H |
 | 115 | `CAMSHAKE` | | `80065A78` | - | 25 | `Camera_Shake` on the camera with a constant. | M |
 | 116 | `FORCEMOVE` | `(x)(y)(z)(n)` | `80065A8C` | - | 8 | Player message `0x0B` with a target position and n. | M |
@@ -348,7 +348,7 @@ flag" means a bit in `actor+0x40`.
 | 118 | `TURNON` | | `80065C80` | - | 2 | `GameFlag_SetPowerOutage(0)`. | L |
 | 119 | `HSAVE` | | `8006589C` | - | 2 | `lbl_804D80C4 = 5`, `lbl_804D80E8 = 1`. | L |
 | 120 | `TIMERSTOP` | `(n)` | `80065C8C` | - | 2 | Player message 6 with n. | L |
-| 121 | `THUNDERN2` | `(x)(y)(z)(n)` | `80065558` | - | 3 | As `THUNDERN` with a fourth value, then `fn_80016474`. | L |
+| 121 | `THUNDERN2` | `(x)(y)(z)(n)` | `80065558` | - | 3 | As `THUNDERN` with a fourth value, then `Light_StartThunderInRoom`. | L |
 | 122 | `ALPHAF` | `(a)` | - | `800632A4` | 3 | Set the actor's alpha now and as target (`+0xE3`, `+0xE7`). | M |
 | 123 | `MANLIGHT` | | `80065D0C` | | 2 | `fn_800AB3A8(..., 7)`. | L |
 | 124 | `GAMEBOYOFF` | | `80065D20` | | 2 | Player message `0x3F`. | L |

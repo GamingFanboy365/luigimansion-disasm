@@ -95,7 +95,7 @@ high confidence, 35 medium and 151 low.
 - 196 TUs contain a `.ctors` target: 195 `__sinit` functions plus
   `__init_cpp_exceptions`.
 - 92 `__sinit` functions are followed by thunks, and 7 by literal-linked
-  inline functions. For example, 23 functions after `fn_80022F34` share
+  inline functions. For example, 23 functions after `StaticInit_PlayerCamSpecialMode` share
   float constants with the code before it.
 - 17 TUs carry a `__FILE__` hint. The hints include four files not yet in
   the naming log: `dataselect.cpp` (DataSelect_LoadSceneEnv), `keyframe.cpp`

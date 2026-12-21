@@ -134,6 +134,13 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   apart from that fill loop. It could still be reached through a pointer
   computed elsewhere, so this is not yet confirmed as dead.
 
+- **Room draw counter with no display.** `RoomBin_DrawBatch` and
+  `RoomBin_DrawNodeTree` add a per-batch count from the room model to a
+  running total at `0x804D81B0`, and `RoomRender_ResetDrawStats` clears it
+  (and a byte at `0x804D81AC`) for every view. No code reads the total for
+  anything else, so it looks like a draw statistic (perhaps a polygon count)
+  whose on-screen display was removed.
+
 ## Unreachable game code
 
 - **Two-player split views (not yet confirmed at run time).** The view setup
@@ -147,6 +154,14 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   near it, so the count stays 0 and the two-player paths never run in the
   retail game. This has been checked in the code only, not yet in an
   emulator.
+
+- **Shared furniture archive path (confirmed in the code).** `Furniture_Spawn`
+  (`800267B0`) only calls `RoomArc_AddSharedBinToModel` when its first
+  argument is non-zero, and both of its callers (in `GameWorld_PostLoadSetup`)
+  pass 0. The shared list that function reads (`0x803A4C00`) is never
+  written by any code, and its count (`0x804D8238`) is only ever set to 0 by
+  `RoomArc_ClearSharedList`. So furniture can never take its model parts from
+  a shared archive in the retail game.
 
 ## Debug features
 

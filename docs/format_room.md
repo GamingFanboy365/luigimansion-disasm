@@ -18,7 +18,7 @@ Everything here comes from the game data and the loader and renderer in
 |---|---|
 | `RoomArc_OpenRoomBin` (`80011E68`) | Opens `/room.bin` inside a room archive and hands the buffer to `RoomBin_Load` (`8001D3F4`). |
 | `RoomBin_LoadPath` (`8001D300`) / `RoomBin_ReadCallback` (`8001D2AC`) | Load by path. If the name ends in `.bin`, a DVD read whose callback (`RoomBin_ReadCallback` (`8001D2AC`)) calls `RoomBin_Load` (`8001D3F4`). |
-| `fn_8001F848`, `fn_8001F8D8` | Other loaders (furniture/doors) that also end in `RoomBin_Load` (`8001D3F4`). The runtime objects are 0x7C bytes each. |
+| `RoomArc_AddBin`, `RoomArc_LoadBinList` | Other loaders (furniture/doors) that also end in `RoomBin_Load` (`8001D3F4`). The runtime objects are 0x7C bytes each. |
 | `RoomBin_Load` (`8001D3F4`) | Load: relocates the offsets (`RoomBin_Relocate` (`8001D150`)), builds node world matrices from node 0 (`RoomBin_CalcNodeTree` (`8001CFB4`)), then calls `DCFlushRange`. |
 | `RoomBin_Relocate` (`8001D150`) | Turns header words into pointers. 0x0C, 0x10, 0x14 and 0x34..0x44 are always added to the base. 0x18, 0x1C, 0x24, 0x28, 0x2C and 0x30 are added only when nonzero. 0x20 is never read. |
 | `RoomBin_SetArrays` (`8001D4C0`) | `GXSetArray` for each vertex array and its stride. Header word 0x48 bit 1 selects f32 positions (stride 12) over s16 positions (stride 6). |
@@ -30,10 +30,10 @@ Everything here comes from the game data and the loader and renderer in
 | `RoomBin_GetBatchRenderPass`, `RoomBin_GetMatSkipTev` | Read part byte 0x02, or else material byte 0x06 (the render pass), and material byte 0x0A. |
 | `RoomBin_SetPartMatColor` (`8001DB4C`) | Part RGBA at 0x03..0x06, the lighting material colour (`GXSetChanMatColor`). |
 | `RoomBin_SetupChannels` (`80014C78`) | Channel setup. Batch byte 0x08 enables lighting. Part byte 0x00 == 1 takes the material colour from a register rather than from vertices. |
-| `fn_80015350`, `fn_80014E68`, `fn_80015058` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
+| `fn_80015350`, `RoomBin_SetupTexAnimStage`, `fn_80015058` | One TEV stage per texture. Batch byte 0x0A gives the count, material slot *i* uses texcoord *i*. A nonzero batch byte 0x0B adds emboss stages. |
 | `RoomBin_GetTexAnimEntry`, `RoomBin_CalcTexAnimMtx` | Texture-matrix animation. Header 0x48 bit 0 turns it on. |
 | `RoomBin_CalcNodeTree` (`8001CFB4`), `RoomBin_CalcNodeLocal` (`8001D96C`) | Node tree walk and node local matrix. |
-| `RoomBin_DrawNodeTree`, `fn_8001566C` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |
+| `RoomBin_DrawNodeTree`, `RoomBin_DrawBatch` | Per-node drawing: node flags, the (part, batch) draw list and the per-pass filter. |
 
 ## Header (0x60 bytes)
 

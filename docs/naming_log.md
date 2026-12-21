@@ -4865,7 +4865,7 @@ Descriptive names (ours). State tables were read with each dispatcher's own loop
 | `80115264` | `Demo_ResetGlobals` | clears the demo object pointers lbl_804D8CE0/lbl_804D8CE4, the active flag lbl_804D8D18 and lbl_804D8CF1 and sets lbl_804CFFA0 to 1; called by ATestData_Create and SceneOpening_Init |
 | `80124918` | `ATestData_Dtor` | Deleting destructor called only by ATestData_Destroy: frees the +4 object (TailFxMgr_Dtor), the +8 object and lbl_804D8D48, then __dl__FPv when r4>0. |
 | `80124B34` | `ATestData_Destroy` | Called from SceneMainGame_Exit; if global lbl_804D8D60 is set calls its deleting dtor fn_80124918 with r4=1 and then clears the global. |
-| `80124B88` | `ATestData_GetWaterManager` | Returns field +8 of the ATestData global lbl_804D8D60 (0 if none); ATestData_Init fills +8 from fn_8011E204 just before the "cannot new memory (mWaterManager)" panic, and ~19 water functions call this getter. |
+| `80124B88` | `ATestData_GetWaterManager` | Returns field +8 of the ATestData global lbl_804D8D60 (0 if none); ATestData_Init fills +8 from WaterMgr_Ctor just before the "cannot new memory (mWaterManager)" panic, and ~19 water functions call this getter. |
 | `80124BA4` | `ATestData_Update` | Wrapper called only from SceneMainGame_Update that calls TailFxMgr_Update (which reads the ATestData +4 object through ATestData_GetTailFxMgr). |
 | `80124BC4` | `ATestData_Draw` | Wrapper called only from MainGame_DrawView that calls TailFxMgr_Draw (which reads the ATestData +4 object through ATestData_GetTailFxMgr). |
 | `80125634` | `SaEnDust_EnterNop` | enter handler of state 0x1 in the SaEnDust state table (803742F8); body is only li r3,1; blr (does nothing, reports the state as handled) |
@@ -5510,15 +5510,15 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `801029E0` | `AEnHustler_RespawnAtMapPos` | same reset as AEnDog_RespawnAtMapPos for AEnHustler: clears hit counter +0xE3, places the Character at its map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity and action "WAIT" or "DASH"; callers states 0 and 0xA and vtable slot 31. |
 | `8010301C` | `Math_AbsS32` | returns r3 if positive, otherwise -r3; called by eight *_EnterKieru state handlers. |
 | `80104F90` | `AEnFamily_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 80106294); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
-| `80105168` | `AEnFamily_RespawnAtMapPos` | same reset for AEnFamily: hit counters +0xE3/+0xE8, map pos/dir via EnThought_GetMapPos/GetMapDirXYZ, zero velocity, action "NORMAL"; callers state 0 exec and fn_801052E8. |
+| `80105168` | `AEnFamily_RespawnAtMapPos` | same reset for AEnFamily: hit counters +0xE3/+0xE8, map pos/dir via EnThought_GetMapPos/GetMapDirXYZ, zero velocity, action "NORMAL"; callers state 0 exec and AEnFamily_ResetAndRespawn. |
 | `80106294` | `AEnFamily_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnFamily vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnFamily_OnPlayerContact. |
 | `80108A08` | `AEnDog_OnPlayerContact` | handler for CharMessage id 0xC (CharEventObserver_Dispatch, thunk 801098BC); in state 0x11 sends player message 0x28 then 7 to the player index from message +8 and goes to state 0x13 (the CLINCH state). |
 | `80108B68` | `AEnDog_RespawnAtMapPos` | resets the Character's hit counters (+0xE3 cleared, +0xE8 from AEnDog_Params), puts it at its map placement (EnThought_GetMapPos/GetMapDirXYZ, Character_SetPos), zeroes velocity, sets action "NORMAL" and clears the strategy's work fields; callers are states 0, |
 | `801098BC` | `AEnDog_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnDog vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnDog_OnPlayerContact. |
 | `8010E420` | `AEnBuilder_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8010F13C); the message carries the player index at +8 and the handler answers by damaging that player with EnThought_SendHitDamageToPlayer (Player_SendMessage |
-| `8010E580` | `AEnBuilder_RespawnAtMapPos` | same reset for AEnBuilder: hit counters, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "CHANCE" or "NORMAL"; callers state 0 exec and fn_8010E6F0. |
+| `8010E580` | `AEnBuilder_RespawnAtMapPos` | same reset for AEnBuilder: hit counters, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "CHANCE" or "NORMAL"; callers state 0 exec and AEnBuilder_ResetAndRespawn. |
 | `8010F13C` | `AEnBuilder_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the AEnBuilder vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to AEnBuilder_OnPlayerContact. |
-| `8010FA40` | `AEnPoltergeist_RespawnAtMapPos` | same reset for AEnPoltergeist: clears +0xE3, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "NORMAL"; callers state 0 exec and fn_8010FB70. |
+| `8010FA40` | `AEnPoltergeist_RespawnAtMapPos` | same reset for AEnPoltergeist: clears +0xE3, map pos/dir (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, action "NORMAL"; callers state 0 exec and AEnPoltergeist_ResetAndRespawn. |
 | `801110A0` | `AGeSimple1_EnterRandomAppearDelay` | AGeSimple1 state 0x107 enter: stores Rand_Next() % appear_time (Character_GetToolInt "appear_time") + 1 into the countdown +0x28. |
 | `80111100` | `AGeSimple1_ExecSpawnAtPathPoint` | AGeSimple1 state 0x107 exec: reads pos_x/y/z and dir_x/y/z of a point picked with Generator_PickRandomPathPoint, spawns an enemy there with EnemyGenerator_SpawnOne (Character_SetPos/SetVelocity, Effect_EmitById) and re-arms the "appear_time" delay. |
 | `80111808` | `AGeSimple2_EnterRandomAppearDelay` | AGeSimple2 state 0x107 enter: random spawn delay from the "appear_time" tool value (Character_GetToolInt, Rand_Next) stored in the countdown. |
@@ -5565,13 +5565,13 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `801194EC` | `TailFxEmitter_Restart` | sets the skip counter +1 to +0 + 2, so TailFxEmitter_Update records fresh previous points before it starts segments again. |
 | `801194FC` | `TailFxEmitter_Update` | computes the two attachment points (joint matrix of the owner's Character, or the raw offsets), starts a segment in the ATestData tail pool (TailFxSeg_TryStart) when the skip counter +1 is below 2, then stores the points as the previous points +0x30/+0x3C. |
 | `8011E904` | `WaterMgr_AddEmitter` | gets the water manager (ATestData_GetWaterManager) and tries fn_8011E998 on each of its 18 0xB8-byte emitter slots (+0x24) until one accepts, returning that result or -1; callers AIShower_Ctor and the khGenElWater code. |
-| `8011E998` | `WaterEmitter_TryActivate` | per-slot step of WaterMgr_AddEmitter and of the player-water setup (fn_80121384): fills a free 0xB8-byte water emitter slot and returns its id, or a negative value when the slot is in use. |
+| `8011E998` | `WaterEmitter_TryActivate` | per-slot step of WaterMgr_AddEmitter and of the player-water setup (WaterMgrObj_AddEmitter): fills a free 0xB8-byte water emitter slot and returns its id, or a negative value when the slot is in use. |
 | `8011EC3C` | `WaterMgr_RemoveEmitter` | finds the emitter slot whose id word +4 equals the argument, clears its active byte +0, sets +4 and +3 to -1 and returns 1; callers AIShower_Dtor and khGenElWater_Dtor. |
 | `8011ECD0` | `WaterMgr_SetEmitterPos` | finds the emitter slot with the given id (+4) and copies a Vec into its position +0x20 (the position fn_8011F270 tests with Room_FindAtPos); caller AIShower state code fn_8006B924. |
 | `8011EE18` | `WaterMgr_SetEmitterStrength` | finds the emitter slot with the given id and stores f1 into +0x44, the value the emitter update clamps and uses as the random drop rate; caller fn_8017F760. |
 | `8011F1E8` | `WaterMgr_CountEmittersInRoom` | counts water emitter slots that pass fn_8011F270 (active, kind byte +3 == r3, in room r4 by Room_FindAtPos, +0x44 above f1); only caller CondWaterAllOff_ExecState. |
 | `8011F270` | `WaterEmitter_IsActiveInRoom` | per-slot test for WaterMgr_CountEmittersInRoom: active byte +0 set, kind +3 equal, Room_FindAtPos of +0x20 equal to the room and strength +0x44 greater than the threshold. |
-| `8011F32C` | `WaterMgr_Update` | called from SceneMainGame_Update: runs the player water step fn_80120EEC, then fn_8011F3A0 for every active one of the 18 emitter slots. |
+| `8011F32C` | `WaterMgr_Update` | called from SceneMainGame_Update: runs the player water step PlayerWater_Update, then fn_8011F3A0 for every active one of the 18 emitter slots. |
 | `8011F3A0` | `WaterEmitter_Update` | per-slot update called by WaterMgr_Update: switches on the emitter mode byte (+0x54)->+1 and runs the spray/drop/hit sub-steps (fn_801196B4, fn_8011A4B0, fn_8011B488, fn_8011CB68, fn_8011B280). |
 | `8011F820` | `WaterMgr_Draw` | gets the water manager, calls fn_8011F8A0 (GX/camera setup), fn_8011FAF8 for every slot whose active byte is 2, then fn_8011F9CC. |
 | `8011FAF8` | `WaterEmitter_Draw` | called by WaterMgr_Draw for each drawn slot: runs the two water draw passes fn_8011FB40 and fn_80120514. |
@@ -6635,20 +6635,20 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800F5C3C` | `AEnZakoBase_EnterVanish` | Enter handler of state 1 in the AEnZakoBase state table: when the vanish frame count +0x90 is positive, sets target alpha 0 with step alpha/(frames+1). |
 | `800F5C78` | `AEnZakoBase_ExecVanish` | Exec handler of state 1 in the AEnZakoBase state table: once the frames in state (+0x74) reach the vanish frame count +0x90, calls EnThought_FadeOutAndRequestVanish(thought, 0). |
 | `800F5CBC` | `AEnZakoBase_Vanish` | AEnZakoBase primary vtable slot 2 (+0x8): calls slot 42 StartVanish with 0 frames. |
-| `800F5CEC` | `AEnZakoBase_VanishOnEvent0A` | AEnZakoBase slot 36 (CharEventObserver event 0xA via thunk 800F6184): when enabled by +0x7C, active and not already in state 1, calls slot 42 StartVanish with frames +0x88. |
+| `800F5CEC` | `AEnZakoBase_VanishOnRoomHidden` | AEnZakoBase slot 36 (CharEventObserver event 0xA via thunk 800F6184): when enabled by +0x7C, active and not already in state 1, calls slot 42 StartVanish with frames +0x88. |
 | `800F5D44` | `AEnZakoBase_OnTouchPlayer` | AEnZakoBase slot 37 (event 0xC via thunk 800F61A4): when attacks are enabled (+0x84, not +0x94), sends Player message 3 with the attack data +0x98 and on acceptance calls slot 41 with frames +0x8C. |
-| `800F5DD8` | `AEnZakoBase_VanishOnEvent0F` | AEnZakoBase slot 38 (event 0xF via thunk 800F618C): when enabled by +0x80, active and not vanishing, calls effect slot 44 then slot 42 StartVanish(0). |
+| `800F5DD8` | `AEnZakoBase_VanishOnWaterHit` | AEnZakoBase slot 38 (event 0xF via thunk 800F618C): when enabled by +0x80, active and not vanishing, calls effect slot 44 then slot 42 StartVanish(0). |
 | `800F5E54` | `AEnZakoBase_VanishOnEvent0D` | AEnZakoBase slot 39 (event 0xD via thunk 800F619C): when enabled by +0x81, active and not vanishing, calls effect slot 45 then slot 42 StartVanish(0). |
 | `800F5ED0` | `AEnZakoBase_VanishOnEvent0E` | AEnZakoBase slot 40 (event 0xE via thunk 800F6194): when enabled by +0x82, active and not vanishing, calls effect slot 46 then slot 42 StartVanish(0). |
 | `800F5F4C` | `AEnZakoBase_VanishAfterHitPlayer` | AEnZakoBase slot 41 (+0xA4, called by OnTouchPlayer after the player accepted the hit): calls effect slot 43 then slot 42 StartVanish with the given frames. |
 | `800F5FA8` | `AEnZakoBase_StartVanish` | AEnZakoBase slot 42 (+0xA8): clears the reaction-enable bytes +0x7C..+0x84, stores the vanish frame count +0x90 and, if active and not already vanishing, switches the strategy (this+0x64) to state 1. |
 | `800F6010` | `AEnZakoBase_EmitHitPlayerEffect` | AEnZakoBase slot 43 (+0xAC, used by VanishAfterHitPlayer): emits effect 2 at the Character position. |
-| `800F6048` | `AEnZakoBase_EmitEvent0FVanishEffect` | AEnZakoBase slot 44 (+0xB0, used by VanishOnEvent0F): emits effect 2 at the Character position. |
+| `800F6048` | `AEnZakoBase_EmitWaterHitVanishEffect` | AEnZakoBase slot 44 (+0xB0, used by VanishOnEvent0F): emits effect 2 at the Character position. |
 | `800F6080` | `AEnZakoBase_EmitEvent0DVanishEffect` | AEnZakoBase slot 45 (+0xB4, used by VanishOnEvent0D): emits effect 2 at the Character position. |
 | `800F60B8` | `AEnZakoBase_EmitEvent0EVanishEffect` | AEnZakoBase slot 46 (+0xB8, used by VanishOnEvent0E): emits effect 2 at the Character position. |
 | `800F6174` | `AEnZakoBase_OnActivateThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at vtable [7] (EnemyStrategy slot 3) branching to AEnZakoBase_OnActivate. |
 | `800F61A4` | `AEnZakoBase_OnTouchPlayerThunk` | CharEventObserver thunk at vtable [20] (event 0xC) branching to AEnZakoBase_OnTouchPlayer. |
-| `800F6608` | `AEnKaguBase_GotoNormalOnEvent0A` | AEnKaguBase slot 28 (event 0xA): when the enable byte +0x24 is set, switches to state 1 (the Normal state of its table). |
+| `800F6608` | `AEnKaguBase_GotoNormalOnRoomHidden` | AEnKaguBase slot 28 (event 0xA): when the enable byte +0x24 is set, switches to state 1 (the Normal state of its table). |
 | `800F6698` | `AEnKaguBase_IsOpen` | Returns true when the current state (+0xE) is 2, the Open state of the AEnKaguBase table. |
 | `800F66AC` | `AEnKaguBase_RequestOpen` | Switches to state 2 (Open) unless already there; returns whether it switched. |
 | `800F66E8` | `AEnKaguBase_RequestClose` | Switches from state 2 (Open) to state 3 (Close); returns whether it switched. |
@@ -6668,7 +6668,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800F930C` | `AEnBeam1_OnBounce` | AEnBeam1 override of slot 52: empty. |
 | `800F9310` | `AEnBeam1_Dtor` | Destructor at AEnBeam1 vtable slot 3: restores the AEnBeam1 vtable pointers (+0x60/+0x64/+0x78), calls AEnBeamBase_Dtor and EnemyStrategy_OperatorDelete when flagged. |
 | `800F94EC` | `AEnBeam1_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnBeam1 vtable [6] branching to AEnBeam1_Dtor. |
-| `800F9BFC` | `AEnBeam2_VanishOnEvent0A` | AEnBeam2 override of slot 36: only in state 5 calls its new slot 53 (+0xD4). |
+| `800F9BFC` | `AEnBeam2_VanishOnRoomHidden` | AEnBeam2 override of slot 36: only in state 5 calls its new slot 53 (+0xD4). |
 | `800F9C38` | `AEnBeam2_Vanish` | AEnBeam2 override of primary slot 2 (Vanish): forwards to helper 800FA198. |
 | `800F9F20` | `AEnBeam2_Launch` | AEnBeam2 override of slot 49: runs AEnBeamBase_Launch, then stops the Character, clears +0x1D4, sets FLY and changes state. |
 | `800F9FB4` | `AEnBeam2_VanishAfterHitPlayer` | AEnBeam2 override of slot 41: calls slot 53, sets the link hit byte and emits effects by mode +0x1D0 with a sound (fn_8018A1E0). |
@@ -6678,7 +6678,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800FA604` | `AEnBeam2_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnBeam2 vtable [6] branching to AEnBeam2_Dtor. |
 | `800FBCEC` | `AEnSimple1_Dtor` | Destructor at AEnSimple1 vtable slot 3: restores the AEnSimple1 vtable pointers, destroys the EnemyStrategy and SaEnZakoUtility parts and deletes when flagged. |
 | `800FBE74` | `AEnSimple1_DtorThunk` | EnemyStrategy-subobject thunk (subi r3,0x64) at AEnSimple1 vtable [6] branching to AEnSimple1_Dtor. |
-| `800FC888` | `AEnSimple2_VanishOnEvent0F` | AEnSimple2 override of slot 38: only in state 2 forces the enable byte +0x80 and runs AEnZakoBase_VanishOnEvent0F. |
+| `800FC888` | `AEnSimple2_VanishOnWaterHit` | AEnSimple2 override of slot 38: only in state 2 forces the enable byte +0x80 and runs AEnZakoBase_VanishOnWaterHit. |
 | `800FC8C0` | `AEnSimple2_VanishOnEvent0D` | AEnSimple2 override of slot 39: only in state 2 switches the strategy to state 3 instead of vanishing. |
 | `800FC8F8` | `AEnSimple2_StartVanish` | AEnSimple2 override of slot 42: runs AEnZakoBase_StartVanish and then calls slot +0x28 of the object at +0x1D8 and clears that pointer. |
 
@@ -6851,14 +6851,14 @@ The vacuum object (Player+0x7DC), the vacuum tug-of-war link manager (MainGameMg
 | `800C74C4` | `EnGhostA_OnPlayerContact` | EnGhostA-family vtable +0x74 reached by thunk 800C9B18 at event-12 slot +0x40: unless a sub-strategy (+0x590) runs or +0x5A0 is set, sends EnThought_SendHitDamageToPlayer to the player index from message +8 and goes to state 6 (state 5 forwards to the embedded |
 | `800C777C` | `EnGhostA_TryStartSubBOnEvent0D` | EnGhostA vtable +0x78 reached by thunk 800C9B10 at event-13 slot +0x44: calls EnGhostA_TryStartSubB with the embedded strategy at +0x51C. |
 | `800C77B4` | `EnGhostA_TryStartSubBOnEvent0E` | EnGhostA vtable +0x7C reached by thunk 800C9B08 at event-14 slot +0x48: calls EnGhostA_TryStartSubB with the embedded strategy at +0x53C. |
-| `800C77EC` | `EnGhostA_TryStartSubBOnEvent0F` | EnGhostA vtable +0x80 reached by thunk 800C9B00 at event-15 slot +0x4C: calls EnGhostA_TryStartSubB with the embedded strategy at +0x55C. |
+| `800C77EC` | `EnGhostA_TryStartSubBOnWaterHit` | EnGhostA vtable +0x80 reached by thunk 800C9B00 at event-15 slot +0x4C: calls EnGhostA_TryStartSubB with the embedded strategy at +0x55C. |
 | `800C7824` | `EnGhostA_TryStartSubAOnEvent02` | EnGhostA vtable +0x84 reached by thunk 800C9B30 at event-2 slot +0x30: if no sub B (+0x594), CanStartSubA (+0x98) agrees and +0x5A0 is clear, calls StartSubA (+0xA0); returns early with 1 when sub A (+0x590) already runs. |
 | `800C7A0C` | `EnGhostA_StartVanish` | EnGhostA vtable +0x70 reached by thunk 800C9AF8 at event-9 slot +0x5C (same event as KtEnKihon_StartVanish): sets +0x5A0, pushes a type sub-strategy (EnStrategy_PushTypeContainer), enters state 7 (exec waits for result 0x102 then goes to state 0xB -> 0xA Kieru |
-| `800C7AAC` | `EnGhostA_FinishKieruOnEvent0A` | EnGhostA vtable +0x90 reached by thunk 800C9AF0 at event-10 slot +0x60: in state 5 forwards to the embedded strategy slot +0x3C, then calls EnGhostA_FinishKieru. |
+| `800C7AAC` | `EnGhostA_FinishKieruOnRoomHidden` | EnGhostA vtable +0x90 reached by thunk 800C9AF0 at event-10 slot +0x60: in state 5 forwards to the embedded strategy slot +0x3C, then calls EnGhostA_FinishKieru. |
 | `800C90D4` | `EnGhostA_HasAccessName` | reads the map entry's ToolData string "access_name" and returns 1 when it exists and differs from "(null)". |
-| `800C9AF0` | `EnGhostA_FinishKieruOnEvent0AThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x60 (event 10) of the EnGhostA family branching to EnGhostA_FinishKieruOnEvent0A. |
+| `800C9AF0` | `EnGhostA_FinishKieruOnRoomHiddenThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x60 (event 10) of the EnGhostA family branching to EnGhostA_FinishKieruOnRoomHidden. |
 | `800C9AF8` | `EnGhostA_StartVanishThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x5C (event 9) of the EnGhostA family branching to EnGhostA_StartVanish. |
-| `800C9B00` | `EnGhostA_TryStartSubBOnEvent0FThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x4C (event 15) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0F. |
+| `800C9B00` | `EnGhostA_TryStartSubBOnWaterHitThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x4C (event 15) of the EnGhostA family branching to EnGhostA_TryStartSubBOnWaterHit. |
 | `800C9B08` | `EnGhostA_TryStartSubBOnEvent0EThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x48 (event 14) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0E. |
 | `800C9B10` | `EnGhostA_TryStartSubBOnEvent0DThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x44 (event 13) of the EnGhostA family branching to EnGhostA_TryStartSubBOnEvent0D. |
 | `800C9B18` | `EnGhostA_OnPlayerContactThunk` | this-adjusting thunk (subi r3,0x1C) at vtable +0x40 (event 12) of EnGhostA and its subclasses, branching to EnGhostA_OnPlayerContact. |
@@ -7363,6 +7363,200 @@ Material-block methods named from what J3DMat3_CreateMaterial passes to each vir
 | `8020AF44` | `TRK_CommOpen` | Calls gDBCommTable slot +0x14 (DBOpen / EXI2_Reserve); called by TRK_ResumeTarget after the target returns. |
 | `8020AF74` | `TRK_CommClose` | Calls gDBCommTable slot +0x18 (DBClose / EXI2_Unreserve); called by TRK_ResumeTarget before switching to the target. |
 | `8020AFC8` | `TRK_ResumeTarget` | Clears the stopped flag, TRK_CommClose, TRK_SwitchToTarget, then TRK_CommOpen; called by TRKIdle and TRK_HandleContinue. |
+
+</details>
+
+### Round 6: thrower ghosts, projectile links, water, demo cues (0x800D0000-0x80130000)
+
+Message handlers and states of the ghosts that throw or hold objects (billiards cue and balls, barbell, toys) and the 12-byte projectile link they share, the water manager and Luigi's water, some demo cue commands and the Game Boy Horror model. Message 0xA is sent when an enemy's room stops being visible (RoomHidden) and 0xF is a water hit; names use those meanings, other message ids stay as numbers. Our own descriptive names, not the original ones.
+
+Renamed at the same time: ten earlier names that carried only `Event0A` or `Event0F` now use the established meanings (`EnSlot_UpdateRoomVisibility` sends 0xA when the enemy's room goes from visible to hidden and 0xB when it becomes visible again; 0xF reaches the water-hit handlers): `AEnZakoBase_VanishOnRoomHidden`, `AEnZakoBase_VanishOnWaterHit`, `AEnZakoBase_EmitWaterHitVanishEffect`, `AEnKaguBase_GotoNormalOnRoomHidden`, `AEnBeam2_VanishOnRoomHidden`, `AEnSimple2_VanishOnWaterHit`, `EnGhostA_FinishKieruOnRoomHidden` (and its thunk), `EnGhostA_TryStartSubBOnWaterHit` (and its thunk).
+
+179 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `800DA264` | `EnKansi_RestartIfInRoom2B010428Thunk` | CharEventObserver adjustor thunk (EnKinopio/EnOtobira/EnKansi slot 24, message 0xA) to EnKansi_RestartIfInRoom2B010428. |
+| `800F6184` | `AEnZakoBase_VanishOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__11AEnZakoBase slot 28, message 0xA) to AEnZakoBase_VanishOnRoomHidden; inherited by the beam/simple/rat/bat classes. |
+| `800F618C` | `AEnZakoBase_VanishOnWaterHitThunk` | CharEventObserver adjustor thunk (__vt__11AEnZakoBase slot 23, message 0xF) to AEnZakoBase_VanishOnWaterHit. |
+| `800F6194` | `AEnZakoBase_VanishOnEvent0EThunk` | CharEventObserver adjustor thunk (__vt__11AEnZakoBase slot 22, message 0xE) to AEnZakoBase_VanishOnEvent0E. |
+| `800F619C` | `AEnZakoBase_VanishOnEvent0DThunk` | CharEventObserver adjustor thunk (__vt__11AEnZakoBase slot 21, message 0xD) to AEnZakoBase_VanishOnEvent0D. |
+| `800F6864` | `AEnKaguBase_GotoNormalOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__11AEnKaguBase slot 24, message 0xA; shared by AEnNoMove1/2) to AEnKaguBase_GotoNormalOnRoomHidden. |
+| `800F6C88` | `AEnBeamBase_EnterDisableReactions` | enter of state 0 in the AEnBeamBase state table: unless flying (+0x1A8) clears the reaction enable bytes +0x7C/+0x7D/+0x7F..+0x82 and +0xB4. |
+| `800F6CC4` | `AEnBeamBase_ExecVanishOutsideVisibleRoom` | exec of state 0: after 300 frames, for object types 0x3D/0x9D calls StartVanish (slot 42) when the Character is in no room or its room is not visible. |
+| `800F6D9C` | `AEnBeamBase_EnterVanish` | enter of state 1 (the fade state StartVanish selects): when its link (+0x1CC) holds this thought calls BeamLink_VanishProjectile with the frame count +0x90. |
+| `800F84F4` | `AEnBeam1_EnterInit` | enter of state 0 in AEnBeam1_StateTable: clears the thought's player index +0x950, +0x1D0 and the shared held-beam counters lbl_804D8C90/lbl_804D8C91. |
+| `800F8514` | `AEnBeam1_ExecGotoSt2` | exec of state 0: clears +0x44, sets +0x41 to 0xFF and switches to state 2. |
+| `800F8554` | `AEnBeam1_EnterHidden` | enter of state 2: alpha +0xE3/+0xE7 = 0, Character flags \|= 0xC000 (hidden), EnThought_HidePointer. |
+| `800F85B4` | `AEnBeam1_ExecWaitRoomVisible` | exec of state 2: goes to state 3 once Room_IsVisibleAtPos holds for its Character position. |
+| `800F8608` | `AEnBeam1_EnterAppear` | enter of state 3: AEnBeam1_PlaceAtMapPos. |
+| `800F862C` | `AEnBeam1_ExecWaitRoomHidden` | exec of state 3: goes back to state 2 when Room_IsVisibleAtPos fails. |
+| `800F8680` | `AEnBeam1_EnterHidden_S04` | enter of state 4: same hide as state 2 (alpha 0, flags 0xC000, HidePointer). |
+| `800F86CC` | `AEnBeam1_ExecReloadThenGotoSt3` | exec of state 4: BeamLink_ReloadReturned on the link +0x1CC, then state 3. |
+| `800F8714` | `AEnBeam1_EnterHeldByPlayer` | enter of state 5 (entered from AEnBeam1_TryHandToPlayer after player message 0x32 is accepted): hides the pointer and stops the Character. |
+| `800F8758` | `AEnBeam1_ExecHeldByPlayer` | exec of state 5: while the player (+0x950) data byte +0x6FD is clear builds a rotation from the player's +0x700 direction, shows the pointer, and relaunches the beam (BeamLink_ReloadReturned + BeamLink_Launch) from a per-slot offset table. |
+| `800F899C` | `AEnBeam1_EnterFly` | enter of state 6 (the state AEnBeam1_Launch selects): TailFxEmitter_Restart on +0x1D4. |
+| `800F89C4` | `AEnBeam1_ExecFly` | exec of state 6: updates the tail effect, enables reactions after lbl_804D4214/4218 frames and, when the beam overlaps its owner (link +8) shape, calls AEnHustler_OnHitByOwnProjectile, AEnBeam1_EmitHitOwnerEffect and StartVanish. |
+| `800F8DD0` | `AEnBeam1_TryHandToPlayer` | called by AEnBeam1_Vanish: if player +0x6FD is clear sends player message 0x32 and, when accepted, marks the link returned (3), disables reactions, takes a slot from lbl_804D8C90 and goes to state 5; otherwise StartVanish(0). |
+| `800F8EFC` | `AEnBeam1_PlaceAtMapPos` | makes the Character visible (target alpha 0xFF, clears 0xC000), puts it at its map position/direction (EnThought_GetMapPos/GetMapDirXYZ), zero velocity, actions FLYT then NORMAL; only caller AEnBeam1_EnterAppear. |
+| `800F9024` | `AEnBeam1_EmitHitOwnerEffect` | emits effect pairs 0x69/0x6A, 0x6B/0x6C or 0x6D/0x6E at the beam position by object type 0x9E/0x9F/0xA0; only caller AEnBeam1_ExecFly. |
+| `800F96C4` | `AEnBeam2_EnterInitKind` | enter of state 0 in the AEnBeam2 state table: sets the kind +0x1D0 to 0/1/2 from the object type (0x81; 0x8C-0x94 and 0x97-0x98; 0x95-0x96) and clears +0x950/+0x1D4. |
+| `800F973C` | `AEnBeam2_ExecWaitRoomVisible` | exec of state 0: sets FLY/NORMAL and goes to state 2 once Room_IsVisibleAtPos holds. |
+| `800F97B0` | `AEnBeam2_EnterAppear` | enter of state 2: AEnBeam2_PlaceAtMapPos. |
+| `800F97DC` | `AEnBeam2_EnterHidden` | enter of state 3: alpha 0, Character flags \|= 0xC000, EnThought_HidePointer. |
+| `800F9854` | `AEnBeam2_EnterHidden_S04` | enter of state 4: same hide as state 3. |
+| `800F98A8` | `AEnBeam2_EnterFlyAtPlayer` | enter of state 5 (selected by AEnBeam2_Launch): gets move speed, aims at the target player (Player_GetDataByIndex, Math_Atan2S16 into +0x1D8) and starts the tail effect (TailFxEmitter_Init/Restart). |
+| `800F9A20` | `AEnBeam2_ExecFlyAtPlayer` | exec of state 5: updates the tail effect, plays sound 0x10AB and accelerates along the stored yaw +0x1D8 (Vec_AccelAlongYawXZ, Character_SetVelocity). |
+| `800F9C58` | `AEnBeam2_StartShake` | sets +0x1D4 from the per-kind table lbl_80367628 indexed by +0x1D0; callers AEnFamily_EnterKamaeru3 and AEnPoltergeist state 4 enter. |
+| `800F9C78` | `AEnBeam2_ClearShake` | clears +0x1D4, the shake strength AEnBeam2_ExecState passes to fn_800F571C. |
+| `800F9C84` | `AEnBeam2_ResetToAppear` | when the AEnBeam2 state is neither 0 nor 2, switches it to state 2 (AEnBeam2_EnterAppear) and returns 1; callers AEnFamily_ReloadBeams and AEnPoltergeist_ReloadBeams. |
+| `800F9CD4` | `AEnBeam2_PlaceAtMapPos` | makes the Character visible, puts it at its map position/direction, zero velocity, actions FLY then NORMAL; only caller AEnBeam2_EnterAppear. |
+| `800FA60C` | `AEnBeam2_VanishOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__8AEnBeam2 slot 28, message 0xA) to AEnBeam2_VanishOnRoomHidden. |
+| `800FCD94` | `AEnSimple2_VanishOnWaterHitThunk` | CharEventObserver adjustor thunk (__vt__10AEnSimple2 slot 23, message 0xF) to AEnSimple2_VanishOnWaterHit. |
+| `800FCD9C` | `AEnSimple2_VanishOnEvent0DThunk` | CharEventObserver adjustor thunk (__vt__10AEnSimple2 slot 21, message 0xD) to AEnSimple2_VanishOnEvent0D. |
+| `800FD804` | `AEnAtUpper_OnPlayerContact` | AEnAtUpper impl slot 29, reached from the CharEventObserver message-0xC thunk 800FDCA4 (observer sub-vtable base slot 9, +0x1C): in states 0-3 sends EnThought_SendHitDamageToPlayer to the player index at message +8. |
+| `800FDCA4` | `AEnAtUpper_OnPlayerContactThunk` | adjustor thunk in the CharEventObserver part of __vt__10AEnAtUpper (slot 16 = observer +0x1C = message 0xC) branching to AEnAtUpper_OnPlayerContact. |
+| `800FE8C8` | `AEnAtThrow_OnPlayerContact` | AEnAtThrow impl slot 29 reached from the message-0xC thunk 800FEBD0: in states 0-3 sends EnThought_SendHitDamageToPlayer to the player index at message +8. |
+| `800FE91C` | `AEnAtThrow_DropProjectileOnEvent08` | AEnAtThrow handler for CharMessage 8 (thunk 800FEBD8, observer +0x18): calls AEnAtThrow_DropProjectile and returns 1. |
+| `800FE940` | `AEnAtThrow_DropProjectileOnWaterHit` | AEnAtThrow handler for message 0xF (thunk 800FEBB8; 0xF is the water-hit message handled by EnTree_OnWaterHit): calls AEnAtThrow_DropProjectile and returns 1. |
+| `800FE964` | `AEnAtThrow_DropProjectileOnEvent0D` | AEnAtThrow handler for message 0xD (thunk 800FEBC8): calls AEnAtThrow_DropProjectile and returns 1. |
+| `800FE988` | `AEnAtThrow_DropProjectileOnEvent0E` | AEnAtThrow handler for message 0xE (thunk 800FEBC0): calls AEnAtThrow_DropProjectile and returns 1. |
+| `800FE9AC` | `AEnAtThrow_DropProjectileOnEvent09` | AEnAtThrow handler for message 9 (thunk 800FEBB0): calls AEnAtThrow_DropProjectile and returns 1. |
+| `800FE9D0` | `AEnAtThrow_DropProjectileOnRoomHidden` | AEnAtThrow handler for message 0xA (thunk 800FEBA8), which EnSlot_UpdateRoomVisibility sends when the slot's room loses its visible bit: calls AEnAtThrow_DropProjectile. |
+| `800FE9F4` | `AEnAtThrow_DropProjectile` | when the state is non-zero and the BeamLink at +0x60 holds a projectile (+0x64), calls BeamLink_Launch with velocity (0,-10,0) so the held AEnBeamBase falls; called by the Cast/Chase/Create states and every AEnAtThrow event handler. |
+| `800FEBA8` | `AEnAtThrow_DropProjectileOnRoomHiddenThunk` | CharEventObserver adjustor thunk (slot 24, message 0xA) to AEnAtThrow_DropProjectileOnRoomHidden. |
+| `800FEBB0` | `AEnAtThrow_DropProjectileOnEvent09Thunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnAtThrow_DropProjectileOnEvent09. |
+| `800FEBB8` | `AEnAtThrow_DropProjectileOnWaterHitThunk` | CharEventObserver adjustor thunk (slot 19, message 0xF) to AEnAtThrow_DropProjectileOnWaterHit. |
+| `800FEBC0` | `AEnAtThrow_DropProjectileOnEvent0EThunk` | CharEventObserver adjustor thunk (slot 18, message 0xE) to AEnAtThrow_DropProjectileOnEvent0E. |
+| `800FEBC8` | `AEnAtThrow_DropProjectileOnEvent0DThunk` | CharEventObserver adjustor thunk (slot 17, message 0xD) to AEnAtThrow_DropProjectileOnEvent0D. |
+| `800FEBD0` | `AEnAtThrow_OnPlayerContactThunk` | adjustor thunk in the CharEventObserver part of __vt__10AEnAtThrow (slot 16, message 0xC) branching to AEnAtThrow_OnPlayerContact. |
+| `800FEBD8` | `AEnAtThrow_DropProjectileOnEvent08Thunk` | CharEventObserver adjustor thunk (__vt__10AEnAtThrow slot 15, message 8) to AEnAtThrow_DropProjectileOnEvent08. |
+| `800FF4BC` | `AEnAtSkull_OnPlayerContact` | AEnAtSkull impl slot 29 reached from the message-0xC thunk 800FF78C: in states 0-2 sends EnThought_SendHitDamageToPlayer to the player index at message +8. |
+| `800FF508` | `AEnAtSkull_DropProjectileOnWaterHit` | AEnAtSkull handler for message 0xF (water hit, thunk 800FF774): calls AEnAtSkull_DropProjectile. |
+| `800FF52C` | `AEnAtSkull_DropProjectileOnEvent0D` | AEnAtSkull handler for message 0xD (thunk 800FF784): calls AEnAtSkull_DropProjectile. |
+| `800FF550` | `AEnAtSkull_DropProjectileOnEvent0E` | AEnAtSkull handler for message 0xE (thunk 800FF77C): calls AEnAtSkull_DropProjectile. |
+| `800FF574` | `AEnAtSkull_DropProjectileOnEvent08` | AEnAtSkull handler for message 8 (thunk 800FF794): calls AEnAtSkull_DropProjectile and returns 1. |
+| `800FF598` | `AEnAtSkull_DropProjectileOnEvent09` | AEnAtSkull handler for message 9 (thunk 800FF76C): calls AEnAtSkull_DropProjectile. |
+| `800FF5BC` | `AEnAtSkull_DropProjectileOnRoomHidden` | AEnAtSkull handler for message 0xA (room lost its visible bit, thunk 800FF764): calls AEnAtSkull_DropProjectile. |
+| `800FF5E0` | `AEnAtSkull_DropProjectile` | same body as AEnAtThrow_DropProjectile for the BeamLink at +0x6C: launches the held projectile with velocity (0,-10,0); called by AEnAtSkull state execs and its event handlers. |
+| `800FF764` | `AEnAtSkull_DropProjectileOnRoomHiddenThunk` | CharEventObserver adjustor thunk (slot 24, message 0xA) to AEnAtSkull_DropProjectileOnRoomHidden. |
+| `800FF76C` | `AEnAtSkull_DropProjectileOnEvent09Thunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnAtSkull_DropProjectileOnEvent09. |
+| `800FF774` | `AEnAtSkull_DropProjectileOnWaterHitThunk` | CharEventObserver adjustor thunk (slot 19, message 0xF) to AEnAtSkull_DropProjectileOnWaterHit. |
+| `800FF77C` | `AEnAtSkull_DropProjectileOnEvent0EThunk` | CharEventObserver adjustor thunk (slot 18, message 0xE) to AEnAtSkull_DropProjectileOnEvent0E. |
+| `800FF784` | `AEnAtSkull_DropProjectileOnEvent0DThunk` | CharEventObserver adjustor thunk (slot 17, message 0xD) to AEnAtSkull_DropProjectileOnEvent0D. |
+| `800FF78C` | `AEnAtSkull_OnPlayerContactThunk` | adjustor thunk in the CharEventObserver part of __vt__10AEnAtSkull (slot 16, message 0xC) branching to AEnAtSkull_OnPlayerContact. |
+| `800FF794` | `AEnAtSkull_DropProjectileOnEvent08Thunk` | CharEventObserver adjustor thunk (__vt__10AEnAtSkull slot 15, message 8) to AEnAtSkull_DropProjectileOnEvent08. |
+| `80101348` | `AEnHustler_EnterInit` | enter of state 0 in AEnHustler_StateTable: clears counters, initialises its BeamLinks (BeamLink_Init), spawns the cue (ObjType 0xA2 "hcue") and attaches it at joint 0x18, then loads its path from the map entry "path_name". |
+| `80101570` | `AEnHustler_ExecRespawnThenGotoSt1` | exec of state 0: AEnHustler_RespawnAtMapPos, stores the move speed and switches to state 1. |
+| `801015C8` | `AEnHustler_ExecWaitRoomVisible` | exec of state 1: once Room_IsVisibleAtPos holds, links the active ball slots to its BeamLinks (BeamLink_AdoptThought), sets WAIT or DASH and goes to state 2. |
+| `80101794` | `AEnHustler_EnterReadPathPoint` | enter of state 2: clears +0x1C8 and reads the path point pnt0_x/pnt0_y/pnt0_z (EnThought_GetPathRef + ToolData_GetFloat). |
+| `8010181C` | `AEnHustler_ExecTurnToPathPoint` | exec of state 2: turns the Character yaw (+0x8A) toward the target with Math_Atan2S16, seeks height (EnThought_CalcSeekHeightVelY) and goes to state 3. |
+| `80101958` | `AEnHustler_ExecFlyToPathPoint` | exec of state 3: steers toward the path point (Vec_AccelAlongYawXZ, EnThought_CalcHoverVelY) and on arrival goes to state 4 (Kamaeru); re-reads pnt0_* while moving. |
+| `8010267C` | `AEnHustler_EnterHidden` | enter of state 0xA: clears +0x1C0, sets Character flags 0xC000 (hidden) and hides the pointer. |
+| `801026C0` | `AEnHustler_ExecRespawnWhenPlayerAway` | exec of state 0xA: after lbl_804D4730 frames, once the player is farther than lbl_804D4734 (XZ) from its map position, AEnHustler_RespawnAtMapPos and state 1. |
+| `8010284C` | `AEnHustler_IgnorePlayerContact` | AEnHustler handler for message 0xC (player contact; thunk 80103004 at observer +0x1C) whose body is only li r3,0: Hustler never damages the player on contact. |
+| `8010285C` | `AEnHustler_RespawnOnRoomHidden` | AEnHustler handler for message 0xA (sent by EnSlot_UpdateRoomVisibility when the room loses its visible bit; thunk 80102FF4): outside states 0/1 clears +0x1C7, resets move speed, AEnHustler_RespawnAtMapPos and state 1. |
+| `801028CC` | `AEnHustler_StartVanish` | AEnHustler handler for message 9 (thunk 80102FFC), same pattern as KtEnKihon_StartVanish: destroys the held projectile, EnStrategy_PushTypeContainer, then state 0xB whose exec (AEnHustler_ExecGotoSt9OnSubDone) leads to the Kieru state. |
+| `80102948` | `AEnHustler_StartEnLight` | AEnHustler handler for message 2 (thunk 80103014), same role as KtEnKihon_StartEnLight: in state 7 (Chance) with no sub-strategy running points +0x1C0 at the EnLight member +0x1A8 (__vt__7EnLight stored by AEnHustler_Ctor), links it and sets its state 0. |
+| `80102BB4` | `AEnHustler_OnHitByOwnProjectile` | called from AEnBeam1_ExecFly when the flying beam overlaps its owner (link +8) cast to AEnHustler: outside states 0/5/6/7/9/A/B, destroys the projectile, counts hits in +0x1C7 and goes to state 5 (Hit) or 6 (Down) once the count reaches lbl_804D472C. |
+| `80102CF4` | `AEnHustler_SetAlphaHidden` | sets the owner Character alpha bytes +0xE3/+0xE7 to 1 (nearly invisible; the same bytes KtEnKihon_FadeOut targets); called by ExecChance, ExecHit and RespawnAtMapPos. |
+| `80102D0C` | `AEnHustler_SetAlphaShown` | sets the owner Character alpha bytes +0xE3/+0xE7 to 0xFA (the visible value KtEnKihon_FadeIn uses); called by the Chance/Down/Hit states. |
+| `80102D24` | `AEnHustler_DestroyProjectile` | emits effect 0x6F twice at the held projectile (+0x210, the BeamLink +0x20C projectile pointer) and calls BeamLink_VanishProjectile on the link at +0x20C; called by the Dtor, ExecCast, StartVanish and the hit handler. |
+| `80102FF4` | `AEnHustler_RespawnOnRoomHiddenThunk` | CharEventObserver adjustor thunk (slot 24, message 0xA) to AEnHustler_RespawnOnRoomHidden. |
+| `80102FFC` | `AEnHustler_StartVanishThunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnHustler_StartVanish. |
+| `80103004` | `AEnHustler_IgnorePlayerContactThunk` | CharEventObserver adjustor thunk (__vt__10AEnHustler slot 16, message 0xC) to AEnHustler_IgnorePlayerContact. |
+| `80103014` | `AEnHustler_StartEnLightThunk` | CharEventObserver adjustor thunk (slot 12, message 2) to AEnHustler_StartEnLight. |
+| `8010344C` | `AEnFamily_EnterInit` | enter of state 0 in the AEnFamily table: sets the member kind +0x1DC from the object type (0x2E father = 0, 0x2F mother = 1, 0x3F baby = 2, which also gets three BeamLinks at +0x208), initialises BeamLinks, loads "path_name" and resets its work fields. |
+| `801035E4` | `AEnFamily_ExecRespawnThenGotoSt1` | exec of state 0: AEnFamily_RespawnAtMapPos and state 1. |
+| `80103628` | `AEnFamily_ExecWaitRoomVisible` | exec of state 1: once Room_IsVisibleAtPos holds, finds its partner/beam slots (fn_80105380, BeamLink_AdoptThought), sets CHANCE/NORMAL, hides the pointer and goes to state 2. |
+| `80103AD4` | `AEnFamily_EnterStartSinpaku` | enter of state 5: clears +0x1E0 and calls EnThought_StartSinpaku. |
+| `8010503C` | `AEnFamily_ResetOnRoomHidden` | AEnFamily handler for message 0xA (room lost its visible bit; thunk 80106284): outside states 0/1 calls AEnFamily_ResetAndRespawn. |
+| `80105074` | `AEnFamily_StartVanish` | AEnFamily handler for message 9 (thunk 8010628C): goes to state 8 (whose exec AEnFamily_ExecRunSub128ThenGotoSt6 runs the sub-strategy then the Kieru state 6) and starts the +0x128 sub-strategy at state 0. |
+| `801052E8` | `AEnFamily_ResetAndRespawn` | resets the partner thought +0x1F8 to state 0, stops the leaves (fn_8010562C), reloads the BeamLinks (fn_80105818), releases camera mode 0xC if it owns it (+0x1E8), then AEnFamily_RespawnAtMapPos and state 1; callers ExecHokan and the room-hidden handler. |
+| `80105818` | `AEnFamily_ReloadBeams` | for the baby kind (+0x1DC == 2, ObjType 0x3F) calls BeamLink_ReloadReturned on its three BeamLinks (+0x208, stride 0xC) and resets each projectile cast to AEnBeam2 with AEnBeam2_ResetToAppear. |
+| `801058A4` | `AEnFamily_ClearBeamShake` | for the baby kind (+0x1DC == 2) clears the +0x1D4 shake value of each linked AEnBeam2 (AEnBeam2_ClearShake). |
+| `80105B1C` | `AEnFamily_UpdateEnLight` | runs the EnLight sub-strategy +0x1D8 (clearing it at state 0x100/0x101) or, when message 0x15 (true while the message-2 timer +0x908 runs) is answered, starts the EnLight member +0x1C0; called by the state-5 exec. |
+| `80106284` | `AEnFamily_ResetOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__9AEnFamily slot 24, message 0xA) to AEnFamily_ResetOnRoomHidden. |
+| `8010628C` | `AEnFamily_StartVanishThunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnFamily_StartVanish. |
+| `80106D94` | `AEnDog_EnterInit` | enter of state 0 in the AEnDog table: stores move speed, clears +0x950, reads the room bounds and clears +0x1CC and event flags 0x58/0x59. |
+| `80106E4C` | `AEnDog_ExecRespawnThenGotoSt1` | exec of state 0: AEnDog_RespawnAtMapPos and state 1. |
+| `80106E90` | `AEnDog_ExecWaitRoomVisible` | exec of state 1: once Room_IsVisibleAtPos holds sets NORMAL, shows the pointer, makes the Character visible and goes to state 2. |
+| `80108100` | `AEnDog_EnterHidden` | enter of state 0xD: clears +0x1C0, sets Character flags 0xC000 and hides the pointer. |
+| `80108144` | `AEnDog_ExecRespawnWhenPlayerAway` | exec of state 0xD: same as AEnHustler_ExecRespawnWhenPlayerAway: once the player is far enough from its map position, AEnDog_RespawnAtMapPos and state 1. |
+| `80108AB8` | `AEnDog_RespawnOnRoomHidden` | AEnDog handler for message 0xA (room lost its visible bit; thunk 801098AC): outside states 0/1/0x13 calls AEnDog_RespawnAtMapPos, goes to state 1, clears +0x1CC and event flags 0x58/0x59. |
+| `80108B2C` | `AEnDog_StartVanish` | AEnDog handler for message 9 (thunk 801098B4): EnStrategy_PushTypeContainer then state 0xE (AEnDog_ExecGotoStCOnSubDone leads to the Kieru state 0xC). |
+| `80108CC0` | `AEnDog_UpdateEnLight` | same as AEnFamily_UpdateEnLight for AEnDog: runs the EnLight sub-strategy or starts the EnLight member +0x1A8 when message 0x15 is answered; caller AEnDog_ExecChance. |
+| `801098AC` | `AEnDog_RespawnOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__6AEnDog slot 24, message 0xA) to AEnDog_RespawnOnRoomHidden. |
+| `801098B4` | `AEnDog_StartVanishThunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnDog_StartVanish. |
+| `8010A2E8` | `AEnESkull_SpawnBoneOnEvent03` | AEnESkull handler for message 3 (thunk 8010A628): calls AEnESkull_SpawnBone and returns 1. |
+| `8010A30C` | `AEnESkull_SpawnBoneOnEvent04` | AEnESkull handler for message 4 (thunk 8010A620): calls AEnESkull_SpawnBone when the message word +0x14 is 2..4. |
+| `8010A368` | `AEnESkull_SpawnBone` | spawns object type 0xB0 (ObjType name "ebone") with Mission_SpawnCharacter at the ESkull Character position, zero rotation/velocity and alpha 0xFA. |
+| `8010A448` | `AEnESkull_DropProjectilesAndWait` | sets WAIT, dynamic-casts +0x58C to AEnAtSkull and AEnAtThrow and calls their DropProjectile, moves the Character to +0x5F4 and goes to state 4; callers state 0xA exec and vtable slot 43. |
+| `8010A620` | `AEnESkull_SpawnBoneOnEvent04Thunk` | CharEventObserver adjustor thunk (slot 14, message 4) to AEnESkull_SpawnBoneOnEvent04. |
+| `8010A628` | `AEnESkull_SpawnBoneOnEvent03Thunk` | CharEventObserver adjustor thunk (__vt__9AEnESkull slot 13, message 3) to AEnESkull_SpawnBoneOnEvent03. |
+| `8010A9BC` | `AEnEBone_FadeOutOnRoomHidden` | AEnEBone handler for message 0xA (room lost its visible bit; thunk 8010AB00): outside state 0 calls EnThought_FadeOutAndRequestVanish(0, -1). |
+| `8010AB00` | `AEnEBone_FadeOutOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__8AEnEBone slot 24, message 0xA) to AEnEBone_FadeOutOnRoomHidden. |
+| `8010ACD4` | `AEnTwins_EnterInit` | enter of state 0 in the AEnTwins table: picks +0x2E8 from the object type (0x31 boy / 0x32 boy2), sets APPEAR2/NORMAL, clears its work fields and switches to state 6 (Appear2). |
+| `8010B17C` | `AEnTwins_EnterStartSinpaku` | enter of state 3: clears +0x2E4 and calls EnThought_StartSinpaku. |
+| `8010BC28` | `AEnTwins_IgnorePlayerContact` | AEnTwins handler for message 0xC (player contact, thunk 8010C43C) whose body is li r3,0. |
+| `8010BC30` | `AEnTwins_FadeOutOnRoomHidden` | AEnTwins handler for message 0xA (room lost its visible bit; thunk 8010C42C): EnThought_FadeOutAndRequestVanish(0, -1). |
+| `8010BC60` | `AEnTwins_StartVanish` | AEnTwins handler for message 9 (thunk 8010C434): clears +0x2E4, EnStrategy_PushTypeContainer and state 0xA (AEnTwins_ExecGotoSt4OnSubDone leads to Kieru state 4). |
+| `8010BCAC` | `AEnTwins_UpdateEnLight` | same as AEnFamily_UpdateEnLight for AEnTwins (EnLight member +0x2CC, running pointer +0x2E4; 0x101 goes to state 5); caller the state-3 exec. |
+| `8010C42C` | `AEnTwins_FadeOutOnRoomHiddenThunk` | CharEventObserver adjustor thunk (slot 24, message 0xA) to AEnTwins_FadeOutOnRoomHidden. |
+| `8010C434` | `AEnTwins_StartVanishThunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnTwins_StartVanish. |
+| `8010C43C` | `AEnTwins_IgnorePlayerContactThunk` | CharEventObserver adjustor thunk (__vt__8AEnTwins slot 16, message 0xC) to AEnTwins_IgnorePlayerContact. |
+| `8010CCD4` | `AEnBuilder_EnterInit` | enter of state 0 in the AEnBuilder table: clears +0x1C4/+0x1C6/+0x1C7, sets up its tail emitters (AEnBuilder_InitTailFx) and clears +0x358..+0x360 and +0x950. |
+| `8010CD5C` | `AEnBuilder_ExecRespawnThenGotoSt1` | exec of state 0: AEnBuilder_RespawnAtMapPos and state 1. |
+| `8010CDA0` | `AEnBuilder_ExecWaitRoomVisible` | exec of state 1: once Room_IsVisibleAtPos holds, finds a barbell (ObjType 0x9A) in its room with fn_800F55B0, attaches it at joint 0x20, sets CHANCE/NORMAL and goes to state 2. |
+| `8010D388` | `AEnBuilder_EnterHidden` | enter of state 6: clears +0x1C0, sets Character flags 0xC000 and hides the pointer. |
+| `8010D3CC` | `AEnBuilder_ExecRespawnWhenPlayerAway` | exec of state 6: once the player is far enough from its map position calls AEnBuilder_ResetAndRespawn. |
+| `8010E4AC` | `AEnBuilder_RespawnOnRoomHidden` | AEnBuilder handler for message 0xA (room lost its visible bit; thunk 8010F12C): clears +0x1C4 and outside states 0/1 calls AEnBuilder_ResetAndRespawn. |
+| `8010E4EC` | `AEnBuilder_StartVanish` | AEnBuilder handler for message 9 (thunk 8010F134): zeroes Character +0x86, EnStrategy_PushTypeContainer and state 7 (AEnBuilder_ExecGotoSt5OnSubDone leads to Kieru state 5). |
+| `8010E6F0` | `AEnBuilder_ResetAndRespawn` | AEnBuilder_RespawnAtMapPos, releases camera mode 0xA when it owns it (+0x1C7, fn_800209EC) and goes to state 1; callers the state-6 exec and the room-hidden handler. |
+| `8010E74C` | `AEnBuilder_UpdateEnLight` | same as AEnFamily_UpdateEnLight for AEnBuilder (EnLight member +0x1A8, message 0x15); caller the state-4 exec. |
+| `8010E840` | `AEnBuilder_InitTailFx` | initialises its TailFxEmitter members (TailFxEmitter_Init) for the barbell; only caller AEnBuilder_EnterInit. |
+| `8010F12C` | `AEnBuilder_RespawnOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__10AEnBuilder slot 24, message 0xA) to AEnBuilder_RespawnOnRoomHidden. |
+| `8010F134` | `AEnBuilder_StartVanishThunk` | CharEventObserver adjustor thunk (slot 23, message 9) to AEnBuilder_StartVanish. |
+| `8010F3DC` | `AEnPoltergeist_EnterInit` | enter of state 0 in the AEnPoltergeist table: clears the link count +0x19, initialises up to 8 BeamLinks (BeamLink_Init) and clears +0x950. |
+| `8010F464` | `AEnPoltergeist_ExecRespawnThenGotoSt1` | exec of state 0: AEnPoltergeist_RespawnAtMapPos and state 1. |
+| `8010F4A8` | `AEnPoltergeist_ExecWaitRoomVisible` | exec of state 1: once Room_IsVisibleAtPos holds links up to 8 active object slots to its BeamLinks (BeamLink_AdoptThought, count +0x19) and goes to state 2. |
+| `8010F98C` | `AEnPoltergeist_ExecRespawnWhenLightOn` | exec of state 5: when RoomState_IsLightOn holds for its room calls AEnPoltergeist_ResetAndRespawn. |
+| `8010FA08` | `AEnPoltergeist_RespawnOnRoomHidden` | AEnPoltergeist handler for message 0xA (room lost its visible bit; thunk 8010FED0): outside states 0/1 calls AEnPoltergeist_ResetAndRespawn. |
+| `8010FB70` | `AEnPoltergeist_ResetAndRespawn` | reloads its BeamLinks (fn_8010FBB0), AEnPoltergeist_RespawnAtMapPos and state 1; callers state-5 exec and the room-hidden handler. |
+| `8010FBB0` | `AEnPoltergeist_ReloadBeams` | for each of its +0x19 BeamLinks (+0x1C, stride 0xC) calls BeamLink_ReloadReturned and resets the AEnBeam2 projectile with AEnBeam2_ResetToAppear. |
+| `8010FC44` | `AEnPoltergeist_ClearBeamShake` | clears the +0x1D4 shake value of each linked AEnBeam2 (AEnBeam2_ClearShake); callers RespawnAtMapPos and states 4/5. |
+| `8010FED0` | `AEnPoltergeist_RespawnOnRoomHiddenThunk` | CharEventObserver adjustor thunk (__vt__14AEnPoltergeist slot 24, message 0xA) to AEnPoltergeist_RespawnOnRoomHidden. |
+| `80113CA0` | `DemoCue_EnableActorTxp` | demo cue command 1 (entry 1 of the cue table at 8036D95C): DemoMorphInst_EnableTxp on actor[cue+8] with txp index cue+9. |
+| `80113CD4` | `DemoCue_DisableActorTxp` | demo cue command 2: DemoMorphInst_DisableTxp on actor[cue+8] with txp index cue+9. |
+| `80113D08` | `DemoCue_EnableActorSls` | demo cue command 3: DemoMorphInst_EnableSls on actor[cue+8] with sls index cue+9. |
+| `80113E68` | `DemoCue_LoopUntilFlag55ThenJumpCut` | demo cue command 7: sets the loop bit 2 while event flag 0x55 is clear; once set clears it and sets lbl_804D8D20=1 / lbl_804D8D28=2, which Demo_Draw uses to queue the next cut from entry 2 of the demo's cut list (Demo_QueueNextCut). |
+| `80117370` | `BeamLink_Init` | initialises the 12-byte projectile link (state +0, bytes +1..+3, projectile thought +4 = 0, owner thought +8 = r4) and returns 1; called from the AEnAtThrow/AEnAtSkull/AEnHustler/AEnFamily/AEnPoltergeist state-0 enters. |
+| `80117394` | `BeamLink_SpawnAttached` | with an empty link (state 0, no projectile) spawns a character (Mission_SpawnCharacter), stores its thought at +4, dynamic-casts its strategy to AEnBeamBase and calls AEnBeamBase_SetLink (slot 48), attaches it to the owner Character, sets state 1 and hides it; |
+| `801175C0` | `BeamLink_SpawnAtPos` | same as BeamLink_SpawnAttached but places the spawned projectile at the position vector r4 without Character_AttachChild (link byte +3 stays 0); only caller AEnHustler_ExecKamaeru. |
+| `801177C0` | `BeamLink_AdoptThought` | links an existing thought r4 as the projectile: casts its strategy to AEnBeamBase, calls AEnBeamBase_SetLink, sets state 1 and hides its pointer. |
+| `801178C0` | `BeamLink_ReloadReturned` | when the link state is 3 (set by AEnBeam1_Vanish/AEnBeam2 slot 53 when the projectile returns to its launcher) resets it to state 1 (held) and hides the projectile pointer. |
+| `80117958` | `BeamLink_Launch` | in state 1 casts the projectile's strategy to AEnBeamBase and calls AEnBeamBase_Launch (slot 49) with the velocity r4; on success detaches it from the owner (if attached, +3), shows its pointer and sets state 2. |
+| `80117A68` | `BeamLink_VanishProjectile` | when the link holds a projectile calls its AEnBeamBase slot 42 (StartVanish) with r4 frames, detaches it from the owner and clears state and +4; called by AEnAtSkull/AEnAtThrow destructors and owner state code. |
+| `80117B4C` | `BeamLink_ForgetProjectile` | called from AEnBeamBase_Dtor: when the link holds a projectile clears state and the projectile pointer +4 without touching the projectile. |
+| `80117B9C` | `BeamLink_Release` | owner-side teardown called by the AEnAtSkull/AEnAtThrow/AEnHustler/AEnPoltergeist/AEnFamily destructors: calls AEnBeamBase_ClearLink (slot 50) on the projectile, detaches it and clears state, projectile and owner. |
+| `8011E204` | `WaterMgr_Ctor` | constructor called by ATestData_Init on the freshly new'd mWaterManager block (result stored at ATestData+8, which ATestData_GetWaterManager returns): allocates its arrays, loads the morph models/BTI textures and initialises the 18 emitter slots with WaterEmit |
+| `8011E6A4` | `WaterEmitter_Init` | clears one 0xB8-byte water emitter slot (active +0, +1, kind +3, id +4 = -1, +8..+0x1C) and stores its three parameters at +0x48/+0x4C/+0x50; only caller WaterMgr_Ctor. |
+| `8011E6F8` | `WaterMgr_Dtor` | only caller ATestData_Dtor: frees the water manager's arrays (JKRHeap_Free) and destroys its DemoMorphInst/DemoMorphRes members. |
+| `80120DAC` | `PlayerWater_Init` | called by ATestData_Init: resets the player water emitter ids lbl_804D5150/54/58 to -2 and flag lbl_804D8D44, then creates two emitters (kinds 0 and 1) with WaterMgrObj_AddEmitter and stores their ids in lbl_804D5150/lbl_804D5158. |
+| `80120E78` | `PlayerWater_Release` | called by ATestData_Dtor: removes the two emitters created by PlayerWater_Init (WaterMgrObj_RemoveEmitter) and resets their ids to -2 and lbl_804D8D44 to 0. |
+| `80120EEC` | `PlayerWater_Update` | first step of WaterMgr_Update: reads player 0 data (+0x92/+0x94, +0x98/+0x9C vectors, +0x709) and drives the emitter ids lbl_804D5150/lbl_804D5158 through WaterMgrObj_SetEmitterPos/SetEmitterStrength/GetEmitterStrength, sending a player message when the streng |
+| `80121384` | `WaterMgrObj_AddEmitter` | same loop as WaterMgr_AddEmitter but on the manager passed in r3: tries WaterEmitter_TryActivate on each of the 18 slots and returns the new emitter id or -1; caller PlayerWater_Init. |
+| `80121408` | `WaterMgrObj_RemoveEmitter` | same as WaterMgr_RemoveEmitter on the manager passed in r3: finds the slot whose id +4 matches, clears active +0, sets id and kind to -1; caller PlayerWater_Release. |
+| `80121514` | `WaterMgrObj_SetEmitterStrength` | manager-argument twin of WaterMgr_SetEmitterStrength: stores f1 into +0x44 of the slot with the given id; caller PlayerWater_Update. |
+| `80121560` | `WaterMgrObj_GetEmitterStrength` | reads +0x44 (the strength WaterMgr_SetEmitterStrength writes) of the slot with the given id into *r5 and returns 1, or 0 when no slot has that id; caller PlayerWater_Update. |
+| `80121670` | `WaterMgrObj_SetEmitterPos` | manager-argument twin of WaterMgr_SetEmitterPos: copies a Vec into position +0x20 of the slot with the given id; caller PlayerWater_Update. |
+| `801216D0` | `GbhModel_Ctor` | Called by GbhModel_Create right after __nw__(0x20); loads the archive, builds DemoMorphRes/DemoMorphInst, plays the first key and loads the scene sco data. |
+| `801217C0` | `GbhModel_DeletingDtor` | Called by GbhModel_Destroy and ATestData_Dtor; runs SceneData_Dtor, DemoMorphInst_Dtor, DemoMorphRes_Dtor then __dl__ on the object. |
+| `8012198C` | `GbhModel_ResetAndEnableTxp` | Called by GbhModel_Create after construction; zeroes field +8 and calls DemoMorphInst_EnableTxp on the model instance. |
+| `80121A30` | `GbhModel_UpdateImpl` | Body of GbhModel_Update: applies the scene camera, advances DemoMorphInst_Update and updates the +8/+0xC state words. |
+| `80121B28` | `GbhModel_DrawImpl` | Body of GbhModel_Draw: applies scene ambient, lights and fog, sets Z modes and draws the morph instance with DemoMorphInst_DrawOpa. |
 
 </details>
 

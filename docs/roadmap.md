@@ -59,8 +59,11 @@ the disassembly is complete.
   to that class; their names need behavioural evidence.
 
 ### Formats
-- AW/AAF wave banks, `.mdl`/room `.bin` models, `.key`/`.bas`/`.anm`
-  animations, `.prm`, collision `.mp`, J3D (`.bmd`, `.bck`, ...).
+- Done: AW wave banks and the AAF init file (`docs/format_audio_bank.md`).
+  Still open there: the sequence format in `Seqs/JaiArcS.arc` (which
+  programs the music and sound effects select), the sound table chunk and
+  two small tables.
+- `.bas`, `.prm`, collision `.mp`, and remaining J3D chunks.
 - More JMP field names (evidence only; see docs/formats.md).
 
 ### Asset extractor (first version done)
@@ -70,5 +73,5 @@ the disassembly is complete.
   models with mapped textures (OBJ/MTL + PNG), textures as PNG, AFC audio as
   WAV, the movie as WAV + optional video, text as UTF-8, JMP tables as
   JSON/TSV, animations as JSON dumps, and a manifest of every file. Files
-  with no decoder are copied raw. Next: AW wave banks once a decoder
-  exists, a disc-image reader, and posed OBJ exports.
+  with no decoder are copied raw. Wave banks are converted too (one WAV per wave).
+  Next: a disc-image reader and posed OBJ exports.

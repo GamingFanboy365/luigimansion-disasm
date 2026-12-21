@@ -4210,7 +4210,7 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801A17A0` | `AudioDspBlk_UpdateMixEntry` | sets mix entry n target (+2) and the high byte of +6, skipped once the block's +0x10A stop flag is set |
 | `801A1800` | `AudioDspBlk_SetRawSource` | source set-up for channel source type 2: +0x118 = 0, +0x64 = 0x10, +0x100 = argument |
 | `801A1840` | `AudioDspBlk_SetPaused` | stores a byte at block+0xC; the value is the channel byte +2 which fn_801AA720 sets from the track pause/unpause code |
-| `801A1860` | `AudioDspBlk_SetWaveSource` | fills the source part of a DSP block from a wave-info record: format byte mapped through lbl_804D7920/lbl_804D7928, loop flag and the +0x10/+0x14/+0x18/+0x1C/+0x20 words, the argument at +0x118, and clears 16 halfwords at +0xB0 |
+| `801A1860` | `AudioDspBlk_SetWaveSource` | fills the source part of a DSP block from a wave-info record: format byte mapped through AudioDsp_WaveFormatFrameSamples/AudioDsp_WaveFormatSourceType, loop flag and the +0x10/+0x14/+0x18/+0x1C/+0x20 words, the argument at +0x118, and clears 16 halfwords at +0xB0 |
 | `801A1920` | `AudioDspBlk_SetMixEntryBus` | stores a halfword from the table lbl_80390BC0 (indexed by the argument) at mix entry n +0x0 |
 | `801A1960` | `AudioDspBlk_ClearActive` | clears the active halfword +0 of a DSP block |
 | `801A1980` | `AudioDspBlk_Reset` | clears +0xC, +0x2, +0x10A and +0 of a DSP block and flushes it |
@@ -4223,7 +4223,7 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801A1BE0` | `AudioDspBlk_Flush` | DCFlushRangeNoSync of one 0x180-byte DSP channel block |
 | `801A1C20` | `AudioDspBlk_InvalidateAll` | DCInvalidateRange of all 64 DSP channel blocks; called by AudioDsp_SfrUpdate |
 | `801A1C60` | `AudioDspBlk_ClearAll` | zeroes all 64 DSP channel blocks with AudioMem_Zero |
-| `801A1CC0` | `AudioDsp_SendChannelTable` | AudioDsp_SendCmd81 with the channel block array (count 0x40), AudioDsp_FilterWaveTable, lbl_80390BE0 and the aux array lbl_80457820 |
+| `801A1CC0` | `AudioDsp_SendChannelTable` | AudioDsp_SendCmd81 with the channel block array (count 0x40), AudioDsp_FilterWaveTable, AudioDsp_AdpcmCoefTable and the aux array lbl_80457820 |
 | `801A1D20` | `AudioDsp_InitChannels` | called by AudioThread_Main: clears the four aux blocks (fn_801A1D80), zeroes the channel blocks, sends the table to the DSP, inits the DSP handles and the global channel pool, flushes |
 | `801A1D80` | `AudioDspAux_Setup` | with interrupts off fills aux block n from a parameter record (halfwords through the table lbl_80391220, 8 coefficients) and attaches a cleared, flushed buffer of count*0xA0 bytes |
 | `801A1EC0` | `AudioBank_RelocPtr` | turns an offset field into a pointer by adding the base when it is non-zero and below the base |
@@ -4234,21 +4234,21 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801A2280` | `AudioBank_Get` | returns AudioBank_Table[n] (0 for n >= 256) |
 | `801A22C0` | `AudioWaveSys_RelocPtr` | same relocation as AudioBank_RelocPtr (clears a zero field first); used by the wave-system parser fn_801A2300 |
 | `801A2300` | `AudioWaveSys_Parse` | walks the WINF and WBCT chunks of a wave-system image and relocates their offsets with AudioWaveSys_RelocPtr |
-| `801A25A0` | `AudioWaveSys_Register` | records the wave-system id mapping (fn_801A2D80), parses the data (fn_801A2300) into AudioWaveSys_Table[n] and keeps the word +0x10 in lbl_80457CA0[n] |
+| `801A25A0` | `AudioWaveSys_Register` | records the wave-system id mapping (fn_801A2D80), parses the data (fn_801A2300) into AudioWaveSys_Table[n] and keeps the word +0x10 in AudioWaveSys_WinfTable[n] |
 | `801A2640` | `AudioWaveSys_ClearTable` | zeroes the 256 AudioWaveSys_Table entries |
 | `801A2680` | `AudioWaveSys_GetForWave` | maps the wave id's upper halfword through the id table (fn_801A2D40), or uses the bank's own wave system for 0xFFFF, and returns the AudioWaveSys_Table entry |
-| `801A2700` | `AudioWaveSys_LoadGroupById` | if group n exists in wave system slot s, loads it (fn_801A29A0) with the slot's word from lbl_80457CA0 |
+| `801A2700` | `AudioWaveSys_LoadGroupById` | if group n exists in wave system slot s, loads it (fn_801A29A0) with the slot's word from AudioWaveSys_WinfTable |
 | `801A2780` | `AudioWaveSys_AssignGroupWaves` | points each wave of a group at its archive entry (+0x34) and, when the archive is resident, registers its memory range (fn_801A47E0) |
 | `801A2820` | `AudioWaveSys_LinkSharedWaves` | for waves of a group that are not loaded, finds the same wave id in another loaded group and shares its archive entry/memory link |
 | `801A29A0` | `AudioWaveSys_LoadGroup` | loads a wave group: loads the group archive through the load hook unless resident, assigns its waves, links waves shared with other groups and recursively loads the groups it depends on (+0x18 list) |
 | `801A2B40` | `AudioWaveSys_FindWaveInList` | returns the wave entry whose low 16-bit id matches, from a group's wave list |
 | `801A2BA0` | `AudioWaveSys_FindLoadedWave` | searches a group's two wave lists and its dependent groups recursively for a wave with a resident archive entry |
 | `801A2CC0` | `AudioWaveSys_GetLoadedWave` | AudioWaveSys_FindLoadedWave from the wave system's current group; returns 0 unless the wave's archive is resident |
-| `801A2D40` | `AudioWaveSys_MapId` | returns the 16-bit entry n of the wave-system id map lbl_804584A0 |
-| `801A2D60` | `AudioBank_MapId` | returns the 16-bit entry n of the bank id map lbl_804586A0; the note-on path maps the bank number from register 6 with it |
-| `801A2D80` | `AudioWaveSys_SetIdMapping` | stores a slot in the wave-system id map lbl_804584A0[id] if that entry is still -1 |
-| `801A2DE0` | `AudioBank_SetIdMapping` | stores a slot in the bank id map lbl_804586A0[id] if that entry is still -1 |
-| `801A2E40` | `AudioBank_ResetIdMaps` | fills both 256-entry id maps (lbl_804584A0, lbl_804586A0) with -1 |
+| `801A2D40` | `AudioWaveSys_MapId` | returns the 16-bit entry n of the wave-system id map AudioWaveSys_IdToIndex |
+| `801A2D60` | `AudioBank_MapId` | returns the 16-bit entry n of the bank id map AudioBank_IdToIndex; the note-on path maps the bank number from register 6 with it |
+| `801A2D80` | `AudioWaveSys_SetIdMapping` | stores a slot in the wave-system id map AudioWaveSys_IdToIndex[id] if that entry is still -1 |
+| `801A2DE0` | `AudioBank_SetIdMapping` | stores a slot in the bank id map AudioBank_IdToIndex[id] if that entry is still -1 |
+| `801A2E40` | `AudioBank_ResetIdMaps` | fills both 256-entry id maps (AudioWaveSys_IdToIndex, AudioBank_IdToIndex) with -1 |
 | `801A2E80` | `AudioBankData_GetInst` | returns word +4+n*4 of a bank (0 for a null bank); used for instruments |
 | `801A2EC0` | `AudioBankData_GetPerc` | same code as AudioBankData_GetInst; used for percussion programs |
 | `801A2F00` | `AudioInst_FindKeyRegion` | returns the index of the first key region (+0x2C list, count +0x28) whose top key byte >= the key, or -1 |
@@ -4257,8 +4257,8 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801A3080` | `AudioInst_CalcSenseValue` | key/velocity curve: interpolates between the floats +4 and +8 of an effect record around its centre byte +2 (0 or 0x7F = linear over the whole range) |
 | `801A31A0` | `AudioInst_CalcRandomValue` | AudioRand_NextFloat scaled by the record's +8 and offset by +4 (1.0 constant for a null record) |
 | `801A3200` | `AudioOsc_Step` | steps an oscillator state record (+0 state 0-8, +2 index, +4 timer, +8 value, +0xC/+0x10) through the oscillator's 3-halfword tables (+8 normal, +0xC release, lbl_80391238 for the fast release) and returns value*scale(+0x10)+offset(+0x14) |
-| `801A3AC0` | `AudioWaveSys_LoadArchiveViaHook` | calls the load hook lbl_804D7938 (initialised to AudioBank_LoadWaveBank) with zero offset and size for a whole wave archive |
-| `801A3B00` | `AudioWaveSys_LoadPartViaHook` | calls the load hook lbl_804D7938 (AudioBank_LoadWaveBank) with an offset and size for part of a wave archive |
+| `801A3AC0` | `AudioWaveSys_LoadArchiveViaHook` | calls the load hook AudioWaveSys_LoadHook (initialised to AudioBank_LoadWaveBank) with zero offset and size for a whole wave archive |
+| `801A3B00` | `AudioWaveSys_LoadPartViaHook` | calls the load hook AudioWaveSys_LoadHook (AudioBank_LoadWaveBank) with an offset and size for part of a wave archive |
 | `801A3B40` | `AudioMath_Sqrt` | wrapper of the float square root Math_SqrtFNewton (frsqrte iteration); only caller AudioOsc_Step |
 | `801A3C40` | `AudioSeqData_AllocPages` | reserves ceil(size/0x1000) free pages in the page table and returns the first page id, or 0xFFFF when none fit |
 | `801A3D20` | `AudioSeqData_FreePages` | releases a page run allocated by AudioSeqData_AllocPages and compacts the following entries |
@@ -4365,8 +4365,8 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | `801AB080` | `AudioCh_ClampMixParams` | clamps the channel floats +0xC8, +0xD4 and +0xE0 with AudioMath_Clamp01 |
 | `801AB0E0` | `AudioCh_ApplyEffectValue` | applies an instrument-effect value by target: 0 multiplies +0xB4, 1 multiplies +0xB0, 2/3/4 store +0xCC/+0xD8/+0xE4 |
 | `801AB160` | `AudioCh_ApplyInstEffects` | applies an instrument's key/velocity curve effects (fn_801A3080), random effects (fn_801A31A0) and its oscillators (fn_801A3200/AudioCh_ApplyOscOutput) to a new channel, then clamps |
-| `801AB2A0` | `AudioCh_ApplyPercEffects` | percussion variant of AudioCh_ApplyInstEffects: random effects, a default oscillator record lbl_80391B30 in slot 0, clamp |
-| `801AB380` | `AudioCh_SetDefaultOsc` | sets the channel's default parameters and the oscillator record lbl_80391B48 in slot 0 and runs its first step; used by AudioCh_StartOscNote |
+| `801AB2A0` | `AudioCh_ApplyPercEffects` | percussion variant of AudioCh_ApplyInstEffects: random effects, a default oscillator record AudioCh_PercOscillator in slot 0, clamp |
+| `801AB380` | `AudioCh_SetDefaultOsc` | sets the channel's default parameters and the oscillator record AudioCh_DefaultOscillator in slot 0 and runs its first step; used by AudioCh_StartOscNote |
 | `801AB400` | `AudioCh_SetOscillator` | stores an oscillator record in slot n (+0x38) of a channel, runs its first step (fn_801A3200) and applies the result; used for the track oscillators on note-on |
 | `801AB480` | `AudioCh_Start` | sets the gate (+0x30/+0x34) and the release callback fn_801AA840 (+0x28), allocates a DSP channel and starts it, or queues it (AudioCh_QueueStart), and puts it on the manager's playing or waiting list |
 | `801AB5A0` | `AudioChMgr_AllocChannel` | gets a channel for a manager: its free list, else the global pool, else steals one from its releasing/playing lists (stopping its DSP channel), re-initialises it and sets source and mix weights |
@@ -9748,6 +9748,40 @@ Descriptive names (ours, not the original ones) for the AI strategy classes (AIG
 | `8007F924` | `PlayerInput_SetConfig` | When r4 is null fills the button-code configuration +0xD0 from the defaults for type +0x1AC (fn_80081098), else copies the supplied configuration block over +0xD0; called by the constructor and KtOyadama_Ctor |
 | `8007F988` | `PlayerInput_SetConfigType` | Stores the configuration type r4 at +0x1AC and refills the button-code configuration +0xD0 with fn_80081098; called by Player_HandleMessage and fn_800AE1A4 |
 | `8007F9B8` | `PlayerInput_Update` | Per-frame update called by fn_800B2084: converts the two stick vectors (fn_800800C0) and evaluates every configured code of +0xD0..+0x120 with PlayerInput_IsCodeHeld / PlayerInput_IsCodePressed / PlayerInput_GetAnalogValue (virtual button codes 0x100/0x200 and |
+
+</details>
+
+### Audio bank loading and stream decoder helpers
+
+Descriptive names (ours, not the original ones) found while working out the wave bank format (docs/format_audio_bank.md): six functions, then fifteen data objects.
+
+21 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `801A3840` | `AudioBank_LoadFileToAram` | Only caller is AudioBank_LoadWaveBank (0x801A3A54), on the branch where offset and size are both 0. Forwards (path, status pointer, audio RAM address) to AudioDvd_LoadToAramAsync with offset 0 and size 0; returns the address, or 0 when that call returns -1. |
+| `801A38C0` | `AudioBank_LoadFileRangeToAram` | Only caller is AudioBank_LoadWaveBank (0x801A3A94), on the branch with a non-zero offset or size. Same as 801A3840 but passes the offset and size through to AudioDvd_LoadToAramAsync. |
+| `801A4980` | `AudioMemHeap_AllocBlock` | (block, heap, size): rounds size up to 32, fails if the block already has an address (+8 not 0 and not -1) or the heap has no base; appends at the heap's used mark (+0xC) when it fits before the heap size (+0x10), otherwise walks the heap's block list (+0x14,  |
+| `801AC6E0` | `AudioFileStream_DecodeAdpcm4` | (in, out left, out right, frame count, stereo flag, history[4]): CPU decoder for 9-byte / 16-sample 4-bit ADPCM frames; header high nibble is the shift, low nibble indexes 16 coefficient pairs at 0x80391B70, codes go through the 16 signed values at 0x80391B70+ |
+| `801AC880` | `AudioFileStream_DecodeBlock` | Clears the four history words when the stream position and block index are 0, divides the block's byte count by 0x12 (one left + one right frame), calls 801AC6E0 with the stereo flag set and adds 16 * frames to the counter at +0x150E0. Called from 801AC960. |
+| `801AC960` | `AudioFileStream_DecodeByFormat` | Reads the u16 at stream +0x150F2 and calls 801AC880 only when it is 4 (the format value in the .afc header); returns that call's result. |
+| `80390BE0` | `AudioDsp_AdpcmCoefTable` | Data, 0x40 bytes: 16 pairs of s16, the same values as the stream decoder's coefficient table. Only reference is AudioDsp_SendChannelTable (0x801A1CD0/0x801A1CE8), which sends its address to the DSP with command 0x81. |
+| `80391248` | `AudioBank_DirectoryPath` | Data, 8 bytes used as a string buffer: strcpy target of AudioBank_SetDirectory ("Banks/"), strcpy source in AudioBank_LoadWaveBank before the file name is appended. |
+| `80391B30` | `AudioCh_PercOscillator` | Data, 0x18-byte oscillator record (target 0, rate 1.0, no attack or release table, scale 1.0, offset 0): installed as oscillator 0 by AudioCh_ApplyPercEffects (0x801AB330). |
+| `80391B48` | `AudioCh_DefaultOscillator` | Data, 0x18-byte oscillator record (target 0, rate 1.0, no attack table, release table at 0x804D7940 = rows {1,10,0} {15,..}, scale 1.0): installed as oscillator 0 by AudioCh_SetDefaultOsc (0x801AB3CC) for the built-in waveform notes. |
+| `80391B70` | `AudioFileStream_AdpcmTables` | Data, 0x60 bytes: 16 coefficient pairs then 16 signed code values {0..7,-8..-1}; only reference is 801AC6E0. |
+| `80457CA0` | `AudioWaveSys_WinfTable` | Data (bss), 256 pointers: AudioWaveSys_Register stores the relocated WINF pointer (WSYS +0x10) per index; AudioWaveSys_LoadGroupById passes it to AudioWaveSys_LoadGroup. |
+| `804584A0` | `AudioWaveSys_IdToIndex` | Data (bss), 256 s16: written by AudioWaveSys_SetIdMapping, read by AudioWaveSys_MapId, reset to -1 by AudioBank_ResetIdMaps. |
+| `804586A0` | `AudioBank_IdToIndex` | Data (bss), 256 s16: written by AudioBank_SetIdMapping, read by AudioBank_MapId, reset to -1 by AudioBank_ResetIdMaps. |
+| `804CFD10` | `AudioWaveSys_CurWbct` | Data (bss), first word of a 0x40-byte object: AudioWaveSys_Parse stores the WBCT pointer here and returns it from here. |
+| `804CFD50` | `AudioBank_AramHeap` | Data (bss): heap object set up with AudioMemHeap_Init over AudioAram_AllocRemaining on the first call of AudioBank_LoadWaveBank; every wave bank file block is allocated from it. |
+| `804D78B4` | `AudioSys_Table6Count` | Data: AudioSys_LoadInitAaf stores the count word of the id 6 chunk here and uses it as the bound when relocating that chunk's offsets (0x8018ED50, 0x8018ED74); also read at 0x80196778 and 0x801967AC. |
+| `804D7900` | `AudioSys_OutputRate` | Data, f32 32028.5: divisor of the wave sample rate in AudioCh_StartInstNote / StartPercNote / StartOscNote; also scales envelope times in AudioOsc_Step. |
+| `804D7920` | `AudioDsp_WaveFormatFrameSamples` | Data, 8 bytes {16,16,1,1,1,16,16,1}: indexed by the wave format byte in AudioDspBlk_SetWaveSource (0x801A1884), result stored in DSP block +0x64. |
+| `804D7928` | `AudioDsp_WaveFormatSourceType` | Data, 8 bytes {9,5,8,16,1,1,1,1}: indexed by the wave format byte in AudioDspBlk_SetWaveSource (0x801A1890), result stored in DSP block +0x100; values below 4 skip the loop fields. |
+| `804D7938` | `AudioWaveSys_LoadHook` | Data, function pointer initialised to AudioBank_LoadWaveBank; called by AudioWaveSys_LoadArchiveViaHook and AudioWaveSys_LoadPartViaHook. |
 
 </details>
 

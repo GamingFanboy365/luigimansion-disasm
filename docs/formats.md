@@ -20,8 +20,8 @@ Counts are files on the USA disc, including files inside archives.
 |---|---|---|---|---|
 | H4M / HVQM4 1.3 (`.h4m`) | 1 | **Done** (container, audio, video) | `h4m.py info/audio/video/frames/dump`, `hvqm4.py`, `hvqm4_verify.py` | `Movie/pikminS.h4m`: 640x480, 3669 frames at 29.97 fps, 123 GOPs (I + 29 P each). Audio format 4 = AFC ADPCM, 32 kHz stereo, 122.42 s (exactly the video length). |
 | AFC stream (`.afc`) | 2 | **Done** | `afc.py` | `Stream/TMOpen.afc`, `Stream/TMansion.afc`, 44.1 kHz stereo. |
-| AW wave bank (`.aw`) | 4 | *todo* | | Raw sample data; offsets come from the bank descriptions in `JaiInit.aaf`. |
-| AAF audio init (`.aaf`) | 1 | *todo* | | JAudio init: bank and wave-system tables. |
+| AW wave bank (`.aw`) | 4 | **Done** | `aw.py AAF BANKS_DIR OUT_DIR`, `aw.py AAF BANKS_DIR --check` | Headerless sample data; offsets, rates, loops and wave ids come from `JaiInit.aaf`. 1030 waves, all 4-bit ADPCM in 9-byte frames (the `.afc` frame, mono), 923.7 s. Wave bytes plus padding to 32 equal the file size for all four files. See [format_audio_bank.md](format_audio_bank.md). |
+| AAF audio init (`.aaf`) | 1 | **Done** (wave systems, instrument banks); sound table and two small tables not examined | `aaf.py FILE [--json]` | Command list, 4 wave systems (`WSYS`), 6 instrument banks (`IBNK`: 593 instruments, 6 percussion sets), sequence archive index, stream table. See [format_audio_bank.md](format_audio_bank.md). |
 
 ### H4M reverse-engineering notes
 
@@ -62,6 +62,18 @@ Counts are files on the USA disc, including files inside archives.
   own decoder functions from `main.dol` under the Unicorn CPU emulator and
   compares every frame byte for byte. All 3669 frames of `pikminS.h4m` are
   identical.
+
+### Wave bank notes
+
+- **Code and data.** The tables are parsed the way `AudioWaveSys_Parse` and
+  `AudioBank_Relocate` walk them. The samples are decoded by the DSP program,
+  so the frame layout was confirmed on the data: each looped wave stores the
+  two samples before its loop frame, and `aw.py` reproduces them for all 197
+  looped waves.
+- **Nothing hidden.** Every wave is used by an instrument, and the bytes
+  between waves are leftovers of earlier waves. 193 looped waves keep samples
+  after their loop end (2.77 million samples in all); the WAV files include
+  them.
 
 ### HVQM4 video bitstream (from main.dol)
 

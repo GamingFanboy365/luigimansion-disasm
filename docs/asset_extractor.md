@@ -31,8 +31,8 @@ python3 tools/extract_assets.py DISC_FILES_DIR OUT_DIR
   or whose decoder fails, is copied as it is, so nothing is lost.
 
 `j3d.py` needs numpy, so J3D models need it too. Everything else is plain Python.
-With 4 cores, a full USA run (without `--video`) takes about 45 seconds and
-writes about 650 MB in 19,500 files.
+With 4 cores, a full USA run (without `--video`) takes about 50 seconds and
+writes about 660 MB in 20,700 files.
 
 ## What is converted
 
@@ -41,12 +41,14 @@ writes about 650 MB in 19,500 files.
 | models   | 04B4 `.mdl` (`mdl.py`), J3D `.bmd` (`j3d.py`), room/scene `.bin` (`room.py`) | folder `NAME_EXT/` with `NAME.obj`, `NAME.mtl` and the model's textures as PNG |
 | textures | `.bti` (`bti.py`) | `NAME.png` (top mip level) |
 | audio    | `.afc` streams (`afc.py`) | `NAME.wav` |
+|          | `.aw` wave banks (`aw.py`, needs the `.aaf` file one folder up) | folder `NAME/` with one `NNNN.wav` per wave (`NNNN` = wave id, mono 16-bit, the wave's own sample rate) and `waves.json` (format, root key, rate, offset, size, loop points, and the `bank id:program` pairs that use each wave) |
+|          | `.aaf` audio init file (`aaf.py`) | `NAME.aaf.json`: command list, wave systems and instrument banks |
 | movie    | `Movie/*.h4m` (`h4m.py`) | `NAME.wav`, plus `NAME.y4m` (YUV4MPEG2) with `--video` |
 | text     | `.txt` event scripts, `.csv` messages, `.lio`, `CVS/*` | the same name, re-encoded from Shift-JIS to UTF-8 |
 |          | event scripts (`text/*.txt` in `Event/eventNN.szp`) | also `NAME.commands.txt`: the commands as `event_script.py list` shows them |
 |          | JMP tables (`jmp/*`, `path/*` in the map archives, `jmp.py`) | `NAME.json` (field list and rows) and `NAME.tsv` |
 | anims    | `.key` (`mdl.py`), `.anm` `.tmb` `.clk` (`lmanim.py`), `.txp` (`txp.py`), `.sls` `.slk` (`sls.py`), `.bck` `.btk` `.bpk` `.brk` (`j3d_anim.py`) | `NAME.EXT.json`: the parsed keys or values and the module's text summary |
-| raw      | everything else, e.g. AW/AAF sound banks, `.bas`, `.prm`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn`, collision | copied unchanged |
+| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.prm`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn`, collision | copied unchanged |
 
 Models are exported in their bind pose. Each material's main texture is the
 `map_Kd` in the MTL. If that texture has transparency, it is also the `map_d`.
@@ -58,6 +60,12 @@ applied. To pose a model, use the format module's `obj --anim` command.
 Files are classified by content first (`RARC`, `Yay0`, `04 B4`, `J3D2`, `J3D1`,
 `HVQM4`, the room header, the JMP header) and by extension after that. A Yay0
 file that does not hold an archive is decompressed and then classified.
+
+A wave bank has no header: the extractor finds `JaiInit.aaf` in the folder
+above `Banks/` and looks up the group with the bank's file name. Looped waves
+are written once, with all their samples; the loop points are in
+`waves.json`. The manifest row of a bank lists `waves.json` as its output and
+gives the wave count in the note. The four banks add 1030 WAV files (54 MB).
 
 ## Output layout
 
@@ -71,6 +79,8 @@ OUT/
   manifest.json, manifest.tsv
   Ending/luigi_V.png                                    BTI texture
   AudioRes/Stream/TMansion.wav                          AFC stream
+  AudioRes/JaiInit.aaf.json                             audio init tables
+  AudioRes/Banks/LuiSec1_0/0000.wav ... waves.json      one WAV per wave of LuiSec1_0.aw
   Movie/pikminS.wav  (pikminS.y4m with --video)
   Effect/door_bmd/door.obj, door.mtl, door_00_door01.png ...
   Game/game.szp/data/model/luige.arc/luige/model/luige_mdl/luige.obj, luige.mtl, luige_tex0.png ...

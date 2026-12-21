@@ -11,6 +11,8 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
   models    04B4 .mdl, J3D .bmd, room/scene .bin  -> OBJ + MTL + PNG textures
   textures  .bti                                  -> PNG
   audio     .afc streams                          -> WAV
+            .aw wave banks (with JaiInit.aaf)     -> one WAV per wave + waves.json
+            .aaf audio init file                  -> JSON dump
   movie     .h4m                                  -> WAV (+ .y4m video with --video)
   text      event scripts, message CSVs, .lio, CVS files -> UTF-8 (from Shift-JIS);
             JMP parameter tables                  -> JSON + TSV
@@ -46,7 +48,9 @@ from types import SimpleNamespace
 from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "formats"))
+import aaf  # noqa: E402
 import afc  # noqa: E402
+import aw  # noqa: E402
 import bti  # noqa: E402
 import event_script  # noqa: E402
 import gxtexture  # noqa: E402
@@ -149,6 +153,10 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "textures", "bti"
     if ext == ".afc":
         return "audio", "afc"
+    if ext == ".aw":
+        return "audio", "aw"
+    if ext == ".aaf":
+        return "audio", "aaf"
     if ext in TEXT_EXTS or parent == "CVS":
         return "text", "text"
     if not ext and jmp.is_jmp(data):
@@ -244,6 +252,49 @@ def conv_afc(data: bytes, base: Path, ctx: dict) -> List[Path]:
     afc.write_wav(out, chans, h["rate"])
     ctx["note"] = f"{h['rate']} Hz, {len(chans[0]) / h['rate']:.1f} s"
     return [out]
+
+
+def find_aaf(aw_path: Path) -> Tuple[dict, dict, dict]:
+    """(parsed .aaf, wave system, group) for a wave bank on disc.
+
+    The game builds the bank path as `Banks/` + the group's file name below the
+    audio folder, so the init file is looked for one level above the .aw file
+    (and next to it as a fallback).
+    """
+    tried = []
+    for folder in (aw_path.parent.parent, aw_path.parent):
+        for cand in sorted(folder.glob("*.aaf")):
+            tried.append(cand.name)
+            parsed = aaf.parse_aaf(cand.read_bytes())
+            hit = aw.find_group(parsed, aw_path.name)
+            if hit:
+                return parsed, hit[0], hit[1]
+    raise ValueError(f"no .aaf file describes {aw_path.name} (looked at: {', '.join(tried) or 'none found'})")
+
+
+def conv_aw(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    item = ctx["item"]
+    if item.disc_path is None:
+        raise ValueError("a wave bank inside an archive has no init file next to it")
+    parsed, ws, group = find_aaf(Path(item.disc_path))
+    out_dir = base.with_suffix("")
+    res = aw.extract_group(parsed, ws, group, data, out_dir)
+    index = write_json(out_dir / "waves.json", res)
+    bank = res["bank"]
+    seconds = sum(w["samples"] / w["sample_rate"] for w in res["waves"])
+    loops = sum(1 for w in res["waves"] if w["loop"])
+    ctx["note"] = (f"{bank['waves']} waves ({loops} looped), {seconds:.0f} s, wave system {bank['wave_system_id']}; "
+                   f"WAV files are next to waves.json")
+    return [index]
+
+
+def conv_aaf(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    parsed = aaf.parse_aaf(data)
+    nwaves = sum(len(g["waves"]) for ws in parsed["wave_systems"] for g in ws["groups"])
+    ninst = sum(len(b["instruments"]) for b in parsed["banks"])
+    ctx["note"] = (f"{len(parsed['wave_systems'])} wave systems, {nwaves} waves, {len(parsed['banks'])} instrument "
+                   f"banks, {ninst} instruments")
+    return [write_json(base.with_name(base.name + ".json"), parsed)]
 
 
 def conv_h4m(data: bytes, base: Path, ctx: dict) -> List[Path]:
@@ -366,7 +417,7 @@ def conv_anim(kind: str):
 
 
 CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "bti": conv_bti, "afc": conv_afc,
-              "h4m": conv_h4m, "text": conv_text, "jmp": conv_jmp}
+              "aw": conv_aw, "aaf": conv_aaf, "h4m": conv_h4m, "text": conv_text, "jmp": conv_jmp}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})
 
 
@@ -407,7 +458,7 @@ def process(item: Item, opts: Opts) -> Tuple[List[dict], List[Item]]:
             else:
                 row["status"] = "skipped"
         else:
-            ctx = {"opts": opts}
+            ctx = {"opts": opts, "item": item}
             files = CONVERTERS[kind](data, base, ctx)
             row["outputs"] = [p.relative_to(out_root).as_posix() for p in files]
             row["status"] = "converted"

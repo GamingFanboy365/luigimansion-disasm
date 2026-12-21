@@ -97,6 +97,32 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   frame 1, so at frame 0 the game evaluates before the first key (it holds
   the first value).
 
+## Leftovers inside the sound banks
+
+Details and the checks behind each line are in
+[format_audio_bank.md](format_audio_bank.md).
+
+- **Samples after the loop end.** 193 of the 197 looped waves in the `.aw`
+  banks hold sample data after their loop end: 2,769,598 samples in all,
+  about a tenth of all the sample data. 41 waves have more than half a second
+  there, and wave 91 of `LuiSec2_0.aw` has 7.3 seconds. The code gives the
+  sound processor the loop end as the end position of a looped wave, so these
+  tails are probably never heard. That last step is an inference, because the
+  sound processor's own program was not read. `tools/formats/aw.py` writes the
+  full waves, tails included.
+- **Fragments between waves.** Each wave is padded to a multiple of 32 bytes,
+  and 923 of the 959 padding ranges are not zero. They are pieces of earlier
+  waves left in the buffer the files were written from. A model of one reused
+  buffer reproduces all 959 ranges byte for byte, so nothing new is hidden
+  there.
+- **No unused waves.** All 1030 waves are used by at least one instrument or
+  percussion key. Whether the music and sound-effect sequences select every
+  instrument has not been checked.
+- **Format features with code but no data.** The loader handles wave formats
+  other than the one 4-bit ADPCM format the disc uses, extra chunk lists
+  (`C-EX`, `C-ST`), links between wave scenes, and random and sense effects
+  on instruments. Nothing on the USA disc uses them.
+
 ## Dead debug output in the code
 
 - **Particle statistics.** `ParticleMgr_Update` (`80160138`) prints

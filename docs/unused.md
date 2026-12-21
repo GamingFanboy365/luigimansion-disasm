@@ -157,7 +157,7 @@ In a control run without the sequence, none of those blocks ran.
 
 ### Player debug overlays (confirmed never enabled)
 
-`Player_DrawDebugInfo` (`800B172C`) (a draw routine for the object built by `Player_Ctor`) has three
+`Player_DrawPass` (`800B172C`) (a draw routine for the object built by `Player_Ctor`) has three
 debug branches. Each is gated by state that no code in the retail build ever
 turns on.
 
@@ -201,8 +201,8 @@ curtains, door).
 Functions that ran only in these debug sessions, and never in normal play
 from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 `SysText_Print`, `HudTex_EmitQuadVtxColors`, `HudTex_DrawQuadVtxColors`, `HudTexture_DrawAt`, `HudTexture_DrawVtxColors`,
-`fn_8007BDA4` (the scan-box drawer), `DebugDraw_SetupColor`, `fn_80094044`,
-`fn_80094170`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
+`fn_8007BDA4` (the scan-box drawer), `DebugDraw_SetupColor`, `DebugDraw_CubeMtx`,
+`DebugDraw_MtxAxes`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
 `fn_80205338`, `strtol`). These are mostly debug draw paths.
 

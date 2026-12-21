@@ -310,7 +310,7 @@ flag" means a bit in `actor+0x40`.
 | 80 | `ALLSTART` | | `80065310` | - | 76 | Clear it on every actor (`Character_StartAll`). | M |
 | 81 | `TIMESTOP` | | `80065328` | - | 11 | `lbl_804D0840 = 0`: stops the play-time counter (`PlayTime_Update`). | M |
 | 82 | `TIMEACTIVE` | | `80065334` | - | 30 | `lbl_804D0840 = 1`. | M |
-| 83 | `ACTIVE` | | - | `80063258` | 63 | Clear actor flag `0x40` on one actor and re-init it (`fn_80097F00`, `fn_800BF66C`). | M |
+| 83 | `ACTIVE` | | - | `80063258` | 63 | Clear actor flag `0x40` on one actor and re-init it (`Mission_FindThoughtByCharacter`, `fn_800BF66C`). | M |
 | 84 | `COUNTJMP2` | `(c)"l"...` | `80064B24` | - | 39 | Jump by counter c. | H |
 | 85 | `DISPOFF` | | - | `800631F8` | 52 | Set actor flags `0xC000` (hide). | M |
 | 86 | `DISPON` | | - | `80063208` | 53 | Clear actor flags `0xC000`. | M |

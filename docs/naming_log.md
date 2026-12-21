@@ -157,7 +157,7 @@ are listed in the sections above.
 | `800BA6FC` | `Param_Load` | unused.md: loads a /param file for a parameter set, keeping defaults if the archive lacks it |
 | `800BA5F0` | `Param_ParseEntries` | unused.md: matches each file entry to a registered parameter by hash and name |
 | `8006A3A4` | `ObjType_GetName` | object_table.md: returns the name pointer of an object-type table entry |
-| `800B172C` | `Player_DrawDebugInfo` | unused.md: draws the unused player debug overlays |
+| `800B172C` | `Player_DrawPass` | unused.md: draws the unused player debug overlays |
 | `8000AEF8` | `CrashScreen_CheckButtonSequence` | unused.md: matches pad input against the crash-screen button sequence |
 | `8000AED8` | `CrashScreen_InitButtonSequence` | unused.md: initialises the crash-screen sequence matcher |
 | `80005898` | `CrashScreen_Callback` | unused.md: crash callback registered at boot; waits for the button sequence |
@@ -918,7 +918,7 @@ stores or occupies. The rules, applied mechanically:
 | `800ED1A0` | `CondEventFlagOff_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOff as the final vtable at this+0x00 |
 | `800ED1E8` | `CondEventFlagOn_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondEventFlagOn as the final vtable at this+0x00 |
 | `800ED230` | `EnCrown_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnCrown as the final vtable at this+0x00 |
-| `800ED298` | `EnAtkEscape_Ctor` | constructor called by the factory fn_800F0934: stores __vt__EnAtkEscape (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, fn_8009359C |
+| `800ED298` | `EnAtkEscape_Ctor` | constructor called by the factory fn_800F0934: stores __vt__EnAtkEscape (the most-derived of the vtables it stores) at this+0x00; base calls __ct__13EnemyStrategyFv, RoomWall_Ctor |
 | `800ED2E4` | `CondAccess_Ctor` | constructor: calls base constructor(s) __ct__13EnemyStrategyFv, then stores __vt__CondAccess as the final vtable at this+0x00 |
 | `800ED320` | `EnNegativeItem_Ctor` | constructor: calls base constructor(s) EnFiniteItem_Ctor, then stores __vt__EnNegativeItem as the final vtable at this+0x00 |
 | `800ED36C` | `EnTopoo3_Ctor` | constructor: calls base constructor(s) EnemyTypicalStrategy_Ctor, then stores __vt__EnTopoo3 as the final vtable at this+0x00 |
@@ -2530,7 +2530,7 @@ that came from coincidental values in image data, and the old
 | `lbl_803A47B0` | `Door_InstancePairs` | 256 2-byte entries indexed by door number in Door_SetLocked: each byte selects a 0x68-byte door object (second byte 0xFF = none) whose flags +0xC get 0x4400 set or cleared. |
 | `lbl_803A4D00` | `ScreenCopy_TexBuffer` | fn_800254DC stores it (with 640x480 size fields) at +0x20C of its work object, which later is the GXCopyTex destination (GX_TF_RGB565 copy) followed by DCFlushRange of GXGetTexBufferSize bytes. |
 | `lbl_803CD1D8` | `RoomInfo_Table` | MapInfo_LoadRoomTables passes it to RoomInfo_Load, which resets its halfword fields and fills it from the RoomInfo JMP table (LightColorR/G/B, Distance, ...); fn_8001419C/fn_80014228 look rooms up in it with fn_8002D834. |
-| `lbl_803CD40C` | `FurnitureInfo_Table` | FurnitureInfo_LoadAll passes it to FurnitureInfo_Load; fn_8002FE80 allocates count(+4)*0xC bytes from it and fn_8007BE48/fn_800EAF00 query it with fn_8002E100. |
+| `lbl_803CD40C` | `FurnitureInfo_Table` | FurnitureInfo_LoadAll passes it to FurnitureInfo_Load; fn_8002FE80 allocates count(+4)*0xC bytes from it and FurnCtrl_SetupRoomCloths/fn_800EAF00 query it with fn_8002E100. |
 | `lbl_803CD588` | `SkyBox_Work` | sky-box state used by SkyBox_Init (stores settings from its argument), SkyBox_Load (allocates from the current JKRHeap into it) and fn_8002FA34. |
 | `lbl_803CDEB0` | `GameProgress_State` | running game-progress state: SaveSlot_StoreGame copies its 0x2D- and 0x44-entry tables into a save slot, Door_SetLocked updates door entries through fn_80037E40/fn_80037F08, and fn_80018A44 tests per-door halfword flags at +0xA0+door*2. |
 | `lbl_803CE2D8` | `GameHud_TexSlots` | nine 0x18-byte HUD texture slots: GameHud_LoadGbhTextures loads into +0x48.. and StaticInit_GameHud releases slots +0, +0x18, +0x30, ... with HudTexture_Init; used by GameHud_Draw/DrawParts/Update. |
@@ -2736,7 +2736,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8003EBB0` | `FontTest_Draw` | unused.md/japanese_text.md: draws 12 rows of kana/kanji sample strings with J2DPrint only when the u16 at 0x804D8488 is non-zero, which nothing writes (dead in USA); called from GameHud_Draw |
 | `8003EC7C` | `SysText_Print` | core text routine: builds the string with strcpy/strncat and draws it with a temporary J2DPrint (J2DPrint_Ctor, J2DPrint_Print, __dt__8J2DPrintFv); all other SysText_* wrappers end here |
 | `8003EF18` | `SysText_PrintAtScale` | SysText_Print with the caller's scale and zeroed extra arguments (caller fn_80046DF4) |
-| `8003EF40` | `SysText_PrintAt` | SysText_Print with default scale (lbl_804DA2B0) and zeroed extra arguments; unused.md: the debug overlay's "overlay text at x,y" (only caller Player_DrawDebugInfo) |
+| `8003EF40` | `SysText_PrintAt` | SysText_Print with default scale (lbl_804DA2B0) and zeroed extra arguments; unused.md: the debug overlay's "overlay text at x,y" (only caller Player_DrawPass) |
 | `8003F4E0` | `SysText_GetWidth` | temporary J2DPrint (J2DPrint_CtorWithSpacing) and J2DPrint_PrintfGetWidth of a string; used by MsgWindow_Run/SetText to lay out text |
 | `8003F54C` | `SysText_GetHeight` | temporary J2DPrint and J2DPrint_PrintfGetHeight of a string |
 | `8003F5FC` | `StaticInit_SystemFontObj` | ctor-table entry: JUTResFont_CtorDefault on a global font object and __register_global_object with JUTResFont_Dtor |
@@ -3389,7 +3389,7 @@ Descriptive names (ours). State handlers follow the same rule as the 0x800F0000+
 | `800724EC` | `MainGameMgr_CreateLateObjects` | second creation step called by MainGameMgr_Create: news the 0xC9C object (fn_8008279C) at +0x24 and the 0x34 object (fn_800ACFC4) at +0x38 |
 | `80072780` | `MainGameMgr_Update` | per-frame update: for each player (Mission_GetPlayer over count lbl_804D80B0+1) calls fn_800AE9DC and fn_800AE770, then updates the four +0x04 objects and the sub-managers at +0x34/+0x14/+0x1C/+0x20/+0x18/+0x38/+0x28 and advances the global float timer lbl_804 |
 | `800728CC` | `MainGameMgr_UpdatePaused` | paused-frame variant of MainGameMgr_Update: calls Rumble_StopHard on the four +0x04 objects and fn_800AE764 (sets Player byte +0x1389) on every player |
-| `800729A0` | `MainGameMgr_Draw` | draw dispatcher: loads Camera_Main's view matrix, calls Player_DrawDebugInfo for every player, then per pass draws the sub-managers (pass 2: +0x20 and the debug-flag-gated RailInfo_DebugDrawAll/fn_800ACF04; pass 3: +0x18, +0x1C, +0x28) and always +0x34, +0x3C  |
+| `800729A0` | `MainGameMgr_Draw` | draw dispatcher: loads Camera_Main's view matrix, calls Player_DrawPass for every player, then per pass draws the sub-managers (pass 2: +0x20 and the debug-flag-gated RailInfo_DebugDrawAll/fn_800ACF04; pass 3: +0x18, +0x1C, +0x28) and always +0x34, +0x3C  |
 | `800785C4` | `MapCol_IsHashigoWall` | returns 1 when polygon index arg1 is not 0xFFFF, has the "hashigo" attribute (MapCol_GetPolygonBool) and its normal's Y component equals 0.0 |
 | `80078654` | `MapCol_IsHashigoTopNear` | returns 1 when polygon arg1 has the "hashigo" attribute, its normal's Y component equals 1.0 and its first vertex is less than 50.0 above the Y of position arg2; called from the Luigi update code |
 | `8007F59C` | `KtKagi_Ctor` | constructor: stores __vt__6KtHata, fills +0x4..+0x14 (owner arg, 0x100, 0x20, 1, 0) and then stores the final vtable __vt__6KtKagi at this+0x00; called from PlayerStatus_Init and Player_Ctor |
@@ -3876,9 +3876,9 @@ Descriptive names (ours), worked outward from already-named anchors: HUD modules
 | `8002D150` | `Event52_OnStart` | EventMgr_StartHooks[52]: news lbl_804D8D50 with EvtActors_Ctor mode 1 (Event02_OnStart uses mode 0) |
 | `8002D174` | `Event52_OnFrame` | EventMgr_EndHooks[52] per-frame hook: EventMgr_GetCurrentFrame then EvtActors_UpdateEvent52 on lbl_804D8D50 |
 | `8002D198` | `Event52_OnTeardown` | EventMgr_TeardownHooks[52]: EvtActors_Destroy deletes lbl_804D8D50 |
-| `8002D244` | `Event64_OnTeardown` | EventMgr_TeardownHooks[64]: Character_FindByName("dbaby"), takes its strategy (fn_80098058) and EnemyStrategy_SetNextState(1) |
+| `8002D244` | `Event64_OnTeardown` | EventMgr_TeardownHooks[64]: Character_FindByName("dbaby"), takes its strategy (Mission_GetStrategyByCharacter) and EnemyStrategy_SetNextState(1) |
 | `8002D2A0` | `Event68_OnTeardown` | EventMgr_TeardownHooks[68]: only calls fn_800377C4 |
-| `8002D310` | `Event75_OnTeardown` | EventMgr_TeardownHooks[75]: Character_FindByName("dkopabody"), its strategy (fn_80098058), EnemyStrategy_SetNextState(0xC) |
+| `8002D310` | `Event75_OnTeardown` | EventMgr_TeardownHooks[75]: Character_FindByName("dkopabody"), its strategy (Mission_GetStrategyByCharacter), EnemyStrategy_SetNextState(0xC) |
 | `8003AEE0` | `StaticInit_TitleScreen` | .ctors entry: HudTexture_Init on four slots of lbl_803CE278, the texture slots TitleScreen_Run and TitleScreen_Free use |
 | `8003AFEC` | `HudTex_EmitQuadVtxColors` | GXBegin of one quad (position, colour, texcoord) with four caller-supplied vertex colours; only caller HudTex_DrawQuadVtxColors |
 | `8003B0E8` | `HudTex_DrawQuad` | (texture, x, y, w, h): loads the J2D texture's ResTIMG (JUTTexture_Load when +0xFC is set), sets a one-stage textured TEV with blending and emits one GX quad with full 0..1 texture coordinates; used by all HudTexture_DrawTinted* and ScreenWipe_Draw |
@@ -5560,7 +5560,7 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `80118E44` | `TailFxSeg_Draw` | draws one segment through fn_801191B4 (GXBegin strip) using the strip table lbl_8036DCEC and sets segment flag bit 1. |
 | `80118E9C` | `TailFxMgr_SetupDraw` | GX setup before drawing segments of one texture: Camera_SetPerspective, GXLoadPosMtxImm/GXLoadNrmMtxImm, channel and cull settings; only caller TailFxMgr_DrawSegments. |
 | `801191B4` | `TailFxSeg_DrawStrip` | only callee of TailFxSeg_Draw: GXSetTevColor then emits the segment's vertex strip with GXBegin. |
-| `8011940C` | `TailFxEmitter_InitZeroOffset` | variant of TailFxEmitter_Init used by fn_8009D4A8 that sets both local offsets to the zero vector lbl_8021DA40. |
+| `8011940C` | `TailFxEmitter_InitZeroOffset` | variant of TailFxEmitter_Init used by KtEnGaka_OnExecNormal that sets both local offsets to the zero vector lbl_8021DA40. |
 | `80119478` | `TailFxEmitter_Init` | fills a tail emitter: owner thought +0x2C, joint indices +0xC/+0x10, two local offsets +0x14/+0x20, texture byte +3, colour +4, width +8, delay +0/+1; callers AEnAtUpper_LoadParams, EnNegativeItem_LoadParams, AEnToy_EnterAppear and others. |
 | `801194EC` | `TailFxEmitter_Restart` | sets the skip counter +1 to +0 + 2, so TailFxEmitter_Update records fresh previous points before it starts segments again. |
 | `801194FC` | `TailFxEmitter_Update` | computes the two attachment points (joint matrix of the owner's Character, or the raw offsets), starts a segment in the ATestData tail pool (TailFxSeg_TryStart) when the skip counter +1 is below 2, then stores the points as the previous points +0x30/+0x3C. |
@@ -5656,6 +5656,171 @@ Descriptive names (ours). Message 0xC is player contact: CharEventObserver_Dispa
 | `8015C030` | `BatGenerator2_EnterReadToolParams` | BatGenerator2 state 0 enter: reads pos_x/pos_y/pos_z, arg0, arg1 and max_enemy from its tool entry and looks up the room at that position. |
 | `8015CFA0` | `SaEnAtBodyPress_OnPlayerContact` | handler for CharMessage id 0xC (the slot CharEventObserver_Dispatch calls for that id, reached through the adjustor thunk 8015D0F4); the message carries the player index at +8 and the handler answers by damaging that player with fn_800E730C (Player_SendMessage |
 | `8015D0F4` | `SaEnAtBodyPress_OnPlayerContactThunk` | adjustor thunk (this minus the observer sub-object offset, 0x14/0x1C/0x80 depending on the class) in the CharEventObserver part of the SaEnAtBodyPress vtable (the slot CharEventObserver_Dispatch uses for message 0xC) that branches to SaEnAtBodyPress_OnPlayerCo |
+
+</details>
+
+### Round 5: KtEn ghosts, ropes, cloth, furniture control (0x80040000-0x800A0000)
+
+Descriptive names (ours). KtEnKihon family slot map and overrides, KtEnTsuri movement patterns, KtEnKeito/KtEnBaby state handlers, the KtHimo rope simulation steps, KtInaduma (lightning) building, KtNuno cloth, the FurnCtrl object that Player_Ctor stores at Player+0x7D0 and that owns the furniture cloths, room-bound clamping, debug primitive wrappers and mission lookups. Message-12 handlers use the same <Class>_OnPlayerContact name as the other enemy classes. Handlers known only by their message number were not named. Also renamed Player_DrawDebugInfo to Player_DrawPass: besides the never-enabled debug overlays it draws the furniture cloths and other player parts on every pass.
+
+152 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8006A8A0` | `AIGirl_ExecNop_S03` | exec handler of state 0x03 in the AIGirl state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006B3D4` | `AIShower_ExecNop_S07` | exec handler of state 0x07 in the AIShower state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006C04C` | `AITubone_ExecNop_S01` | exec handler of state 0x01 in the AITubone state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006E918` | `AIShadow_ExecNop_S02` | exec handler of state 0x02 in the AIShadow state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006EF8C` | `AIShadow_ExecNop_S07` | exec handler of state 0x07 in the AIShadow state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006F09C` | `AIShadow_ExecNop_S09` | exec handler of state 0x09 in the AIShadow state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8006F784` | `AITurara_ExecNop_S00` | exec handler of state 0x00 in the AITurara state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `800716CC` | `AISnowman_ExecNop_S0A` | exec handler of state 0x0A in the AISnowman state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `80071F6C` | `AILamp_ExecNop_S00` | exec handler of state 0x00 in the AILamp state table (filled by its .ctors initialiser, simulated with st.py); body is only li r3,1; blr |
+| `8007B944` | `FurnCtrl_Ctor` | constructor of the 0x16D0-byte object Player_Ctor news and stores at Player+0x7D0: sets room id +0 to -1, clears +0x1684, news four 0x204-byte KtNuno_Ctor(16,16) cloth grids into Player+0x16AC..+0x16B8 and clears their active bytes +0x16BC..+0x16BF |
+| `8007BAF0` | `FurnCtrl_Update` | called on Player+0x7D0 from the player update (fn_800AE9DC): only calls FurnCtrl_UpdateCloths |
+| `8007BD28` | `FurnCtrl_DrawCloths` | for each of the 4 cloth slots of the Player+0x7D0 furniture/cloth controller whose active byte +0x16BC+i is set, calls fn_8008E580 (KtNuno draw) on the KtNuno at +0x16AC+i*4 |
+| `8007BE48` | `FurnCtrl_SetupRoomCloths` | when the given room id differs from the cached one (+0): stores it, caches the room box (fn_80017EC0 into +0x1688/+0x1694, centre +0x16A0), clears the four cloth active bytes and, for furniture of the room found through FurnitureInfo_Table (fn_8002E100/fn_8002 |
+| `8007C2AC` | `FurnCtrl_UpdateCloths` | for each active cloth slot of the Player+0x7D0 controller (+0x16BC+i) builds a parameter block with fn_800923C4 and calls fn_8008E314 on the KtNuno at +0x16AC+i*4; a finished cloth (+0x161) is deactivated and its furniture record flag updated |
+| `8008BD54` | `KtHimo_StepSimulation` | KtHimo/KtKuda/KtKiryuu vtable +0x14: calls slot +0x1C, builds params with KtHimoParams_Init and LerpParams, then repeats param+0x14 times: copy node positions to the +0x8 array, DampVelocity (+0x24), ApplyGravity (+0x28), slot +0x2C and slot +0x30 |
+| `8008C1A8` | `KtHimo_ApplyConstraints` | KtHimo vtable +0x2C (called by KtHimo_StepSimulation after gravity): pins the first/last node to the anchor points at params+0/+4 (zeroing their velocity) and pulls every other node to segment length via fn_8008C5FC, with an optional backward pass when params+ |
+| `8008C48C` | `KtHimo_IntegrateNodes` | KtHimo/KtKiryuu vtable +0x30 (last step of KtHimo_StepSimulation): adds scaled velocity (+0xC) to each 0x1C-byte node position and, when params+0x1C is set, runs the fn_800BCEF8/fn_800BCF38 collision query and removes the velocity component into the hit normal |
+| `8008C5FC` | `KtHimo_ConstrainNode` | only callee helper of KtHimo_ApplyConstraints: takes the direction from the neighbour node, optionally bends it toward the given orientation by a stiffness interpolated from params+0x30..+0x38 (fn_80095D24), then calls fn_8008C754 |
+| `8008C754` | `KtHimo_PullNodeToTarget` | target = neighbour + dir*length; adds (target-pos)*params+0x28 to the node position and (target-pos)*params+0x2C to its velocity; only caller KtHimo_ConstrainNode |
+| `8008CA34` | `KtInaduma_Build` | KtInaduma vtable +0xC: copies the start point to the first and the end point to the last of the +0x8 count 12-byte points (+0x4) and calls vtable +0x10 on the whole array |
+| `8008CAAC` | `KtInaduma_SubdivideRandom` | KtInaduma vtable +0x10: displaces the midpoint of a point range by a Rand_Next offset built from cross products of the segment direction and calls itself (vtable +0x10) on both halves (lightning-bolt midpoint displacement) |
+| `8008D0A4` | `KtNuno_InitFromSetup` | only callee of KtNuno_SetupFromFurniture that turns the setup block into the cloth: lays out the grid from the anchor points (Vec_DirectionTo, cross products, Plane_FromPoints), runs fn_8008E6C0 and sets the texture with KtNuno_SetTexture |
+| `8008DB20` | `KtNuno_SetupFromFurniture` | only called by FurnCtrl_SetupRoomCloths: fills a cloth setup block with KtNunoSetup_InitDefaults, picks a variant 0..3 from the furniture kind via jumptable_803522E0, transforms the anchor points (PSMTXMultVec) and initialises the cloth with fn_8008D0A4 |
+| `8008E314` | `KtNuno_Update` | per-frame cloth update called by FurnCtrl_UpdateCloths: reads the holder player (param+0x18 via Player_GetDataByIndex), then runs the param+0 iteration loop of six simulation sub-steps followed by the post-steps fn_8008FFC0..fn_800912B0 |
+| `8008E580` | `KtNuno_Draw` | only callee of FurnCtrl_DrawCloths: J3DModel_Calc, custom GX cloth mesh draw fn_80091A70, J3DModel_ViewCalc |
+| `80091470` | `KtNuno_SetTexture` | (cloth, ResTIMG*): GXInitTexObj/GXInitTexObjLOD on the cloth's texture object +0x17C from the image header (format +0, width +2, height +4, data at +0x1C), then copies the 0x20-byte header into every texture entry of the variant model (+0x1A0/+0x1A4/+0x1A8 cho |
+| `80091A70` | `KtNuno_DrawMesh` | only callee of KtNuno_Draw that issues GX state setup (vertex descriptors, lights via Light_LoadActive, TEV, blend, Z mode) and GXBegin for the cloth mesh |
+| `800923C4` | `KtNunoParams_Init` | fills the 0x20-byte cloth parameter block (iterations 1 at +0, float defaults +4..+0x14, player index -1 at +0x18, flags +0x1C/+0x1D) that FurnCtrl_UpdateCloths passes to KtNuno_Update |
+| `8009240C` | `KtNunoSetup_InitDefaults` | fills a cloth setup block with defaults: grid 16x16 (+0/+4), vectors from lbl_8020C330+0x7C..+0xA8, halfwords 4/4/0xB/0xB at +0x38..+0x3E, floats +0x40..+0x74 and cleared flags; used on the stack by KtNuno_Ctor and KtNuno_SetupFromFurniture |
+| `8009359C` | `RoomWall_Ctor` | constructor of the room-wall helper embedded at +0x24 of KtEnTsuri/EnAtkEscape (called from their ctors): just calls RoomWall_Reset and returns this |
+| `800935CC` | `RoomWall_Dtor` | destructor shape (null check, extsh flag, operator delete) called from KtEnTsuri_Dtor and EnAtkEscape's dtor for the same +0x24 member |
+| `8009360C` | `RoomWall_Reset` | sets the cached room id (+0) to -1, clears contact kind +0x34 and flags +0x44/+0x45 and zeroes the vectors +0x4/+0x10/+0x38; called by the ctor and KtEnTsuri_EnterMogakuA |
+| `80093674` | `RoomWall_Update` | when the Character's room (+0xB4) changes, clamps it into the previous room and caches the new room box via the room-bounds getter fn_80017EC0; then tests every collision sphere against the box and stores contact kind (+0x34: 0 none, 1 wall, 2 corner) and push |
+| `80093A14` | `RoomWall_ClampCharToRoom` | clamps each collision sphere position of the Character (fn_800BE59C/fn_800BE4B8) into the cached room min/max (+0x4/+0x10) shrunk by the sphere radius and moves the Character by the correction with Character_SetPos |
+| `80093B98` | `RoomWall_ContainsPoint` | returns 1 when the point is inside the RoomWall's cached room box (min +0x4, max +0x10) on all three axes; used by KtEnTsuriKoe_StartPattern2 |
+| `80093EDC` | `DebugDraw_Sphere` | (pos, colour*, radius, subdivisions): builds a uniform-scale matrix (fn_801E20E8) at pos, concatenates Camera_Main's view matrix (+0x18C), loads it, DebugDraw_SetupColor and calls fn_801F9CE0, which emits subdivided triangles (fn_801F8DF8, GXBegin 0x90) |
+| `80093FA0` | `DebugDraw_BoxQuat` | (pos, scale vec, colour*, quat or null): builds a scale matrix at pos, optionally rotates it with Mtx_FromQuat and draws it with DebugDraw_CubeMtx |
+| `80094044` | `DebugDraw_CubeMtx` | (mtx, colour*): copies and scales the matrix, concatenates Camera_Main's view, DebugDraw_SetupColor, then fn_801F9A90 which draws 24 vertices as GX_QUADS (0x80), i.e. a cube |
+| `800940C8` | `DebugDraw_Cylinder` | (pos, colour*, radius, height): Mtx_MakeSRT_S16 with an X rotation of 0x4000 raised by half the height, camera view concat, DebugDraw_SetupColor and fn_801F91AC(0x20), a 32-sided triangle strip with two triangle-fan caps |
+| `80094170` | `DebugDraw_MtxAxes` | (mtx, length): takes the three axis columns and translation of a 3x4 matrix and draws three GX_LINES (0xA8) segments of the given length from the origin in three colours (lbl_804DAEF8..lbl_804DAF00), line width 0x18; called by Player_DrawPass |
+| `800959BC` | `Quat_GetAxes` | (outX, outY, outZ, quat): Mtx_FromQuat, then copies the three matrix columns into the outputs and normalises each with Vec_Normalize |
+| `80095D24` | `Vec_InterpDirection` | (out, dirA, dirB, t): converts both directions to quaternions (Mtx_MakeLookDir + Quat_FromMtx), blends them linearly by t with the sign chosen by their dot product, rebuilds the matrix (Mtx_FromQuat) and returns its normalised Z column; KtHimo_ConstrainNode pa |
+| `80096EB4` | `Mtx_RemapAxes` | (out, in, axis string): for the axis letters at string offsets 1, 3 and 5 (Math_AxisCharToIndex) copies the selected column of the input matrix (with the sign characters at 0, 2, 4) into the output columns, e.g. '+z-x-y' |
+| `800970FC` | `Vec_RemapAxes` | (out, vec, axis string): builds a look matrix from vec (Mtx_MakeLookDir), remaps it with Mtx_RemapAxes, takes the normalised Z column and scales it back to the original length (PSVECMag) |
+| `8009749C` | `CharArc_GetKeyLength` | (arc index, key index): returns the u16 at +0x04 of key file [key] in CharArc_Table[arc].keys (+0x10), the animation length in frames per docs/format_mdl_anim.md |
+| `800974C4` | `ObjType_GetMotionLength` | (type, motion): MotionTbl_GetKeyIndex(type, motion) and ObjType_GetId(type), then the +0x04 frame length of that /key file from CharArc_Table (same read as CharArc_GetKeyLength) |
+| `80097F00` | `Mission_FindThoughtByCharacter` | walks Mission_GetEnSlotRange for an active slot (+0x4 == 2) whose EnSlot_GetCharacter equals the argument and returns that slot's EnThought (+0x0), else 0; 17 callers incl. EvtScr_RunActorCommand |
+| `80097FAC` | `Mission_FindEnSlotByCharacter` | same search as Mission_FindThoughtByCharacter over Mission_GetEnSlotRange but returns the matching slot pointer itself (0 when absent) |
+| `80098058` | `Mission_GetStrategyByCharacter` | finds the mission enemy slot of a Character (EnSlotRange_FindByCharacter) and returns its EnThought's current strategy (+0x800, see IncludeStrategy_GetStrategy), or 0; used by KtEnBaby/KtEnKeito/event teardown code on Characters found by name |
+| `800980EC` | `Mission_GetStrategyByCharIndex` | for a non-negative character index: Character_GetByIndex, Mission_FindThoughtByCharacter and returns the thought's strategy pointer +0x800 (0 otherwise); callers ItemInfo_Spawn and fn_800CB708 |
+| `800985F0` | `EnSlotRange_FindByCharacter` | (range, &character, start): from start (or range begin) returns the first active slot (+0x4 == 2) whose EnSlot_GetCharacter equals *character, or the range end; only caller Mission_GetStrategyByCharacter |
+| `80098678` | `MainGameMgr_StartFadeLight` | (desc, ...): calls FadeLight_Start on the FadeLight object at MainGameMgr (lbl_804D8BF0) +0x14 with the descriptor and its +0x4/+0x8 words as u16 arguments; used by two player-side callers |
+| `80098AB4` | `KtEnTsuri_InitMovePattern` | KtEnTsuri vtable +0x24, empty in the base: the hook KtEnTsuri_EnterMogakuA calls last; every subclass override sets the move vector +0x9C and speed fields (+0xA8..+0xB0) |
+| `80098AB8` | `KtEnTsuri_UpdateMovePattern` | KtEnTsuri vtable +0x28, empty in the base: called by KtEnTsuri_ExecMogakuA each frame unless KtEnTsuri_UpdateWallBounce is active; subclass overrides update the move vector +0x9C |
+| `80098ABC` | `KtEnTsuri_UpdateTargetDir` | stores the holder position (Character+0x900 -> +0x14 -> +0 -> +0x44, else a default) at +0x78, the vector from the Character position to it at +0x84 and its flattened normalised copy at +0x90; called by KtEnTsuri_EnterMogakuA/ExecMogakuA |
+| `80098BB0` | `KtEnTsuri_FaceMoveDir` | KtEnTsuri vtable +0x2C (called every frame by KtEnTsuri_ExecMogakuA): flattens the move vector +0x9C, converts it with Vec_DirToEulerS16 and writes only the Y rotation (+0x8A) of the Character, zeroing the other rotation halfwords |
+| `80098C58` | `KtEnTsuri_UpdateVelocity` | called each frame by KtEnTsuri_ExecMogakuA: velocity = (Character velocity + move vector +0x9C) damped by +0xAC, minus the component into the RoomWall normal (+0x6C when +0x69), height held from EnemyParam_GetTsuriHeight, clamped to +0xB0 with Vec_ClampLength, |
+| `80098DF0` | `KtEnTsuri_UpdateWallBounce` | when enabled (+0xC4) counts the timer +0xC8 down while forcing the move vector +0x9C to +0xCC and returns 1; when it runs out and the RoomWall contact kind (+0x58) is set, restarts it with +0xCC = -(+0xA8) * wall normal (+0x5C); KtEnTsuri_ExecMogakuA skips the |
+| `80098F7C` | `KtEnTsuriKihon_InitMovePattern` | KtEnTsuriKihon override of vtable +0x24 (KtEnTsuri_InitMovePattern slot): sets damping/speed +0xAC/+0xB0, move vector +0x9C, +0xA8, +0xE8, clears +0xEC and the pattern index +0xE0, then KtEnTsuriKihon_StartPattern |
+| `80099000` | `KtEnTsuriKihon_UpdateMovePattern` | KtEnTsuriKihon/Koe/Tako override of vtable +0x28: dispatches on pattern index +0xE0 (0 -> fn_800990B4, 1 -> fn_800991B4, 2 -> vtable +0x30), then calls vtable +0x3C; vtable +0x38 instead when +0xEC is set |
+| `800990B4` | `KtEnTsuriKihon_UpdatePattern0` | pattern-0 step of KtEnTsuriKihon_UpdateMovePattern: counts the duration +0xE4 down, then switches to pattern 1 (wall contact +0x58 or counter +0xF0 high) or randomly to pattern 2 (Rand_Next vs +0xE8) and restarts with KtEnTsuriKihon_StartPattern |
+| `800991B4` | `KtEnTsuriKihon_UpdatePattern1` | pattern-1 step called by KtEnTsuriKihon_UpdateMovePattern (pattern index 1): counts its duration down with Rand_Next variation and restarts patterns via KtEnTsuriKihon_StartPattern |
+| `8009930C` | `KtEnTsuriKihon_UpdatePattern2` | KtEnTsuriKihon vtable +0x30 (called by KtEnTsuriKihon_UpdateMovePattern for pattern 2): the base version just calls vtable +0x34 (StartPattern2) |
+| `80099338` | `KtEnTsuriKihon_StartPattern` | starts the pattern selected by +0xE0: 0 = random duration (+0xE4) and a direction rotated randomly about Y (fn_801E1E20 'y') from the holder direction +0x84 and negated (away from the holder); 1 = duration plus direction from fn_80099528 stored at +0xF4; 2 = v |
+| `800998F4` | `KtEnTsuriKihon_StartPattern2` | KtEnTsuriKihon vtable +0x34 (called by KtEnTsuriKihon_StartPattern for pattern 2): the base version resets the pattern index +0xE0 to 0 and restarts via KtEnTsuriKihon_StartPattern |
+| `800999CC` | `KtEnTsuriYoko_InitMovePattern` | KtEnTsuriYoko override of vtable +0x24 (KtEnTsuri_InitMovePattern slot): sets its speed fields and move vector, then its helper fn_80099B20 |
+| `80099A44` | `KtEnTsuriYoko_UpdateMovePattern` | KtEnTsuriYoko override of vtable +0x28 (KtEnTsuri_UpdateMovePattern slot): updates the move vector from a cross product with the target direction (sideways motion) and its helper fn_80099B20 |
+| `80099C64` | `KtEnTsuriKaiten_InitMovePattern` | KtEnTsuriKaiten override of vtable +0x24 (KtEnTsuri_InitMovePattern slot): sets speed fields and a Rand_Next-based initial value for its move pattern |
+| `80099D30` | `KtEnTsuriKaiten_UpdateMovePattern` | KtEnTsuriKaiten override of vtable +0x28 (KtEnTsuri_UpdateMovePattern slot): updates the move vector from a cross product of the target direction (circling motion) |
+| `8009A028` | `KtEnTsuriKoe_InitMovePattern` | KtEnTsuriKoe override of vtable +0x24: calls KtEnTsuriKihon_InitMovePattern and replaces the +0xE8 chance value |
+| `8009A05C` | `KtEnTsuriKoe_UpdatePattern2` | KtEnTsuriKoe override of vtable +0x30 (KtEnTsuriKihon_UpdatePattern2 slot): moves toward the point set by KtEnTsuriKoe_StartPattern2 and falls back to KtEnTsuriKihon_StartPattern |
+| `8009A2E4` | `KtEnTsuriKoe_StartPattern2` | KtEnTsuriKoe override of vtable +0x34: picks a goal point (+0x110) from the target position and flat direction, and if RoomWall_ContainsPoint rejects it falls back to KtEnTsuriKihon_StartPattern2 |
+| `8009A410` | `KtEnTsuriTako_InitMovePattern` | KtEnTsuriTako override of vtable +0x24: calls KtEnTsuriKihon_InitMovePattern and replaces the +0xE8 chance value |
+| `8009A444` | `KtEnTsuriTako_FaceMoveDir` | KtEnTsuriTako override of vtable +0x2C (KtEnTsuri_FaceMoveDir slot): blends the orientation with quaternions (Quat_FromEulerS16/Quat_Lerp/Quat_ToEulerS16) and then calls KtEnTsuri_FaceMoveDir |
+| `8009A5A4` | `KtEnTsuriTako_UpdatePattern2` | KtEnTsuriTako override of vtable +0x30 (KtEnTsuriKihon_UpdatePattern2 slot), with KtEnTsuriKihon_StartPattern fallback |
+| `8009A73C` | `KtEnTsuriTako_StartPattern2` | KtEnTsuriTako override of vtable +0x34 (KtEnTsuriKihon_StartPattern2 slot): sets a Rand_Next-based pattern-2 direction from cross products |
+| `8009AA28` | `KtEnKihon_IsEnLightRunning` | KtEnKihon-family vtable +0x14: returns byte +0x1A8, which KtEnKihon_StartEnLight sets when it starts the EnLight member (+0x1B0) and the St104 exec clears when EnLight reports 0x100/0x101 |
+| `8009AA30` | `KtEnKihon_StartEnLight` | KtEnKihon CharacterEvent handler (vtable +0x74, reached through thunk fn_8009B670 for event id 2): sets +0x1A9 and, when enabled (+0x1AA) and not running (+0x1A8), marks it running, copies the owner pointers into the EnLight member (+0x1B4/+0x1B8) and sets its |
+| `8009AA94` | `KtEnKihon_StartVanish` | KtEnKihon CharacterEvent handler (vtable +0x70, thunk fn_8009B660, event id 9): pushes a sub-strategy with fn_800C6A28, sets state 0x105 (whose exec then goes to the KIERU state 0x106), calls hook vtable +0x94 and clears the EnLight enable byte +0x1AA |
+| `8009AAEC` | `KtEnKihon_OnPlayerContact` | KtEnKihon CharacterEvent handler (vtable +0x78, thunk fn_8009B668, event id 12): in state 0x104 or when +0x1AD is set, sends the hit-damage player message (fn_800E730C) to the target player (+0x950) and calls hook vtable +0xA4 |
+| `8009AD14` | `KtEnKihon_EnterStartTimer_S104` | enter of state 0x104 in the KtEnKihon table (80355980): sets owner alpha targets, latches +0x1CC (so KtEnKihon_EnterNormal returns here), loads the timer +0x1D0 from +0x1D4 and calls hook vtable +0x8C |
+| `8009ADD8` | `KtEnKihon_ExecRunEnLight_S104` | exec of state 0x104: counts the +0x1D0 timer down, updates the EnLight member while running and on its result 0x101 goes to state 0x107 calling hook vtable +0xA0, then runs KtEnKihon_UpdateHideWhenWatched and hook vtable +0x90 |
+| `8009AEBC` | `KtEnKihon_EnterNop_S105` | enter of state 0x105 in the KtEnKihon table (80355980): body is only li r3,1; blr |
+| `8009AEC4` | `KtEnKihon_ExecGotoSt106OnSubDone_S105` | exec of state 0x105: when the decorator's sub-strategy result (+0x18) is 0x100..0x102 clears +0x1A8 and sets state 0x106 (KIERU) |
+| `8009B080` | `KtEnKihon_EnterWaitTimer_S107` | enter of state 0x107 in the KtEnKihon table: sets Character flag bits 0xC000, calls fn_800BF4E0, loads the 0x1C8 timer and clears the EnLight enable byte +0x1AA |
+| `8009B0D4` | `KtEnKihon_ExecWaitPlayerAwayThenGotoSt0_S107` | exec of state 0x107: counts +0x1C8 down, then when hook vtable +0x9C returns true and the target player is at least the constant flat distance away sets state 0 (NORMAL) |
+| `8009B1CC` | `KtEnKihon_EnterFadeOut_S108` | enter of state 0x108 (set by KtEnKihon_GotoSt108): starts a fade like EnThought_StartKieru (fn_800BF410, fn_800BFC70, fn_800BFB48 with a duration from the alpha difference) and sets Character flag 0x400 |
+| `8009B294` | `KtEnKihon_ExecFadeOut_S108` | exec of state 0x108: zeroes the Character velocity, calls fn_800BF4E0 and sets Character flag bits 0xC000 once the alpha byte +0xE3 reaches 0 |
+| `8009B300` | `KtEnKihon_FadeIn` | sets the owner Character's target alpha byte +0xE7 to 0xFA; used by the Uranai/Obaasan/Denwa normal-state hooks |
+| `8009B314` | `KtEnKihon_FadeOut` | sets the owner Character's target alpha byte +0xE7 to 1; used by the Uranai/Denwa normal-state hooks |
+| `8009B328` | `KtEnKihon_UpdateHideWhenWatched` | when enabled (+0x1AC) and EnLight is not armed (+0x1AA), sets +0x1AB and fades the Character out (target alpha +0xE7 = 1) while the target player's facing (+0x38) points at it (dot > constant) and event flag 0x5C is clear, else back to 0xFA |
+| `8009B408` | `KtEnKihon_GotoSt108` | KtEnKihon vtable +0x7C: EnemyStrategy_SetNextState(this, 0x108), the fade-out state; KtEnObaasan's override calls it and also hides its helper |
+| `8009B42C` | `KtEnKihon_OnFrame` | KtEnKihon vtable +0x80, empty in the base: called by KtEnKihon_ExecState every frame after the current state's exec handler |
+| `8009B430` | `KtEnKihon_OnEnterNormal` | KtEnKihon vtable +0x84, empty in the base: called at the end of KtEnKihon_EnterNormal |
+| `8009B434` | `KtEnKihon_OnExecNormal` | KtEnKihon vtable +0x88, empty in the base: called each frame by KtEnKihon_ExecNormal |
+| `8009B438` | `KtEnKihon_OnEnterSt104` | KtEnKihon vtable +0x8C, empty in the base: called by KtEnKihon_EnterStartTimer_S104 |
+| `8009B43C` | `KtEnKihon_OnExecSt104` | KtEnKihon vtable +0x90, empty in the base: called each frame by KtEnKihon_ExecRunEnLight_S104 |
+| `8009B440` | `KtEnKihon_OnStartVanish` | KtEnKihon vtable +0x94, empty in the base: called by KtEnKihon_StartVanish after it selects state 0x105 |
+| `8009B448` | `KtEnKihon_CanLeaveSt107` | KtEnKihon vtable +0x9C, base returns 1: polled by KtEnKihon_ExecWaitPlayerAwayThenGotoSt0_S107 before returning to state 0 |
+| `8009B450` | `KtEnKihon_OnEnLightDone` | KtEnKihon vtable +0xA0, empty in the base: called by KtEnKihon_ExecRunEnLight_S104 when the EnLight member ends with 0x101 and state 0x107 is selected |
+| `8009B454` | `KtEnKihon_OnHitPlayer` | KtEnKihon vtable +0xA4, empty in the base: called by KtEnKihon_OnPlayerContact after the damage message is sent |
+| `8009B660` | `KtEnKihon_StartVanishThunk` | this-adjusting thunk (subi r3,r3,0x1C; b KtEnKihon_StartVanish) in the CharacterEventObserver sub-vtable of all KtEnKihon-derived vtables |
+| `8009B668` | `KtEnKihon_OnPlayerContactThunk` | this-adjusting thunk (subi r3,r3,0x1C; b KtEnKihon_OnPlayerContact) in the CharacterEventObserver sub-vtable of all KtEnKihon-derived vtables |
+| `8009B670` | `KtEnKihon_StartEnLightThunk` | this-adjusting thunk (subi r3,r3,0x1C; b KtEnKihon_StartEnLight) in the CharacterEventObserver sub-vtable of all KtEnKihon-derived vtables |
+| `8009B6F4` | `KtEnUranai_OnFrame` | KtEnUranai override of vtable +0x80 (KtEnKihon_OnFrame): when the target player's room (+0x24) equals the Character room (+0xB4) calls fn_8009BA00 (create path-point objects), else fn_8009BAA8 (release them) |
+| `8009B758` | `KtEnUranai_OnEnterNormal` | KtEnUranai override of vtable +0x84: reads "path_name" from its map entry (EnThought_GetMapEntryRef/ToolData_GetString), attaches the path resource with fn_800C1F38, clears +0x950 and calls vtable +0x88 |
+| `8009B800` | `KtEnUranai_OnExecNormal` | KtEnUranai override of vtable +0x88: fades in or out (KtEnKihon_FadeIn/FadeOut) by event flag 0x5C and, while the Character action +0xC4 is 9, keeps two Effect_EmitById(0x15) effects at joints 0x26/0x1B (+0x1E0/+0x1E4), releasing them otherwise |
+| `8009B95C` | `KtEnUranai_OnEnterSt104` | KtEnUranai override of vtable +0x8C: calls KtEnUranai_StartWarau |
+| `8009B97C` | `KtEnUranai_OnExecSt104` | KtEnUranai override of vtable +0x90: calls KtEnUranai_StartWarau when bit 0 of the EnThought byte +0x8D0 is set |
+| `8009BC58` | `KtEnObaasan_OnFrame` | KtEnObaasan override of vtable +0x80: returns to state 0 when the target player leaves the Character's room, counts down +0x1E8 (+0x1AD = finished), and plays sound 0x4860/0x4861 by the attached helper's speed |
+| `8009BD84` | `KtEnObaasan_OnEnterNormal` | KtEnObaasan override of vtable +0x84: finds the enemy slot whose Character type (+0x3C) is 0x5E, attaches that Character with Character_AttachChild (+0x1DC/+0x1E0), sets action "DUMMY", hit counter +0x1E4 = 3 and enables +0x1AC/+0x1AD |
+| `8009BEA8` | `KtEnObaasan_OnExecNormal` | KtEnObaasan override of vtable +0x88: fades by event flag, starts KtEnObaasan_StartRandomAmimono when idle, runs the movement helper fn_8009C374 and the two +0x1EC sub-objects (fn_8009C84C/fn_8009C968), then sets the Character velocity |
+| `8009BFDC` | `KtEnObaasan_OnHitByKeito` | called from KtEnKeito_ExecKaiten: sets action "DAMAGE", stops the Character, toggles the helper action and decrements the hit counter +0x1E4 (3 at OnEnterNormal), entering state 0x104 when it reaches 0 |
+| `8009C060` | `KtEnObaasan_OnEnterSt104` | KtEnObaasan override of vtable +0x8C: clears the EnLight enable byte +0x1AA, sets event flag 0xA9 and calls KtEnObaasan_StartOkoru |
+| `8009C0A0` | `KtEnObaasan_OnExecSt104` | KtEnObaasan override of vtable +0x90: sets the helper's +0xD8 float by EnLight running state (+0x1A8) and calls KtEnObaasan_StartOkoru when Character flag bits 0x60000 are set |
+| `8009C100` | `KtEnObaasan_OnStartVanish` | KtEnObaasan override of vtable +0x94: detaches the helper Character (+0x1E0) with Character_DetachChild, puts it back at its map position (EnThought_GetMapPos/Character_SetPos) and hides it (target alpha 0) |
+| `8009C198` | `KtEnObaasan_CanLeaveSt107` | KtEnObaasan override of vtable +0x9C (KtEnKihon_CanLeaveSt107 slot): returns 1 with no helper, otherwise resets the helper's +0xD8 float and returns whether its +0xD0 float equals the reference constant |
+| `8009C2D8` | `KtEnObaasan_OnEnLightDone` | KtEnObaasan override of vtable +0xA0: hides the helper Character (+0x1E0 target alpha 0) |
+| `8009C2E8` | `KtEnObaasan_OnHitPlayer` | KtEnObaasan override of vtable +0xA4: reloads the +0x1E8 countdown that KtEnObaasan_OnFrame counts down |
+| `8009C2F4` | `KtEnObaasan_GotoSt108` | KtEnObaasan override of vtable +0x7C: calls KtEnKihon_GotoSt108 and hides the helper Character (+0x1E0 target alpha 0) |
+| `8009C32C` | `KtEnObaasan_ToggleHelperAction` | sets the helper Character (+0x1E0) action to 0 when it is 1 and to 1 otherwise (Character_SetAction); called by StartOkoru, StartRandomAmimono, OnEnterNormal and OnHitByKeito |
+| `8009CCD4` | `KtEnKeito_EnterFindDemoGm_S00` | enter of state 0x0 in the KtEnKeito table (80356208): looks up Character "demo_gm" (Character_FindByName) into +0x354 and its strategy (+0x350), places the Character at its map position/direction, action 0, returns 0 so SaEnKeito1_EnterState also runs |
+| `8009CDE0` | `KtEnKeito_ExecGotoSt10IfNoOwner_S00` | exec of state 0x0 in the KtEnKeito table: sets state 0x10 (NOCOL) when no "demo_gm" Character was found (+0x354 == 0); returns 0 (base exec also runs) |
+| `8009CE14` | `KtEnKeito_EnterDeferToBase_S03` | enter of state 0x3 in the KtEnKeito table: li r3,0; blr, so KtEnKeito_EnterState falls back to SaEnKeito1_EnterState |
+| `8009CF10` | `KtEnKeito_EnterNop_S0D` | enter of state 0xD in the KtEnKeito table (80356208): body is only li r3,1; blr |
+| `8009CF18` | `KtEnKeito_ExecWaitFlag5DThenGotoSt5_S0D` | exec of state 0xD: goes to state 0x10 (NOCOL) without a "demo_gm" owner, else to state 5 once event flag 0x5D is set |
+| `8009D28C` | `KtEnKeito_Dtor` | slot 2 of __vt__9KtEnKeito: destructor shape (stores the KtEnKeito vtables, calls __dt__10SaEnKeito1Fv, EnemyStrategy_OperatorDelete when the flag is positive) |
+| `8009D440` | `KtEnKeito_DtorThunk` | this-adjusting thunk to KtEnKeito_Dtor in the second KtEnKeito vtable (+0x88) |
+| `8009D494` | `KtEnGaka_OnEnterNormal` | KtEnGaka override of vtable +0x84: enables the watch check (+0x1AC = 1) and clears +0x220 |
+| `8009D4A8` | `KtEnGaka_OnExecNormal` | KtEnGaka override of vtable +0x88: picks the painting actions (DM_WAIT_2/DM_WAIT2/DM_KAMAE2/PAINT/KAIWA2) with EnThought_SetAction and reads the motion "attack" Tmb value |
+| `8009D65C` | `KtEnGaka_OnEnterSt104` | KtEnGaka override of vtable +0x8C: calls KtEnGaka_StartIyaiya unless the Character action +0xC4 is 9 |
+| `8009D690` | `KtEnGaka_OnExecSt104` | KtEnGaka override of vtable +0x90: calls KtEnGaka_StartIyaiya when the action +0xC4 is 9 and Character flag bit 0x20000 is set |
+| `8009D88C` | `KtEnTubone_OnEnterNormal` | KtEnTubone override of vtable +0x84: clears +0x1E0, stores a Rand_Next value in +0x1E4, goes straight to state 0x104 and resets the Character rotation through Character vtable +0xC |
+| `8009D920` | `KtEnTubone_OnEnterSt104` | KtEnTubone override of vtable +0x8C: clears +0x1DC and the EnLight enable byte +0x1AA and loads the +0x1D8 timer |
+| `8009D938` | `KtEnTubone_OnExecSt104` | KtEnTubone override of vtable +0x90: checks the tool entry "CodeName" against "dm_htubone" and event flags, switches between actions "HIDE" and "SYUTUGEN", moves along its path and starts EnThought_StartSinpaku / sends a CharMessage to the player |
+| `8009DD84` | `KtEnDenwa_OnEnterNormal` | KtEnDenwa override of vtable +0x84: enables the watch check (+0x1AC = 1) and calls vtable +0x88 (KtEnDenwa_OnExecNormal) |
+| `8009DDB8` | `KtEnDenwa_OnExecNormal` | KtEnDenwa override of vtable +0x88: fades in or out (KtEnKihon_FadeIn/FadeOut) by an event flag and enters state 0x104 when that flag allows |
+| `8009DE10` | `KtEnDenwa_OnEnterSt104` | KtEnDenwa override of vtable +0x8C: calls KtEnDenwa_PickOdoodoOrWait |
+| `8009DE30` | `KtEnDenwa_OnExecSt104` | KtEnDenwa override of vtable +0x90: calls KtEnDenwa_PickOdoodoOrWait when bit 0 of the EnThought byte +0x8D0 is set |
+| `8009DE60` | `KtEnDenwa_PickOdoodoOrWait` | with a Rand_Next chance (and EnLight idle, timer +0x1D0 at its start value, not watched +0x1AB) sets action "ODOODO", starts EnThought_StartSinpaku and arms EnLight (+0x1AA = 1); otherwise sets action "WAIT01" and disarms it |
+| `8009E068` | `KtEnIsu02_OnEnterNormal` | KtEnIsu02 override of vtable +0x84: makes the Character invisible (alpha bytes +0xE3/+0xE7 = 0) and sets Character flag bits 0xC400 |
+| `8009E3D4` | `KtEnBaby_IsStateAmage` | KtEnBaby vtable +0x14: returns whether the current state (+0x0E) is 0xC, the state whose handlers are KtEnBaby_Enteramage/Execamage |
+| `8009E3E8` | `KtEnBaby_OnPlayerContact` | KtEnBaby vtable +0x78 (CharacterEvent id 12 via thunk fn_800A0648, the same event KtEnKihon_OnPlayerContact handles): sends player message 3 with a damage block (type 0xA) to the player given in the event (+0x8) |
+| `8009E468` | `KtEnBaby_StartSubStrategy` | KtEnBaby vtable +0x70 (CharacterEvent id 9 via thunk fn_800A0640): creates a type strategy with EnStrategyContainer_Create into +0x204 (state 0), sets own state 0xD and puts the three +0x210 helpers in state 7 and the two +0x228 helpers in state 1 |
+| `8009E538` | `KtEnBaby_HideAndResetHelpers` | KtEnBaby vtable +0x74 (CharacterEvent id 2 via thunk fn_800A0650): hides the Character (alpha +0xE3/+0xE7 = 0, flags 0xC400), sets the +0x210 helpers to state 7 and the +0x228 helpers to state 1, calls fn_800209EC(2) and sets event flag 0x2E when the event's + |
+| `8009E60C` | `KtEnBaby_UpdatePlayerDir` | first call of KtEnBaby_ExecState each frame: copies the target player's position (+0x950 index) to +0x1A8, the vector from the Character to it to +0x1B4 and its flattened normalised copy to +0x1C0 |
+| `8009E6B0` | `KtEnBaby_FaceMoveDir` | called by KtEnBaby_ExecState (except states 0xD/0xE): converts the move vector +0x1E0 with Vec_DirToEulerS16 and writes only the Character Y rotation (+0x8A), zeroing +0x86/+0x8E |
+| `8009E738` | `KtEnBaby_UpdateVelocity` | called by KtEnBaby_ExecState after KtEnBaby_FaceMoveDir: builds the velocity from the move vector with sine-table bobbing, clamps it (Vec_ClampLength) and applies Character_SetVelocity |
+| `8009E898` | `KtEnBaby_EnterFindHelpers_S00` | enter of state 0x0 in KtEnBaby_StateTable: finds Characters "dbabyball1".. (+0x210..), "dmoku" and "dmoku2" (+0x228/+0x22C) with Character_FindByName + Mission_GetStrategyByCharacter and initialises the player/move direction fields |
+| `8009EA34` | `KtEnBaby_ExecNop_S00` | exec of state 0x0 in KtEnBaby_StateTable: body is only li r3,1; blr |
+| `8009EA3C` | `KtEnBaby_EnterResetMove_S01` | enter of state 0x1 in KtEnBaby_StateTable: re-reads the target player position/direction fields (+0x1A8..+0x1C8), resets the move vectors +0x1CC/+0x1E0 and calls fn_8002097C(2, ...) |
+| `8009F808` | `KtEnBaby_ExecRunSubStrategy_S0D` | exec of state 0xD in KtEnBaby_StateTable: updates the +0x204 strategy (vtable +0x10); when it finishes (0x100..0x102) goes to state 0xF, or to state 0xE once the Character's +0xFC halfword has dropped by 0x23 from the value saved at +0x200 |
 
 </details>
 

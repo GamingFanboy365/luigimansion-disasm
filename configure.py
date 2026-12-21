@@ -30,6 +30,7 @@ from tools.project import (
 DEFAULT_VERSION = 0
 VERSIONS = [
     "GLME01",  # 0  Luigi's Mansion (USA) Rev 0
+    "GLMJ01",  # 1  Luigi's Mansion (Japan) Rev 0
 ]
 
 parser = argparse.ArgumentParser()

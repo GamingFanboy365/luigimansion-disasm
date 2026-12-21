@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CODE_SECTIONS = {".init", ".text"}
 WEIGHTS = {"code": 0.5, "data": 0.3, "splits": 0.2}
+OTHER_VERSIONS = ("GLMJ01",)  # listed under the main version in README.md
 
 SYMBOL_RE = re.compile(
     r"^(?P<name>\S+) = (?P<section>[^:]+):0x(?P<addr>[0-9A-Fa-f]+); // (?P<attrs>.*)$"
@@ -198,6 +199,14 @@ def render_markdown(r: Dict) -> str:
     return "\n".join(lines)
 
 
+def render_others(results) -> str:
+    lines = ["", "Other versions:", "", "| Version | Overall | Code | Data | Splits |", "|---|---|---|---|---|"]
+    for r in results:
+        lines.append(f"| `{r['version']}` | {r['overall']:.2f}% | " + " | ".join(
+            f"{r[k]['percent']:.2f}%" for k in ("code", "data", "splits")) + " |")
+    return "\n".join(lines) if results else ""
+
+
 def update_readme(markdown: str) -> None:
     readme = ROOT / "README.md"
     text = readme.read_text()
@@ -226,7 +235,8 @@ def main() -> None:
     if args.json:
         args.json.write_text(json.dumps(r, indent=2) + "\n")
     if args.readme:
-        update_readme(render_markdown(r))
+        others = [calculate(v) for v in OTHER_VERSIONS if v != args.version]
+        update_readme(render_markdown(r) + "\n" + render_others(others))
         print("README.md updated")
 
 

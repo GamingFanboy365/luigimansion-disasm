@@ -1,9 +1,10 @@
 # Roadmap
 
-Scope: finish **GLME01 (USA)** first. The Japanese release comes next (it is
-expected to hold more leftover content), then PAL and demos, each only once
-its disc is supplied. Wiki articles come after
-the disassembly is complete.
+Scope: **GLME01 (USA)** is the main version. **GLMJ01 (Japan)** builds too;
+its names, objects and splits are ported from the USA version
+(`tools/port_symbols.py`, `docs/version_differences.md`). PAL and demos come
+later, each only once its disc is supplied. Wiki articles come after the
+disassembly is complete.
 
 ## Done
 
@@ -28,6 +29,12 @@ the disassembly is complete.
   English translations (`docs/japanese_text.md`).
 
 ## Next
+
+### Japanese version
+- Work out what the 163 changed functions do differently.
+- Name the functions and data that exist only in `GLMJ01`.
+- Use the second build as evidence for source-file boundaries: code or data
+  that was added or removed as a block shows where a file starts or ends.
 
 ### Dynamic analysis
 - Scripted routes deeper into the game (each new area adds coverage).

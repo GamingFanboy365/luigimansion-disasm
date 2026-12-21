@@ -40,7 +40,7 @@ Counts are files on the USA disc, including files inside archives.
   length equals the video length to the sample.
 - **Video decoder location (from main.dol):** the HVQM4 library is a
   self-contained cluster at `0x801FA5EC`-`0x80200094`, between the GX SDK
-  and the MSL runtime. The game's player (`fn_801ADDE0`) switches on the
+  and the MSL runtime. The game's player (`AudioFileStream_DecodeVideoFrame`) switches on the
   packet frame type:
 
   | Frame type | Calls | Role |
@@ -173,7 +173,7 @@ relative to header + 0x4C. Slots 0x08-0x38 are the same as for I frames
        position minus (32, 16) (`Hvqm4_SampleRefWindow`).
      - The result is added to the prediction and clipped.
 
-The player (`fn_801ADDE0`) passes the previous output as the P reference,
+The player (`AudioFileStream_DecodeVideoFrame`) passes the previous output as the P reference,
 and the two newest I/P outputs as the B references.
 
 ## Data embedded in main.dol

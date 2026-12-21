@@ -167,6 +167,27 @@ Details and the checks behind each line are in
   anything else, so it looks like a draw statistic (perhaps a polygon count)
   whose on-screen display was removed.
 
+- **Heap list walk with nothing left to report.** `JKRExpHeap_WalkBlockLists`
+  (`801CFFFC`), called only from `JKRExpHeap_Alloc`, locks the heap's mutex,
+  follows each of the four block lists at `+0x74`, `+0x78`, `+0x7C` and
+  `+0x80` to its end, and unlocks. It stores nothing and returns nothing, so
+  it looks like a consistency check whose checks or printing were compiled
+  out. It still runs on every allocation from such a heap.
+- **Empty functions that are still called.** These hold a single return
+  instruction and each has one caller, which suggests hooks whose bodies
+  were compiled out: `fn_80187214` and `fn_80187218` (called once each by
+  `MainGame_UpdateUpModelMode`), `fn_80188710` (called by
+  `Game_RunScene` after the sound update when the word at `0x804D80B8` is
+  non-zero) and `fn_8017A6F4` (called while the main-game scene creates its
+  managers). What they once did is not known.
+- **Code with no reference at all.** A search of the whole disassembly finds
+  no call, branch or data pointer to these: the empty functions
+  `fn_8019F824`, `fn_801C26E4`, `fn_801E26CC` and `fn_80141698`, the two
+  lone branch instructions at `80141690` and `80141694`, and the five
+  instructions at `801DE7C4`, which are a function ending that follows a
+  reboot jump that never returns. The last three are leftovers of how the
+  compiler laid out the functions before them, not removed features.
+
 ## Unreachable game code
 
 - **Two-player split views (not yet confirmed at run time).** The view setup

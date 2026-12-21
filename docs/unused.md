@@ -300,6 +300,18 @@ word next to this feature, `0x804D815C`, is read once (it would make the
 helper follow the camera's look-at point instead of the light target) and is
 never written.
 
+### Minigame generator "open every gate" switch (confirmed never set)
+
+`AGeMinigame1_ExecPickSpawnPoints` (`80111FE0`), a state of the generator
+class `AGeMinigame1`, reads the byte at `0x804D8CD0` twice. Normally it calls
+`AGeMinigame1_OpenGate` only for the spawn points it has just picked. When
+the byte is non-zero it calls it for every spawn point instead, and skips the
+call for the picked ones. The byte is in `.sbss`. Those two reads are its
+only references: there is no store, no code takes its address, and the
+address does not appear in any data section. So the switch is never on in
+the retail game. Not checked: a write through a pointer computed at run
+time.
+
 ### HUD test switch (likely dead)
 
 `MsgWindow_Render` (`800433B4`) tests the byte at `0x804D854A` (`0x8004381C`) and, if it is

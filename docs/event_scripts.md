@@ -355,8 +355,8 @@ flag" means a bit in `actor+0x40`.
 | 125 | `GAMEBOYON` | | `80065D34` | | 1 | Player message `0x40`. | L |
 | 126 | `CANCEL` | | `80065D48` | | 8 | Set `+0x24`. At teardown (`Event_Finish`, `Event_ForceEnd`, via `EvtScr_IsCancelled`), Luigi's actor flags `0xC00` (`MASKOFF`/`SHADOWOFF`) are cleared only if it is **not** set. A note beside it in event64 says it skips the shadow reset when the event is released. | H |
 | 127 | `LUIGISTOP3` | | `80063FC0` | | 21 | Player message 4 and reset action, without `LUIGISTOP2`'s `Character_SetAction`. | M |
-| 128 | `URALUIGI` | | `80065D54` | | 2 | `EvtScr_TimeStopFlag = 1` (*ura*, the hidden mansion). | M |
-| 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `EvtScr_TimeStopFlag = 0` (*omote*, the normal mansion). | M |
+| 128 | `URALUIGI` | | `80065D54` | | 2 | `MainGame_HiddenMansionFlag = 1` (*ura*, the hidden mansion). | M |
+| 129 | `OMOTELUIGI` | | `80065D60` | | 2 | `MainGame_HiddenMansionFlag = 0` (*omote*, the normal mansion). | M |
 | 130 | `END` | | `80065D6C` | | 362 | Close windows (`MsgWindow_CloseAll`) and end (state 9). | H |
 
 Teardown also clears flag 94 (`0x5E`) and `MainGame_MenuActive` (the `MENUOFF`

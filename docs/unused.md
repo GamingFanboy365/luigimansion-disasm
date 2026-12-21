@@ -116,12 +116,35 @@ Details and the checks behind each line are in
   buffer reproduces all 959 ranges byte for byte, so nothing new is hidden
   there.
 - **No unused waves.** All 1030 waves are used by at least one instrument or
-  percussion key. Whether the music and sound-effect sequences select every
-  instrument has not been checked.
+  percussion key. 54 instrument programs are never selected by any sequence
+  (listed by `tools/audio_seq_tests/program_refs.py`).
 - **Format features with code but no data.** The loader handles wave formats
   other than the one 4-bit ADPCM format the disc uses, extra chunk lists
   (`C-EX`, `C-ST`), links between wave scenes, and random and sense effects
   on instruments. Nothing on the USA disc uses them.
+
+## Leftovers inside the music and sound-effect sequences
+
+Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
+
+- **Music that is never started.** Nothing in `main.dol`, no event script and
+  no animation sound file asks for these entries of `JaiArcS.arc`:
+  - `Mario02.com`: 8 tracks, 2,268 notes, about 75 seconds, looping. The
+    largest unused piece;
+  - `Mario.com` (listed twice): 10 tracks and 2,697 notes, but it selects five
+    instrument programs that the shipped banks do not contain, so the game
+    could not play it as it is;
+  - `Room_Space.com` (7 notes) and `Total_Score.com` (6 notes);
+  - `Total.com`: empty.
+- **Tracks nothing opens.** `Babyroom.com` holds three track bodies with 232
+  notes, and `Mario02.com` nine with 370, that no command in the file starts.
+  `LuigiSe.bms` has 28 such pieces of sound effects.
+- **Sound entry `0x10D3`** is filled in the sound table, but no code or script
+  use of it was found. Script sound number 222 (`Sound_SeIdTable`) is used by
+  no script.
+- **A sequence command that prints text** (`AudioSeq_CmdFB`): the Japanese
+  version prints a text stored in the music file, the USA version reads it and
+  throws it away. No sequence uses it.
 
 ## Dead debug output in the code
 

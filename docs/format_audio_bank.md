@@ -486,4 +486,5 @@ These were not traced in the code; `aaf.py` reads the obvious parts.
   playback resumes for a loop start that is not on a frame boundary.
 - The contents of the id 1, id 6 and id 7 chunks, and the remaining `BARC`
   entry fields.
-- Which programs and banks the sequences in `JaiArcS.arc` actually use.
+- Answered: which programs and banks the sequences use is listed by
+  `tools/audio_seq_tests/program_refs.py` (see `format_audio_seq.md`).

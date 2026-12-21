@@ -43,6 +43,7 @@ writes about 660 MB in 20,700 files.
 | audio    | `.afc` streams (`afc.py`) | `NAME.wav` |
 |          | `.aw` wave banks (`aw.py`, needs the `.aaf` file one folder up) | folder `NAME/` with one `NNNN.wav` per wave (`NNNN` = wave id, mono 16-bit, the wave's own sample rate) and `waves.json` (format, root key, rate, offset, size, loop points, and the `bank id:program` pairs that use each wave) |
 |          | `.aaf` audio init file (`aaf.py`) | `NAME.aaf.json`: command list, wave systems and instrument banks |
+|          | `JaiArcS.arc` sequence archive (`jaiseq.py`, needs the `.aaf` file one folder up) | folder `JaiArcS/` with every sequence as stored, `sequences.json`, and one `.mid` per piece of music (timing and notes from the byte code; no instruments) |
 | movie    | `Movie/*.h4m` (`h4m.py`) | `NAME.wav`, plus `NAME.y4m` (YUV4MPEG2) with `--video` |
 | text     | `.txt` event scripts, `.csv` messages, `.lio`, `CVS/*` | the same name, re-encoded from Shift-JIS to UTF-8 |
 |          | event scripts (`text/*.txt` in `Event/eventNN.szp`) | also `NAME.commands.txt`: the commands as `event_script.py list` shows them |

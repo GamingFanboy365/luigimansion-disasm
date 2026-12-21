@@ -6302,7 +6302,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800DBCF0` | `EnLight_EnterFadeOut` | enter of EnLight state 3: plays sound 0x4823 at the Character (Sound_PlaySeAtPos Sound_PlaySeAtPos) and runs the EnThought clean-up helpers fn_800BFC70/fn_800BF4E0/fn_800BF410/fn_800BF704(0) |
 | `800DBD58` | `EnLight_ExecFadeOut` | exec of EnLight state 3: sets the target alpha to 0, makes the attached props of the two types in lbl_804DB998 follow the Character alpha (Character_CopyParentAlpha), stops the Character and switches to 0x101 when the alpha reached the target |
 | `800DBE34` | `EnLight_ApplyShake` | writes sin(+0x14 * 0x9000) * const into the Character tilt halfwords +0x8C/+0x8E; only caller EnLight_ExecBind |
-| `800DBE8C` | `EnLight_CalcBindFrames` | returns EnemyParam_GetLightBindFrame for the type, scaled down by the distance between the Character and player 0's light position (+0x70C) between EnLight_GetMinBindRange and EnLight_GetMaxBindRange (also scaled when EvtScr_TimeStopFlag is set, floored at lbl_804D39 |
+| `800DBE8C` | `EnLight_CalcBindFrames` | returns EnemyParam_GetLightBindFrame for the type, scaled down by the distance between the Character and player 0's light position (+0x70C) between EnLight_GetMinBindRange and EnLight_GetMaxBindRange (also scaled when MainGame_HiddenMansionFlag is set, floored at lbl_804D39 |
 | `800DC024` | `EnLight_GetMinBindRange` | EnemyParam_GetMinLightBindRange of the Character's object type |
 | `800DC050` | `EnLight_GetMaxBindRange` | EnemyParam_GetMaxLightBindRange of the Character's object type |
 | `800DC254` | `EnElementBase_EnterLoadParams` | enter of EnElementBase state 0: Param_Load of the path at the start of the slot-13 parameter block, sets EnThought +0x906, removes the attached effect +0x894 (vtable +0x28) and calls fn_800BF76C |
@@ -8665,7 +8665,7 @@ Renamed at the same time: `AudioDspBlk_SetVolume` (`801A1700`) is now `AudioDspB
 | `8018D92C` | `JAAMain_GetZonePolygonCode` | __vt__7JAAMain slot +0xC: returns bits 16-19 of a zone word, the low field of the polygon sound code packed by SoundEnv_PackPolygonCode; the SE update adds it to the value written to track port 4. |
 | `8018D948` | `JAAMain_GetZoneEchoSend` | __vt__7JAAMain slot +0x10: returns the sound_echo_parameter field (bits 0-5 of the zone word) x2/127; fn_80199F2C uses it as fx-send slot 2 of a positioned sound. |
 | `8018DA14` | `JAAMain_InstallSeqCallback` | __vt__7JAAMain slot +0x18: installs fn_8018DA3C as the sequencer callback handler (AudioSeq_SetCallbackHandler). |
-| `8018DA3C` | `JAAMain_SeqCallback` | Sequencer callback installed by JAAMain: ids 0/1/0x7F go to JAIBasic_SeqCallback, 2 schedules the category-1 fade fn_8018A5E4, 3 sets cue flag Sound_SeqCueFlag, 4 copies the parent track tempo value, 5 sets Sound_PlayerVacLinked. |
+| `8018DA3C` | `JAAMain_SeqCallback` | Sequencer callback installed by JAAMain: ids 0/1/0x7F go to JAIBasic_SeqCallback, 2 schedules the category-1 fade fn_8018A5E4, 3 sets cue flag Sound_SeqCueFlag, 4 copies the parent track tempo value, 5 sets Sound_SeqCue5Flag. |
 | `8018E680` | `JAIBasic_Construct` | Called by StaticInit_JAAMain: sets __vt__8JAIBasic at +8, constructs four 0xC-byte records at +0xC with fn_8018E75C, stores itself in JAIBasic_Instance, clears flags and fields and sets defaults (+0x3C = 1, +0x40 = 3, +0x60 = -1, SE handle +0x64 = 0). |
 | `8018E8E4` | `JAIBasic_InstallSeqCallback` | __vt__8JAIBasic slot +0x18: installs fn_801906D0 as the sequencer callback handler (AudioSeq_SetCallbackHandler). |
 | `8018F114` | `AudioSys_InitListenerMatrix` | Called by AudioSys_SetupCore: zeroes the default listener position records (lbl_803F0248) and builds the listener view matrix with C_MTXLookAt. |
@@ -8914,7 +8914,7 @@ Luigi's status step, examine action, mirror warp, health and blink helpers and i
 | `800B9448` | `Player_SetStatusFlags` | ORs the given bits into the Player halfword flag word +0x792. |
 | `800B9458` | `Player_ClearStatusFlags` | Clears (andc) the given bits from the Player halfword flag word +0x792. |
 | `800B9488` | `Player_SetHp` | Clamps the new value to max HP +0xFFC, stores it in +0xFC, plays rumble/heart effect (Effect_EmitHeart) and SEs 0x839/0x282B on change and updates the HUD via fn_80188D04. |
-| `800B9680` | `Player_SubtractHp` | Calls Player_SetHp with hp +0xFC minus the amount, doubling the amount when global EvtScr_TimeStopFlag is nonzero. |
+| `800B9680` | `Player_SubtractHp` | Calls Player_SetHp with hp +0xFC minus the amount, doubling the amount when global MainGame_HiddenMansionFlag is nonzero. |
 | `800B96B8` | `Player_ApplyModelAlpha` | Writes alpha +0xF5C (or 0 when hidden by +0x1058/+0x105C test) into model alpha bytes +0xE3/+0xE7 of the Player and of its attached models +0x7A4/+0x7A8/+0x7AC. |
 | `800B9E0C` | `Mission_CreateAllEnSlots` | EnManager_CreateAllSlots on the global MissionMode's EnManager (MissionMode_Instance->+0x08); only caller SceneMainGame_CreateGameManagers. |
 | `800B9E5C` | `Mission_ExecReplaceCommand` | the handler of event-script tag 58 REPLACE (docs/event_scripts.md) calls it: invokes vtable slot +0x10 of the object at global MissionMode +0x20. |
@@ -10087,7 +10087,7 @@ Descriptive names (ours, not the original ones) for the default event handlers o
 | `800E5AE8` | `EnManager_UpdateSlotRoomVisibility` | Calls the member pointer EnManager_SlotRoomVisibilityPtmf (EnSlot_UpdateRoomVisibility) on every 0x10-byte slot from +4 to +0x804 and then returns 800E5B88; called by MissionMode_Update. |
 | `800E5B88` | `EnManager_AnyPlayerChangedRoom` | Returns 1 when any player's data byte +0x720 is set, which Player_RefreshPlayerData (800B84E4) copies from Player +0x1330 (room id +0xB4 >> 24 differs from the previous one in +0x132C). |
 | `800E7054` | `Player_AnyHasVacLink` | Loops over the players (count Game_LastPlayerIndex + 1) and returns 1 when a player's data byte +0xBD is set, which Player_RefreshPlayerData (800B84E4) writes as (Player +0x11A0 VacLink result pointer != 0); item timeouts (EnFiniteItem_IsIgnoreTimeOver, EnHeartItem/En |
-| `800E70BC` | `Player_HasCoinsForDoubleHeart` | Returns whether player 0's data word +0x6C8 (copy of Player +0x12F4, the coin count raised with SE 0x810 and dropped through Money_SpawnGroup) is at least 200, or 400 when EvtScr_TimeStopFlag is set; EnHeartItem_SetupAmount then uses 20 instead of 10 for row 0xCD. |
+| `800E70BC` | `Player_HasCoinsForDoubleHeart` | Returns whether player 0's data word +0x6C8 (copy of Player +0x12F4, the coin count raised with SE 0x810 and dropped through Money_SpawnGroup) is at least 200, or 400 when MainGame_HiddenMansionFlag is set; EnHeartItem_SetupAmount then uses 20 instead of 10 for row 0xCD. |
 | `800E7280` | `Room_IsInAnyPlayerLoadList` | Returns 1 when the room id in r3 appears in the -1 terminated RoomMgr_GetRoomLoadList of any player's room (player data +0x24); used by JmpMessageSender_UpdateTablePlacements and TelesaRecord_HideInFurniture. |
 | `800E7650` | `Character_IsRoomLightOn` | Returns RoomState_IsLightOn for the room (+0xB4 >> 24) of the character in r3 as a bool; called by EnItemObake_ExecState. |
 | `800E7698` | `EnThought_EmitSpawnEffectForType` | Called by EnThought_Activate: switch on the object type (rows 0x56..0xCF) that emits the matching Effect_EmitById id and MdlEffect_SpawnAtPos model at the character position. |
@@ -10597,7 +10597,7 @@ Descriptive names (not the original names) for functions in 0x80130000-0x8021000
 | `8018B4A4` | `Sound_PlayEnemyHpDrainTickSe` | Called by VacLink_DrainEnemyHp each time HP is drained: plays SE 0x381B at the listener with pitch Sound_SemitonePitchTable[step]; the step Sound_TickSeStep rises to 0xC and resets when more than 6 audio frames passed since the last call. |
 | `8018B618` | `Sound_PlayTallyCountTickSe` | Called by the AccountTally count-up (fn_8004EE58) each time the shown count increments: plays SE 0x381F with a pitch step that rises to 0x17 and resets after 0x5A audio frames without a call. |
 | `8018B7C8` | `Sound_PlayPlayerDeathSeAndSilenceCategories` | Called by Player_SetHp in the branch where HP +0xFC is not above 0, right after Sound_RequestBgm(0x80000012): plays player SE 0x280F, blocks new starts in sound categories 1 and 4 and ramps both to volume 0 over 3 frames; new evidence: the caller condition was |
-| `8018BAC0` | `Sound_DeferredStartVacLinkBgm` | Deferred callback (slot 8) installed by fn_8018BBB8(1): after the 3-frame countdown Sound_VacLinkBgmDelay (or at once when cue byte Sound_PlayerVacLinked is 1) saves the main BGM id in lbl_804D925C and, when BGM 7 is playing, starts BGM 0x80000013 or 0x80000014 by the cue byte. |
+| `8018BAC0` | `Sound_DeferredStartVacLinkBgm` | Deferred callback (slot 8) installed by fn_8018BBB8(1): after the 3-frame countdown Sound_VacLinkBgmDelay (or at once when cue byte Sound_SeqCue5Flag is 1) saves the main BGM id in Sound_BgmIdBeforeVacLink and, when BGM 7 is playing, starts BGM 0x80000013 or 0x80000014 by the cue byte. |
 | `8018BBB8` | `Sound_SetPlayerVacLinked` | Called by Player_UpdateFrameStatus with 1 when VacLinkMgr_IsPlayerLinked becomes true and 0 when it ends: on 1 installs fn_8018BAC0; on 0 stops BGM 0x80000013/0x80000014, removes the callback and restores the saved BGM (BGM 7 through the held start). |
 | `8018C5A0` | `Sound_SetInstrumentTrackMute` | Called by fn_8018C698: sets the mute of one track of the main BGM, then scans tracks 0-8 (except 2, 3 and the given one) with AudioSeqSound_GetTrackParamInt(5) and mutes or unmutes track 9 by the result. |
 | `8018C698` | `Sound_SetInstrumentPlaying` | Called by Furniture_UpdateInstrumentToggle with (track, on) while the area code Sound_PlayerAreaCode is 0x15: if BGM 7 (or none) is playing it starts BGM 0x80000001 with tracks 0-10 except 2 and 3 muted, then sets the given track's mute to the inverse of on. |
@@ -13113,7 +13113,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D80A8` | `Scene_ChangePending` | Scene_CheckChange stores 1, Game_RunScene tests it and stores 0. |
 | `804D80AC` | `DiscError_Active` | DiscError_Check stores 1 or 0; Game_RunScene tests it before running the scene. |
 | `804D80B0` | `Game_LastPlayerIndex` | read-only in code (22 readers): PlayerStatus_Get rejects indices above it, RoomMgr_Update and JmpMessageSender_Update loop to it +1 and GameHud_Draw compares it with 1; no store through the label was found. |
-| `804D80C0` | `EvtScr_TimeStopFlag` | EvtScr_Interpret stores 1 or 0 and SceneSelect_Init 0; VacLink_DrainEnemyHp, GameHud_Update and EnLight_CalcBindFrames test it for 0. |
+| `804D80C0` | `MainGame_HiddenMansionFlag` | EvtScr_Interpret stores 1 or 0 and SceneSelect_Init 0; VacLink_DrainEnemyHp, GameHud_Update and EnLight_CalcBindFrames test it for 0. |
 | `804D80C4` | `MainGame_SubMode` | sub-mode word: MainGame_UpdatePause stores 1, MainGame_TryOpenList 3, the close functions 0; 29 functions read it. |
 | `804D80C8` | `MainGame_Mode` | game mode word read by 79 functions (MissionMode_LoadMap, SkyBox_Init ..): SceneOpening_Update and SceneSelect_Init store 2, MainGame_UpdateGoodNight 3, DataSelect_Run 1; saved to and restored from MainGame_NextMode by SceneMainGame_Init/Exit. |
 | `804D80D0` | `MainGame_MapPhase` | returned by MainGame_GetMapPhase; MainGame_UpdateMapMode steps it 1, 2 and MainGame_TryOpenMap/MainGame_CloseMap reset it. |
@@ -13770,7 +13770,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D91B8` | `Sound_SceneState` | byte: 1 from Sound_Init/Sound_ResetForScene, 2 from Sound_StartSceneFadeOut, 3 from the scene fade check; read by 10 functions |
 | `804D91BA` | `Sound_PauseMode` | byte stored by Sound_SetPauseMode and compared with 1 in Sound_DeferredVacuumLoopUpdate |
 | `804D91BB` | `Sound_RoomLightBit` | byte stored by Sound_SetRoomLightBit; read by Sound_UpdateBgm07TracksForZone/Sound_OnPlayerAreaCodeChanged |
-| `804D91BC` | `Sound_PlayerVacLinked` | byte: 1 from JAAMain_SeqCallback, 0 from Sound_SetPlayerVacLinked; read by Sound_DeferredStartVacLinkBgm |
+| `804D91BC` | `Sound_SeqCue5Flag` | byte: 1 from JAAMain_SeqCallback (callback id 5), 0 from Sound_SetPlayerVacLinked and Sound_ResetForStage; read by Sound_DeferredStartVacLinkBgm. USA version only |
 | `804D91C0` | `Sound_FootstepFrame` | AudioSys_GetFrameCount result stored by Sound_SetFootstepSePort8AndStampFrame; read by Sound_UpdateMainBgmFrame |
 | `804D91C4` | `Sound_PrevFootstepFrame` | previous Sound_FootstepFrame value saved by Sound_SetFootstepSePort8AndStampFrame; subtracted in Sound_UpdateMainBgmFrame |
 | `804D91C8` | `Sound_ListenerZone` | word stored by Sound_PlayPlayerSe and passed to SoundZone_GetGroup; read by Sound_IsSeOutsideListenerZone and four more |
@@ -13965,6 +13965,35 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D985C` | `DB_InterruptCallback` | function pointer: DBInitInterrupts stores &DB_OnDataReceived; tested and called by DB_DebugInterruptHandler |
 
 </details>
+
+## Names from the version comparison and the sequence format
+
+Descriptive names (ours), found while comparing the two versions and decoding
+the music sequences.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8007B05C` | `PlayerRail_RequestCancel` | Called by PlayerRail_Update when PlayerRail_StepTowardTarget returns -1 (the player was pushed): makes the new rail request 0x1A, for which PlayerState_Request sets state 0. USA version only. |
+| `80190A84` | `AudioSeqPath_GetTrackBits` | returns arg & 0xF when its top nibble is 1, arg & 0xFF when it is 2, else 0: the track part of a path word as built by AudioSound_MakePortPath (0x1000000n / 0x200000nn); JAIBasic_SeqCallback calls it with the word at track+0x88 |
+| `80195248` | `AudioSys_InitCoreFields` | called once by AudioSys_SetupCore on the object it has just allocated (the one AudioSoundTable_FindEntry and AudioSys_LoadInitAaf work on): clears +0x84 (sequence archive index pointer), +0x100, +0x17C, +0x1B0 (table form flag tested by AudioSoundTable_FindEntry), +0x1F8, +0x1B4, +0x1B8 and sets four floats (+0x22C, +0x23C, +0x24C, +0x25C) |
+| `8038F0E0` | `AudioSys_SeInfoPath` | string "Seqs/JaiSeInf.bst"; address taken only by AudioSys_LoadSoundInfo and AudioSys_LoadInitBld as the sound-effect info file name (used when JaiInit.aaf carries no sound table) |
+| `8038F100` | `AudioSys_SeqInfoPath` | string "Seqs/JaiSqInf.bst"; same two functions, sequence info file name |
+| `8038F120` | `AudioSys_StreamInfoPath` | string "Seqs/JaiStInf.bst"; same two functions, stream info file name |
+| `8038F140` | `AudioSys_InitFileName` | string "JaiInit.aaf"; used by AudioSys_Init and AudioSys_LoadInitAaf, which loads and walks that file |
+| `8038F160` | `AudioSys_BankDirName` | string "Banks/"; used by AudioSys_Init and AudioSys_LoadBanks |
+| `8038F180` | `AudioSys_SeqDirName` | string "Seqs/"; AudioSys_SetupCore concatenates it with the string at 0x8038F1C0 and passes it as directory to AudioFileReg_RegisterArchive / AudioFileReg_LoadArchive |
+| `8038F1A0` | `AudioSys_StreamDirName` | string "Stream/"; used by AudioSys_Init |
+| `8038F1C0` | `AudioSys_SeqArchiveIndexName` | string "JaiArcS.hed"; AudioSys_SetupCore registers the BARC chunk of JaiInit.aaf under this name (or would load a file of this name) and looks it up with AudioFileReg_Find; also used by AudioSys_LoadInitBld |
+| `804D78E0` | `AudioSys_SeqDataSlotCount` | value 2; loop bound over the sequence data slot records in AudioSys_FindSeqDataSlot, AudioSys_PickSeqDataSlot, AudioSys_AllocSeqDataBuffers and AudioSys_LoadSeqData; AudioSys_LoadSoundInfo allocates count * 0x14 bytes for the slot records (pointers stored through +0x1EC) |
+| `804D78E4` | `AudioSys_SeqArenaSlotCount` | value 2; bound in AudioSys_AllocSeqDataArena; AudioSys_LoadSoundInfo allocates count * 0x14 bytes for the second set of slot records (pointers stored through +0x1F0) |
+| `804D7904` | `AudioDsp_SubframesPerFrame` | value 7, no store found; AudioDsp_RunFrame passes it to AudioDsp_SetSubframeCount (which AudioThread_Main counts down once per sub-frame message) and to AudioDsp_SendCmd82; AudioDspCh_UpdateAll and AudioFileStream_GetPlayPosition read it |
+| `804D7908` | `AudioDsp_SamplesPerFrame` | value 560, no store found; buffer sizes in AudioDsp_RunFrame (bytes = value * 2), AudioMix_DspMix, AudioDac_MixNextBuffer, AudioStream_Update, AudioMixRing_Ctrl; 560 / 7 = the 80.0 used as samples per sub-frame by AudioSeqTrack_UpdateTempo |
+| `804D91F1` | `Sound_PlayerVacLinkedState` | Sound_SetPlayerVacLinked compares its argument with it (8018BBD0) and stores the argument there (8018BD6C) |
+| `804D925C` | `Sound_BgmIdBeforeVacLink` | main BGM id saved by Sound_DeferredStartVacLinkBgm (8018BB04, 8018BB98) and restarted by Sound_SetPlayerVacLinked at link end (8018BC90, 8018BD08) |
+| `804D9278` | `JAIBasic_SeqCallbackResult` | u16 that JAIBasic_SeqCallback clears on every path and returns in r3 (lhz at 0x80190888); only that function refers to it |
+| `804DD3A0` | `AudioFileReg_PathSeparator` | 2 bytes 2F 00 = "/"; strcat argument between directory and archive file name in AudioFileReg_RegisterArchive, AudioFileReg_LoadEntrySync and AudioFileReg_LoadEntryAsync |
+| `804DD3E0` | `AudioSeq_CmdEFModeTableA` | 7 bytes 00 00 00 01 01 02 02 (continues through lbl_804DD3E4); AudioSeq_CmdEF copies them to the stack and stores entry [arg >> 5] to track+0x3D8+i |
+| `804DD3E8` | `AudioSeq_CmdEFModeTableB` | 7 bytes 00 01 02 00 02 00 02 (continues through lbl_804DD3EC); AudioSeq_CmdEF stores entry [arg >> 5] to track+0x3DB+i |
 
 ## SDK functions (OS, DVD, CARD, AI, MTX, VI, PAD, EXI, AR, DSP, ARQ), by behaviour
 

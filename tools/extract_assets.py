@@ -13,6 +13,7 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
   audio     .afc streams                          -> WAV
             .aw wave banks (with JaiInit.aaf)     -> one WAV per wave + waves.json
             .aaf audio init file                  -> JSON dump
+            JaiArcS.arc sequences (with the .aaf) -> each sequence, approximate MIDI, sequences.json
   movie     .h4m                                  -> WAV (+ .y4m video with --video)
   text      event scripts, message CSVs, .lio, CVS files -> UTF-8 (from Shift-JIS);
             JMP parameter tables                  -> JSON + TSV
@@ -54,6 +55,7 @@ import aw  # noqa: E402
 import bti  # noqa: E402
 import event_script  # noqa: E402
 import gxtexture  # noqa: E402
+import jaiseq  # noqa: E402
 import jmp  # noqa: E402
 import lmanim  # noqa: E402
 import mdl  # noqa: E402
@@ -157,6 +159,8 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "audio", "aw"
     if ext == ".aaf":
         return "audio", "aaf"
+    if name.rsplit("/", 1)[-1].lower() == "jaiarcs.arc":  # no magic; indexed by the .aaf file
+        return "audio", "jaiseq"
     if ext in TEXT_EXTS or parent == "CVS":
         return "text", "text"
     if not ext and jmp.is_jmp(data):
@@ -297,6 +301,32 @@ def conv_aaf(data: bytes, base: Path, ctx: dict) -> List[Path]:
     return [write_json(base.with_name(base.name + ".json"), parsed)]
 
 
+def conv_jaiseq(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    """Sequence archive -> every sequence as stored, plus an approximate MIDI file for each piece of music."""
+    item = ctx["item"]
+    if item.disc_path is None:
+        raise ValueError("a sequence archive inside an archive has no init file next to it")
+    inits = sorted(Path(item.disc_path).parent.parent.glob("*.aaf"))
+    if not inits:
+        raise ValueError("no .aaf file with the archive's index")
+    _, arc, barc, _ = jaiseq.load(str(inits[0]), str(item.disc_path))
+    out_dir = base.with_suffix("")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows, notes = [], 0
+    for e in jaiseq.distinct_entries(barc):
+        stem = f"{e['index']:02d}_{e['name'].rstrip('.')}"
+        body = jaiseq.entry_data(barc, arc, e["index"])
+        write_bytes(out_dir / stem, body)
+        sim = jaiseq.Simulation(body).run()
+        count = sim.note_count  # none in the sound-effect sequence, which only waits for the game
+        info = jaiseq.write_midi(sim, str(out_dir / (stem + ".mid"))) if count else None
+        notes += count
+        rows.append({"index": e["index"], "name": e["name"], "size": e["size"], "notes": count,
+                     "seconds": round(jaiseq.simulated_seconds(sim), 2) if count else None, "midi": stem + ".mid" if info else None})
+    ctx["note"] = f"{len(rows)} sequences, {notes} notes; MIDI files are an approximation (docs/format_audio_seq.md)"
+    return [write_json(out_dir / "sequences.json", rows)]
+
+
 def conv_h4m(data: bytes, base: Path, ctx: dict) -> List[Path]:
     import h4m
     m = h4m.H4M(data)
@@ -417,7 +447,8 @@ def conv_anim(kind: str):
 
 
 CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "bti": conv_bti, "afc": conv_afc,
-              "aw": conv_aw, "aaf": conv_aaf, "h4m": conv_h4m, "text": conv_text, "jmp": conv_jmp}
+              "aw": conv_aw, "aaf": conv_aaf, "jaiseq": conv_jaiseq, "h4m": conv_h4m,
+              "text": conv_text, "jmp": conv_jmp}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})
 
 

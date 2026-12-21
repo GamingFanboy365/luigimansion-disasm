@@ -55,18 +55,23 @@ function whose code changed.
 
 ## Changed code
 
-163 matched functions differ. By area, they are mostly:
+What each of the 182 changed functions does differently is in
+[version_code_changes.md](version_code_changes.md). The changes a player could
+notice:
 
-- the player's damage, health, vacuum, rail and body-rotation code
-  (`Player_*`);
-- the final boss and related objects (`KtEnKoopa_*`, `KtEnKoopabomb_*`), the
-  boss Boo (`SaEnBossTelesa_*`) and one dining-room ghost (`SaEnEater_*`);
-- the end-of-game money tally (`AccountTally_*`), the data select screen and
-  the message window;
-- item pickups (`EnItem_*`, `EnHeartItem_*`, `EnJewel_*`);
-- music and sound control (`Sound_*`, `AudioSys_*`).
-
-What each change does has not been worked out yet.
+| | Japan | USA |
+|---|---|---|
+| Hidden mansion: damage to the player | normal | doubled |
+| Coins needed before a heart (`sheart`) heals 20 instead of 10 | 100 | 200 (400 in the hidden mansion) |
+| Boss Boo | swerves around the points where it can be split, just when it can be split | swerves only before that; its lanes always span the arena |
+| Bowser's walk, lower z limit | -2134 | -1700 |
+| Being pushed while walking on a rail | keeps walking | the walk is cancelled |
+| Item touched by the vacuum after its time ran out | can be collected | cannot |
+| Music while the vacuum holds a ghost | one tune, then the mansion music | two tunes, then whatever played before |
+| Dining-room ghost | no music of its own | its own music |
+| Text speed | 1 character per frame | up to 3 |
+| Damaged save data | reset without a word | a notice is shown |
+| Options menu | 5 rows | 6 rows (the new one plays the movie) |
 
 ## Changed data
 

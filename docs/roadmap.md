@@ -85,10 +85,10 @@ disassembly is complete.
   to that class; their names need behavioural evidence.
 
 ### Formats
-- Done: AW wave banks and the AAF init file (`docs/format_audio_bank.md`).
-  Still open there: the sequence format in `Seqs/JaiArcS.arc` (which
-  programs the music and sound effects select), the sound table chunk and
-  two small tables.
+- Done: AW wave banks, the AAF init file (`docs/format_audio_bank.md`) and
+  the music and sound-effect sequences (`docs/format_audio_seq.md`). Still
+  open there: two small tables in the init file, and playing a sequence with
+  the game's own instruments (the MIDI export has no instruments).
 - `.bas`, `.prm`, collision `.mp`, and remaining J3D chunks.
 - More JMP field names (evidence only; see docs/formats.md).
 

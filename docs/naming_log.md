@@ -3218,7 +3218,7 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `8016D0A8` | `PEEventEffectMgr_Update` | per-frame update from Effect_UpdateAll for the manager at 0x803DA5D8; checks EvtScr_GetFlag and room position like PEEventEffectMgr_CreateForTool and calls MdlEffect_SpawnAtPos |
 | `8016D24C` | `PEEventEffectMgr_Destroy` | called by Effect_DestroyAll for the same manager: frees the slot pool (dtor PEEventEffectSlot_Dtor) |
 | `8016DAEC` | `PEFirepMgr_Init` | called by Effect_InitAll for the manager at 0x803DA64C: builds a pool of two 0x48-byte fire slots and pre-loads the fireplace fire via Effect_EmitDanroFire |
-| `8016DBD0` | `PEFirepMgr_Update` | per-frame update from Effect_UpdateAll for 0x803DA64C; re-emits the fireplace fire (Effect_EmitDanroFire) and calls fn_8016D2E0 |
+| `8016DBD0` | `PEFirepMgr_Update` | per-frame update from Effect_UpdateAll for 0x803DA64C; re-emits the fireplace fire (Effect_EmitDanroFire) and calls PEFirepMgr_UpdateFires |
 | `8016DD38` | `PEFirepMgr_Destroy` | called by Effect_DestroyAll for 0x803DA64C: frees the fire slot pool (dtor PEFirepSlot_Dtor) |
 | `8016DDA4` | `PEFirepMgr_CreateForTool` | PEFirepMgr vtable slot 3: for tool entries named "burn" reads pos_x/y/z and starts a fireplace fire (Effect_EmitDanroFire, ParticleMgr_Emit) |
 | `8016E178` | `PEFirepMgr_RemoveForTool` | PEFirepMgr vtable slot 4: for a "burn" tool entry finds the fire whose entry index (+0x34) matches, stops both emitters and returns it to the free list |
@@ -3230,57 +3230,57 @@ Descriptive names (ours). Enemy state handlers come from the 0x1C-byte state tab
 | `801739C4` | `MdlDataGeneral_StartAll` | MdlDataGeneral vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `80173E1C` | `MdlGeneral_Ctor` | stores __vt__10EffectBase then __vt__10MdlGeneral at this+0 |
 | `80173F3C` | `MdlDataPeObakeP_Load` | MdlDataPeObakeP vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (gshadow.btk, gshadow.bpk, gshadow.bmd) |
-| `801740D4` | `MdlDataPeObakeP_CalcModels` | MdlDataPeObakeP vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80174178` | `MdlDataPeObakeP_Update` | MdlDataPeObakeP vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `801740D4` | `MdlDataPeObakeP_CalcModels` | MdlDataPeObakeP vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80174178` | `MdlDataPeObakeP_Update` | MdlDataPeObakeP vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80174294` | `MdlDataPeObakeP_StopAll` | MdlDataPeObakeP vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80174310` | `MdlDataPeObakeP_StartAll` | MdlDataPeObakeP vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `8017438C` | `MdlDataPeObakeP_FindFreeInstance` | MdlDataPeObakeP vtable slot 6: scans the 0x1C-byte instance array (+8, count +0xC) and returns the first entry whose in-use bit (bit 0 of +8) is clear, else 0 |
 | `80174700` | `MdlPeObakeP_Ctor` | stores __vt__10EffectBase then __vt__11MdlPeObakeP at this+0 |
 | `80174728` | `MdlDataCobweb_Load` | MdlDataCobweb vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (snet_a.bck, snet_a.bmd, snet_b.bck, snet_b.brk, snet_b.bmd) |
-| `801749BC` | `MdlDataCobweb_CalcModels` | MdlDataCobweb vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80174BD4` | `MdlDataCobweb_Update` | MdlDataCobweb vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `801749BC` | `MdlDataCobweb_CalcModels` | MdlDataCobweb vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80174BD4` | `MdlDataCobweb_Update` | MdlDataCobweb vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `801750DC` | `MdlDataCobweb_FindFreeInstance` | MdlDataCobweb vtable slot 6: scans the 0x2C-byte instance array (+8, count +0xC) and returns the first entry whose in-use bit (bit 0 of +8) is clear, else 0 |
 | `80175128` | `MdlDataCobweb_StopAll` | MdlDataCobweb vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `801751A4` | `MdlDataCobweb_StartAll` | MdlDataCobweb vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `80175AAC` | `MdlCobweb_Ctor` | stores __vt__10EffectBase then __vt__9MdlCobweb at this+0; element constructor of the cobweb pool built by MdlCobwebMgr_Init |
-| `80175BC8` | `MdlDataCrystal_CalcModels` | MdlDataCrystal vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80175C24` | `MdlDataCrystal_Update` | MdlDataCrystal vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `80175BC8` | `MdlDataCrystal_CalcModels` | MdlDataCrystal vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80175C24` | `MdlDataCrystal_Update` | MdlDataCrystal vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80175F5C` | `MdlDataCrystal_Load` | MdlDataCrystal vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (ftc.bck, ftc.bpk, ftc.btk, ftc.bmd) |
 | `801760F8` | `MdlDataCrystal_StopAll` | MdlDataCrystal vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80176130` | `MdlDataCrystal_StartAll` | MdlDataCrystal vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `801761AC` | `MdlDataCosmosBridge_CalcModels` | MdlDataCosmosBridge vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80176208` | `MdlDataCosmosBridge_Update` | MdlDataCosmosBridge vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `801761AC` | `MdlDataCosmosBridge_CalcModels` | MdlDataCosmosBridge vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80176208` | `MdlDataCosmosBridge_Update` | MdlDataCosmosBridge vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `801762F4` | `MdlDataCosmosBridge_Load` | MdlDataCosmosBridge vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (starbridge.bpk, starbridge.btk, starbridge.bmd) |
 | `80176458` | `MdlDataCosmosBridge_StopAll` | MdlDataCosmosBridge vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80176490` | `MdlDataCosmosBridge_StartAll` | MdlDataCosmosBridge vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `80176538` | `MdlDataKekkai_CalcModels` | MdlDataKekkai vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80176624` | `MdlDataKekkai_Update` | MdlDataKekkai vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `80176538` | `MdlDataKekkai_CalcModels` | MdlDataKekkai vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80176624` | `MdlDataKekkai_Update` | MdlDataKekkai vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80176828` | `MdlDataKekkai_Load` | MdlDataKekkai vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations |
 | `801769C0` | `MdlDataKekkai_StopAll` | MdlDataKekkai vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `801769F8` | `MdlDataKekkai_StartAll` | MdlDataKekkai vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `80176AEC` | `MdlDataFreezing_CalcModels` | MdlDataFreezing vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80176AEC` | `MdlDataFreezing_CalcModels` | MdlDataFreezing vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
 | `80176D64` | `MdlDataFreezing_Load` | MdlDataFreezing vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (lg_icestate.bck, lg_icestate.btk, lg_icestate.bmd) |
 | `801770E4` | `MdlDataFreezing_StopAll` | MdlDataFreezing vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `8017711C` | `MdlDataFreezing_StartAll` | MdlDataFreezing vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `8017723C` | `MdlDataIcicles_CalcModels` | MdlDataIcicles vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `8017738C` | `MdlDataIcicles_Update` | MdlDataIcicles vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `8017723C` | `MdlDataIcicles_CalcModels` | MdlDataIcicles vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `8017738C` | `MdlDataIcicles_Update` | MdlDataIcicles vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80177528` | `MdlDataIcicles_Load` | MdlDataIcicles vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations |
 | `80177740` | `MdlDataIcicles_StopAll` | MdlDataIcicles vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `801777BC` | `MdlDataIcicles_StartAll` | MdlDataIcicles vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
-| `8017786C` | `MdlDataIceBarrier_CalcModels` | MdlDataIceBarrier vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `8017794C` | `MdlDataIceBarrier_Update` | MdlDataIceBarrier vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `8017786C` | `MdlDataIceBarrier_CalcModels` | MdlDataIceBarrier vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `8017794C` | `MdlDataIceBarrier_Update` | MdlDataIceBarrier vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80177A0C` | `MdlDataIceBarrier_Load` | MdlDataIceBarrier vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (icejail.bmd, icejail.btk, icejail.bpk) |
 | `80177BB4` | `MdlDataIceBarrier_StopAll` | MdlDataIceBarrier vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80177BEC` | `MdlDataIceBarrier_StartAll` | MdlDataIceBarrier vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `80177C68` | `MdlIcicle_Ctor` | stores __vt__10EffectBase then __vt__9MdlIcicle at this+0 |
 | `80177EF8` | `MdlDataCascade_Load` | MdlDataCascade vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (taki.btk, taki.bmd) |
-| `80178024` | `MdlDataCascade_CalcModels` | MdlDataCascade vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80178104` | `MdlDataCascade_Update` | MdlDataCascade vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `80178024` | `MdlDataCascade_CalcModels` | MdlDataCascade vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80178104` | `MdlDataCascade_Update` | MdlDataCascade vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `801784D8` | `MdlDataCascade_StopAll` | MdlDataCascade vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80178510` | `MdlDataCascade_StartAll` | MdlDataCascade vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `801788D8` | `MdlDataRiver_Load` | MdlDataRiver vtable slot 4: loads the effect model with J3DModelLoader_SelectByMagic and binds its animations (water_1.btk, water_2.btk, water.bmd) |
-| `80178A40` | `MdlDataRiver_CalcModels` | MdlDataRiver vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes fn_8017113C calls J3DModel_Calc and J3DModel_ViewCalc on its model |
-| `80178B10` | `MdlDataRiver_Update` | MdlDataRiver vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails fn_8017113C (frame counters / effect emission) |
+| `80178A40` | `MdlDataRiver_CalcModels` | MdlDataRiver vtable slot 5: for each active instance (flag bit 0 at +8) whose room passes MdlEffectBase_IsRoomVisible calls J3DModel_Calc and J3DModel_ViewCalc on its model |
+| `80178B10` | `MdlDataRiver_Update` | MdlDataRiver vtable slot 3: per-frame pass over the in-use instances that skips those whose room fails MdlEffectBase_IsRoomVisible (frame counters / effect emission) |
 | `80178D54` | `MdlDataRiver_StopAll` | MdlDataRiver vtable slot 7: calls the instance virtual at +0x3C (MdlEffectBase_Stop) on every in-use instance, as ParticleMgr_StopAll does for emitters |
 | `80178D8C` | `MdlDataRiver_StartAll` | MdlDataRiver vtable slot 8: calls the instance virtual at +0x40 (MdlEffectBase_Start) on every in-use instance, as ParticleMgr_StartAll does for emitters |
 | `8017A32C` | `ElemObake_InitPools` | called by Effect_InitAll: builds three 5-entry pools of 0x20-byte ElemObake (ElemObake_Ctor / ElemObake_Dtor) |
@@ -4026,7 +4026,7 @@ Descriptive names (ours; JAudio has no RTTI) from data flow: which channel, trac
 | Address | Name | Evidence |
 |---|---|---|
 | `80188638` | `Sound_LoadDeferredWaveGroups` | calls AudioSys_LoadDeferredWaveGroups on lbl_804D7828; caller SceneBoot_LoadJob |
-| `8018865C` | `Sound_Update` | calls fn_8018D618 and then the nine deferred callbacks in lbl_803F019C, clearing each one that returns non-zero; caller Game_RunScene |
+| `8018865C` | `Sound_Update` | calls AudioSys_UpdateOncePerFrame and then the nine deferred callbacks in lbl_803F019C, clearing each one that returns non-zero; caller Game_RunScene |
 | `801886D8` | `Sound_SetListener` | stores the caller's arguments into listener record 0 of the sound system through fn_8018D6E8; caller Camera_Reset |
 | `80188714` | `Sound_StartBootPcm` | calls AudioPcmBuf_Start(buf, 0x1E800, 3); caller SceneBoot_LoadJob |
 | `80188740` | `Sound_IsBootPcmPlaying` | returns AudioPcmBuf_IsPlaying; caller SceneBoot_LoadJob |
@@ -4475,13 +4475,13 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `8015FD30` | `ParticleMgr_InitForDataSelect` | Called only by DataSelect_Create; runs ParticleMgr_Init and then sets bit 0 of +0xB74. |
 | `8015FD68` | `ParticleMgr_EnterMapMode` | Sets the active emitter list pointer +0xAB4 to this+0x2B0 and sets bit 1 of +0xB74; called by MainGame_TryOpenMap. |
 | `8015FD80` | `ParticleMgr_ExitMapMode` | Kills the emitters in the +0x550 list and restores +0xAB4 to this+4; called by MainGame_CloseMap. |
-| `801604FC` | `ParticleMgr_Draw` | Called from MainGame_DrawView, DataSelect_Draw and MainGame_DrawMapMode; sets GX state and walks the emitter list calling LPSDynamics_CheckRoomVisible and the per-emitter draw fn_801611CC. |
+| `801604FC` | `ParticleMgr_Draw` | Called from MainGame_DrawView, DataSelect_Draw and MainGame_DrawMapMode; sets GX state and walks the emitter list calling LPSDynamics_CheckRoomVisible and the per-emitter draw LPSDraw_DrawChildren. |
 | `801607B0` | `ParticleMgr_Destroy` | Frees the particle manager pools; called from DataSelect_Destroy and SceneMainGame_Exit. |
 | `80160B78` | `LPSParticle_Dtor` | Destructor paired with LPSParticle_Ctor in the array allocation in ParticleMgr_Init. |
 | `80160BB8` | `LPSParticle_Ctor` | Constructor for the 0x64-byte particle nodes allocated in ParticleMgr_Init, clearing the list links at +0x5C/+0x60. |
 | `80160F68` | `LPSDynamics_IsEmpty` | Returns whether the emitter has no live particles and no child elements ((+0x74 + +0xB0) == 0). |
 | `80162AC0` | `Effect_DrawMdlBuf0` | calls MdlEffectMgr_DrawBuf0 on the manager lbl_803DA8B0; called from the frame draw fn_8000BB98 |
-| `80162AE8` | `Effect_DrawMdlBuf1` | second effect draw pass from fn_8000BB98: MdlEffectMgr_DrawBuf1, SparkLineMgr_Draw with the camera matrix, fn_80178FBC and the lbl_804D8E58 draw (fn_801796EC) |
+| `80162AE8` | `Effect_DrawMdlBuf1` | second effect draw pass from fn_8000BB98: MdlEffectMgr_DrawBuf1, SparkLineMgr_Draw with the camera matrix, GlowSprite_DrawRoom and the lbl_804D8E58 draw (GlowSpriteMgr_Draw) |
 | `801633C4` | `SparkLine_Dtor` | element destructor paired with SparkLine_Ctor in SparkLineMgr_Init / SparkLineMgr_Destroy (operator delete when the flag is set) |
 | `80163470` | `PEFirepSlot_Dtor` | element destructor paired with PEFirepSlot_Ctor in PEFirepMgr_Init and PEFirepMgr_Destroy |
 | `80163564` | `PEEventEffectSlot_Dtor` | element destructor paired with PEEventEffectSlot_Ctor in PEEventEffectMgr_Init and PEEventEffectMgr_Destroy (operator delete when the flag is set) |
@@ -4545,22 +4545,22 @@ Descriptive names (ours). State handlers with no action string are named from wh
 | `80173BE0` | `MdlDataGeneral_CreateList` | called by MdlEffectMgr_Init: reads the per-area count from lbl_80384B34, allocates that many 0x28-byte MdlDataGeneral objects (ctor fn_80173EA0, MdlDataGeneral_Dtor) and loads each (MdlDataGeneral_CreateInstances) |
 | `80173CA8` | `MdlDataGeneral_DestroyList` | called by MdlEffectMgr_Destroy: frees every MdlDataGeneral's buffers and instance arrays (MdlGeneral_Dtor) and then the list itself (MdlDataGeneral_Dtor) |
 | `80173EA0` | `MdlDataGeneral_Ctor` | element constructor passed by MdlDataGeneral_CreateList: stores __vt__17MdlDataEffectBase then __vt__14MdlDataGeneral at +4 |
-| `801743D8` | `MdlDataPeObakeP_CreatePool` | allocates the 0x1C-byte MdlPeObakeP instance array (MdlPeObakeP_Ctor/Dtor) through the pool builder; called by the area setups fn_80172038/fn_80172074/fn_80172188 |
+| `801743D8` | `MdlDataPeObakeP_CreatePool` | allocates the 0x1C-byte MdlPeObakeP instance array (MdlPeObakeP_Ctor/Dtor) through the pool builder; called by the area setups MdlEffectArea_SetupPeObakeP/MdlEffectArea_SetupScene2/MdlEffectArea_SetupScene9 |
 | `80174488` | `MdlDataPeObakeP_DestroyPool` | frees the MdlPeObakeP instance array (array destroy with MdlPeObakeP_Dtor); called by the area teardowns |
-| `80175220` | `MdlDataCobweb_CreatePool` | allocates the 0x2C-byte MdlCobweb instance array (MdlCobweb_Ctor/Dtor); called by the area setup fn_80172074 |
-| `801752D4` | `MdlDataCobweb_DestroyPool` | frees the MdlCobweb instance array (MdlCobweb_Dtor); called by the area teardown fn_801721FC |
-| `80175308` | `MdlCobwebMgr_Init` | called by Effect_InitAll with the MdlCobwebMgr object lbl_803DABE0 (vtable __vt__12MdlCobwebMgr set by fn_80171C98): allocates ten 0x10-byte cobweb records (ctor fn_80175AE0) and links them into its free list |
-| `801754DC` | `MdlCobwebMgr_Destroy` | called by Effect_DestroyAll with lbl_803DABE0: frees the cobweb record array built by MdlCobwebMgr_Init (dtor fn_80172E78) |
+| `80175220` | `MdlDataCobweb_CreatePool` | allocates the 0x2C-byte MdlCobweb instance array (MdlCobweb_Ctor/Dtor); called by the area setup MdlEffectArea_SetupScene2 |
+| `801752D4` | `MdlDataCobweb_DestroyPool` | frees the MdlCobweb instance array (MdlCobweb_Dtor); called by the area teardown MdlEffectArea_TeardownScene2 |
+| `80175308` | `MdlCobwebMgr_Init` | called by Effect_InitAll with the MdlCobwebMgr object lbl_803DABE0 (vtable __vt__12MdlCobwebMgr set by StaticInit_MdlEffectData): allocates ten 0x10-byte cobweb records (ctor MdlCobwebRec_Ctor) and links them into its free list |
+| `801754DC` | `MdlCobwebMgr_Destroy` | called by Effect_DestroyAll with lbl_803DABE0: frees the cobweb record array built by MdlCobwebMgr_Init (dtor MdlCobwebRec_Dtor) |
 | `8017555C` | `MdlCobwebMgr_CreateForTool` | MdlCobwebMgr vtable slot 3 (the CreateForTool slot of PECandleMgr/PEFirepMgr): for tool entries whose "name" is "net" reads pos_x/y/z and dir_x/y/z, builds a matrix (Mtx_MakeRT_S16) and spawns a cobweb via MdlCobweb_SpawnAtMtx |
 | `8017581C` | `MdlCobwebMgr_RemoveForTool` | MdlCobwebMgr vtable slot 4 (RemoveForTool slot): for a "net" tool entry finds the matching cobweb record, calls its effect's slot 10 and returns the record to the free list |
 | `80175938` | `MdlCobwebMgr_PlayNamed` | MdlCobwebMgr vtable slot 5 (PlayNamed slot of PECandleMgr/PEEventEffectMgr): stub returning 0 |
 | `80175940` | `MdlCobweb_SpawnAtMtx` | spawns MdlEffect id 0x2B (MdlEffect_Spawn), dynamic-casts the result to MdlCobweb and copies the given matrix into its model; called by MdlCobwebMgr_CreateForTool |
 | `80175A1C` | `MdlCobweb_Reset` | MdlCobweb vtable slot 17 (reset slot): flag byte +8 = 6, clears +0x14, +0x18 = 1.0, +0x1C = 1 |
-| `80175AFC` | `MdlDataCrystal_Init` | called by the area setup fn_80172074 on the MdlDataCrystal object at lbl_803DAB40+0x120 (constructed with __vt__14MdlDataCrystal by fn_80171C98): resets the embedded instance (slot 17) and stores id 0xA at +0 |
+| `80175AFC` | `MdlDataCrystal_Init` | called by the area setup MdlEffectArea_SetupScene2 on the MdlDataCrystal object at lbl_803DAB40+0x120 (constructed with __vt__14MdlDataCrystal by StaticInit_MdlEffectData): resets the embedded instance (slot 17) and stores id 0xA at +0 |
 | `80175B40` | `MdlDataCrystal_GetInstance` | MdlDataCrystal vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 (slot 17), then emits Effect_EmitById(0x46) and plays sound 0x18C3 at the spawn position |
 | `80176980` | `MdlDataKekkai_GetInstance` | MdlDataKekkai vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 through its slot 17 and returns it |
 | `80176A30` | `MdlDataCosmosBridge_GetInstance` | MdlDataCosmosBridge vtable slot 6 (the slot MdlEffect_Spawn calls to obtain an instance; FindFreeInstance in pooled classes): resets the single embedded instance at +8 through its slot 17 and returns it |
-| `8017718C` | `MdlDataIcicles_CreatePool` | allocates a 0x1C-byte MdlIcicle instance array (MdlIcicle_Ctor/Dtor) and stores its parameters; called twice by the area setup fn_80172074 for the objects at +0x1C4 and +0x1EC |
+| `8017718C` | `MdlDataIcicles_CreatePool` | allocates a 0x1C-byte MdlIcicle instance array (MdlIcicle_Ctor/Dtor) and stores its parameters; called twice by the area setup MdlEffectArea_SetupScene2 for the objects at +0x1C4 and +0x1EC |
 | `801776EC` | `MdlDataIcicles_FindFreeInstance` | MdlDataIcicles vtable slot 6: scans the 0x1C-byte instances at +8 (count +0x10) for one with the in-use bit 0 and bit 3 of +8 clear, like MdlDataCobweb_FindFreeInstance |
 | `80177B74` | `MdlDataIceBarrier_GetInstance` | MdlDataIceBarrier vtable slot 6 (instance-acquire slot used by MdlEffect_Spawn): resets the embedded instance at +8 through its slot 17 and returns it |
 | `8017C528` | `khEnElement_EnterNop_S02` | State 0x2 enter handler: returns 1 immediately (does nothing). |
@@ -5276,6 +5276,224 @@ Descriptive names (ours). Character vtable slots +0xC (set rotation), +0x10 (app
 | `80206248` | `cosf` | ISO C 7.12.4.5 cosf(float x): thin wrapper whose only work is `bl cos`; called by tanf. |
 | `80206268` | `sinf` | ISO C 7.12.4.6 sinf(float x): thin wrapper whose only work is `bl sin`; called by tanf. |
 | `802065C0` | `MSLInternal_InitMathConstants` | [descriptive; static initialiser] Listed in the constructor table: copies four float constants (0.25, 0.02324, 1.7e-7, 1.9e-11) from 80217C28 into lbl_80396778. |
+
+</details>
+
+### Round 5: particle emitters, effect classes, kh* ghosts, audio update (0x80160000-0x801ADEE4)
+
+Descriptive names (ours). Effect vtable slots are named from the emitter flag word at +0xBE as ParticleMgr_Update and ParticleMgr_Draw read it (0x2 emit, 0x4 update, 0x8 draw, 0x10 free when empty, 0x20 free now, 0x100 stopped): +0xC SetMtx, +0x10 SetPos, +0x14 SetScale, +0x18 Show, +0x1C Hide, +0x20 Pause, +0x24 Resume, +0x28 Release, +0x2C Kill, +0x30 IsFree, +0x34 IsEmpty, applied the same way across LPSDynamics and the PE*/Elem*/Mdl* effect classes. Callback overrides: LPSCallBack1 slot +8 runs once per emitter per frame (*_OnEmitterUpdate), LPSCallBack2 slot +8 once per particle (*_OnParticleUpdate). kh* state handlers are named from what their bodies do.
+
+205 names.
+
+<details><summary>Table</summary>
+
+| Address | Name | Evidence |
+|---|---|---|
+| `80160064` | `ParticleMgr_ReloadEmitter` | re-initialises an already active emitter from a new 'KH_E' pcr resource and texture(s) (same field set-up and fn_8015EE98 call as ParticleMgr_Emit, without taking a new emitter); caller PECandleMgr_PlayNamed after it builds "<arg>.pcr". |
+| `80160884` | `DataSelect_SetupCamera` | only caller DataSelect_Draw: copies eye/target/up vectors from lbl_8020D0D8 into Camera_Main (+0, +0x48, +0xC), calls Camera_UpdateView, stores four perspective constants at +0x90..+0x9C and calls Camera_SetPerspective. |
+| `80160AF4` | `LPSChild_Dtor` | element destructor paired with fn_80160B34 for the 0x2C-byte nodes in ParticleMgr_Init (operator delete when the flag is set). |
+| `80160B34` | `LPSChild_Ctor` | element constructor of the 0x2C-byte nodes ParticleMgr_Init links into the free list +0xB5C (count +0xB64); fn_8015F450 moves them into an emitter (count +0xB0) and ParticleMgr_Update prints 0x400 - free count as "Chldn". |
+| `80160C34` | `LPSParticle_ClearFields` | zeroes the position/velocity floats, counters and colour bytes of a 0x64-byte particle node (sets +0x48 to a constant); used on the list-head particle embedded at emitter +8 by LPSDynamics_Ctor and StaticInit_ParticleMgr. |
+| `80160EC4` | `LPSDynamics_SetMtx` | EffectBase slot 3 (+0xC, the matrix-placement slot: MdlEffectBase's copies the given 3x4 matrix into its model, PEBurstVacuum's places its children from it); empty for LPSDynamics. |
+| `80160EC8` | `LPSDynamics_SetPos` | EffectBase slot 4 (+0x10, the MdlEffectBase_SetPos slot): copies the first vector to the emitter position +0x214 (the field ParticlePool_Spawn writes) and the second to +0x220. |
+| `80160EFC` | `LPSDynamics_Show` | EffectBase slot 6 (+0x18): sets bit 0x8 of the emitter flags +0xBE, the bit ParticleMgr_Draw requires before drawing an emitter. |
+| `80160F0C` | `LPSDynamics_Hide` | EffectBase slot 7 (+0x1C): clears bit 0x8 of +0xBE, so ParticleMgr_Draw skips the emitter. |
+| `80160F1C` | `LPSDynamics_Pause` | EffectBase slot 8 (+0x20): clears bits 0x2 and 0x4 of +0xBE, the bits that make ParticleMgr_Update run the emit step (fn_8015D1C0) and the particle step (fn_8015E958). |
+| `80160F2C` | `LPSDynamics_Resume` | EffectBase slot 9 (+0x24): sets bits 0x2 and 0x4 of +0xBE again (undoes LPSDynamics_Pause). |
+| `80160F3C` | `LPSDynamics_Kill` | EffectBase slot 11 (+0x2C): sets bit 0x20 and clears the emit bit 0x2; ParticleMgr_Update frees an emitter with bit 0x20 at once (slot 10 sets 0x10 instead, which frees it only once its particles are gone). |
+| `80160F58` | `LPSDynamics_IsFree` | EffectBase slot 12 (+0x30, MdlEffectBase_IsFree's slot): returns 1 when the flag halfword +0xBE is 0, which ParticleMgr_Update writes when it returns the emitter to the free list. |
+| `801610D0` | `EffectBase_Kill` | EffectBase default for slot 11 (+0x2C, LPSDynamics_Kill's slot), shared by PEDouble/PETriple/PEQuadruple/PEBurstVacuum/MdlEffectBase: just calls slot 10 (+0x28, release). |
+| `801610FC` | `EffectBase_IsEmpty` | EffectBase default for slot 13 (+0x34, LPSDynamics_IsEmpty's slot), shared by the PE* and Mdl* effects: returns the result of slot 12 (+0x30, IsFree). |
+| `80161128` | `ParticleMgr_Dtor` | destructor registered with __register_global_object by StaticInit_ParticleMgr: destroys the four embedded LPSDynamics at +0x808, +0x55C, +0x2B0, +0x4 and frees the object when the flag is set. |
+| `801611CC` | `LPSDraw_DrawChildren` | called by ParticleMgr_Draw (with the emitter's drawer +0x238 and the view matrix) when emitter flag bit 0x2000 of +0xCC is set: walks the child-node list (drawer +0x14, links +0x24) and draws each child as a textured quad with its colour bytes. |
+| `80161618` | `LPSDrawBbm_SetResource` | LPSDrawBbm slot 3 (+0xC): stores the resource (+0x1C) and texture (+0x20) passed by ParticleMgr_Emit/ParticleMgr_ReloadEmitter and caches header bytes and table pointers from the resource. |
+| `8016169C` | `LPSDrawBbm_Draw` | LPSDrawBbm slot 4 (+0x10): called per emitter by ParticleMgr_Draw with the view matrix; sets GX vertex/texture/TEV state and draws the particles. |
+| `80161ECC` | `LPSDrawOrm_SetResource` | LPSDrawOrm slot 3 (+0xC, same role as LPSDrawBbm_SetResource): stores resource and texture, reads two floats and four bytes from the resource header and caches table pointers. |
+| `80161F8C` | `LPSDrawOrm_SendQuad` | one of two vertex-send helpers LPSDrawOrm_Draw picks: GXBegin(GX_QUADS, 4 vertices) with indexed position/texcoord bytes for one quad. |
+| `80161FFC` | `LPSDrawOrm_SendCrossQuads` | the other vertex-send helper LPSDrawOrm_Draw picks: GXBegin(GX_QUADS, 8 vertices), two indexed quads. |
+| `801620AC` | `LPSDrawOrm_Draw` | LPSDrawOrm slot 4 (+0x10): called per emitter by ParticleMgr_Draw; builds per-particle matrices, sets GX/TEV state and calls LPSDrawOrm_SendQuad or LPSDrawOrm_SendCrossQuads. |
+| `80163184` | `StaticDtor_MdlImpulseWaveArray` | destructor registered by StaticInit_EffectManagers for the 3-element MdlImpulseWave array at effect block +0x3EC (array destroy with MdlImpulseWave_Dtor, element size 0x18). |
+| `801632F8` | `MdlEffectMgr_Dtor` | destructor registered by StaticInit_EffectManagers for effect block +0x3B0, the object MdlEffectMgr_Init/Destroy work on. |
+| `80163338` | `SparkEffect_Dtor` | destructor registered by StaticInit_EffectManagers for effect block +0x37C, the object SparkEffect_Update/Free work on. |
+| `80163378` | `SparkLineMgr_Dtor` | destructor registered by StaticInit_EffectManagers for effect block +0x21C (the SparkLineMgr_Init object, members at +4/+0x74/+0xE4). |
+| `80163754` | `PEBase_Dtor` | destructor in the PEBase vtable (lbl_80381974): restores the PEBase vtables and frees the object when the flag is set. |
+| `801637A8` | `PEBase_Ctor` | stores the vtables of the PEBase class (RTTI "PEBase", bases "LPSCallBack1<LPSDynamics *>" and "LPSCallBack2<LPSDynamics *, LPSPtclMdl *>") at +0 and +4; StaticInit_EffectManagers runs it before storing __vt__8PECandle. |
+| `801637D8` | `PECandle_UpdateBurning` | state-1 handler of PECandle_OnEmitterUpdate (state byte +0x10); state 1 is the one entered when the emitter flags are set to 0xE (emitting); goes to state 4 with flags 0xC (emission off), or to states 2/3. |
+| `80164140` | `PECandle_OnEmitterUpdate` | PECandle vtable slot 2 (+8): the LPSCallBack1 hook ParticleMgr_Update calls every frame with the emitter (+0xC4 callback); runs the candle state machine (+0x10) and adds/removes its light through fn_801799AC/fn_80179A0C on lbl_804D8E58. |
+| `80164360` | `PECandle_OnParticleUpdate` | PECandle's LPSCallBack2 hook (second vtable slot 2, via thunk fn_80164EBC), called by fn_8015E958 for each particle with (emitter, particle); returns 0. |
+| `80164EBC` | `PECandle_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to PECandle_OnParticleUpdate in the PECandle second vtable. |
+| `80164F50` | `PEDouble_SetMtx` | PEDouble vtable slot 3 (+0xC, the SetMtx slot): empty. |
+| `80164F54` | `PETriple_SetMtx` | PETriple vtable slot 3 (+0xC, the SetMtx slot): empty. |
+| `80164F58` | `PEQuadruple_SetMtx` | PEQuadruple vtable slot 3 (+0xC, the SetMtx slot): empty. |
+| `80169B84` | `StaticInit_PECallbacks` | .ctors entry (0x8020BD58): constructs the PEVacuum, PEFoodResponse, PEWashing, PEGetCoin and PETraceKoopaFire callback objects in lbl_803DA938 and registers their destructors. |
+| `80169D08` | `PEQuadruple_SetPos` | PEQuadruple slot 4 (+0x10, SetPos): forwards both vector arguments to slot 4 of its four child effects (+4..+0x10). |
+| `80169DB0` | `PEQuadruple_Show` | PEQuadruple slot 6 (+0x18, LPSDynamics_Show's slot): calls slot 6 on its four children. |
+| `80169E28` | `PEQuadruple_Hide` | PEQuadruple slot 7 (+0x1C, LPSDynamics_Hide's slot): calls slot 7 on its four children. |
+| `80169EA0` | `PEQuadruple_Pause` | PEQuadruple slot 8 (+0x20, LPSDynamics_Pause's slot): calls slot 8 on its four children. |
+| `80169F18` | `PEQuadruple_Resume` | PEQuadruple slot 9 (+0x24, LPSDynamics_Resume's slot): calls slot 9 on its four children. |
+| `80169F90` | `PEQuadruple_Release` | PEQuadruple slot 10 (+0x28, the release slot: LPSDynamics sets the free-when-empty bit 0x10 there): calls slot 10 on its four children and clears the four child pointers. |
+| `8016A01C` | `PEQuadruple_IsFree` | PEQuadruple slot 12 (+0x30, IsFree): returns 1 only when slot 12 returns non-zero for all four children. |
+| `8016A1E8` | `PETriple_SetPos` | PETriple slot 4 (+0x10, SetPos): forwards both vectors to slot 4 of its three children. |
+| `8016A274` | `PETriple_Show` | PETriple slot 6 (+0x18, Show): calls slot 6 on its three children. |
+| `8016A2D8` | `PETriple_Hide` | PETriple slot 7 (+0x1C, Hide): calls slot 7 on its three children. |
+| `8016A33C` | `PETriple_Pause` | PETriple slot 8 (+0x20, Pause): calls slot 8 on its three children. |
+| `8016A3A0` | `PETriple_Resume` | PETriple slot 9 (+0x24, Resume): calls slot 9 on its three children. |
+| `8016A404` | `PETriple_Release` | PETriple slot 10 (+0x28, release): calls slot 10 on its three children and clears the child pointers +4/+8/+0xC. |
+| `8016A478` | `PETriple_IsFree` | PETriple slot 12 (+0x30, IsFree): returns 1 only when all three children report free. |
+| `8016A5E8` | `PEDouble_SetPos` | PEDouble slot 4 (+0x10, SetPos): forwards both vectors to slot 4 of its two children. |
+| `8016A658` | `PEDouble_Show` | PEDouble slot 6 (+0x18, Show): calls slot 6 on both children. |
+| `8016A6A8` | `PEDouble_Hide` | PEDouble slot 7 (+0x1C, Hide): calls slot 7 on both children. |
+| `8016A6F8` | `PEDouble_Pause` | PEDouble slot 8 (+0x20, Pause): calls slot 8 on both children. |
+| `8016A748` | `PEDouble_Resume` | PEDouble slot 9 (+0x24, Resume): calls slot 9 on both children. |
+| `8016A798` | `PEDouble_Release` | PEDouble slot 10 (+0x28, release): calls slot 10 on both children and clears the child pointers +4/+8. |
+| `8016A7F4` | `PEDouble_IsFree` | PEDouble slot 12 (+0x30, IsFree): returns 1 only when both children report free. |
+| `8016D2E0` | `PEFirepMgr_UpdateFires` | only callee of PEFirepMgr_Update besides Effect_EmitDanroFire: per-fire vector checks against the player (PSVECSubtract/Mag/Scale/DotProduct). |
+| `8016DAA4` | `PEFirepSlot_StopEmit` | clears the emit bit 0x2 in the flags (+0xBE) of both emitters of a fire slot (+0x2C, +0x30), the emitters PEFirepMgr_SpawnFire stores there. |
+| `8016DAC8` | `PEFirepSlot_StartEmit` | sets the emit bit 0x2 in the flags of both emitters of a fire slot (+0x2C, +0x30). |
+| `8016E2D0` | `PEFirepMgr_SpawnFire` | takes a 0x48-byte fire slot from the manager free list (+0xA4, count +0xAC), stores the position, emits two particles with ParticleMgr_Emit into +0x2C/+0x30 and links the slot into the active list; returns the slot or 0. |
+| `8016E790` | `PEBurstVacuum_SetMtx` | PEBurstVacuum slot 3 (+0xC, SetMtx): transforms three offset pairs from lbl_80383998 by the given matrix (fn_801E298C), adds its translation and calls SetPos (+0x10) on each of its three children. |
+| `8016E918` | `PEBurstVacuum_Release` | PEBurstVacuum slot 10 (+0x28, release): calls slot 10 on its three children. |
+| `8016E994` | `PEBurstVacuum_IsFree` | PEBurstVacuum slot 12 (+0x30, IsFree): returns the sum of slot 12 of its three children (non-zero when any child is free). |
+| `8016EA18` | `Effect_EmitBurstVacuum` | emits particle ids 0x7A/0x7B/0x7C (Effect_EmitById) at matrix-transformed offsets from lbl_80383998 into the global PEBurstVacuum (lbl_803DAAA0+0xC); returns it when all three exist, else releases them (slot 10) and returns 0; caller fn_800B47B0. |
+| `8016EC2C` | `StaticInit_PEBurstVacuum` | .ctors entry (0x8020BD5C): stores __vt__10EffectBase then __vt__13PEBurstVacuum in lbl_803DAAA0+0xC and registers PEBurstVacuum_Dtor. |
+| `8016ECE4` | `PEBurstVacuum_SetPos` | PEBurstVacuum slot 4 (+0x10, the SetPos slot): empty; this effect is placed through PEBurstVacuum_SetMtx instead. |
+| `8016ECEC` | `PEBurstVacuum_Show` | PEBurstVacuum slot 6 (+0x18, the Show slot): empty. |
+| `8016ECF0` | `PEBurstVacuum_Hide` | PEBurstVacuum slot 7 (+0x1C, the Hide slot): empty. |
+| `8016ECF4` | `PEBurstVacuum_Pause` | PEBurstVacuum slot 8 (+0x20, the Pause slot): empty. |
+| `8016ECF8` | `PEBurstVacuum_Resume` | PEBurstVacuum slot 9 (+0x24, the Resume slot): empty. |
+| `8016F310` | `StaticInit_ParticlePools` | .ctors entry (0x8020BD60): clears and registers (destructor fn_8016F3A8) the four ParticlePool objects at lbl_803DAAC0+0xC/+0x2C/+0x4C/+0x6C (the pools ParticlePool_Init/Free use). |
+| `8016F3A8` | `ParticlePool_Dtor` | destructor that StaticInit_ParticlePools registers for each ParticlePool object (operator delete when the flag is set). |
+| `8016F3E8` | `PEVacuum_OnParticleUpdate` | PEVacuum vtable slot 2 (+8); RTTI gives PEVacuum the single base LPSCallBack2<LPSDynamics *, LPSPtclMdl *>, whose slot fn_8015E958 calls per particle; uses the particle (r5: +0xC/+0x18/+0x24, byte +0x58) with PSVECAdd and fn_8014569C. |
+| `8016F4F4` | `PEFoodResponse_OnEmitterUpdate` | PEFoodResponse vtable slot 2 (+8, LPSCallBack1 hook): tests the emitter position against player 0's object +0xA8 (its slot +0x3C) and sets emitter +0xF4 from +4 of the callback or a default. |
+| `8016F5A8` | `PEWashing_OnEmitterUpdate` | PEWashing vtable slot 2 (+8): the LPSCallBack1 hook ParticleMgr_Update calls with the emitter each frame. |
+| `8016F6D4` | `PEGetCoin_OnEmitterUpdate` | PEGetCoin vtable slot 2 (+8, LPSCallBack1 hook): once the emitter frame counter +0xBC passes 1, sets its flags to 0x1C (stop emitting, free when empty). |
+| `8016F6F0` | `PETraceKoopaFire_OnEmitterUpdate` | PETraceKoopaFire vtable slot 2 (+8, LPSCallBack1 hook): stores player 0's x/z position (y from a constant) in the callback object +8..+0x10 and clears +0x14. |
+| `8016F748` | `PETraceKoopaFire_OnParticleUpdate` | PETraceKoopaFire's LPSCallBack2 hook (called per particle by fn_8015E958): measures the particle's distance to the stored player position and sends a PlayerMessage (Player_SendMessage) when close. |
+| `8016F84C` | `PETraceKoopaFire_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to PETraceKoopaFire_OnParticleUpdate in the second vtable. |
+| `801708E0` | `StaticInit_SparkEffectTable` | .ctors entry (0x8020BD64): copies vector and float constants from lbl_8020D4E8 and .sdata2 into the 0x308-byte spark parameter table lbl_80383CC0 that SparkEffect_Alloc and SparkEffect_Emit read. |
+| `8017113C` | `MdlEffectBase_IsRoomVisible` | same room test as LPSDynamics_CheckRoomVisible (room at the model translation, flag bit 0 set and bit 1 clear) for an Mdl* instance; called by every MdlData CalcModels/Update and the MapEffect functions. |
+| `801713CC` | `MdlEffectMgr_CreateHeap` | only caller MdlEffectMgr_Init: creates and sizes the JKRSolidHeap that MdlEffectMgr_Destroy later destroys (JKRSolidHeap_Create, JKRHeap_SetCurrentHeap, JKRSolidHeap_AdjustSize). |
+| `80171984` | `MdlEffectMgr_SpawnAtPos` | method form of MdlEffect_SpawnAtPos: builds a translation matrix from the position, finds the MdlData with the id in the registry lbl_803DAE0C, gets an instance (slot 6), scales it (slot 5), copies the matrix and sets the in-use bit; caller fn_801744BC. |
+| `80171AA4` | `MdlEffectBase_SetMtx` | MdlEffectBase slot 3 (+0xC): copies the given matrix into the model matrix (model +0x1C) with J3D_PSMtx34Copy when flag bit 0x2 of +8 is set and the stop bit 0x10 (MdlEffectBase_Stop) is clear. |
+| `80171C98` | `StaticInit_MdlEffectData` | .ctors entry (0x8020BD68): constructs the MdlData objects in lbl_803DAB40 (MdlDataKekkai x2, MdlDataPeObakeP, MdlCobwebMgr/MdlDataCobweb, MdlDataCrystal, MdlDataCosmosBridge, MdlDataFreezing, MdlDataIcicles x2, MdlDataIceBarrier, MdlDataCascade, MdlDataRiver)  |
+| `80172034` | `MdlEffectArea_SetupNone` | empty entry of lbl_80383FE0 used by scenes 1, 4, 6, 7, 8, 10, 12 and 13. |
+| `80172038` | `MdlEffectArea_SetupPeObakeP` | entry of the per-scene setup table lbl_80383FE0 (indexed by lbl_804D80C8) for scenes 0, 3, 5 and 11: creates the MdlDataPeObakeP pool and registers it. |
+| `80172074` | `MdlEffectArea_SetupScene2` | entry 2 of lbl_80383FE0: creates/initialises all MdlData objects of lbl_803DAB40 (PeObakeP, cobweb, kekkai x2, crystal, cosmos bridge, freezing, icicles x2, ice barrier, cascade, river) and registers them. |
+| `80172188` | `MdlEffectArea_SetupScene9` | entry 9 of lbl_80383FE0: creates the MdlDataPeObakeP pool, initialises MdlDataFreezing and registers both. |
+| `801721D4` | `MdlEffectArea_TeardownPeObakeP` | entry of the per-scene teardown table lbl_80384018 for scenes 0, 3, 5 and 11: MdlDataPeObakeP_DestroyPool. |
+| `801721FC` | `MdlEffectArea_TeardownScene2` | entry 2 of lbl_80384018: destroys the PeObakeP and cobweb pools and the two icicle instance arrays. |
+| `80172278` | `MdlEffectArea_TeardownScene9` | entry 9 of lbl_80384018: MdlDataPeObakeP_DestroyPool. |
+| `80172578` | `MdlIceBarrier_SetParam` | MdlIceBarrier vtable slot 14 (+0x38, empty in MdlEffectBase): stores the float argument at +0xC. |
+| `80172580` | `MdlIceBarrier_Reset` | MdlIceBarrier slot 17 (+0x44, the reset slot of MdlRiver_Reset etc.): flag byte +8 = 6, +0xC = constant, clears +0x10. |
+| `80172618` | `MdlEffectBase_Pause` | MdlEffectBase slot 8 (+0x20, LPSDynamics_Pause's slot), shared by all Mdl* instances: clears bit 0x2 of the flag byte +8, the bit the MdlData Update functions test before animating an instance. |
+| `80172628` | `MdlEffectBase_Resume` | MdlEffectBase slot 9 (+0x24): sets bit 0x2 of +8 again. |
+| `80172638` | `MdlEffectBase_Show` | MdlEffectBase slot 6 (+0x18): sets bit 0x4 of +8, the bit the MdlData CalcModels functions require before drawing an instance. |
+| `80172648` | `MdlEffectBase_Hide` | MdlEffectBase slot 7 (+0x1C): clears bit 0x4 of +8. |
+| `80172658` | `MdlEffectBase_Release` | MdlEffectBase slot 10 (+0x28, the release slot): calls the reset slot 17 (+0x44) and sets bit 0x8 of +8, which MapEffect_StepFrames and the MdlData updates test to free the instance. |
+| `80172944` | `MdlCascade_Reset` | MdlCascade slot 17 (reset): flag byte +8 = 6, clears +0xC and releases (slot 10) and clears its two emitters +0x10/+0x14. |
+| `80172D58` | `MdlCrystal_Release` | MdlCrystal override of the release slot 10 (+0x28): sets bit 0x40 of the flag byte +8 instead of resetting. |
+| `80172E78` | `MdlCobwebRec_Dtor` | element destructor paired with MdlCobwebRec_Ctor in MdlCobwebMgr_Init and MdlCobwebMgr_Destroy. |
+| `80172F74` | `MdlGeneral_Reset` | MdlGeneral slot 17 (reset): clears the three per-instance pointer arrays (+0x10/+0x14/+0x18, lengths from the MdlData at +0x1C), +0x20 and +0xC, and sets the flag byte +8 to 6. |
+| `80173EBC` | `MdlPeObakeP_SetPos` | MdlPeObakeP override of slot 4 (MdlEffectBase_SetPos's slot): builds a translation matrix from the vector and copies it into the model. |
+| `801744BC` | `MdlDataPeObakeP_SpawnForEnemy` | spawns MdlEffect 0x2D (MdlEffectMgr_SpawnAtPos) at a position, casts it to MdlPeObakeP, scales it by EnemyParam_GetPointerRange of the given enemy type and sets every material colour to EnemyParam_GetBrightColor; returns the instance. |
+| `80174648` | `MdlPeObakeP_SpawnForEnemy` | wrapper that calls MdlDataPeObakeP_SpawnForEnemy on lbl_803DABBC (lbl_803DAB40+0x7C, the MdlDataPeObakeP object); callers fn_800BFDBC, fn_800C005C, fn_800C0364. |
+| `80174678` | `MdlPeObakeP_Reset` | MdlPeObakeP slot 17 (reset): flag byte +8 = 6, clears +0xC..+0x14. |
+| `80175AE0` | `MdlCobwebRec_Ctor` | element constructor of the ten 0x10-byte cobweb records MdlCobwebMgr_Init allocates: self-links +8/+0xC, clears the effect pointer +0 and sets the entry index +4 to -1 (the index MdlCobwebMgr_RemoveForTool matches). |
+| `80176168` | `MdlDataCosmosBridge_Init` | called by the scene-2 MdlEffect setup on lbl_803DAB40+0x15C (constructed with __vt__19MdlDataCosmosBridge): resets the embedded instance (slot 17) and sets the MdlEffect id word to 0x22. |
+| `801764C8` | `MdlDataKekkai_Init` | called twice by the scene-2 setup (index 0/1) on the two MdlDataKekkai objects at lbl_803DAB40+0xC/+0x44: resets the embedded instance (slot 17) and sets the id word. |
+| `80176A70` | `MdlFreezing_SetMtx` | MdlFreezing override of slot 3 (SetMtx): copies the given matrix to the model matrix unless the stop bit 0x10 of +8 is set. |
+| `80176AA8` | `MdlDataFreezing_Init` | called by two scene setups on lbl_803DAB40+0x188 (constructed with __vt__15MdlDataFreezing): resets the embedded instance and sets the id word to 0xB. |
+| `80176B48` | `MdlDataFreezing_Update` | MdlDataFreezing vtable slot 3, the slot MdlEffectMgr_UpdateAll calls on every registered MdlData. |
+| `80176ECC` | `MdlDataFreezing_GetInstance` | MdlDataFreezing slot 6 (instance-acquire slot used by MdlEffect_Spawn, like MdlDataCrystal_GetInstance): releases the old emitters +0x20/+0x24 (slot 10), resets the embedded instance (slot 17), emits lg_eledmg_i_a/b.pcr into +0x20/+0x24 and returns the instanc |
+| `80177154` | `MdlIcicle_SetMtx` | MdlIcicle override of slot 3 (SetMtx): copies the given matrix to the model matrix unless the stop bit 0x10 is set. |
+| `80177838` | `MdlDataIceBarrier_Init` | called by the scene-2 setup on lbl_803DAB40+0x214 (__vt__17MdlDataIceBarrier): sets the id word to 0xE and resets the embedded instance. |
+| `80177C24` | `MdlFreezing_Reset` | MdlFreezing slot 17 (reset): flag byte +8 = 6, clears +0xC/+0x10/+0x18/+0x1C and sets +0x14 to 1. |
+| `80177C4C` | `MdlIcicle_Reset` | MdlIcicle slot 17 (reset): flag byte +8 = 6, clears +0xC..+0x14. |
+| `8017823C` | `MdlDataCascade_GetInstance` | MdlDataCascade slot 6 (instance-acquire): if the embedded instance at +8 is free, stores the matrix translation, emits taki_smoke.pcr and taki_shibuki.pcr and returns the instance, else 0. |
+| `80178494` | `MdlDataCascade_Init` | called by the scene-2 setup on lbl_803DAB40+0x244 (__vt__14MdlDataCascade): resets the embedded instance and sets the id word to 0x27. |
+| `80178C08` | `MdlDataRiver_GetInstance` | MdlDataRiver slot 6 (instance-acquire): if the embedded instance at +8 is free, stores the matrix translation, emits particles (fn_80178548), sets material colours and returns the instance, else 0. |
+| `80178D10` | `MdlDataRiver_Init` | called by the scene-2 setup on lbl_803DAB40+0x284 (__vt__12MdlDataRiver): resets the embedded instance and sets the id word to 0x29. |
+| `80178DC4` | `GlowSprite_SetupGX` | shared GX set-up called first by GlowSpriteMgr_Draw and GlowSprite_DrawRoom: loads ps_ball.bti (GameArc_Get) as the texture and sets vertex format, channel and TEV state. |
+| `80178FBC` | `GlowSprite_DrawRoom` | called from Effect_DrawMdlBuf1: after GlowSprite_SetupGX and additive blending, draws ps_ball sprites for player 0's current room (room record 0x14C*room in lbl_804D8178, fn_80018D78) with a fade value lbl_804D8E48 that restarts when the room changes (lbl_804D |
+| `80179274` | `GlowSpriteMgr_Init` | called by Effect_InitAll: JKRHeap_AllocCurrent of 0x438 bytes (45 0x18-byte sprite records) for the pool at lbl_804D8E58 and initialisation from lbl_8020D668. |
+| `8017957C` | `GlowSpriteMgr_Update` | called by Effect_UpdateAll on lbl_804D8E58: for each record, state 2 raises the fade value +8 until the maximum (then state 1), state 3 lowers it to 0 and frees the record (state 0). |
+| `801796EC` | `GlowSpriteMgr_Draw` | called from Effect_DrawMdlBuf1 with lbl_804D8E58: GlowSprite_SetupGX, additive blend (GXSetBlendMode 1,4,1), then one ps_ball quad per active record with its colour and fade. |
+| `8017996C` | `GlowSpriteMgr_Free` | called by Effect_DestroyAll: JKRHeap_Free of the record array of lbl_804D8E58 and clears the pointer. |
+| `801799AC` | `GlowSpriteMgr_Add` | takes the first free (state 0) of the 45 records of lbl_804D8E58, stores position pointer, size float and colour, zero fade and state 2 (fade in); returns the record or 0; callers PECandle_OnEmitterUpdate, PECandleMgr_PlayNamed and khGenElFire code. |
+| `80179A0C` | `GlowSpriteMgr_Remove` | sets state 3 (fade out, freed by GlowSpriteMgr_Update) on the given record; returns 1, or 0 for a null record. |
+| `80179A2C` | `StaticInit_GlowSpriteMgr` | .ctors entry (0x8020BD6C): clears lbl_804D8E58 and registers its destructor fn_80179A68. |
+| `80179A68` | `GlowSpriteMgr_Dtor` | destructor registered for lbl_804D8E58 by StaticInit_GlowSpriteMgr (operator delete when the flag is set). |
+| `80179AA8` | `ElemObake_SetMtx` | ElemObake slot 3 (+0xC, SetMtx): calls SetMtx on its model child and SetPos (+0x10) on its emitters. |
+| `80179B60` | `ElemObake_SetPos` | ElemObake slot 4 (+0x10, SetPos): empty; it is placed through ElemObake_SetMtx. |
+| `80179B64` | `ElemObake_Hide` | ElemObake slot 7 (+0x1C, Hide): calls slot 7 on its four children. |
+| `80179BDC` | `ElemObake_Show` | ElemObake slot 6 (+0x18, Show): calls slot 6 on its four children. |
+| `80179C54` | `ElemObake_Pause` | ElemObake slot 8 (+0x20, Pause): calls slot 8 on its four children. |
+| `80179CCC` | `ElemObake_Resume` | ElemObake slot 9 (+0x24, Resume): calls slot 9 on its four children. |
+| `80179D44` | `ElemObake_Release` | ElemObake slot 10 (+0x28, release): calls slot 10 on its four children. |
+| `80179DC4` | `ElemObake_SetScale` | ElemObake slot 5 (+0x14, MdlEffectBase_SetScale's slot): forwards to slot 5 of its model child. |
+| `80179E2C` | `ElemObake_EmitParts` | only caller ElemObake_Spawn: spawns MdlEffect 0x2C (MdlEffectMgr_Spawn) and emits the element particles with ParticleMgr_Emit, attaching ElemObake_OnParticleUpdate to one emitter (+0xC8). |
+| `8017A25C` | `ElemObake_OnParticleUpdate` | ElemObake's LPSCallBack2 hook (RTTI base LPSCallBack2 at +4; reached through thunk fn_8017A630, stored in emitter +0xC8 by ElemObake_EmitParts): per-particle PSVECAdd/fn_8014569C step like PEVacuum_OnParticleUpdate. |
+| `8017A4E0` | `ElemObake_Spawn` | takes the first free entry (byte +8 == 0) of the 5-entry ElemObake pool chosen by the kind argument 0..2 (lbl_803DA8C8 +0/+4/+8, the pools ElemObake_InitPools builds), marks it used and calls ElemObake_EmitParts; callers are the khGenElFire/Ice/Water state cod |
+| `8017A630` | `ElemObake_OnParticleUpdateThunk` | this-adjusting thunk (r3 -= 4) to ElemObake_OnParticleUpdate in the ElemObake second vtable. |
+| `8017A6E4` | `ElemObake_IsFree` | ElemObake slot 12 (+0x30, IsFree): returns 1 when the in-use byte +8 (set by ElemObake_Spawn) is 0. |
+| `8017A85C` | `ElemBullet_SetMtx` | ElemBullet slot 3 (+0xC, SetMtx): calls SetMtx on its model child and SetPos on its emitter. |
+| `8017A900` | `ElemBullet_SetPos` | ElemBullet slot 4 (+0x10, SetPos): empty. |
+| `8017A904` | `ElemBullet_Show` | ElemBullet slot 6 (+0x18, Show): calls slot 6 on its three children. |
+| `8017A978` | `ElemBullet_Hide` | ElemBullet slot 7 (+0x1C, Hide): calls slot 7 on its three children. |
+| `8017A9EC` | `ElemBullet_Pause` | ElemBullet slot 8 (+0x20, Pause): calls slot 8 on its three children. |
+| `8017AA60` | `ElemBullet_Resume` | ElemBullet slot 9 (+0x24, Resume): calls slot 9 on its three children. |
+| `8017AAD4` | `ElemBullet_Release` | ElemBullet slot 10 (+0x28, release): calls slot 10 on its three children. |
+| `8017AB50` | `ElemBullet_EmitParts` | only caller ElemBullet_Spawn: spawns the model child (MdlEffectMgr_Spawn) and emits the bullet particles with ParticleMgr_Emit. |
+| `8017AEE8` | `MdlImpulseWave_SetScale` | MdlImpulseWave slot 5 (+0x14, SetScale): forwards slot 5 to its child when that child is not free (slot 12). |
+| `8017AF50` | `MdlImpulseWave_Show` | MdlImpulseWave slot 6 (+0x18, Show): calls slot 6 on each of its four children that is not free. |
+| `8017B038` | `MdlImpulseWave_Hide` | MdlImpulseWave slot 7 (+0x1C, Hide): calls slot 7 on each non-free child. |
+| `8017B120` | `MdlImpulseWave_Pause` | MdlImpulseWave slot 8 (+0x20, Pause): calls slot 8 on each non-free child. |
+| `8017B208` | `MdlImpulseWave_Resume` | MdlImpulseWave slot 9 (+0x24, Resume): calls slot 9 on each non-free child. |
+| `8017B2F0` | `MdlImpulseWave_Release` | MdlImpulseWave slot 10 (+0x28, release): calls slot 10 on its four children and clears the child pointers +4..+0x10. |
+| `8017B3B0` | `MdlImpulseWave_IsFree` | MdlImpulseWave slot 12 (+0x30, IsFree): returns 1 when the in-use byte +0x14 (set by MdlImpulseWave_Spawn) is 0. |
+| `8017B3C0` | `MdlImpulseWave_EmitParts` | only caller MdlImpulseWave_Spawn: spawns the model child (MdlEffectMgr_Spawn) and emits mopdm.pcr/mopdm2.pcr/mopdm3.pcr with p_hsbs3/hitmark/hit.bti. |
+| `8017B734` | `ElemBullet_Spawn` | takes a free entry from the ElemBullet pools held in lbl_804D8DF0 (built by ElemBullet_InitPools) by kind, marks it used and calls ElemBullet_EmitParts; caller fn_80147614. |
+| `8017B84C` | `MdlImpulseWave_Spawn` | takes the first of the three 0x18-byte MdlImpulseWave entries at lbl_803DA8EC (effect block +0x3EC) whose in-use byte +0x14 is not 1, marks it and calls MdlImpulseWave_EmitParts; caller fn_800D60A8. |
+| `8017B954` | `MdlImpulseWave_SetMtx` | MdlImpulseWave slot 3 (+0xC, SetMtx): empty. |
+| `8017B958` | `MdlImpulseWave_SetPos` | MdlImpulseWave slot 4 (+0x10, SetPos): empty. |
+| `8017B95C` | `ElemBullet_IsFree` | ElemBullet slot 12 (+0x30, IsFree): returns 1 when the in-use byte +0x14 is 0. |
+| `8017B96C` | `PSVec2_RSqrtEstimate` | psq_l two floats, ps_rsqrte, psq_st to the output: reciprocal square-root estimate of a float pair; caller khEnElement_ExecNormal. |
+| `8017D0B0` | `khGenElement_EnterReadToolParams` | State 0x0 enter handler: reads appear_time, pos_x/y/z and arg0/1/2/6/7 of its map tool entry (Character_GetToolEntry, ToolData_GetInt/GetFloat) and finds the room at that position. |
+| `8017D5FC` | `khEnElFire_EnterHitPlayer` | State 0x4 enter handler: sends player message 0x2A carrying EnemyParam_GetHitDamage of its enemy type to its target player (Player_SendMessage). |
+| `8017D8B0` | `khGenElFire_ExecSetupFire` | State 0x0 exec handler: reads arg3/arg4 of its tool entry, emits candle_moe.pcr (ps_ball.bti), starts a fire with PEFirepMgr_SpawnFire, adds a glow sprite (GlowSpriteMgr_Add) and changes state. |
+| `8017DB58` | `khGenElFire_ExecGenerate` | State 0x1 exec handler: fire/glow handling (PEFirepSlot_Start/StopEmit, GlowSpriteMgr_Add/Remove) and spawning of the element ghost with EnemyGenerator_SpawnOne plus ElemObake_Spawn at its position. |
+| `8017E894` | `khEnElIce_EnterHitPlayer` | State 0x4 enter handler: same as khEnElFire_EnterHitPlayer (player message 0x2A with EnemyParam_GetHitDamage). |
+| `8017EB0C` | `khGenElIce_ExecReadToolParams` | State 0x0 exec handler: reads dir_x/y/z and arg3/4/5 of its tool entry, builds a rotation matrix (Mtx_MakeRT_S16) and changes state. |
+| `8017ECB0` | `khGenElIce_ExecGenerate` | State 0x1 exec handler: spawns the element ghost with EnemyGenerator_SpawnOne plus ElemObake_Spawn and places it (Character_SetPos). |
+| `8017F2F8` | `khEnElWater_EnterHitPlayer` | State 0x4 enter handler: same as khEnElFire_EnterHitPlayer (player message 0x2A with EnemyParam_GetHitDamage). |
+| `8017F518` | `khGenElWater_ExecReadToolParams` | State 0x0 exec handler: reads dir_x/y/z and arg3/4/5/8 of its tool entry, builds a rotation matrix (Mtx_MakeRT_S16) and changes state. |
+| `8017F760` | `khGenElWater_ExecGenerate` | State 0x1 exec handler: spawns the element ghost with EnemyGenerator_SpawnOne plus ElemObake_Spawn and places it (Character_SetPos). |
+| `8017FF50` | `khEnElDoorBase_EnterEmitDoorEffect` | State 0x0 enter handler: reads arg0 of its map entry and emits door_f.pcr or door_s1.pcr (kaen_ok.bti) with ParticleMgr_Emit. |
+| `801803F8` | `khEnElDoorBase_EnterEmitDoorS2` | State 0x1 enter handler: emits door_s2.pcr (hokori4.bti) and plays sound 0x381C with Sound_PlaySeNoPos. |
+| `80180568` | `khEnElDoorBase_ExecWaitThenNotify` | State 0x1 exec handler: once the state frame counter +0x10 passes 150 sends a message to its EnThought (EnThought_HandleMessageDefault) and player message 0x15 to player 0. |
+| `801808AC` | `khEnKekkai_EnterShowBarrier` | State 0x0 enter handler: spawns its MdlEffect at its position (MdlEffect_SpawnAtPos) and emits the bkey_p/g/b/y_senko.pcr particle chosen by Player_GetProgressStage. |
+| `80180E18` | `khGenElDoorBase_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry into +0x14..+0x1C and sets next state 1. |
+| `80180EE0` | `khGenElDoorBase_ExecSpawnAtToolPos` | State 0x1 exec handler: EnemyGenerator_SpawnOne and Character_SetPos of the new character at the position read by khGenElDoorBase_EnterReadToolPos. |
+| `80182424` | `khGenStar_ExecCheckMaxEnemyOnce` | State 0x1 exec handler: goes to state 3 when lbl_804D8E68 is set, to state 2 while the live count (+0x85C) is below the tool value "max_enemy_once", otherwise restarts stars that are in state 7 (fn_80182080). |
+| `80182514` | `khGenStar_ExecSpawnStar` | State 0x2 exec handler: spawns a khEnStar (EnemyGenerator_SpawnOne), places it at path point pnt0 (Character_GetPathData, ToolData_GetFloat) and sets next state 1. |
+| `801827CC` | `khGenStar_EnterEmitSenko` | State 0x3 enter handler: emits bkey_b_senko.pcr (hoso_senko4.bti) with ParticleMgr_Emit. |
+| `8018384C` | `khGenDemoTelesa_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry into +0x18..+0x20, finds the room there, sets flag 0x2 of generator +0x870 and sets next state 0x103. |
+| `80183984` | `khGenDemoTelesa_ExecCheckMaxEnemy` | State 0x2 exec handler: after 2 frames goes to state 1 while the live count (+0x85C) is below 10; when the spawned total (+0x860) equals the tool value "max_enemy" calls fn_8012D8B8 on +0x24/+0x28. |
+| `80183A1C` | `khGenDemoTelesa_ExecSpawnTelesa` | State 0x1 exec handler: spawns the khEnDemoTelesa character (EnemyGenerator_SpawnOne, dynamic cast to khEnDemoTelesa, path "tdemotel" via ObjArc_FindPth), places it, plays sound 0x49CB and sets next state 2. |
+| `8018441C` | `khEnDemoTelesa2_EnterPlaySound` | State 0x2 enter handler: plays sound 0x49C9 at its character position (fn_8018A138) and returns 1. |
+| `80184B90` | `khGenDemoTelesa2_EnterReadToolPos` | State 0x0 enter handler: reads pos_x/y/z of its tool entry and sets next state 2. |
+| `80184C88` | `khGenDemoTelesa2_ExecWaitThenGotoSt1` | State 0x2 exec handler: sets next state 1 once the state frame counter reaches 4 and the generator's live count (+0x85C) is at most 15. |
+| `80184CD4` | `khGenDemoTelesa2_ExecSpawnTelesa` | State 0x1 exec handler: spawns a khEnDemoTelesa2 (EnemyGenerator_SpawnOne, dynamic cast), places it on a circle (Sin/CosTableS16) and sets next state 2. |
+| `80185864` | `khEnGoldRat_DtorThunk` | this-adjusting thunk (r3 -= 0x64) to khEnGoldRat_Dtor in the khEnGoldRat vtable, like khEnStar_DtorThunk. |
+| `8018586C` | `khEnGoldRat_Dtor` | destructor: stores the khEnGoldRat vtables (lbl_80388458+0x244/+0x254/+0x278), calls __dt__8SaEnRat3Fv and EnemyStrategy_OperatorDelete when the flag is set. |
+| `8018741C` | `UpModel_LoadRankModel` | called by UpModel_Load; formats "/Nakamura/up%s" from Rank_Get, loads it with DvdLoad_ArcSync and builds a MdlInst (MdlInst_Ctor/SetKey/SetFrame) |
+| `80187530` | `UpModel_LoadById` | called by UpModel_Load; formats "/Nakamura/up%s" from fn_800555EC, loads it with DvdLoad_ArcSync and builds a MdlInst |
+| `80187938` | `ObjArc_GetSlotObject` | indexes ObjArc_SlotTable by slot (stride 0x40) and returns entry +0x1C[idx] when 0<=idx<+0x18 count, else 0; sole caller fn_8003BE54 |
+| `8018D618` | `AudioSys_UpdateOncePerFrame` | runs AudioSys_Update only when lbl_804D9328 differs from the last-seen value lbl_804D9268, and the first time also calls fn_80190BD4(sys, 0x80000021) |
+| `8018F3A0` | `AudioSys_Update` | per-frame sound-system pass: calls a fixed sequence of helper passes on the system object and increments its frame counter at +0x4C; only caller fn_8018D618 |
+| `8018FF88` | `AudioSys_PopFreeToActive` | unlinks the head of list[0] (next link +0x2C) and pushes it onto list[1] (prev +0x28), clearing +0x38; returns the node or 0 when list[0] is empty |
+| `8018FFE0` | `AudioSys_MoveActiveToFree` | clears node +0x30/+0x38, unlinks it from the doubly linked list[1] (+0x28/+0x2C) and pushes it onto the head of list[0]; inverse of AudioSys_PopFreeToActive |
+| `801903C8` | `AudioSys_GetFrameCount` | returns the +0x4C counter that AudioSys_Update increments each pass |
 
 </details>
 

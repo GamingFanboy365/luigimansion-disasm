@@ -9448,7 +9448,7 @@ Descriptive names (ours, not the original ones) for the AI strategy classes (AIG
 | `8005CE08` | `JointCtrl_TickBlend` | Decrements the remaining blend frame count (u16 +0x74) when it is non-zero; called per joint by MdlInst_BlendJointTree (8005A820) |
 | `8005CE48` | `JointCtrl_StartBlend` | Stores the frame count r4 in +0x74 (remaining) and, when non-zero, also in +0x76 (total) – the pair JointCtrl_GetBlendRatio (8005CE5C) divides |
 | `8005CE5C` | `JointCtrl_GetBlendRatio` | Returns remaining/total blend frames (u16 +0x74 / u16 +0x76) as a float, or 0 when the total is 0; MdlInst_BlendJointTree (8005A820) uses it as the interpolation weight |
-| `8005CEBC` | `JointLook_SetTargetToPlayer` | Called each frame by Character_UpdateAll: copies the player model matrix translation (+0x150 matrix column 3) into lbl_803CFB00+0x1C..0x24 with Y raised by 20; lbl_803CFB00 is read by the joint aim code under Key_CalcJointTree. |
+| `8005CEBC` | `JointLook_SetTargetToPlayer` | Called each frame by Character_UpdateAll: copies the player model matrix translation (+0x150 matrix column 3) into lbl_803CFB00+0x1C..0x24 with Y raised by 20; the joint aim code under Key_CalcJointTree reads only the first 0xC bytes of lbl_803CFB00; no reader of the copied position was found. |
 | `8005CF24` | `IK_SolveTwoBone` | Only caller JointCtrl_SolveIKChain (8005D184): from the bone lengths (Vec_Distance of the three joint positions) and the distance to the target lbl_803CFB00 computes the bend with acosf / Math_Atan2S16 (law of cosines), clamps the reach along the target direct |
 | `8005D184` | `JointCtrl_SolveIKChain` | Called by Key_CalcJointTree for a joint with a control record: copies the record's target vector +0x10 to lbl_803CFB00, solves the two-bone chain (IK_SolveTwoBone (8005CF24)) for the joints named by the record's halfwords +0xC/+0xE and rewrites the end joint m |
 | `8005D370` | `StaticInit_GlobalJointCtrls` | .ctors entry (0x8020BB38) that runs JointCtrl_Init (8005CD84) on the two global joint control records lbl_803CFB0C and lbl_803CFB84 |
@@ -9852,7 +9852,7 @@ Two more renames follow from message 0x1A, the vacuum's "can I take hold" query,
 | `8003467C` | `Furniture_UpdateSetFlag58WhenLitByHandLight` | Move-11 handler from Furniture_CreateWithMoveHandlers: while HandLight_TestSphere hits the object spawns MdlEffect 0xA and counts 0x3C frames, then after 0x96 more frames calls EvtScr_SetFlag(0x58). |
 | `80034860` | `Furniture_InitEndPoseIfFlag29` | Move-12 init handler: clears the trigger byte Event35_MapColDone and, when the flag-0x29 getter returns set, puts the object at frame 1000 in state 1 with runtime flag 0x200, else starts animation 0 at frame 0. |
 | `800348EC` | `Furniture_UpdateEmitEffectOnEvent35Trigger` | Move-12 handler: once Event35_MapColDone (set by Event35_UpdateMapCol after its first frame) is 1 counts frames, emits effect 0x61 at five offsets at frame 390 and at frame 400 sets runtime flag 0x200 and state 1. |
-| `80034B6C` | `Furniture_UpdateRockWhileFlag5E` | Move-14 handler: while script flag 0x5E is set and the first byte of the static object lbl_804D8600 is non-zero rocks rotation +0x64 by 580*sin(phase) with SE 0x1878; otherwise runs the normal search shake, vacuum shake, item drop and Telesa release. |
+| `80034B6C` | `Furniture_UpdateRockWhileFlag5E` | Move-14 handler: while script flag 0x5E is set and the first byte of the static object MsgPrintingFlag is non-zero rocks rotation +0x64 by 580*sin(phase) with SE 0x1878; otherwise runs the normal search shake, vacuum shake, item drop and Telesa release. |
 | `80034D70` | `Furniture_UpdateVacuumCircularTilt` | Move-17 handler: vacuum pull (Vacuum_GetPullAtPos) raises amplitude +0x78 up to 4000 and it decays by 60 otherwise; rotations +0x5C and +0x64 follow amplitude*sin and amplitude*cos of the phase, with SE 0x1868, item drop and Telesa release. |
 | `80035298` | `Furniture_UpdateFallHitPlayer` | Only caller is the move-20 handler in its state 2: transforms a joint point, sends Player message 3 (damage) when the player is within range early in the fall, registers a collision shape, clears camera special mode 6 at frame 15, emits effect 0x66 and plays S |
 | `800354D0` | `Furniture_UpdateHangingSwingThenFall` | Move-20 handler: runs Furniture_UpdateHangingSwing, and when the swing triggers sets camera special mode 6 and sends Player message 6, later switches to animation 1 and state 2 where it calls the fall/hit helper each frame. |
@@ -12638,7 +12638,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `803CF990` | `SysMsg_Instance_DtorLink` | 0xC-byte record StaticInit_SysMsg passes to __register_global_object with SysMsg_Dtor for the object at +0xC. |
 | `803CF99C` | `SysMsg_Instance` | object built by StaticInit_SysMsg (SysMsg_Ctor); SysMsg_ShowProgressivePrompt passes it to SysMsg_DrawProgressivePrompt and DiscError_Draw clears its first halfword. |
 | `803CF9C4` | `DataSelect_MenuTexture` | 0x18-byte HudTexture initialised by StaticInit_HudTextureCF9C4; DataSelectMenu_Load loads it (HudTexture_Load) and DataSelect_Draw2D draws it (HudTexture_DrawAt) through the base lbl_803CF9B8+0xC. |
-| `803CFA40` | `DataSelectObj_DtorLink` | 0x10-byte area whose start StaticInit_DataSelectObj passes to __register_global_object as the destructor record for the object pointer lbl_804D8600 (destructor DataSelectObj_Dtor). |
+| `803CFA40` | `MsgPrintingFlag_DtorLink` | 0x10-byte area whose start StaticInit_MsgPrintingFlag passes to __register_global_object as the destructor record for the byte MsgPrintingFlag (destructor MsgPrintingFlag_Dtor). |
 | `803CFA60` | `HudTeresaR_Texture` | 0x18-byte HudTexture loaded by HudTeresaR_LoadTextures, coloured by HudTeresaR_Update, drawn by HudTeresaR_Draw and freed by HudTeresaR_FreeTextures. |
 | `803CFA78` | `GalleryRec_Instance_DtorLink` | 0xC-byte record StaticInit_GameOptions passes to __register_global_object with GalleryRec_Dtor for the object at +0xC. |
 | `803CFA84` | `GalleryRec_Instance` | gallery record object cleared by StaticInit_GameOptions (GalleryRec_Clear) and used by the GalleryRec_* accessors (portrait grades indexed from +0, clear count) and SaveScreen_ResetSlotAfterClear; its last 0xC bytes (+0x10) are the destructor record registered |
@@ -14357,8 +14357,8 @@ only two of nine parts concern ladders.
 | `80035C98` | `Furniture_UpdateSuiWarpOnExamineWhenLit` | move handler: runs Furniture_UpdateSuiWarpOnExamine only when RoomState_GetLightBit of its room is set, otherwise clears the examined flag 0x20 |
 | `8003BE54` | `HudTexture_LoadFromObjArc` | stores ObjArc_GetSlotObject(ObjType_GetId(r4), r5) at +0x10 of the HUD texture slot, the image field the HudTexture_ functions around it use; caller LifeMeter_Update |
 | `8003D634` | `GameHud_DrawIconsAndRadar` | called by GameHud_DrawParts: draws the GameHud_TexSlots textures, HudTimer_Draw in mode 1, HudList_Draw in mode 4 and, with event flag 0x4B, the radar lamp chosen by GameHud_RadarLevel |
-| `8004D778` | `DataSelectObj_Dtor` | destructor (null check, __dl__FPv on positive flag) registered by StaticInit_DataSelectObj for the object at lbl_804D8600 |
-| `8004D7C0` | `StaticInit_DataSelectObj` | static initialiser: clears lbl_804D8600 and registers its destructor with __register_global_object (DataSelectObj_DtorLink) |
+| `8004D778` | `MsgPrintingFlag_Dtor` | destructor (null check, __dl__FPv on positive flag) registered by StaticInit_MsgPrintingFlag for the byte MsgPrintingFlag |
+| `8004D7C0` | `StaticInit_MsgPrintingFlag` | static initialiser: clears MsgPrintingFlag and registers its destructor with __register_global_object (MsgPrintingFlag_DtorLink) |
 | `8004EE58` | `AccountTally_UpdateGhostPage` | AccountTally_Run step for state byte +1 == 3: walks the captured ghost groups (AccountTally_CountFlaggedInGroup), counts the shown values up with Sound_PlayTallyCountTickSe and goes to state 4 after the last group |
 | `8004F880` | `AccountTally_UpdateTreasurePage` | AccountTally_Run step: reveals the treasure rows one by one (+0x8BC) and fills the digit panes from the twelve treasure counters player data +0x6C8.. |
 | `80059068` | `Mdl_MakeYBillboardMtxs` | replaces the X and Z axes of the position and normal matrices by the view facing ones while keeping the Y axis; only caller Mdl_DrawPacket |
@@ -14714,3 +14714,654 @@ only two of nine parts concern ladders.
 | `804D6D18` | `__RTTI__28LPSCallBack1<P11LPSDynamics>` | type record {name "LPSCallBack1<LPSDynamics *>", base list} referenced by the vtable 0x80381954 |
 | `804D6D28` | `__RTTI__6PEBase` | type record {name "PEBase", base list} referenced by the vtable 0x80381974 |
 | `804D7B70` | `__RTTI__12J3DAnmLoader` | type record {name "J3DAnmLoader", base list} referenced by the vtable 0x803930F4 |
+
+## Names from the last unnamed functions and data
+
+Our own names again, not original ones, except where a row quotes a string from
+the game. "No reader found" means: no direct reference, no address word in the
+data and no fixed offset from a neighbouring object. Access through a computed
+index was not ruled out.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `800053EC` | `TRK_ReinstallExceptionVectors` | calls TRK_InstallExceptionVectors; used by TRK_HandleReinstallVectorsCommand |
+| `80009580` | `Pad_UpdateNop` | empty; only call is in Game_RunScene right after JUTGamePad_Read |
+| `80015CF0` | `RoomRender_EndNop` | empty; called at the end of GameWorld_DrawOpa and GameWorld_DrawXlu, pairs with RoomRender_Begin |
+| `800173E4` | `Light_OnInitForSceneNop` | empty; only call is in Light_InitForScene |
+| `800173E8` | `Light_OnUpdateFrameNop` | empty; only call is in Light_UpdateFrame |
+| `80017918` | `GameWorld_OnDrawOpaEndNop` | empty; only call is at the end of GameWorld_DrawOpa |
+| `8001791C` | `GameWorld_OnUpdateNop` | empty; only call is in GameWorld_Update before Light_ResetWithDefault |
+| `800288D4` | `Cloth_SetSlideOpenForFamily` | sets or clears flag 4 (+0x8C) of cloth 2 (2*0x388+0x8C = 0x79C); Cloth_UpdateVacuumSlide adds a step to the slide offset +0x12C while the flag is set; only callers are AEnFamily_ExecSimeru (1) and AEnFamily_RespawnAtMapPos (0) |
+| `8002BF44` | `EventMgr_OnWorldInitNop` | empty; only call is in GameWorld_Init, function lies in the EventMgr unit |
+| `8002BF74` | `EventMgr_GetCurrentUpModelId` | returns EventMgr_Current+0x54, copied by Event_ApplyInfo from info word +0x34; only use is the argument of UpModel_Load in EvtScr_Interpret |
+| `8002ECE0` | `GameWorld_OnInitNop` | empty; only call is in GameWorld_Init |
+| `8002ECE4` | `GameWorld_OnUpdateObjectsNop` | empty; only call is among the object updates of GameWorld |
+| `8002ECE8` | `GameWorld_OnDestroyNop` | empty; only call is in the GameWorld teardown |
+| `8002FE4C` | `FurnCtrl_WasFurnitureAccessed` | FurnCtrl entry -> furniture object (0 when null) -> 800321F0; CondAccess_ExecState (class name from RTTI) goes on to state 0x100 when it is true |
+| `800321F0` | `Furniture_WasAccessed` | bit 0 of furniture +0x8C, set by the open/burst/search handlers (Furniture_BurstDropItem, Furniture_UpdateSearchSetsFlag) together with the item drop; read only for CondAccess |
+| `80035748` | `Furniture_OnChandelierEnterStateNop` | empty; only call is EnFallChandelier_EnterState, function lies in the furniture unit |
+| `80037F74` | `SceneMainGame_OnCreateWorldSystemsNop` | empty; only call is where the main game scene creates its world systems |
+| `80037F98` | `SceneMainGame_OnUpdateNop` | empty; only call is in SceneMainGame_Update |
+| `80037F9C` | `MainGame_OnDrawViewNop` | empty; only call is in MainGame_DrawView |
+| `80037FA0` | `SceneMainGame_OnExitNop` | empty; only call is in SceneMainGame_Exit |
+| `80039460` | `HudElem_EmptyCtor` | empty constructor passed to Runtime_ConstructArray by the HUD screens |
+| `8003A384` | `J2DPane_SetParentLinkOff` | vtable word 7 of the pane classes: clears flag +0xCE and returns 0; the flag makes a child box follow its parent window's size (J2DWindow_Resize) |
+| `8003CDA0` | `GameHud_SetSubViewOverlay` | stores r3 in lbl_804D8440; when set GameHud_DrawParts draws three cycling textures over the view |
+| `8003F5B8` | `SystemFont_GetLeading` | returns halfword +0x10 of the font's INF1 block (leading field), system font of 8003F5E0 |
+| `8003F5CC` | `SystemFont_GetAscent` | returns halfword +0x0A of the font's INF1 block (ascent field) |
+| `8003F5E0` | `SystemFont_GetResource` | returns the font object's +0x48, the resource pointer stored by JUTResFont_Setup |
+| `80043F88` | `MsgWindow_ClearChoiceStates` | writes 0 to the four words at MsgWindow_TextBuffers+0xD08 = 803CF4D8 = MsgWindow_ChoiceStates; called when a choice is confirmed and before a new choice text |
+| `80046864` | `CoinModel_UpdateNop` | empty; called at the update stage beside the coin model functions |
+| `80046868` | `CoinModel_DrawNop` | empty; called at the draw stage beside the coin model functions |
+| `800473F4` | `SysMsg_ReleaseNop` | empty; only call is in SysMsg_Dtor |
+| `80047788` | `HudPair_CtorZero` | constructor of an 8-byte pair, writes 0,0; passed to Runtime_ConstructArray with size 8 |
+| `80049668` | `DataSelect_BuildSlotTimg` | fills the 0x20-byte texture header at +0x880+slot*0x20 (format 4, size 0x94 x 0x74, wrap/filter bytes, image offset +0x1C relative to the header) with the image pointer of the slot's entry in lbl_803CF9F4 |
+| `8004D7B8` | `MsgWindow_GetPrintingFlagPtr` | returns &MsgPrintingFlag; MsgWindow_Run stores 1 there while any of the four window states is 2 (printing) and 0 otherwise, Furniture_UpdateRockWhileFlag5E rocks only while it is 1 |
+| `80058308` | `Mdl_BeginFrame` | first world call of SceneMainGame_Update; clears word +0x38 of Mdl_RenderState (no reader of the word found) |
+| `8005A5D0` | `Mdl_OnEvtModelTexSetupNop` | empty, argument 1; only call is in EvtModelTex_Render between the light setup and the projection, function lies in the Mdl draw unit |
+| `8005C9E0` | `MdlInst_UpdateNop` | empty, argument is the MdlInst (Character +4); called per character by Character_UpdateAllModels before the matrix step |
+| `8005CE20` | `JointCtrl_SetKeyWithBlend` | stores the key at +4 and starts a 6-frame blend (JointCtrl_StartBlend); caller PlayerOverlayAnim_SetLayerKey |
+| `80060C34` | `MainGame_DrawEnSlots` | MainGame_DrawView: turns Z mode on and loops over Character_Count calling 800BF7EC |
+| `80066FA8` | `AramArc_OnSceneExitNop` | empty; only call is at scene exit, function lies in the AramArc unit |
+| `80069EE0` | `Character_OnCharacterCollision` | Character's body for the vtable word where KtOyadama has KtOyadama_OnCharacterCollisionNop, called by Character_CollideWithOthers; normalises the push vector in r4 |
+| `8006BE18` | `AITubone_CanBeVacuumedAlwaysFalse` | only in the vtable of AITubone, slot 6 (CanBeVacuumed); returns 0 |
+| `8006E118` | `AIShadow_CanBeVacuumedAlwaysFalse` | only in the vtable of AIShadow, slot 6 (CanBeVacuumed); returns 0 |
+| `8006F5D4` | `AITurara_CanBeVacuumedAlwaysFalse` | only in the vtable of AITurara, slot 6 (CanBeVacuumed); returns 0 |
+| `8006FC60` | `AIFall_CanBeVacuumedAlwaysFalse` | only in the vtable of AIFall, slot 6 (CanBeVacuumed); returns 0 |
+| `80071920` | `EffectBase_SetParamNop` | empty body at EffectBase vtable word 15 (offset 0x38), where MdlGeneral and MdlIceBarrier have SetParam; AISnowman_ExecWait calls it with a float |
+| `80071BB8` | `AIIce_CanBeVacuumedAlwaysFalse` | only in the vtable of AIIce, slot 6 (CanBeVacuumed); returns 0 |
+| `80071F48` | `AILamp_CanBeVacuumedAlwaysFalse` | only in the vtable of AILamp, slot 6 (CanBeVacuumed); returns 0 |
+| `800743A0` | `PlayerState_IsCleanerOutRaw` | returns the cleaner-out byte +0x30D without the action test of PlayerState_IsCleanerOut |
+| `80074588` | `PlayerState_AllowsAimPose` | returns 1 only when the cleaner-out byte +0x30D is set, base state +0x32C is not 2,5..8 or A..E and action +0x314 is not in a fixed exclusion list; Player_UpdateFaceMorphAndTxp passes it (with a status flag) as the aim-layer input of PlayerOverlayAnim_Update, Player_RefreshPlayerData copies the aim blend +0x7EC only when it is 1 |
+| `80074C18` | `PlayerState_AllowsStickMove` | 1 when mode +0x310 is 1 and base state is not 6; Player_UpdateMoveVelocity uses it for the byte that lets the stick accelerate the step block |
+| `80074C40` | `PlayerState_AllowsAimTurn` | same test as PlayerState_AllowsStickMove or action 0xC; Player_UpdateBodyRotation stores it as the BodyTurn parameter that lets the second stick turn the body |
+| `80074C9C` | `PlayerState_AllowsSuction` | 1 in mode 1 or when the action is not 4 (except +0x334==3), 5 or 0xC; Player_UpdateVacuumMode needs it to enter vacuum mode 1, in which PlayerVac_Update runs |
+| `80074D10` | `PlayerState_IsHoldingMovePose` | tests byte +0x306 and count +0x300; when set PlayerState_SelectMovePose keeps the previous pose at +0x64 |
+| `80074D38` | `PlayerState_HasStartedMoving` | moving byte +0x304 set while last frame's copy +0x305 is clear |
+| `80075070` | `PlayerState_ReleaseNop` | empty; called from the destructor and from the reset of the player state object |
+| `80076B8C` | `PlayerState_OnPoseSelectedNop` | empty; called by PlayerState_Update after the pose is chosen |
+| `80077408` | `KudaRig_GetNozzlePos` | rig+0x10 (nozzle end) +0x604 = position |
+| `80077414` | `KudaRig_GetNozzleDir` | rig+0x10 (nozzle end) +0x610 = direction |
+| `80077420` | `KudaRig_GetBodyEndPos` | rig+0x14 (body end) +0x604 = position |
+| `8007742C` | `KudaRig_GetBodyEndDir` | rig+0x14 (body end) +0x610 = direction |
+| `8007745C` | `KudaRig_GetBodyEndJoint` | rig+0x14 (body end) +0x48; passed as joint number to Character_GetJointWorldMtx |
+| `80078004` | `KudaEnd_ReleaseNop` | empty; called from the destructor and from the reinit of the hose end object |
+| `80079914` | `PlayerDoor_IsNoDemoRunning` | returns Demo_State == 0; PlayerDoor_Update waits for it before PlayerDoor_StartOpen |
+| `80079DF4` | `PlayerDoor_CancelApproach` | sends request 0x13, which returns the player state from door step 1 or 2 to mode 1 action 0; called when PlayerDoor_StepTowardTarget reports failure |
+| `8007A044` | `PlayerDoor_EnterFromHalfOpen` | door step 5 (door held half open after action 3): applies door action 4, which finishes the opening, and request 0x17 (step 6); the door step names at 0x803532F0 call step 6 "OpenHalfwayOpen" |
+| `8007A090` | `PlayerDoor_BackOutFromHalfOpen` | door step 5: applies door action 2, which plays the half-open animation backwards to closed, takes the room on the other side again and sends request 0x18 (step 7); the door step names at 0x803532F0 call step 7 "OpenHalfwayClose" |
+| `8007BBF4` | `FurnCtrl_HasNoExamineEvent` | returns bit 0x10 of the FurnCtrl_Array entry of the furniture; FurnitureInfo_InitRuntime sets that bit for move type 0x16, the sequence without the event trigger; PlayerExamine_Update tests it |
+| `8007D240` | `PlayerTimedMode_ReleaseNop` | empty; called from the destructor and from the reinit of the timed mode object |
+| `8007EDE8` | `PlayerOverlayAnimResult_Init` | sets the 0x18-byte result {0,0,-1,-1,-1,-1}; Player_Update passes it to Player_UpdateFaceMorphAndTxp, used by the PlayerOverlayAnim functions |
+| `8007F53C` | `PlayerJointLook_DrawNop` | empty; called by Player_DrawPass behind status flag 0x10 with the joint look object |
+| `800800B8` | `PlayerInput_GetConfig` | returns +0xD0, the configuration block filled by PlayerInput_SetConfigType; 16 callers read its fields |
+| `800800C0` | `PlayerInput_CalcRawStick` | builds a stick record from the pad pointer at +0x1B4 for one stick (dead zone and maximum in f1,f2); called twice by PlayerInput_Update |
+| `80080324` | `Stick_CalcRecordNoFlag` | calls Stick_CalcRecord with r5 = 0; only caller 800800C0 |
+| `800821C8` | `VacLink_MarkNotDraining` | sets bit 0x4000 of +0x8C; VacLink_Update calls it when input byte +0x51 is set in place of VacLink_DrainEnemyHp |
+| `8008BF60` | `KtHimo_OnStepStartNop` | virtual at offset 0x1C, first virtual call of KtHimo_StepSimulation and KtHimo_ResetBetweenEnds; empty |
+| `800985E4` | `Character_OnUpdateAllEndNop` | empty; last call of Character_UpdateAll |
+| `800985E8` | `Character_OnUpdateAllStartNop` | empty; called before Character_UpdateAll in MainGame_UpdateCharacters |
+| `800985EC` | `Character_OnBeforeCollideNop` | empty; called by Character_Move before Character_CollideWithOthers |
+| `8009991C` | `KtEnTsuriKihon_ResumePatterns` | virtual at offset 0x38; called in place of the pattern update while +0xEC is set, clears +0xEC |
+| `80099928` | `KtEnTsuriKihon_AfterPatternUpdateNop` | virtual at offset 0x3C, called right after the pattern update; empty |
+| `800AE764` | `Player_BlockInputThisFrame` | sets +0x1389; Player_UpdateInput stores its inverse in the parameter block of PlayerInput_Update, which copies it to +0x1BC, the byte PlayerInput_IsCodeHeld tests; Player_UpdateDamageTiming clears it; called for all players by MainGameMgr_UpdatePaused |
+| `800B4DE8` | `Player_UpdateLookAroundTimer` | maintains timer +0x110C from input byte +0x18; a running timer gives base state 6 = pose 0x50, which the debug name tables in the same data section call "LookAround" (base state table at 0x80353044, pose table at 0x80353B00) |
+| `800B9C3C` | `Player_ApplyGravityNop` | empty body at vtable word 5, where Character has Character_ApplyGravity; used by Player and KtOyadama |
+| `800BA7DC` | `TBaseParam_ReadNop` | empty body at TBaseParam vtable word 3, where the typed parameters have their Read (TParamTColor_Read) |
+| `800BEEDC` | `EffectPtr_StopVCall` | calls virtual offset 0x3C (Stop) of the effect; sibling of EffectPtr_StartVCall |
+| `800BF788` | `EnThought_GetVacLinkPlayer` | link +0x900 (set by EnThought_UpdateVacLinkInput) -> +0x14 -> first word; the result is used as a Character (position +0x44) to turn the fish toward the player |
+| `800BF7EC` | `Mission_DrawEnSlot` | draws one enemy slot of the mission object; called per slot from 80060C34 |
+| `800BF8B4` | `EnThought_DrawNop` | empty body at the draw word of the EnThought vtable, called by EnManager's draw walk |
+| `800C1A5C` | `EnThought_OnStrategyCreatedNop` | empty body at offset 0x10 of the EnThought vtable, called by EnThought_CreateStrategy and EnThought_CreateDefaultStrategy after the strategy is stored; EnZako has EnZako_ResetStrategyState there |
+| `800C1B84` | `EffectBase_StopNop` | empty body at the EffectBase vtable word 16 (offset 0x3C) that subclasses fill with Stop |
+| `800C1B88` | `EffectBase_StartNop` | empty body at the EffectBase vtable word 17 (offset 0x40) that subclasses fill with Start |
+| `800C1BB4` | `EnThoughtEffectList_Dtor` | destructor called on EnThought +0x828, the object built by EnThoughtEffectList_Ctor |
+| `800C21BC` | `EnObjThought_UpdateNop` | empty body at EnObjThought vtable word 4, where EnZako has EnZako_Update |
+| `800C2560` | `EnemyGenerator_ClearSpawnCount` | clears +0x860, which EnemyGenerator_SpawnOne reads and rewrites; called by EnemyGenerator_Reset |
+| `800C31E4` | `GenIdPair_Ctor` | stores r4,r5; both callers build it from the generator words +0x808 and +0x80C and compare it with a wanted pair |
+| `800C31FC` | `EnGenSpawnList_Dtor` | destructor called on EnemyGenerator +0x820, the list cleared by EnGenSpawnList_Clear |
+| `800C50C8` | `TelesaRecordList_Dtor` | destructor called on TelesaManager +0x18, the record list |
+| `800C626C` | `EnHeyMask_OnExecWaitNop` | empty; first call of EnHeyMask_ExecWait_S01 |
+| `800C9B84` | `ParamList_Ctor` | {file path, first parameter = 0, loaded byte = 0}; TBaseParam_Init links parameters at its +4; base part of the parameter objects built by the StaticInit functions |
+| `800CC89C` | `EnPianist_RandomScHeight` | EnPianist_Params +0x6C (mScMinHeight) + random * (+0x58 mScMaxHeight - min); names from the parameter strings |
+| `800CC8E8` | `EnPianist_RandomScRange` | EnPianist_Params +0x94 (mScMinRange) + random * (+0x80 mScMaxRange - min); names from the parameter strings |
+| `800D4E04` | `EffectBase_SetScaleNop` | empty body at the EffectBase vtable word that the subclasses fill with their SetScale |
+| `800D7B68` | `SaEnTakara1_OnRoomHiddenRearmNamedItemThunk` | this-adjusting thunk of SaEnTakara1_OnRoomHiddenRearmNamedItem |
+| `800E7628` | `Character_CopyAmbientColor` | copies Light_AmbientColor to the character's colour word +0xE9 (read by Character_DrawAll) |
+| `800E7634` | `Character_HasModelData` | returns whether MdlInst (+4) has a model (+4 != 0, the test MdlInst_SetKey makes); callers apply the action only then |
+| `800EA380` | `CharEventObserver_OnReplaceStartNop` | observer hook for event 8, the event on which EnThought_HandleMessageDefault sets +0x8EA and starts the EnReplace strategy; empty base version |
+| `800F32E0` | `DemoMorph_Relocate` | adds the block address to offset +8 when it is not yet a pointer; DemoMorphRes_Relocate calls it for entry type 2 where type 1 gets DemoTxp_Relocate |
+| `800F4058` | `EvtPathLight_OnSceneExitNop` | empty; only call is SceneMainGame_Exit, function follows the event path light code |
+| `800F6778` | `AEnKaguBase_EnableFrontFade` | sets +0x26; AEnKaguBase_ExecState then takes the alpha from Furniture_CalcAlphaInFrontOfPlayer |
+| `800F6784` | `AEnKaguBase_DisableFrontFade` | clears +0x26, see 800F6778 |
+| `800F7F84` | `AEnKiSentak_HideWhenCameraFar` | sets bits 0xC000 of Character +0x40 when the first float of Camera_Main is at or above a constant and clears them below it; called by the exec states of AEnKiSentak |
+| `800FA72C` | `AEnNoMove1_EnterFreezeMotion` | enter handler of AEnNoMove1 state 0: sets Character +0xD8, the motion rate factor of Character_UpdateMotion, to 0 |
+| `80102854` | `AEnHustler_ReturnTrueOnReplaceStart` | AEnHustler's override of the event 8 hook (replace start); returns 1 |
+| `8010300C` | `AEnHustler_ReturnTrueOnReplaceStartThunk` | this-adjusting thunk of 80102854 |
+| `8010502C` | `AEnFamily_ReturnTrueOnReplaceStart` | AEnFamily's override of the event 8 hook (replace start); returns 1 |
+| `8010629C` | `AEnFamily_ReturnTrueOnReplaceStartThunk` | this-adjusting thunk of 8010502C |
+| `8010E49C` | `AEnBuilder_ReturnTrueOnReplaceStart` | AEnBuilder's override of the event 8 hook (replace start); returns 1 |
+| `8010F144` | `AEnBuilder_ReturnTrueOnReplaceStartThunk` | this-adjusting thunk of 8010E49C |
+| `80124818` | `AEnKiFxCue_CanEmitAlwaysTrue` | returns 1; AEnKiFxCue_Update tests it with (cue, actor) before each of its 20 emissions |
+| `8012AFA4` | `PtclSys_UpdateDirectedBurstEmitter` | emitter callback in PtclSys_EmitterCallbackPtmfs: when emitter +0x28 is above a constant calls PtclSys_EmitDirectedBurst |
+| `8012BEC8` | `PtclEmitter_CalcValueLinear` | returns f3 + f2*f1; stored at emitter +0x1B0 by DustlevelMgr_EmitVacuumDust in the case without scatter (byte +0x5A of the cone clear) |
+| `8012BED4` | `PtclEmitter_CalcValueRandom` | returns f3 + constant*f2*f1*random; stored at emitter +0x1B0 by DustlevelMgr_EmitVacuumDust when byte +0x5A of the cone is set |
+| `8012C1FC` | `PtclVacuumScale_Ctor` | sets the two constants +0xC and +0x10 of the block at PtclSys +0x3DC |
+| `8012C210` | `PtclVacuumScale_ApplyToCone` | cone +0x40 = +0x24 * scale and +0x44 = +0x28 * scale, scale = block +0xC; called first in PtclSys_UpdateEmitters and DustMgr_Update |
+| `80139950` | `SaEnBossTelesa_OnCapturedNop` | empty override of the pure first virtual of the SaEnZakoUtility base (+0x1C8); SaEnTelesa has SaEnTelesa_OnCaptured there |
+| `8013A698` | `SaEnBossTelesa_OnCapturedThunk` | this-adjusting thunk (-0x1C8) of 80139950 |
+| `80141F00` | `SaEnDancer_EnterClearDanceCounter_S0A` | enter handler of SaEnDancer state 0xA: clears byte +0x410, the frame counter of SaEnDancer_ExecDanceToPoint |
+| `8014587C` | `Vacuum_GetOyadamaSuctionCone` | returns Vacuum_SuctionState+0xE4, the cone that Vacuum_UpdateSuctionCones updates with SuctionCone_UpdateFromOyadamaCleaner |
+| `8017A6F4` | `ElemObake_OnCreateManagersNop` | empty; called where the managers are created, function lies in the ElemObake unit |
+| `80183830` | `khGenDemoTelesa_HandleNotify` | notification handler at the vtable place where TelesaManager has TelesaManager_HandleNotify; on id 1 sets +0x113 of the object at message +8 |
+| `8018402C` | `khGenDemoTelesa_HandleNotifyThunk` | this-adjusting thunk (-0x14) of 80183830 |
+| `80187214` | `UpModel_OnCloseNop` | empty; called where the up-model phase is reset |
+| `80187218` | `UpModel_UpdateNop` | empty; called at the update stage of the up-model |
+| `80187920` | `ObjArc_GetPoolSizeValue` | first word of the object's ObjArc_SlotTable entry, the value ObjType_GetPoolCategory and ObjType_GetPoolCategoryLimit compare with the upper limits of EnemyParam_PoolCategoryTable |
+| `8018D470` | `JAAAnimation_OnEmptyDataNop` | empty body at JAAAnimation vtable offset 8, the call JAIAnimeSound_SetData makes when the entry count is 0 |
+| `8018E75C` | `JAIBasic_ZeroTripleCtor` | clears three words; element constructor of the 12-byte array at +0xC in JAIBasic_Construct |
+| `8018F394` | `AudioSys_OnSetupCoreNop` | empty; called by AudioSys_SetupCore after the back pointers are stored |
+| `8018F398` | `AudioSys_SetInitDataType` | stores r4 at +0x40; AudioSys_LoadInitData selects by it: 1 = bld file, 2 = aaf file, 3 = bld then aaf; AudioSys_Init passes 2 |
+| `801940EC` | `AudioDspBlk_GetRingRemaining` | upper halfword of block +0x6C; AudioFileStream_FrameCallback subtracts it from the ring length (+0x15160 = 0x1000) to get the play block |
+| `8019A6C0` | `AudioSeSound_OnPositionalParamsNop` | empty; last of the per-sound steps in AudioSeSound_UpdatePositionalParams |
+| `8019BDD8` | `JAIAnimeSound_OnEmptyDataNop` | empty body at JAIAnimeSound vtable offset 8, the call JAIAnimeSound_SetData makes when the entry count is 0 |
+| `8019BDDC` | `JAIAnimeSound_FilterEntryCount` | returns the entry count, or 0 when its low byte is 0; used by JAIAnimeSound_SetData and JAIAnimeSound_Update |
+| `8019DFE0` | `AudioDvd_ClearStagingBufferPtrs` | clears AudioDvd_StagingBufferSize words at lbl_804D93C8, the pointers AudioDvd_SetStagingBuffers fills, when no staging buffer is set; called at the start of AudioDvd_ThreadMain |
+| `8019E0A0` | `AudioDvd_OnStagingDmaDone` | ARQ callback given by AudioDvd_LoadToAramCmd: decrements the number of staging buffers in flight lbl_804D93D4 |
+| `8019EA40` | `AudioDsp_OnCardInitNop` | empty function in the audio DSP unit; only call is in CARDInit before OSInitAlarm |
+| `801ABC80` | `AudioFileStream_InitRing` | stores {id, block count, read index, write index, block size, 0, 0}; AudioFileStream_OpenChannel builds three (8 x 0x1200, 2 x 0x1000, 4 x 0x400) |
+| `801ACDA0` | `AudioFileStream_ExchangeStarved` | -1 when the slot is closed, else returns and replaces +0x15110; AudioFileStream_ReadFromBuffers sets it when no buffer is ready and AudioFileStream_FrameCallback pauses the DSP blocks while it is set |
+| `801B1A78` | `J2DScreen_CreateCustomPaneNull` | J2DScreen vtable offset 0x30, returns 0; J2DScreen_MakeHierarchy calls it with (parent, block, stream) for blocks it has no pane class for when its flag argument (r6) is set |
+| `801B5AAC` | `J2DTextBox_SetParentLink` | J2DTextBox body of the same word: stores the flag +0xCE only when the parent is a window (kind 0x11); J2DTextBox_CtorFromStream calls it with 1 |
+| `801B66C8` | `J3DModelData_CtorVertexData` | clears the 14 words of the vertex data part at J3DModelData +0x34; called by J3DModelData_Ctor |
+| `801B6708` | `J3DModelData_DtorVertexData` | destructor of the part at +0x34, called by the J3DModelData destructor |
+| `801B6748` | `J3DModelData_CtorDrawMtxData` | clears {u16, ptr, ptr} at J3DModelData +0x8C, filled by J3DModelLoader_ReadDRW1; called by J3DModelData_Ctor |
+| `801B675C` | `J3DModelData_DtorDrawMtxData` | destructor of the part at +0x8C, called by the J3DModelData destructor |
+| `801B7418` | `J3DPacket_IsSameAlwaysFalse` | J3DPacket vtable word 3, where J3DMatPacket has J3DMatPacket_IsSame; returns 0 |
+| `801B7420` | `J3DPacket_EntryAlwaysTrue` | J3DPacket vtable word 4, where J3DMatPacket has J3DMatPacket_Entry; returns 1 |
+| `801B797C` | `J3DPacket_DrawNop` | J3DPacket vtable word 5, the Draw of all packet classes; empty |
+| `801B9A70` | `J3DMat_SetShape` | stores the shape at material +4; J3DModelData_MakeHierarchy calls it with the shape of the hierarchy node |
+| `801BC2B0` | `J3DMat_CopyKeyToCurrentPacket` | writes the material key +0x10 to +0x34 of the current material packet (J3DSys +0x3C), the word J3DMatPacket_IsSame compares; used when the display list is locked |
+| `801BC7D4` | `J3DMat_MarkModified` | when the two top bits of key +0x10 are clear sets the top bit (J3DMatPacket_IsSame then never matches), copies +8 and +0xE from the original material +0x2C and clears +0x30; 34 callers use it before changing a material |
+| `801C4CEC` | `J3DModelLoader_ReadMAT2Nop` | base J3DModelLoader vtable offset 0x14, the call J3DModelLoader_Load makes for block MAT2; the v21 loader puts ReadMAT2 there |
+| `801C4CF0` | `J3DModelLoader_ReadMAT3Nop` | base J3DModelLoader vtable offset 0x10, the call J3DModelLoader_Load makes for block MAT3; the v26 loader puts ReadMAT3 there |
+| `801CE9CC` | `JKRHeap_GetBlockTagKind` | JKRHeap vtable offset 0x38, returns 0; JKRAram_AramToMainRam writes the group byte in front of a block only when the result is 0xA |
+| `801D01C8` | `JKRExpHeap_GetBlockTagKind` | JKRExpHeap body of offset 0x38, returns 0xA (its blocks carry the group byte) |
+| `801D60EC` | `JUTFont_OnInitFromResourceNop` | empty; first call of JUTResFont_InitFromResource, function lies in the JUTFont unit |
+| `801D94F8` | `JUTException_InitFrameBufferInfo` | fills the 0x14-byte record {render mode, size, buffer, 1, r5, 0} placed under the exception frame buffer; only caller JUTException_CreateFrameBuffer |
+| `801DA588` | `OSInternal_DBJump` | the one instruction between the labels __OSDBINTEND and __OSDBJUMPEND (bla 0x60) that OSExceptionInit copies |
+| `801E01FC` | `OSInternal_SystemCallVector` | the code between __OSSystemCallVectorStart and __OSSystemCallVectorEnd that __OSInitSystemCall copies: sets HID0 bit 8, sync, restores it, rfi |
+| `802076E4` | `TRK_TerminateSerialHandler` | returns 0; only call is in TRKTerminateNub, counterpart of TRKInitializeSerialHandler |
+| `802078CC` | `TRK_HandleAckOnlyCommand` | handler of command 1 in TRK_CommandHandlers: only TRK_SendReply(0x80, 0) |
+| `8020C078` | `RoomArc_LoadAnmsConsts` | constants copied to local variables with fixed offsets by RoomArc_LoadAnms (first word read is +0x18) |
+| `8020C39C` | `KtNuno_DrawMeshConsts` | constants copied to local variables with fixed offsets by KtNuno_DrawMesh (words +0..+0xC) |
+| `8020C3AC` | `KtNunoSetup_DefaultConsts` | constants copied to local variables with fixed offsets by KtNunoSetup_InitDefaults (words +0x10..+0x3C, reached from lbl_8020C330) |
+| `8020C3F8` | `RoomWall_UpdateConsts` | constants copied to local variables with fixed offsets by RoomWall_Update (first word read is +0x18) |
+| `8020C530` | `KtEnBaby_HelperBallName` | the string "dbabyball1"; KtEnBaby_EnterFindHelpers_S00 copies it to the stack, sets the last digit to 1..3 and calls Character_FindByName |
+| `8020C53C` | `KtEnBaby_PoyonConsts` | constants copied to local variables with fixed offsets by KtEnBaby_ExecPoyon (words +0xC..+0x38) |
+| `8020C708` | `OyadamaCleaner_CtorConsts` | constants copied to local variables with fixed offsets by OyadamaCleaner_Ctor (first word read is +0x18) |
+| `8020C760` | `Player_CtorConsts` | constants copied to local variables with fixed offsets by Player_Ctor (words +0x18..+0x44) |
+| `8020CA8C` | `EvtActors_CtorConsts` | constants copied to local variables with fixed offsets by EvtActors_Ctor (words +0..+8) |
+| `8020CA98` | `AEnKiFxCue_UpdateConsts` | constants copied to local variables with fixed offsets by AEnKiFxCue_Update (all words +0xC..+0xD4 of the old object) |
+| `8020CC00` | `PtclSys_InitPosRandomXZConsts` | constants copied to local variables with fixed offsets by PtclSys_InitParticlePosRandomXZ (words +0..+8) |
+| `8020CC0C` | `ElemPtcl_InitConsts` | constants copied to local variables with fixed offsets by ElemPtcl_Init (words +0xC..+0x5C) |
+| `8020CDD0` | `SaEnBossTelesa_PushOutConsts` | constants copied to local variables with fixed offsets by SaEnBossTelesa_PushOutOfMapCollision (words +0..+0x18) |
+| `8020CDEC` | `SaEnBossTelesa_CollisionShapeConsts` | constants copied to local variables with fixed offsets by SaEnBossTelesa_UpdateCollisionShape (words +0x1C..+0x3C) |
+| `8020D1F4` | `Effect_MusicNoteTexNames` | three name pointers ("note1.bti" ..) copied to the stack by Effect_EmitMusicNote |
+| `8020D200` | `Effect_TelesaMokuConsts` | constants copied to local variables with fixed offsets by Effect_EmitTelesaMoku (words +0xC..+0x98) |
+| `8020D29C` | `Effect_TakarabakoConsts` | constants copied to local variables with fixed offsets by Effect_EmitTakarabako (words +0xA8..+0xF8) |
+| `8020D438` | `PEFirepMgr_UpdateFiresConsts` | constants copied to local variables with fixed offsets by PEFirepMgr_UpdateFires (all words +0..+0x80), the only reader |
+| `80217560` | `J3DSys_InitGXStateConsts` | constants copied to local variables with fixed offsets by J3DSys_InitGXState (words +0..+0x3C), the only reader |
+| `80301024` | `Furniture_InstrumentNoteParams` | record {0, 4, 0.0, 200.0, 0.0, 1}: Furniture_UpdateInstrumentAnim reads it through Furniture_StaticData+0x274..0x288 and gives word 0 to Effect_EmitMusicNote and the floats as offset to the position |
+| `80338F28` | `Mdl_TexCoordIdTables` | +0: numbers 0..7 indexed by Mdl_TexCoordCount in Mdl_SetupEnvMapTexGenFromNormals and Mdl_SetupMaterialTevStages (value passed to GXSetTexCoordGen2); +0x20: 12..18; +0x3C: 0..7. No reader found for the last two |
+| `80352CD0` | `PlayerState_RequestNames` | {id, name} pairs; the ids 0x14..0x19 "DoorWait", "DoorOpen", "DoorStopOpen" .. and 0x1B.. "Ladder.." are the request codes of PlayerState_Request; no reader found (no reference, no address word, no base+offset access) |
+| `80352E18` | `PlayerState_AttackedKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Suffer, Stagger, Reaction, Rear, 360Rear, 720Rear |
+| `80352E50` | `PlayerState_BeatKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Knock, Shake, Tap, Punch, Push |
+| `80352EA8` | `PlayerState_SadnessNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Normal, Sadness .. SadnessMax |
+| `80352ED8` | `PlayerState_FrontBackNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Front, Back |
+| `80352EF0` | `PlayerState_LeftRightNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Left, Right |
+| `80352F08` | `PlayerState_LookKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Nothing, Normal, Very, LookUp |
+| `80352F30` | `PlayerState_WinKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Normal, Win, WinPose, WinSave |
+| `80352F58` | `PlayerState_DoorOpenKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Full, Halfway, Dummy |
+| `80352F78` | `PlayerState_PullPushNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Pull, Push |
+| `80352F90` | `PlayerState_TopBottomNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Top, Bottom |
+| `80352FA8` | `PlayerState_RelaxKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Normal, Relax |
+| `80352FD8` | `PlayerState_RotationModeNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Normal, Rotation, NoRotation, Fight |
+| `80353000` | `PlayerState_FightKindNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Normal, Adv, Disadv |
+| `80353044` | `PlayerState_BaseStateNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): 1 Escape, 2 Drag .. 6 LookAround .. E Poisoned; the ids are the base state +0x32C |
+| `803530B4` | `PlayerState_ModeNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): 1 Move, 2 Demo; the ids are the mode +0x310 |
+| `8035314C` | `PlayerState_ActionNames` | {id, name} pairs 1 "Land", 2 "Relax", 3 "Surprised" .. 0xA "WeaponSet", 0xC "WeaponRelease", 0x20 "Door" ..; the ids are the action ids +0x314 of PlayerState_StartAction; no reader found (no reference, no address word, no base+offset access) |
+| `803532F0` | `PlayerState_DoorStepNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): 1 AutoMove, 2 Wait, 3 OpenFull .. 0xB OpenDummyEnd; the ids are the door step +0x31C |
+| `80353350` | `PlayerState_LadderStepNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): AutoMove, Catch, Wait, Climb, Descend, Release |
+| `80353388` | `PlayerState_LeftRightNames_2` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Left, Right (second copy, after the ladder steps) |
+| `803533A0` | `PlayerState_GetItemStepNames` | {id, name} pairs, no reader found (no reference, no address word, no base+offset access): Ready, Start, Wait, End |
+| `80353B00` | `PlayerState_PoseNames` | {id, name} pairs 0 "None", 1 "Wait" .. 0xA4 "GetItemEnd"; the ids are the pose numbers of the PlayerState_Select..Pose functions; no reader found (no reference, no address word, no base+offset access) |
+| `80354B68` | `PlayerTimedModeTable_OtherTypeRecords` | one 0x34-byte record of the same shape; reached through the pair lbl_804D2420 that PlayerTimedModeTable_ForType returns for all other object types |
+| `80354B9C` | `PlayerTimedModeTable_PlayerTypeRecords` | four 0x34-byte records; the {pointer, count 4} pair lbl_804D2428 that PlayerTimedModeTable_ForType returns for object types 0 and 1 points here |
+| `80367628` | `AEnBeam2_KindParams` | arrays indexed by the beam kind +0x1D0 (three entries each): +0 shake frames (AEnBeam2_StartShake), +0x18/+0x24 (AEnBeam2_ExecFlyAtPlayer), +0x30/+0x3C and vectors +0x48/+0x6C, colours +0x90, floats +0x9C (AEnBeam2_EnterFlyAtPlayer gives them to TailFxEmitter_Init), all through AEnBeam2_StaticData |
+| `8036DAA4` | `Demo_RenderTexKeyTypeTable` | 27 words; Demo_ApplyKeyedRenderTextureCamera replaces the type byte of a key by the word at that index and compares the result (0xE = stop) |
+| `8036E424` | `WaterEmitter_DropPairQuadTables` | vertex numbers {0,0,0,0},{1,2,0,2},{2,0,0,0} followed by the floats -100, 100, -100, 0.866, 0.5; only WaterEmitter_BuildDropPairQuad refers to it, and it indexes the byte part |
+| `8038F080` | `StereoStream_AdpcmTables` | 16 pairs of s16 predictor coefficients and, at +0x40, the 16 signed values 0..7,-8..-1 of a nibble; only StereoStream_DecodeAdpcmBuffer refers to it |
+| `8038F20C` | `AudioSys_Table6DefaultEntry` | AudioSys_LoadSoundInfo stores its address in all AudioSys_Table6Count entries of a pointer table before the file data is applied |
+| `803959A8` | `CARD_ReadLatencyTable` | eight powers of two 4..0x200; CARDInternal_DoMount picks one with bits 8..10 of the card id and stores it at control block +0x14, which CARDInternal_ReadSegment and CARDInternal_Retry use as the number of extra bytes sent before the data |
+| `80395C7C` | `JUTException_RenderMode` | render mode record (640 x 480, 40/0 offset, sample pattern, filter 0,0,21,22,21,0,0); JUTException_CreateFrameBuffer takes width and height from it and passes it on |
+| `80395FC0` | `GXDraw_DodecaFaceIndices` | 12 rows of five vertex numbers 0..19; no reader found |
+| `803960B0` | `GXDraw_DodecaVerts` | 20 unit vectors (0.809, 0.309, 0.5 ..) = the corners of a regular dodecahedron; no reader found |
+| `803961A0` | `GXDraw_OctaVerts` | the six unit vectors along +-X, +-Y, +-Z; no reader found |
+| `803961E8` | `GXDraw_OctaFaceIndices` | eight rows of three byte vertex numbers 0..5; no reader found |
+| `80396200` | `GXDraw_IcosaVerts` | 12 unit vectors (0.526, 0.851) = the corners of a regular icosahedron; GXDrawSphere1 reads base+0x240+12*index |
+| `80396290` | `GXDraw_IcosaFaceIndices` | 20 rows of three byte vertex numbers; GXDrawSphere1 reads base+0x2D0+3*i for i 0x13..0 |
+| `803A4398` | `Light_Records` | six 0x24-byte light records: Light_SetFirstRecord fills the first, Light_AllocSlot fills the next ones, Light_LoadRecordsImm steps through them by 0x24 up to Light_SlotCount and calls Light_LoadRecordImm |
+| `803CD168` | `EventMgr_DoneFlags` | one byte per event number: cleared by EventMgr_Init (109 bytes), set to 1 by Event_ApplyInfo, returned by Event_IsDone |
+| `803CD508` | `MapScreen_RoomLvs` | one byte per room: MapInfo_LoadRoomTables stores Room_GetInfoLv (RoomInfo_Table+0x330), MapScreen_CalcRoomStates reads it |
+| `803CF9F4` | `DataSelect_SlotModels` | 0xC-byte entries {MdlInst, .., SceneData}: created by DataSelect_LoadSceneEnv, updated by DataSelect_UpdateModels, drawn by DataSelect_Draw3D, destroyed with MdlInst_Dtor and SceneData_Dtor by DataSelectMenu_Dtor |
+| `803CFB0C` | `JointLook_PlayerTargetCtrl` | joint control record set up by StaticInit_GlobalJointCtrls with JointCtrl_Init; JointLook_SetTargetToPlayer writes the player position into its vector +0x10 |
+| `803D7E60` | `AEnKiFxCue_JointPos` | vectors (0xC each) indexed by AEnKiFxCue_GetJointPosSlot; AEnKiFxCue_Update fills one with AEnKiFxCue_GetJointPosAndYAxis and gives it to Sound_PlaySeAtPosOrListener |
+| `803DAF30` | `khGenStar_EffectPositions` | vectors +0 and +0xC (set by khGenStar_EnterInit, given to Effect_EmitBbbm) and +0x30 (computed by khGenStar_ExecSenkoSequence); khEnStar_ExecLaunched reads the first two |
+| `803EF438` | `UpModel_Position` | vector written by UpModel_LoadById / UpModel_LoadRankModel and passed to C_MTXTrans in UpModel_Draw |
+| `803EF444` | `UpModel_LightObj` | UpModel_Draw passes UpModel_Work+0xE4 to GXInitLightPos/Color/Dir/Spot/DistAttn and GXLoadLightObjImm |
+| `803F0200` | `Movie_LockedCachePlanePtrs` | two rows of nine pointers into the locked cache (0xE0000000 up), set by Movie_SetupLockedCache from the sizes in Movie_StaticData; Movie_CopyChromaPlanesToTexTiles uses them as LCLoadBlocks targets |
+| `804CC080` | `VI_FlushedRegs` | VIFlush copies the changed halfwords of VI_ShadowRegs (same size 0x78) here; VIInternal_RetraceInterruptHandler writes them to the video registers at 0xCC002000 |
+| `804CC0F8` | `VI_ConfigState` | current video configuration: written by VIInit, VIConfigure, VISetNextFrameBuffer and VISetBlack, read by VIGetNextField and VIInternal_GetCurrentField |
+| `804D8600` | `MsgPrintingFlag` | byte written only by MsgWindow_Run (1 while a window is printing) through MsgWindow_GetPrintingFlagPtr, and read by Furniture_UpdateRockWhileFlag5E |
+
+### Jump tables
+
+Each table is used by one function only, and every entry points into that function.
+
+| Address | Name |
+|---|---|
+| `80218180` | `DiscError_Check_SwitchTable` |
+| `8021DB8C` | `SceneMainGame_Init_SwitchTable` |
+| `8021DBB4` | `SceneMainGame_Draw_SwitchTable` |
+| `802FFD48` | `PlayerCam_UpdateBySpecialMode_SwitchTable` |
+| `803007F8` | `EventMgr_AddEvent_SwitchTable` |
+| `80300E04` | `Furniture_CreateWithMoveHandlers_SwitchTable` |
+| `80300E84` | `Furniture_CreateWithMoveHandlers_SwitchTable_2` |
+| `80300F40` | `Furniture_DropItem_SwitchTable` |
+| `80304480` | `ScreenWipe_Update_SwitchTable` |
+| `803044A0` | `ScreenWipe_Draw_SwitchTable` |
+| `8030453C` | `TitleScreen_Run_SwitchTable` |
+| `803346EC` | `DataSelectMenu_UpdateStateFromCardStatus_SwitchTable` |
+| `80334740` | `DataSelectMenu_UpdateStateFromCardStatus_SwitchTable_2` |
+| `80334764` | `DataSelectMenu_UpdateStateFromCardStatus_SwitchTable_3` |
+| `8033481C` | `DataSelect_Run_SwitchTable` |
+| `80334874` | `DataSelect_Run_SwitchTable_2` |
+| `80335C0C` | `AccountTally_Run_SwitchTable` |
+| `803384AC` | `SaveScreen_UpdateStateFromCardStatus_SwitchTable` |
+| `803384D0` | `SaveScreen_UpdateStateFromCardStatus_SwitchTable_2` |
+| `80338508` | `SaveScreen_Run_SwitchTable` |
+| `8033852C` | `SaveScreen_Run_SwitchTable_2` |
+| `8033ACE4` | `EvtScr_RunActorCommand_SwitchTable` |
+| `8033B0BC` | `EvtScr_Interpret_SwitchTable` |
+| `80351AA8` | `PlayerState_Request_SwitchTable` |
+| `80351AF4` | `PlayerState_Request_SwitchTable_2` |
+| `80351B10` | `PlayerState_UsesRootMotion_SwitchTable` |
+| `80351B78` | `PlayerState_StartAction_SwitchTable` |
+| `80351BF8` | `PlayerState_UpdateBaseStateChange_SwitchTable` |
+| `80351C28` | `PlayerState_UpdateBaseStateChange_SwitchTable_2` |
+| `80351C64` | `PlayerState_UpdateActionEnd_SwitchTable` |
+| `80351CE0` | `PlayerState_UpdateActionEnd_SwitchTable_2` |
+| `80351D98` | `PlayerState_SelectBaseStatePose_SwitchTable` |
+| `80351DD4` | `PlayerState_SelectActionPose_SwitchTable` |
+| `80351DF8` | `PlayerState_SelectActionPose_SwitchTable_2` |
+| `80351E1C` | `PlayerState_SelectActionPose_SwitchTable_3` |
+| `80351EA8` | `BodyTurn_Update_SwitchTable` |
+| `80351EC8` | `PlayerDoor_Update_SwitchTable` |
+| `80351F48` | `PlayerOverlayAnim_UpdateAimKey_SwitchTable` |
+| `80351F88` | `PlayerInput_ReadAnalogChannel_SwitchTable` |
+| `80351FB4` | `PlayerInput_ReadStickSource_SwitchTable` |
+| `803522E0` | `KtNuno_SetupFromFurniture_SwitchTable` |
+| `8035993C` | `CommonModelSet_Draw_SwitchTable` |
+| `803599A8` | `KtOyadama_ApplyBehaviorToInput_SwitchTable` |
+| `80359ACC` | `Player_HandleMessage_SwitchTable` |
+| `80359AF8` | `Player_HandleMessage_SwitchTable_2` |
+| `80359B1C` | `Player_HandleMessage_SwitchTable_3` |
+| `8035A298` | `EnThought_HandleMessageDefault_SwitchTable` |
+| `80362B94` | `EnDoActionSet_GetByType_SwitchTable` |
+| `8036334C` | `EnAtkSpearDance_IsSecondOfPairType_SwitchTable` |
+| `803639D0` | `EnAttackStrategies_GetStrategyId_SwitchTable` |
+| `80363A10` | `EnCondStrategies_GetStrategyId_SwitchTable` |
+| `80363FB8` | `CharEventObserver_Dispatch_SwitchTable` |
+| `803662F4` | `EnThought_RattleUnderSuction_SwitchTable` |
+| `8036F2CC` | `AEnKiFxCue_Update_SwitchTable` |
+| `8036F310` | `AEnKiFxCue_Stop_SwitchTable` |
+| `80377378` | `PtclSys_SetEmitterTev_SwitchTable` |
+| `803774B0` | `PtclSys_SetupEmitter_SwitchTable` |
+| `803775A0` | `SaEnDancer2_MirrorPartnerAction_SwitchTable` |
+| `80379B4C` | `SuctionWarp_CalcPointDeformMtx_SwitchTable` |
+| `80383500` | `Fireworks_StepLL_SwitchTable` |
+| `80383580` | `Fireworks_StepL_SwitchTable` |
+| `80383600` | `Fireworks_StepM_SwitchTable` |
+| `803887B4` | `MemCard_GetStatus_SwitchTable` |
+| `8038ED30` | `Sound_OnPlayerAreaCodeChanged_SwitchTable` |
+| `8038F034` | `AudioSys_LoadInitAaf_SwitchTable` |
+| `8038F2FC` | `AudioStream_Update_SwitchTable` |
+| `80390B74` | `AudioCh_CalcMix_SwitchTable` |
+| `80390B94` | `AudioCh_CalcMix_SwitchTable_2` |
+| `80391288` | `AudioSeqTrack_OpSetRamp_SwitchTable` |
+| `803912BC` | `AudioSeqTrack_OpRegisterArith_SwitchTable` |
+| `80391300` | `AudioSeqTrack_GetRegisterValue_SwitchTable` |
+| `80391C58` | `J2DPrint_DoCtrlCode_SwitchTable` |
+| `80391D2C` | `J2DScreen_MakeHierarchy_SwitchTable` |
+| `80393210` | `J3DModelData_MakeHierarchy_SwitchTable` |
+| `8039512C` | `OSInternal_SetInterruptMaskRegs_SwitchTable` |
+| `8039564C` | `stateBusy_801E5590_SwitchTable` |
+| `8039568C` | `DVDCancelAsync_SwitchTable` |
+| `803956C0` | `DVDCheckDisk_SwitchTable` |
+| `803958E8` | `VIInternal_GetTimingTable_SwitchTable` |
+| `803959C8` | `GXSetVtxDesc_SwitchTable` |
+| `80395A30` | `GXSetVtxDescv_SwitchTable` |
+| `80395A98` | `GXGetVtxDesc_SwitchTable` |
+| `80395B00` | `GXSetVtxAttrFmt_SwitchTable` |
+| `80395B44` | `GXSetVtxAttrFmtv_SwitchTable` |
+| `80395B88` | `GXGetVtxAttrFmt_SwitchTable` |
+| `80395BCC` | `GXSetTexCoordGen2_SwitchTable` |
+| `80395BE8` | `GXSetTexCoordGen2_SwitchTable_2` |
+| `80395D30` | `GXInitLightSpot_SwitchTable` |
+| `80395D50` | `GXGetTexBufferSize_SwitchTable` |
+| `80395E44` | `GXInternal_GetTexCopyFormatParams_SwitchTable` |
+| `80395F38` | `GXInitTexObj_SwitchTable` |
+| `80396338` | `Runtime_ThrowHandler_SwitchTable` |
+| `8039637C` | `Runtime_UnwindStackRunningDtors_SwitchTable` |
+| `803963C0` | `Runtime_NextExceptionAction_SwitchTable` |
+| `8039658C` | `long2str_802048C4_SwitchTable` |
+| `80396610` | `parse_format_80204AE8_SwitchTable` |
+| `803966E0` | `parse_format_80204AE8_SwitchTable_2` |
+| `80396728` | `MSLInternal_StrToULongScan_SwitchTable` |
+| `80396810` | `TRK_HandleReadMemory_SwitchTable` |
+| `8039682C` | `TRK_HandleWriteMemory_SwitchTable` |
+
+### Base lists of type records
+
+The class name is the one in the type record that points to the list.
+
+| Address | Name |
+|---|---|
+| `803044E8` | `J2DTexture_k_RttiBases` |
+| `803045C0` | `J2DNameTexture_k3_RttiBases` |
+| `8030461C` | `J2DNameTexture_k2_RttiBases` |
+| `803046A4` | `J2DNameTexture_k_RttiBases` |
+| `8034B4AC` | `AIGirl_RttiBases` |
+| `8034B838` | `AIShower_RttiBases` |
+| `8034BA98` | `AITubone_RttiBases` |
+| `8034BE48` | `AIFire_RttiBases` |
+| `8034C250` | `AIShadow_RttiBases` |
+| `8034C4B4` | `AITurara_RttiBases` |
+| `8034C738` | `AIFall_RttiBases` |
+| `8034CB6C` | `AISnowman_RttiBases` |
+| `8034CD98` | `AIIce_RttiBases` |
+| `8034CFB0` | `AILamp_RttiBases` |
+| `80351A40` | `KtKagi_RttiBases` |
+| `80355274` | `KtEnTsuri_RttiBases` |
+| `80355380` | `KtEnTsuriKihon_RttiBases` |
+| `80355488` | `KtEnTsuriYoko_RttiBases` |
+| `803555A0` | `KtEnTsuriKaiten_RttiBases` |
+| `803556EC` | `KtEnTsuriKoe_RttiBases` |
+| `8035584C` | `KtEnTsuriTako_RttiBases` |
+| `80355B28` | `KtEnKihon_RttiBases` |
+| `80355D94` | `KtEnUranai_RttiBases` |
+| `8035605C` | `KtEnObaasan_RttiBases` |
+| `803564F8` | `KtEnKeito_RttiBases` |
+| `80356774` | `KtEnGaka_RttiBases` |
+| `803569FC` | `KtEnTubone_RttiBases` |
+| `80356C40` | `KtEnDenwa_RttiBases` |
+| `80356EA0` | `KtEnIsu02_RttiBases` |
+| `8035764C` | `KtEnBaby_RttiBases` |
+| `80357A7C` | `KtEnMoku_RttiBases` |
+| `80357CD8` | `KtEnMoku2_RttiBases` |
+| `803580CC` | `KtEnBabyball_RttiBases` |
+| `80358B40` | `KtEnKoopa_RttiBases` |
+| `80358FDC` | `KtEnKoopahead_RttiBases` |
+| `803593D4` | `KtEnKoopabomb_RttiBases` |
+| `80359630` | `KtEnPillar_RttiBases` |
+| `80359A18` | `KtOyadama_RttiBases` |
+| `80359D2C` | `Player_RttiBases` |
+| `8035A1F4` | `EnThought_RttiBases` |
+| `8035A414` | `EnZako_RttiBases` |
+| `8035A4B0` | `EnObjThought_RttiBases` |
+| `8035A53C` | `EnemyStrategyDecorator_RttiBases` |
+| `8035A710` | `EnemyGenerator_RttiBases` |
+| `8035A8C8` | `TestGenerator_RttiBases` |
+| `8035AA60` | `TelesaManager_RttiBases` |
+| `8035AC38` | `EnPet_RttiBases` |
+| `8035AF34` | `EnHeySpear_RttiBases` |
+| `8035AF94` | `EnHeyMask_RttiBases` |
+| `8035AFB0` | `EnZenmai_RttiBases` |
+| `8035B1D8` | `EnemyTypicalStrategy_RttiBases` |
+| `8035B6B0` | `EnGhostA_RttiBases` |
+| `8035B7F4` | `EnRotationFar_RttiBases` |
+| `8035B844` | `EnRotationNear_RttiBases` |
+| `8035BAC0` | `EnMiniGameGhost_RttiBases` |
+| `8035BBC0` | `EnGhostB_RttiBases` |
+| `8035BEC0` | `EnHeypo_RttiBases` |
+| `8035C30C` | `EnBasicTsuri_RttiBases` |
+| `8035C7C4` | `EnPianist_RttiBases` |
+| `8035CABC` | `EnHirahira_RttiBases` |
+| `8035CB00` | `EnThrowUp_RttiBases` |
+| `8035CE0C` | `EnAtkToritsuki_RttiBases` |
+| `8035D228` | `EnKarakuri_RttiBases` |
+| `8035D34C` | `EnFont_RttiBases` |
+| `8035D6F4` | `EnItem_RttiBases` |
+| `8035D728` | `EnItemThrowUp_RttiBases` |
+| `8035D764` | `EnFiniteItem_RttiBases` |
+| `8035D798` | `EnJewel_RttiBases` |
+| `8035D7D4` | `EnCrown_RttiBases` |
+| `8035D8D8` | `EnElementJewel_RttiBases` |
+| `8035D9CC` | `EnGold_RttiBases` |
+| `8035DAC0` | `EnPearl_RttiBases` |
+| `8035DC70` | `EnHeartItem_RttiBases` |
+| `8035DE78` | `EnNegativeItem_RttiBases` |
+| `8035DF70` | `EnMarioItem_RttiBases` |
+| `8035E05C` | `EnKey_RttiBases` |
+| `8035E388` | `EnHakase_RttiBases` |
+| `8035E504` | `EnRandomMove_RttiBases` |
+| `8035E7F0` | `EnTopoo_RttiBases` |
+| `8035E82C` | `EnTopoo3_RttiBases` |
+| `8035E934` | `EnTopoo2_RttiBases` |
+| `8035EE00` | `EnFrightenBase_RttiBases` |
+| `8035EE24` | `EnFrighten_RttiBases` |
+| `8035F05C` | `EnReplace_RttiBases` |
+| `8035F160` | `EnFakeDoor_RttiBases` |
+| `8035F3D0` | `EnItemObake_RttiBases` |
+| `8035F768` | `EnAtkSyougeki_RttiBases` |
+| `8035FC30` | `EnTree_RttiBases` |
+| `8035FC5C` | `EnKareki_RttiBases` |
+| `8035FD18` | `EnNut_RttiBases` |
+| `8035FDE0` | `EnBlossom_RttiBases` |
+| `8035FE9C` | `EnSeed_RttiBases` |
+| `8036025C` | `EnAtkEscape_RttiBases` |
+| `80360458` | `EnTelesaBall_RttiBases` |
+| `80360580` | `EnNoMove_RttiBases` |
+| `80360630` | `EnFindPlayerOnRail_RttiBases` |
+| `80360678` | `EnFindPlayer_RttiBases` |
+| `803608D0` | `EnAppear_RttiBases` |
+| `803608F4` | `EnAppearInPair_RttiBases` |
+| `803609A4` | `EnAppearAlpha_RttiBases` |
+| `80360B3C` | `EnKinopio_RttiBases` |
+| `80360CD4` | `EnOtobira_RttiBases` |
+| `803611B4` | `EnChase_RttiBases` |
+| `803611FC` | `EnCircleMove_RttiBases` |
+| `8036136C` | `EnLight_RttiBases` |
+| `803614D4` | `EnElementBase_RttiBases` |
+| `803614E8` | `EnElementWater_RttiBases` |
+| `8036154C` | `EnElementIce_RttiBases` |
+| `803615B0` | `EnElementFire_RttiBases` |
+| `8036179C` | `CondAccess_RttiBases` |
+| `803617E4` | `CondNotComplete_RttiBases` |
+| `80361830` | `CondEnemyGroupDie_RttiBases` |
+| `80361878` | `CondInSameRoom_RttiBases` |
+| `803618BC` | `CondLightOn_RttiBases` |
+| `80361918` | `CondEventFlag_RttiBases` |
+| `8036192C` | `CondEventFlagOff_RttiBases` |
+| `8036197C` | `CondEventFlagOn_RttiBases` |
+| `803619F4` | `CondStartFromScript_RttiBases` |
+| `80361A4C` | `CondCountObject_RttiBases` |
+| `80361A60` | `CondWaterAllOff_RttiBases` |
+| `80361AD8` | `CondCandleAllOff_RttiBases` |
+| `80361B28` | `CondCandleAllOn_RttiBases` |
+| `80361B78` | `CondAlphaValue_RttiBases` |
+| `80361BC0` | `CondEnemyDie_RttiBases` |
+| `80361C08` | `CondAlwaysTrue_RttiBases` |
+| `80361DA4` | `EnKansi_RttiBases` |
+| `80361F0C` | `EnAttackBase_RttiBases` |
+| `803621F8` | `EnAtkPunch_RttiBases` |
+| `8036241C` | `EnAtkChakasuBase_RttiBases` |
+| `80362724` | `EnAtkActionBase_RttiBases` |
+| `80362750` | `EnAtkKage_RttiBases` |
+| `80362810` | `EnBanana_RttiBases` |
+| `803628D8` | `EnAtkBanaoba_RttiBases` |
+| `80362C04` | `EnDoUnlockDoors_RttiBases` |
+| `80362C4C` | `EnDoLockDoors_RttiBases` |
+| `80362C9C` | `EnDoCreateCharacters_RttiBases` |
+| `80362CE4` | `EnChangeMotion_RttiBases` |
+| `80362D30` | `EnSetEventFlagOn_RttiBases` |
+| `80362D7C` | `EnFallChandelier_RttiBases` |
+| `80362DC0` | `EnDoLightOn_RttiBases` |
+| `8036351C` | `EnAtkSpearBase_RttiBases` |
+| `80363548` | `EnAtkKarakuri_RttiBases` |
+| `80363618` | `EnAtkSpear2_RttiBases` |
+| `8036364C` | `EnAtkSpearDance_RttiBases` |
+| `80363794` | `EnAtkSpear_RttiBases` |
+| `80364228` | `JmpMessageSender_RttiBases` |
+| `80365EAC` | `EnAtkChakasu_RttiBases` |
+| `80365FAC` | `EnFindPlayerFar_RttiBases` |
+| `80366000` | `EnFindPlayerNear_RttiBases` |
+| `80366050` | `EnFindPlayerInf_RttiBases` |
+| `80366498` | `AEnZakoBase_RttiBases` |
+| `80366728` | `AEnKaguBase_RttiBases` |
+| `80366958` | `AEnBeamBase_RttiBases` |
+| `80366BEC` | `AEnKiBase_RttiBases` |
+| `80366DCC` | `AEnKiSentak_RttiBases` |
+| `80366EE0` | `AEnKiEtc_RttiBases` |
+| `803673D0` | `AEnBeam1_RttiBases` |
+| `8036780C` | `AEnBeam2_RttiBases` |
+| `80367A4C` | `AEnNoMove1_RttiBases` |
+| `80367C60` | `AEnNoMove2_RttiBases` |
+| `80367F68` | `AEnSimple1_RttiBases` |
+| `80368218` | `AEnSimple2_RttiBases` |
+| `80368648` | `AEnAtUpper_RttiBases` |
+| `803689E8` | `AEnAtThrow_RttiBases` |
+| `80368D6C` | `AEnAtSkull_RttiBases` |
+| `80369170` | `AEnAtCar_RttiBases` |
+| `8036958C` | `AEnAtPlane_RttiBases` |
+| `80369A94` | `AEnHustler_RttiBases` |
+| `8036A118` | `AEnFamily_RttiBases` |
+| `8036A49C` | `AEnBarbell_RttiBases` |
+| `8036AA38` | `AEnDog_RttiBases` |
+| `8036AEB0` | `AEnSkull_RttiBases` |
+| `8036B330` | `AEnESkull_RttiBases` |
+| `8036B658` | `AEnEBone_RttiBases` |
+| `8036BB20` | `AEnTwins_RttiBases` |
+| `8036BE18` | `AEnToy_RttiBases` |
+| `8036C31C` | `AEnBuilder_RttiBases` |
+| `8036C6F0` | `AEnPoltergeist_RttiBases` |
+| `8036C9DC` | `AEnNegativeItemRandom_RttiBases` |
+| `8036CB2C` | `AEnHeartItemEscape_RttiBases` |
+| `8036CC2C` | `AEnItemBomb_RttiBases` |
+| `8036D094` | `AGeSimple1_RttiBases` |
+| `8036D2C4` | `AGeSimple2_RttiBases` |
+| `8036D4DC` | `AGeMinigame1_RttiBases` |
+| `8036D8C0` | `AGeHideSeek_RttiBases` |
+| `80374260` | `SaEnTelesaBase_RttiBases` |
+| `80374448` | `SaEnDust_RttiBases` |
+| `8037468C` | `SaEnCandle_RttiBases` |
+| `80374A34` | `SaEnKoopaTelesa_RttiBases` |
+| `803777E8` | `SaEnDancer2_RttiBases` |
+| `80378190` | `DustlevelMgr_RttiBases` |
+| `803785F8` | `SaEnTelesa_RttiBases` |
+| `803787BC` | `LeafManager_RttiBases` |
+| `80378A34` | `SaEnRat3_RttiBases` |
+| `80379074` | `SaEnBossTelesa_RttiBases` |
+| `8037967C` | `SaEnBossMiniTelesa_RttiBases` |
+| `8037A0A4` | `SaEnDancer_RttiBases` |
+| `8037A234` | `SaEnGenUtility_RttiBases` |
+| `8037A728` | `SaEnSituji_RttiBases` |
+| `8037ABF8` | `SaEnCook_RttiBases` |
+| `8037B098` | `SaEnEater_RttiBases` |
+| `8037B3A4` | `SaEnFood_RttiBases` |
+| `8037B67C` | `SaEnBatBase_RttiBases` |
+| `8037BA5C` | `SaEnKeito1_RttiBases` |
+| `8037BEC0` | `SaEnWaiter_RttiBases` |
+| `8037C0EC` | `SaEnTelephone_RttiBases` |
+| `8037C19C` | `SaEnCheckTime_RttiBases` |
+| `8037C28C` | `BillManager_RttiBases` |
+| `8037C2A8` | `Bill3Manager_RttiBases` |
+| `8037C300` | `Bill2Manager_RttiBases` |
+| `8037C5EC` | `SaEnRatBase_RttiBases` |
+| `8037C928` | `TelesaGenerator_RttiBases` |
+| `8037CC20` | `SaEnTakara1_RttiBases` |
+| `8037CF1C` | `SaEnTelesa2_RttiBases` |
+| `8037D094` | `MapCoinMgr_RttiBases` |
+| `8037D114` | `CoinManager_RttiBases` |
+| `8037D2EC` | `SaEnRat_RttiBases` |
+| `8037D5A0` | `SaEnRat2_RttiBases` |
+| `8037D8C8` | `RatGenerator_RttiBases` |
+| `8037DAEC` | `SaEnBat_RttiBases` |
+| `8037DD90` | `SaEnBat2_RttiBases` |
+| `8037E0B0` | `BatGenerator1_RttiBases` |
+| `8037E2E0` | `BatGenerator2_RttiBases` |
+| `8037E554` | `SaEnAtBodyPress_RttiBases` |
+| `80381960` | `PEBase_RttiBases` |
+| `80381A50` | `PECandleMgr_RttiBases` |
+| `80381B1C` | `PECandle_RttiBases` |
+| `80383884` | `PEEventEffectMgr_RttiBases` |
+| `8038396C` | `PEFirepMgr_RttiBases` |
+| `80383BFC` | `PETraceKoopaFire_RttiBases` |
+| `80384110` | `MdlRiver_RttiBases` |
+| `80384178` | `MdlCascade_RttiBases` |
+| `803841E4` | `MdlIceBarrier_RttiBases` |
+| `80384250` | `MdlCosmosBridge_RttiBases` |
+| `803842B8` | `MdlCrystal_RttiBases` |
+| `80384320` | `MdlKekkai_RttiBases` |
+| `80384EB4` | `MdlGeneral_RttiBases` |
+| `80384F80` | `MdlPeObakeP_RttiBases` |
+| `80385120` | `MdlCobweb_RttiBases` |
+| `80385174` | `MdlCobwebMgr_RttiBases` |
+| `80385890` | `MdlIcicle_RttiBases` |
+| `80385938` | `MdlFreezing_RttiBases` |
+| `80385F00` | `ElemObake_RttiBases` |
+| `803863A0` | `khGenElement_RttiBases` |
+| `803864AC` | `khEnElement_RttiBases` |
+| `8038685C` | `khGenElFire_RttiBases` |
+| `803868A8` | `khEnElFire_RttiBases` |
+| `80386C24` | `khGenElIce_RttiBases` |
+| `80386C70` | `khEnElIce_RttiBases` |
+| `80386FF0` | `khGenElWater_RttiBases` |
+| `8038703C` | `khEnElWater_RttiBases` |
+| `80387380` | `khGenElDoorBase_RttiBases` |
+| `8038748C` | `khEnKekkai_RttiBases` |
+| `80387544` | `khEnElDoorBase_RttiBases` |
+| `803879C8` | `khEnStar_RttiBases` |
+| `80387A18` | `khGenStar_RttiBases` |
+| `80387E24` | `khEnDemoTelesa_RttiBases` |
+| `80387E78` | `khEnDemoTelesaBig_RttiBases` |
+| `80387F58` | `khGenDemoTelesa_RttiBases` |
+| `80388364` | `khEnDemoTelesa2_RttiBases` |
+| `803883AC` | `khGenDemoTelesa2_RttiBases` |
+| `80388658` | `khEnGoldRat_RttiBases` |
+| `80391DD0` | `J2DSetScreen_RttiBases` |
+| `803920C0` | `J3DMatPacket_RttiBases` |
+| `803932C4` | `J3DAnmColorKey_RttiBases` |
+| `80393308` | `J3DAnmColorFull_RttiBases` |
+| `8039335C` | `J3DAnmClusterKey_RttiBases` |
+| `803933A4` | `J3DAnmClusterFull_RttiBases` |
+| `803933F8` | `J3DAnmTransformKey_RttiBases` |
+| `80393444` | `J3DAnmTransformFull_RttiBases` |
+| `80393520` | `J3DMtxCalcMaya_RttiBases` |
+| `80393534` | `J3DMtxCalcMayaAnm_RttiBases` |
+| `803935D8` | `J3DMtxCalcSoftimage_RttiBases` |
+| `803935EC` | `J3DMtxCalcSoftimageAnm_RttiBases` |
+| `80393678` | `J3DMtxCalcBasicAnm_RttiBases` |
+| `803938F8` | `JKRExpHeap_RttiBases` |
+| `80393978` | `JKRSolidHeap_RttiBases` |
+| `80393B04` | `JKRAram_RttiBases` |
+| `80393BF0` | `JKRAramStream_RttiBases` |
+| `80393D2C` | `JKRArchive_RttiBases` |
+| `80393DE0` | `JKRMemArchive_RttiBases` |
+| `80393EA0` | `JKRDecomp_RttiBases` |
+| `80393F08` | `JSURandomInputStream_RttiBases` |
+| `80393FA8` | `JSURandomOutputStream_RttiBases` |
+| `80394074` | `JSUMemoryOutputStream_RttiBases` |
+| `80394118` | `JSUMemoryInputStream_RttiBases` |
+| `803945A4` | `JUTException_RttiBases` |

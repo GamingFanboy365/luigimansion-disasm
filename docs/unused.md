@@ -342,6 +342,22 @@ found".
   (`80304DA0`), six treasure icon paths `list_treasure_0*.bti` (`803387D0`), a
   portrait order table (`80389AD4`) and two collision shapes (`80216888`,
   `802171A0`).
+- **Names for Luigi's states** (`80352CD0`-`803533C8` and `80353B00`): tables of
+  {number, name} pairs that no code was found to read, probably for a debug
+  display. They hold the developers' own words for the numbers the player code
+  uses: base states (`Escape`, `Drag`, `Rumble`, `Death`, `Squat`, `LookAround`,
+  `Cold`, `Ride`, `Burn`, `Bitten`, `Possessed`, `Freeze`, `Poisoned`), actions,
+  requests, door steps and 160 or so poses. Some name things we have not seen in
+  the game, such as climbing a ladder in steps (`LadderCatch`, `LadderClimb`,
+  `LadderDescend`, `LadderRelease`) and `SquatRoll`.
+- **Two more solids next to the sphere drawing code:** corner and face tables for
+  a dodecahedron (`80395FC0`, `803960B0`) and an octahedron (`803961A0`,
+  `803961E8`). Only the icosahedron is used, to build the sphere.
+- **A table with one used entry** (`80338F98`, 0xBE8 bytes): 381 pairs of numbers,
+  one per object type. The two functions that read it ignore the type and always
+  take the first pair.
+- **Eight instrument records** (`80300F64`) in front of the only one that is read
+  (`Furniture_InstrumentNoteParams`).
 
 ## Unreachable game code
 

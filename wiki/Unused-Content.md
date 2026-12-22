@@ -56,6 +56,10 @@ page is a tour; the evidence for each item is in
   the function refuses.
 - **Draining without pulling.** A switch would make a caught ghost lose 1 HP
   every 30 frames even if you don't pull. Nothing sets it.
+- **Names for everything Luigi can do.** Lists of plain words such as `Tiptoe`,
+  `WaitVeryAfraid` and `Bitten` label his poses and states, probably for a debug
+  display that is gone. Some name things we have not seen in the game: grabbing
+  and climbing a ladder, and rolling out of a crouch (`SquatRoll`).
 - **Forced fire breath** for Bowser, **a hand-moved shadow light** and **opening
   every gate** in a minigame: all have switches that are never set.
 

@@ -19,6 +19,8 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
   text      event scripts, message CSVs, .lio, CVS files -> UTF-8 (from Shift-JIS);
             JMP tables -> JSON + TSV; .prm parameters -> TSV
   anims     .key .anm .tmb .clk .txp .sls .slk .bck .btk .bpk .brk -> JSON dumps
+            .cmn .pth .lig .scd .sco cutscene files, .pcr particle effects -> JSON;
+            .bas sounds of an animation -> TSV
 
 Yay0 (.szp) and RARC (.arc, archive .mdl, gallery.bin) archives are unpacked
 recursively: an archive becomes a directory of the same name holding its own
@@ -53,6 +55,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "formats"))
 import aaf  # noqa: E402
 import afc  # noqa: E402
 import aw  # noqa: E402
+import bas  # noqa: E402
 import bti  # noqa: E402
 import event_script  # noqa: E402
 import gxtexture  # noqa: E402
@@ -61,9 +64,11 @@ import jmp  # noqa: E402
 import lmanim  # noqa: E402
 import mdl  # noqa: E402
 import mp  # noqa: E402
+import pcr  # noqa: E402
 import prm  # noqa: E402
 import rarc  # noqa: E402
 import room  # noqa: E402
+import scene  # noqa: E402
 import sls  # noqa: E402
 import txp  # noqa: E402
 import yay0  # noqa: E402
@@ -180,6 +185,12 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "anims", "txp"
     if ext in (".sls", ".slk"):
         return "anims", "sls"
+    if ext == ".bas":
+        return "anims", "bas"
+    if ext == ".pcr":
+        return "anims", "pcr"
+    if ext in scene.ENDINGS:
+        return "anims", "scene"
     return "raw", None
 
 
@@ -403,6 +414,21 @@ def conv_prm(data: bytes, base: Path, ctx: dict) -> List[Path]:
     return [write_bytes(base.with_name(base.name + ".tsv"), text.encode("utf-8"))]
 
 
+def conv_bas(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    keys, old = bas.parse(data)
+    ctx["note"] = f"{len(keys)} sounds" + (", old layout" if old else "")
+    text = "".join("\t".join(row) + "\n" for row in bas.table(keys))
+    return [write_bytes(base.with_name(base.name + ".tsv"), text.encode("utf-8"))]
+
+
+def dump_scene(data: bytes, name: str) -> dict:
+    return scene.to_json(scene.parse(name, data))
+
+
+def dump_pcr(data: bytes, name: str) -> dict:
+    return pcr.parse(data)
+
+
 def dump_key(data: bytes, name: str) -> dict:
     k = mdl.KeyAnim(data, name)
     joints = []
@@ -457,7 +483,8 @@ def dump_j3danim(data: bytes, name: str) -> dict:
     return d
 
 
-DUMPERS = {"key": dump_key, "lmanim": dump_lmanim, "txp": dump_txp, "sls": dump_sls, "j3danim": dump_j3danim}
+DUMPERS = {"key": dump_key, "lmanim": dump_lmanim, "txp": dump_txp, "sls": dump_sls, "j3danim": dump_j3danim,
+           "scene": dump_scene, "pcr": dump_pcr}
 
 
 def conv_anim(kind: str):
@@ -468,7 +495,7 @@ def conv_anim(kind: str):
 
 CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "mp": conv_mp, "bti": conv_bti, "afc": conv_afc,
               "aw": conv_aw, "aaf": conv_aaf, "jaiseq": conv_jaiseq, "h4m": conv_h4m,
-              "text": conv_text, "jmp": conv_jmp, "prm": conv_prm}
+              "text": conv_text, "jmp": conv_jmp, "prm": conv_prm, "bas": conv_bas}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})
 
 

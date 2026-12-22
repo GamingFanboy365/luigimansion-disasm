@@ -12,6 +12,7 @@ the numbers are the ones the game uses, not measurements.
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
+- [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 
@@ -20,6 +21,7 @@ the numbers are the ones the game uses, not measurements.
 - [Release versions](Release-Versions.md): Japan and USA compared
 - [Music and sound](Music-and-Sound.md)
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
+- [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Events](Events.md): the script language behind the cutscenes and messages
 - [Unused content](Unused-Content.md)
 - [Debug features](Debug-Features.md): the hidden crash screen and more

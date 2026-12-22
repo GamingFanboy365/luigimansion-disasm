@@ -90,7 +90,10 @@ disassembly is complete.
   open there: two small tables in the init file, and playing a sequence with
   the game's own instruments (the MIDI export has no instruments).
 - Collision `.mp` is done (`docs/format_mp.md`).
-- `.bas`, the cutscene files, and remaining J3D chunks.
+- Animation sounds `.bas` (`docs/format_bas.md`), cutscene files
+  (`docs/format_scene.md`) and particle effects `.pcr` (`docs/format_pcr.md`)
+  are done.
+- Remaining J3D chunks.
 - More JMP field names (evidence only; see docs/formats.md).
 
 ### Asset extractor (first version done)

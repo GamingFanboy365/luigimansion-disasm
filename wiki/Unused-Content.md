@@ -20,11 +20,22 @@ page is a tour; the evidence for each item is in
 - **A test house and three other Gallery halls.** They are complete, and they
   still load when forced in an emulator. See [Maps](Maps.md#maps-the-game-never-loads).
 
-## Models
+## Models and animations
 
+- **A crouching Luigi.** An older copy of Luigi, dated 16 June 2001, is still on the
+  disc, and the game never opens it. It has animations the final Luigi lacks:
+  crouching down, waiting, walking and turning while crouched.
+- **Older copies of eight more things**, among them the heart, the poison mushroom,
+  the flashlight and the vacuum.
 - **An `Effect` folder** with early copies of files that ship elsewhere,
   including a door file about six times as large as the final one.
 - **An alternate version of one room** used by two of the smaller maps.
+
+## Effects
+
+- **Ten particle effects** no code or script names, among them three called
+  `element_test1`. Two others are asked for but missing, one of them a horn's
+  music note.
 
 ## Music
 

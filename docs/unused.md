@@ -103,6 +103,48 @@ of the four. All of them loaded and drew, and Luigi could walk around. In map 0 
 fire hurt him. In maps 7 and 8 the emulator also logged 165 reads from invalid
 addresses in `J3DModel_Setup`; their cause was not traced.
 
+### Older copies of 14 character archives (confirmed never loaded)
+
+`CharArc_LoadAsync` (`800620F4`) changes the ending of a character's path from
+`.szp` to `.arc` and first looks for that name inside the game archive
+(`Game/game_usa.szp`, `Game/game.szp` in Japan). When it is there, the function
+returns without touching the disc. That is so for 18 characters, and 14 of them
+also have a file in `model/` that is therefore never read:
+
+- **Same contents:** `dummy`, `gameboy`, `heymask`, `key01`, `takara1`.
+- **Different:** `bone`, `heart`, `heylance`, `luige`, `mkinoko`, `tomato`,
+  `vbody`, `vhead`, `wplight`. The copies in `model/` have fewer files, and some
+  of their models and animations differ from the final ones.
+
+`model/luige.szp` is Luigi as of 16 June 2001 (its CVS date): 121 animations
+instead of 141. 34 of them have no counterpart of that name in the final archive:
+
+| Animations | Show | Elsewhere on the disc |
+|---|---|---|
+| `squ_*` (7), `k_squ_*` (4) | Luigi crouching: getting down, waiting, turning, walking, getting up; the `k_` set holds the hands in front of him | `model/bmario.szp` |
+| `turi09_1` to `_3`, `turi11`, `turi12` | falling back and sitting; standing with the hands together | `model/bmario.szp` |
+| `b_kam_wt`, `bibi_kam`, `bibi_set`, `wait2`, `walk1`, `walk2`, `ldr_wt_e` | other standing and walking poses | `model/bmario.szp` |
+| `l_tdm01` to `l_tdm07` | cutscene movements | `model/dluige01.szp`, the same data |
+| `l_sdm01` to `l_sdm04` | cutscene movements | `model/dluige03.szp`, newer versions |
+
+The final Luigi has no crouching animation. Whether the copies in `bmario.szp`
+are ever played was not checked. Four of the old sound lists here (`.bas`) are in
+a format the final game cannot read; see [format_bas.md](format_bas.md).
+
+### Scene files of the staff roll (confirmed never loaded)
+
+`Kawano/res_stf1.szp` to `res_stf4.szp` hold the four staff-roll scenes
+(`srcut1` to `srcut4`). The program names only `res_aaa1` to `res_aaa4`, in
+`Kawano/ENGLISH/` in the USA version and in `Kawano/` in the Japanese one.
+
+### Particle effects nothing names (candidate)
+
+No code string, event script or data file names these `.pcr` files, on either
+disc: `element_test1a` to `c`, `elh_fire_a` and `b`, `elh_ice_a` and `b`, `odo`,
+`smlp` and `mhead`. `orasui.pcr` is named only in a table row that no call asks
+for. Two effects are named in the code but have no file on either disc:
+`obk_s_c1.pcr` and `note_horn.pcr`. Details: [format_pcr.md](format_pcr.md).
+
 ## Leftovers inside animation data
 
 Found while decoding the animation formats (`docs/format_lm_anim.md`).
@@ -515,6 +557,19 @@ message lines 140-143, past the end of its 140-line message file.
   access through the unit's base address uses an offset past this header;
   no function reads the floats. It looks like a constant table defined in
   a shared header and never used.
+
+### Scene list entries nothing plays (confirmed)
+
+17 of the 78 records in `Demo_Table` (`80373AA4`) are out of reach:
+
+- Records 1, 2 and 62 to 75 have no name. Each plays a single cut of a longer
+  scene: the two cuts of `donyu`, the Game Boy Horror cuts and the seven cuts of
+  the opening.
+- Record 77, `gameboy`, has a name that no event script uses.
+
+`Demo_Play` has three callers: `Demo_PlayByName` for scripts,
+`Demo_PlayDoorDemoByVariant` for records 3 to 58, and `SceneOpening_PlayDemo`,
+which only gets 0 or 76 from `SceneOpening_Init`.
 
 ## Unused text in `main.dol`
 

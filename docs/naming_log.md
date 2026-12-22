@@ -421,7 +421,7 @@ at +0x14..+0x20), and on their direct callers and callees.
 | `801249C4` | `ATestData_Create` | allocates the test-data object, asserting "!!stop!! cannot new memory (testData)" (Ajioka/src/ATestData.cpp), then initialises it |
 | `80124A48` | `ATestData_Init` | gets the game archive (asserts "mArc == NULL"), news two sub-objects asserting "cannot new memory (mWaterManager)" (ATestData.cpp) |
 | `8015C328` | `SaEnAtBodyPress_Ctor` | EnAttackBase base, final vtable __vt__15SaEnAtBodyPress |
-| `8015FE9C` | `ParticleMgr_Emit` | takes an emitter from the manager's free list, links it into the active list and initialises it from a 'KH_E' particle resource and up to two textures (44 callers, all effect spawners) |
+| `8015FE9C` | `ParticleMgr_Emit` | takes an emitter from the manager's free list, links it into the active list and initialises it from a particle file (docs/format_pcr.md; `KH_E` is the archive folder type the name is looked up in) and up to two textures (44 callers, all effect spawners) |
 | `80160138` | `ParticleMgr_Update` | frees finished emitters and updates the active ones; prints "Emits %d Ptcls %d Chldn %d" when the never-set debug byte 0x804D8E04 is 1 |
 | `801650D4` | `Effect_EmitHeartOb` | ParticleMgr_Emit with heart2ob.pcr, heart_ob.bti and ps_ball.bti at a position |
 | `80165244` | `Effect_EmitHeart` | ParticleMgr_Emit with heart2.pcr, heart_32.bti and ps_ball.bti at a position |
@@ -5289,7 +5289,7 @@ Descriptive names (ours). Effect vtable slots are named from the emitter flag wo
 
 | Address | Name | Evidence |
 |---|---|---|
-| `80160064` | `ParticleMgr_ReloadEmitter` | re-initialises an already active emitter from a new 'KH_E' pcr resource and texture(s) (same field set-up and LPSDynamics_SetResource call as ParticleMgr_Emit, without taking a new emitter); caller PECandleMgr_PlayNamed after it builds "<arg>.pcr". |
+| `80160064` | `ParticleMgr_ReloadEmitter` | re-initialises an already active emitter from another particle file (docs/format_pcr.md) and texture(s) (same field set-up and LPSDynamics_SetResource call as ParticleMgr_Emit, without taking a new emitter); caller PECandleMgr_PlayNamed after it builds "<arg>.pcr". |
 | `80160884` | `DataSelect_SetupCamera` | only caller DataSelect_Draw: copies eye/target/up vectors from DataSelect_CameraVecs into Camera_Main (+0, +0x48, +0xC), calls Camera_UpdateView, stores four perspective constants at +0x90..+0x9C and calls Camera_SetPerspective. |
 | `80160AF4` | `LPSChild_Dtor` | element destructor paired with fn_80160B34 for the 0x2C-byte nodes in ParticleMgr_Init (operator delete when the flag is set). |
 | `80160B34` | `LPSChild_Ctor` | element constructor of the 0x2C-byte nodes ParticleMgr_Init links into the free list +0xB5C (count +0xB64); LPSDynamics_SpawnTrailParticles moves them into an emitter (count +0xB0) and ParticleMgr_Update prints 0x400 - free count as "Chldn". |

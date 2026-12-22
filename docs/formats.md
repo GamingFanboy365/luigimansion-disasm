@@ -243,9 +243,10 @@ disc's `files/` folder) and extracts them under `main.dol/`.
 | Skeletal animation (`.key`) | 2015 | **Done** | `mdl.py anims`, `render/obj --anim NAME --frame N` | All 2015 parse; cubic Hermite keys per joint channel. See `docs/format_mdl_anim.md`. |
 | Room object animation (`.anm`) | 165 | **Done** | `lmanim.py info/dump/plot/stats` | Furniture, drawers and doors; per-node SRT Hermite tracks matching the room `.bin` nodes. See `docs/format_lm_anim.md`. |
 | Timing curves (`.tmb`) | 335 | **Done** | `lmanim.py info/dump/plot` | Named curves (footsteps, breathing, effects) looked up beside character motions. See `docs/format_lm_anim.md`. |
-| `.bas` | 785 | *todo* | | Purpose not yet known. |
+| Animation sounds (`.bas`) | 785 | **Done** | `bas.py info/tsv/check` | Which sound an animation plays at which frame, with pitch, volume and conditions. See `docs/format_bas.md`. |
 | Parameters (`.prm`) | 378 | **Done** | `prm.py`, `prm.py --check DIR`, `prm.py --table DIR NAME...` | Count, then hash, name, size and value per entry, as `Param_ParseEntries` (`800BA5F0`) reads them. All 7,660 entries parse and every stored hash matches its name. The file does not store value types. |
-| Cutscene (`.scd`, `.sco`, `.pcr`, `.cmn`) | ~760 | *todo* | | |
+| Particle effect (`.pcr`) | 534 | **Done** | `pcr.py info/dump/json/build/check` | One emitter: start, movement, size and colours. Rebuilds byte for byte. See `docs/format_pcr.md`. |
+| Cutscene (`.scd`, `.sco`, `.cmn`, `.pth`, `.lig`) | 383 | **Done** | `scene.py info/json/csv/check` | Cameras, lights, fog and character paths as Hermite curves. See `docs/format_scene.md`. |
 | Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `EvtScr_Interpret` (`8006385C`); 131 tags. See `docs/event_scripts.md`. |
 | Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
 | 2D layout (`.blo`, `SCRN`), font (`.bfn`, `FONT`) | 29 | *todo* | | JSystem J2D. |

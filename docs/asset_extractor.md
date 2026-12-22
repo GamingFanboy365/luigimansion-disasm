@@ -51,7 +51,10 @@ writes about 660 MB in 20,700 files.
 |          | parameter files (`.prm`, `prm.py`) | `NAME.prm.tsv`: one name and value per line |
 |          | JMP tables (`jmp/*`, `path/*` in the map archives, `jmp.py`) | `NAME.json` (field list and rows) and `NAME.tsv` |
 | anims    | `.key` (`mdl.py`), `.anm` `.tmb` `.clk` (`lmanim.py`), `.txp` (`txp.py`), `.sls` `.slk` (`sls.py`), `.bck` `.btk` `.bpk` `.brk` (`j3d_anim.py`) | `NAME.EXT.json`: the parsed keys or values and the module's text summary |
-| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn` | copied unchanged |
+|          | cutscene files `.cmn` `.pth` `.lig` `.scd` `.sco` (`scene.py`) | `NAME.EXT.json`: settings and keys |
+|          | particle effects `.pcr` (`pcr.py`) | `NAME.pcr.json`: every field |
+|          | animation sounds `.bas` (`bas.py`) | `NAME.bas.tsv`: one sound per line |
+| raw      | everything else, e.g. `.blo`, `.tim`, `.bfn` | copied unchanged |
 
 Models are exported in their bind pose. Each material's main texture is the
 `map_Kd` in the MTL. If that texture has transparency, it is also the `map_d`.

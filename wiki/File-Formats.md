@@ -18,8 +18,9 @@ at once.
 | `.prm` | parameters: ghost HP, speeds and so on | TSV |
 | tables in `jmp/` | placements, treasure, Boos, rooms | TSV and JSON |
 | `eventNN.txt`, `messageNN.csv` | [event scripts](Events.md) and their messages | text |
-
-Not decoded yet: `.bas` files (their purpose is not certain) and some cutscene files.
+| `.cmn`, `.scd`, `.lig`, `.pth` and others | [cutscene](Cutscenes.md) cameras, lights and paths | JSON |
+| `.bas` | the sounds that go with an animation | table (TSV) |
+| `.pcr` | particle effects | JSON |
 
 You need your own copy of the game; nothing from the disc is in this repository.
 

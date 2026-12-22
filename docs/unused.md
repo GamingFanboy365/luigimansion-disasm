@@ -347,9 +347,29 @@ found".
   display. They hold the developers' own words for the numbers the player code
   uses: base states (`Escape`, `Drag`, `Rumble`, `Death`, `Squat`, `LookAround`,
   `Cold`, `Ride`, `Burn`, `Bitten`, `Possessed`, `Freeze`, `Poisoned`), actions,
-  requests, door steps and 160 or so poses. Some name things we have not seen in
-  the game, such as climbing a ladder in steps (`LadderCatch`, `LadderClimb`,
-  `LadderDescend`, `LadderRelease`) and `SquatRoll`.
+  requests, door steps and 160 or so poses. The ladder names (`LadderCatch` and
+  so on) belong to code that is in normal use.
+- **Crouch without a button** (tested in an emulator, USA): the input
+  configuration written by `PlayerInput_FillDefaultConfig` (`80081098`) has code 0
+  at +0x48, which `Player_UpdateSquatTimer` (`800B4CA8`) reads for the base state
+  `Squat`. With a code written there, Luigi crouches, moves at 6 units per frame
+  (`804D2BC4`), avoids ordinary hits (`Player_ApplyHitDamage`) and ignores the
+  scare message 2. None of the 14 `Squat...` poses is in the pose table
+  `PlayerParams_luige` (`803527D4`), so animation 0 (`DEFAULT`, standing) plays.
+  The entry at +0x44, for looking around, is 0 too. The Japanese version is the
+  same.
+- **`SquatRoll`** (request 0x12): `VacLink_DrainEnemyHp` sets flags 0x1000 and
+  0x2000 for it when Luigi crouches and starts to push the stick sideways while
+  linked to a ghost. Crouching ends the link first; 75 tries gave no roll.
+  Requested directly, it plays for 16 frames without moving him.
+- **Requests never made:** `Call` (6), `WeaponChange` (7), `Shot` (8) and `Dash`
+  (0xB). `PlayerState_Request` handles them, but none of its callers passes them.
+- **`Ride`** (base state 9): needs Player +0x134C, which only the constructor
+  writes. Its three animations `CART_ST`, `CART` and `CART_ED` are in Luigi's list.
+- **Item tables** in map 2: `itemtable` (its name is not in `main.dol`), row 1 of
+  `itemappeartable` (all `nothing`, not used by any table), and the pearl and
+  `cdiamond` columns of `treasuretable`, which are 0 in every row. The Japanese
+  `treasuretable` also has a chest with `key_72` for room 57 that is not placed.
 - **Two more solids next to the sphere drawing code:** corner and face tables for
   a dodecahedron (`80395FC0`, `803960B0`) and an octahedron (`803961A0`,
   `803961E8`). Only the icosahedron is used, to build the sphere.

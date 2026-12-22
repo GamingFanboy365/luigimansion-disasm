@@ -9333,7 +9333,7 @@ Descriptive names (ours, not the original ones) for dust, money pieces and vacuu
 | `8015491C` | `SaEnTakara1_SpawnTreasureItems` | Spawns, slightly above the chest, the counts stored at +0x3C onward of rows 203 (gold), 194-196 (pearls) and the following gem rows with Item_SpawnCharacterAt. |
 | `80154CC4` | `SaEnTakara1_TryOpenWhenPlayerFacing` | Slot 28 shared by SaEnTakara1 and the EnTree family: unless +0x32 is set, when SaEnTakara1_IsPlayerFacingChest holds and the camera look has run (+0x6D) it switches to state 3 (Open) and returns 1. |
 | `8015538C` | `SaEnTakara1_StartCameraLookWhenPlayerEnters` | While the treasure is undropped, counts +0xA4 while the player is in the chest's room and after lbl_804D8DB8 frames starts CamCtrl_StartLookAtPoint on the chest once (+0x6D, +0x78). |
-| `8015547C` | `SaEnTakara1_EmitGlowEffect` | If the room's treasure-dropped bit is clear, flag +0x6F is set and no effect exists, emits Effect_EmitTakarabako type 2, 1 or 0 for the chest colour +0x68 at the chest and stores it in +0xA8. |
+| `8015547C` | `SaEnTakara1_EmitGlowEffect` | If the room's treasure-dropped bit is clear, flag +0x6F is set and no effect exists, emits Effect_EmitTakarabako type 2, 1 or 0 for +0x68 (the `size` column of `treasuretable`) at the chest and stores it in +0xA8. |
 | `8015555C` | `SaEnTakara1_ReleaseGlowEffect` | Releases the chest effect +0xA8 through vtable +0x28 and clears it; called by SaEnTakara1_EnterWait and the destructor. |
 | `80155630` | `SaEnTakara1_IsPlayerFacingChest` | Returns 1 when the dot product of the player's facing direction (+0x14 angle) and the chest's yaw direction is at most -0.7, i.e. the player faces the chest front. |
 | `80156410` | `SaEnTelesa2_EnterSpin` | SaEnTelesa2 state 5 enter: builds the facing direction +0x1E8 from the Euler angles and a perpendicular rotation axis +0x1DC, scales the velocity down, resets +0x1BC and emits effect id 6 into +0x204. |
@@ -10552,7 +10552,7 @@ Descriptive names (not the original names) for functions in 0x80130000-0x8021000
 | `80153D80` | `SaEnTakara1_EnterWaitRoomClear` | SaEnTakara1 state 1 enter (exec SaEnTakara1_ExecWaitRoomClearThenGotoSt2): clears the two halfwords +0x1E/+0x20. |
 | `80153ECC` | `SaEnTakara1_ExecNop` | SaEnTakara1 state 4 exec: computes the offset from the player to the chest, zeroes its y and returns 1 without storing or using the result, so the state does nothing. |
 | `80154D2C` | `SaEnTakara1_OnRoomHiddenRearmNamedItem` | Event 0xA (room hidden) handler in the observer vtables of SaEnTakara1 and the EnTree family (via thunk fn_800D7B68): clears +0x77 and sets +0x76, the pair SaEnTakara1_ExecWait tests to call Treasure_SpawnNamedItemAbove again when the player is back in room +0 |
-| `80154D44` | `SaEnTakara1_UpdateCollisionShape` | Called every frame by SaEnTakara1_ExecState: grows scale +0xA0 to the per-colour limit in SaEnTakara1_ScaleLimitByColor and builds two shape entries at +0x7C/+0x88 from the side vectors +0xAC..+0xD8 (a different pair in states 3/5/6), then stores record +0x94 in character +0x7 |
+| `80154D44` | `SaEnTakara1_UpdateCollisionShape` | Called every frame by SaEnTakara1_ExecState: grows scale +0xA0 to the limit for the chest's size (+0x68) in SaEnTakara1_ScaleLimitBySize and builds two shape entries at +0x7C/+0x88 from the side vectors +0xAC..+0xD8 (a different pair in states 3/5/6), then stores record +0x94 in character +0x7 |
 | `80154F40` | `SaEnTakara1_SelectCollisionSideByYaw` | Called by SaEnTakara1_EnterNormal_S00: maps the character yaw +0x88 to a quadrant 0-3 in +0xDC and calls fn_80154FD4 to load that side's vectors. |
 | `80154FD4` | `SaEnTakara1_LoadCollisionVectorsBySide` | Copies per-side vectors from SaEnTakara1_StaticData+0x1C8 and SaEnTakara1_ConstData into +0xAC..+0xD8 for side 0-3; fn_80154D44 scales exactly these vectors into the collision shape entries it installs in character +0x788. |
 | `8015CAB8` | `SaEnAtBodyPress_EnterDropBounce` | SaEnAtBodyPress state 3 enter from the state table: resets vertical speed +0x54 and bounce bytes +0x58/+0x59/+0x5A for the exec below. |
@@ -11497,7 +11497,7 @@ Descriptive names (ours, not the original names) for data objects in .data from 
 | `8037CA6C` | `SaEnTakara1_StateTable` | SaEnTakara1_EnterState and SaEnTakara1_ExecState search it for the state id at this+0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 7 state(s) (ids 0,1,2,3,4,5,6); the PTMFs are zero in the image and filled at start-up by the unit's static |
 | `8037CB30` | `TreasureDrop_CoinBaseDir` | Vec (0, 0.75, 0); TreasureDrop_SpawnCoins adds it (PSVECAdd) to the horizontal direction it builds from the character's angle, normalises the sum and passes it to Money_SpawnGroup |
 | `8037CB3C` | `TreasureDrop_BillBaseDir` | starts with Vec (0, 5, 0) that TreasureDrop_SpawnBills adds (PSVECAdd) to the horizontal direction before normalising it for Bills_Spawn; the 0x24-byte object continues with two Vecs (140,90,120) and (140,90,180) that SaEnTakara1_LoadCollisionVectorsBySide rea |
-| `8037CB60` | `SaEnTakara1_ScaleLimitByColor` | starts with three floats 0.7, 1.0, 1.3, the per-colour scale limit SaEnTakara1_UpdateCollisionShape grows this+0xA0 to; the 0x30-byte object continues with the three 0xC-byte names "sapphire", "cdiamond", "rdiamond" that SaEnTakara1_EnterNormal_S00 addresses t |
+| `8037CB60` | `SaEnTakara1_ScaleLimitBySize` | starts with three floats 0.7, 1.0, 1.3, the scale limit for each `size` value that SaEnTakara1_UpdateCollisionShape grows this+0xA0 to; the 0x30-byte object continues with the three 0xC-byte names "sapphire", "cdiamond", "rdiamond" that SaEnTakara1_EnterNormal_S00 addresses t |
 | `8037CCC8` | `SaEnTelesa2_StaticData` | unit data pool base: +0 the 14 floats 1,1,1,1,1,1,1,0.95,0.9,0.85,1,0.9,0.75,0.3 found at the start of every strategy unit, +0x38 12 member-function-pointer constants {0,-1,handler} (SaEnTelesa2_EnterAppear .. SaEnTelesa2_ExecWaitThenGotoSt2) that StaticInit_S |
 | `8037CD90` | `SaEnTelesa2_StateTable` | SaEnTelesa2_EnterState and SaEnTelesa2_ExecState search it for the state id at this+0xE in 0x1C-byte entries {u16 id; PTMF enter @+4; PTMF exec @+0x10}, 6 state(s) (ids 0,2,3,4,5,6); the PTMFs are zero in the image and filled at start-up by the unit's static i |
 | `8037D140` | `SaEnRat_StaticData` | unit data pool base: +0 the 14 floats 1,1,1,1,1,1,1,0.95,0.9,0.85,1,0.9,0.75,0.3 found at the start of every strategy unit, +0x38 4 member-function-pointer constants {0,-1,handler} (SaEnRat_EnterNormal_S00 .. SaEnRat_ExecNormal_S03) that StaticInit_SaEnRatStat |
@@ -14438,7 +14438,7 @@ only two of nine parts concern ladders.
 | `8009C374` | `KtEnObaasan_UpdateMoveAndShoot` | moves the character on an ellipse (205 x 304) around the fixed point lbl_80355EB8, turns it to the player when closer than 650 and fires ShotPool_Fire; caller KtEnObaasan_OnExecNormal |
 | `800A79E8` | `KtEnKoopahead_UpdateSuctionAndShot` | fades the suction factor +0x1C8 in state 4, updates the dust suction override and wind object with it, then updates the shot +0x1E4 and its hit on the player and emits effects by "dhedland_timing"; caller KtEnKoopahead_ExecState |
 | `800B1F3C` | `Player_UpdateSuctionWarp` | while byte +0x1042 (set with Character_StartSuctionWarp by Player_HandleMessage) is set follows the target point +0x1044; when the character flag 0x80000 is cleared sends the player to it or hands the catch to player +0x1054 with Effect_EmitObkSui; Player_Update step |
-| `800B4CA8` | `Player_UpdateFastMoveTimer` | sets timer +0x1114, for which Player_GetMoveSpeed returns the fixed speed lbl_804D2BC4, from the input bytes +0x19/+0x1A while the player stands on the floor in the allowed states, keeps it while held and plays SE 0x2814/0x2805; Player_Update step |
+| `800B4CA8` | `Player_UpdateSquatTimer` | sets the crouch timer +0x1114: while it runs the base state is 5, which the name table at 0x80353044 calls `Squat`, and Player_GetMoveSpeed returns the fixed speed 804D2BC4. It is set from the input bytes +0x19/+0x1A while the player stands on the floor in the allowed states, keeps it while held and plays SE 0x2814/0x2805; Player_Update step |
 | `800B61C8` | `Player_UpdateTimedMode` | Player_Update step: runs PlayerTimedMode_UpdateTimer, limits the hp by the mode's factor and sets the remaining-time value +0x1000 |
 | `800B801C` | `EnSlot_IsJointLookTarget` | returns 1 for an active slot whose character is not hidden (flags 0xC000) and whose ObjType_GetGroup is 2, 3 or 4; Player_UpdateJointLook uses it to choose what the head looks at |
 | `800B9948` | `Player_IsStandingOnFloor` | returns 1 when Player_GetFloorId is not 0xFFFF and the running action is not 0x20 or 0x21; tested by the foot sound, move, rotation and dash steps |
@@ -16404,14 +16404,14 @@ Names for the values and variables that functions read directly. Each row says w
 | `804D2B9C` | `Player_UnusedModeWallClipFactor` | wall clip factor while mode flag +0x134C is set, which never happens |
 | `804D2BA0` | `Player_SlipFloorWallClipFactor` | wall clip factor while the floor flag +0x134D is set; below -1 the player bounces off |
 | `804D2BA4` | `Player_DefaultTurnRate` | turn rate (+0x109C) used unless another state sets one |
-| `804D2BA8` | `Player_SlowWalkTurnRate` | turn rate (+0x109C) while the slow walk timer +0x1114 runs |
+| `804D2BA8` | `Player_SquatTurnRate` | turn rate (+0x109C) while the crouch timer +0x1114 runs |
 | `804D2BAC` | `Player_VacuumAimTurnRate` | turn rate (+0x109C) when the vacuum aim hold +0x10A0 ends and the body turns to the stored target |
 | `804D2BB0` | `Player_VacPullTurnBoost` | turn factor while link flag 0x4000 is set |
 | `804D2BB4` | `Player_ScanViewLookScale` | factor on the look input in the scan view |
 | `804D2BB8` | `Player_WalkSpeedMin` | walking speed at the lower end returned by Player_GetMoveSpeed |
 | `804D2BBC` | `Player_WalkSpeedMax` | walking speed at the upper end returned by Player_GetMoveSpeed |
 | `804D2BC0` | `Player_VacuumMoveSpeed` | move speed returned by Player_GetMoveSpeed while the vacuum is in use |
-| `804D2BC4` | `Player_SlowWalkSpeed` | move speed returned by Player_GetMoveSpeed while timer +0x1114 runs |
+| `804D2BC4` | `Player_SquatMoveSpeed` | move speed returned by Player_GetMoveSpeed while the crouch timer +0x1114 runs |
 | `804D2BC8` | `Player_UnusedModeSpeed` | move speed while mode flag +0x134C is set, which never happens |
 | `804D2BCC` | `Player_SlipFloorSpeed` | move speed while the floor flag +0x134D is set |
 | `804D2BD0` | `Player_TrappedSpeedScale` | speed factor while the trapped timer +0x1130 runs |
@@ -17198,7 +17198,7 @@ Names for the values and variables that functions read directly. Each row says w
 | `804D6730` | `SaEnTakara1_LookCamFrames` | duration of CamCtrl_StartLookAtPoint and the tick count after which SendTimedMessage clears its flag |
 | `804D6734` | `SaEnTakara1_OpenedBoxSideOffset` | x or z (by wall side) of vector +0xD0, the offset of the collision box used in states 3, 5 and 6 |
 | `804D6738` | `SaEnTakara1_BoxOffsetY` | y of vectors +0xC4 and +0xD0, the offsets of the two collision boxes scaled in UpdateCollisionShape |
-| `804D673C` | `SaEnTakara1_GrowRate` | scale +0xA0 is multiplied by it every frame up to SaEnTakara1_ScaleLimitByColor in UpdateCollisionShape |
+| `804D673C` | `SaEnTakara1_GrowRate` | scale +0xA0 is multiplied by it every frame up to SaEnTakara1_ScaleLimitBySize in UpdateCollisionShape |
 | `804D6740` | `SaEnTakara1_PlayerFacingMaxDot` | IsPlayerFacingChest needs the dot of the player and chest directions to be at most this |
 | `804D67F0` | `SaEnTelesa2_MoveAccel` | acceleration used to steer along the wander direction in ExecNormal and ExecTere |
 | `804D67F4` | `SaEnTelesa2_MaxSpeed` | written to +0x944 every frame in ExecNormal and ExecTere |

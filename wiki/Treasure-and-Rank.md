@@ -1,5 +1,8 @@
 # Treasure and rank
 
+Where the fixed treasure lies is on the [chests and furniture](Chests-and-Furniture.md)
+page.
+
 ## What each item is worth
 
 At the end the game multiplies twelve counters by fixed values:

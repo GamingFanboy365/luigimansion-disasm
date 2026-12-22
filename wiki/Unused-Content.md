@@ -58,8 +58,11 @@ page is a tour; the evidence for each item is in
   every 30 frames even if you don't pull. Nothing sets it.
 - **Names for everything Luigi can do.** Lists of plain words such as `Tiptoe`,
   `WaitVeryAfraid` and `Bitten` label his poses and states, probably for a debug
-  display that is gone. Some name things we have not seen in the game: grabbing
-  and climbing a ladder, and rolling out of a crouch (`SquatRoll`).
+  display that is gone.
+- **A crouch.** Luigi can still crouch, duck under hits and stay calm when
+  something jumps at him, but no button does it and he has no animation for it. A
+  roll that belonged to it can't start any more. See
+  [Luigi's moves](Luigis-Moves.md).
 - **Forced fire breath** for Bowser, **a hand-moved shadow light** and **opening
   every gate** in a minigame: all have switches that are never set.
 

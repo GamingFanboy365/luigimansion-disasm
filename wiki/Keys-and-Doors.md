@@ -48,8 +48,9 @@ The other names are the ones in [Rooms](Rooms.md).
 - **Chests** hold 21 keys. The three big chests stand in the Nursery, the
   Graveyard and the Balcony, and only appear once the boss there is beaten (see
   [Boss fights](Boss-Fights.md)).
-- **Furniture** hides three keys. The first two come out when Luigi searches the
-  object or shakes it with the vacuum, with the room lit or dark. The painting bursts
+- **Furniture** hides three keys. Key 4 comes out when Luigi searches the
+  object or shakes it with the vacuum, with the room lit or dark. Key 74 comes out only
+  when he runs on the running machine for a little over three seconds. The painting bursts
   once the fight with Vincent Van Gore (`gaka`) is over. If Luigi already has the key, it does not appear again.
 - **Five keys** appear in a room by themselves. The one in the Fortune-teller's
   Room comes when all its candles burn, the one in the Bathroom when its ghost is
@@ -141,6 +142,8 @@ were set directly and not earned in play):
 - The barrier at door 3 breaks only with both the key and Chauncey beaten. The one at
   door 59 broke with its key and Boolossus beaten, but not without the key or with no
   boss beaten. Trying door 3 too early costs 5 HP.
+- The running machine drops key 74 when Luigi runs on it, not when he knocks or uses the
+  vacuum.
 - A fake door costs 10 HP and burns away as described. The six extra ones are there in
   the blackout.
 - Both burning doors cost 10 HP and are safe after water.

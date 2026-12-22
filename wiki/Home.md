@@ -18,8 +18,10 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
 - [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
+- [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 

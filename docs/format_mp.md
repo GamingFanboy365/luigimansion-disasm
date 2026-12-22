@@ -66,9 +66,9 @@ up from the script flags when the mansion loads.
 | `8000` | 10,923 | everything else | always |
 | `0001` / `0002` | 74 / 70 | room 28, Guest Room | before / after event 25 (flag `12`) |
 | `0004` / `0008` | 68 / 76 | room 14, Storage Room | before / after event 35 (flag `29`) |
-| `0040` | 82 | Observatory | before flag `31` |
-| `0010` | 165 | Observatory | after flag `31` |
-| `0020` | 355 | Observatory and the star path | after flag `32` |
+| `0040` | 82 | Observatory, closed room | before flag `31` |
+| `0010` | 165 | Observatory with the railed ledge; its floor already covers the star field | after flag `31`, until `32` |
+| `0020` | 355 | Observatory and the star path, walled in on both sides | after flag `32` |
 | `0080` | 12 | by the river in room 66, Pipe Room | until flag `40` |
 | `0100` | 4 | by the cascade near room 66 | until flag `3F` |
 

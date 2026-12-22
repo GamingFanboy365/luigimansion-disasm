@@ -18,10 +18,23 @@ hearts, they have no time limit.
 
 ### Reaching the star
 
-The star lies there from the start, but the way to it is missing. Shooting stars fly
-through the Observatory after Luigi has used the telescope. The vacuum can hold one
-and fire it off. If it flies towards the right part of the sky, the moon there bursts,
-the path becomes solid, and the room's light comes on.
+The star lies on its platform from the start, but the Observatory is a closed room at
+first.
+
+1. **Use the telescope** with A. A short scene shows the moon. After it, part of the wall
+   is gone and a small ledge with a railing leads outside. Shooting stars now fall past
+   it, one at a time.
+2. **Catch a star with the vacuum.** It hangs at the nozzle for as long as the vacuum
+   runs, and Luigi can turn with it.
+3. **Let go to fire it at the moon.** The star flies straight ahead for two seconds and
+   about 1,500 units. It hits if it then looks to be in front of the moon: between
+   the moon's left and right edge *as seen on the screen*. Height does not matter. The
+   gap is narrow, about 53 of the 640 pixels across.
+4. **Walk to the platform.** The moon bursts, the room's light comes on, and a scene
+   shows a winding path at the end of the ledge. Invisible walls keep Luigi on it.
+   Touching the star picks it up.
+
+A miss costs nothing. The next shooting star comes a moment later.
 
 ## Calling her
 
@@ -79,7 +92,10 @@ Three differ from the final text:
 
 ## Japan and USA
 
-The scripts, places and order are the same. The fortunes say the same things in both
+The places and the order are the same, and so are the Observatory's walls and the path of
+the shooting stars. The script of the telescope and path scenes differs a little in
+timing and music: only the USA version starts its own track (53) when the path appears.
+The fortunes say the same things in both
 versions, but the USA text adds jokes. In Japan her name is ミエール (Miēru), which
 sounds like the word for "can be seen".
 
@@ -88,7 +104,8 @@ and 68; the tables `eventinfo`, `characterinfo`, `treasuretable`, `itemappeartab
 `furnitureinfo` in `Map/map2.szp`; `Furniture_UpdateSetFlag58WhenLitByHandLight`
 (`0x8003467C`, the crystal ball: 60 frames of light, then 150 frames of waiting),
 `EnMarioItem_IsPermanent` (`0x800D0BE4`), `khEnStar_ExecLaunched` (`0x80181914`),
-`khGenStar_ExecSenkoSequence` (`0x80182900`) and `GameFlag_SetFlag32AndMapCol`.
+`khGenStar_ExecSenkoSequence` (`0x80182900`), `GameFlag_SetFlag31AndMapCol`
+(`0x800377C4`) and `GameFlag_SetFlag32AndMapCol`.
 
 **What was tested** (USA version, in an emulator; Luigi was given the things directly
 and did not search for them):
@@ -98,5 +115,11 @@ and did not search for them):
 - With all five things, she read one per visit in the order above.
 - The vacuum did nothing after four readings. After the fifth it caught her and took
   her from 100 HP to 0.
+- The Observatory works as described, in one go from the telescope to picking up the
+  star. Luigi was placed in the room with the vacuum; everything after that was done with
+  the sticks and buttons.
+- We measured 23 shots from the ledge. The two that ended between the moon's edges
+  hit, and the 21 that ended outside them missed, one of them by a single pixel.
+- Without the telescope, no stars fall and Luigi cannot leave the room.
 
-The Observatory, the saving part and the rest are read from code and data.
+The saving part and the rest are read from code and data.

@@ -88,10 +88,13 @@ Professor calls, and then three things happen at once:
 Wardrobe Room. When no ghost is left there, a chest with the Breaker Room key
 appears. In the Breaker Room, Luigi pulls the lever. The power comes back, the first
 set of lists returns, and all rooms that were lit before are lit again. The Breaker
-Room lights up too, and its chest holds the key to the next door.
+Room lights up too, and its chest holds the key to the next door. The Balcony, where
+it all began, is also lit from then on.
 
-**The telephones.** Three telephones ring in the Telephone Room, one after the other.
-Answering them is not needed. After the third, the doors lock and three ghosts
+**The telephones.** There are three in the Telephone Room, and answering them is not
+needed. On the first, Toad asks who is there. If Luigi gives his own name, the last
+telephone rings next. If he says he is Bowser, Toad hangs up and tries the second one
+first. The last call is from the Professor. After it, the doors lock and three ghosts
 attack. The phones stop for good once the power is back.
 
 ## Saving
@@ -126,6 +129,17 @@ and `event73` (Boo limits), `event17`, `event04`, `event32`, `event63` and `even
 `RoomMgr_SetupMansionRoomsForStage` (`0x80018FB0`), `RoomState_IsLightOn`
 (`0x80018D78`), `MissionMode_SwitchTeidenInfo` (`0x800BAE14`),
 `SaveSlot_StoreGame` (`0x80067108`) and `SaveScreen_ResetSlotAfterClear`
-(`0x8004D220`). All of it is read from code and data. Only
-one part was tested, in an emulator with the USA version: during the blackout a lit
-room counts as dark, and it is lit again when the power returns.
+(`0x8004D220`).
+
+**What was tested** (USA version, in an emulator; bosses, key 59 and the number of Boos
+were set directly and not earned in play):
+
+- The blackout starts with key 59 and Boolossus beaten, but not without the key or
+  with no boss beaten. All rooms go dark and the
+  Breaker Room door is locked.
+- The lever brings back every room that was lit before.
+- With 19 Boos the way to the Balcony ends in the Foyer. With 20 it is free.
+- The telephones: the first call answered as Luigi, the second and the last call, the
+  locked doors and the three ghosts. They no longer ring once the power is back.
+
+The rest is read from code and data.

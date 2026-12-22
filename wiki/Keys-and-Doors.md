@@ -76,19 +76,23 @@ It breaks when Luigi comes within about 316 units with the right key, and only
 while the right boss is the last one beaten: Chauncey for door 3, Bogmire for
 door 42, Boolossus for doors 59 and 72.
 
-Touching a door behind a barrier costs 5 HP. So does touching a door that is shut
-because a fight is going on. A few rooms lock all their doors until their light
+Trying a door behind a barrier costs 5 HP and throws Luigi back. Touching a door that
+is shut because a fight is going on costs 5 HP too. A few rooms lock all their doors until their light
 comes on, for example the Nursery and the Parlor. In the Mirror Room, all candles
 must burn. The [mirror trick](Game-Boy-Horror.md) also gets Luigi out.
 
 ## Fake and burning doors
 
 - **Fake doors** look real but hit Luigi for 10 HP when he tries to open them.
-  Fire destroys them: they have 5 HP and lose 0.1 HP per frame, so they are gone
-  after about 50 frames. Nine stand in the normal mansion, 15 during the blackout.
+  Fire destroys them: they have 5 HP and lose 0.1 HP per frame. After 50 frames they
+  have none left, and about 65 frames later they are gone. A burned door comes back
+  once Luigi has been far enough away; the room next door is not enough. Nine stand
+  in the normal mansion, 15 during the blackout.
   Most of them are in corridors.
 - **Burning doors** are door 10 (Kitchen to Boneyard) and door 47 (to the Tea
-  Room). The flames cost 10 HP. The vacuum only fans them. Water puts them out.
+  Room). The flames cost 10 HP. The vacuum only fans them. Water puts them out,
+  and they stay out when Luigi leaves and comes back. After loading a save, this was
+  not checked.
 - **The door from the Astral Hall to the Observatory** leads back to the entrance
   of the Astral Hall until all the candles there are lit.
 
@@ -128,6 +132,18 @@ a locked door if Luigi holds its key. The colours of the rooms are described in
 (message `0x21`), `Door_UpdateAll`, `Player_UpdateDoorAndRoomChange`,
 `khEnElDoorBase_ExecBurnAndHurtPlayer` (`0x80180178`),
 `Furniture_UpdateSuiWarpOnExamine` (`0x80035AA4`) and the parameter files
-`fakedoor.prm`, `eldoor01.prm` and `enelementfire.prm`. All of it is read from code and
-data. Only the Washroom was tested: in an emulator with the USA version, its lock went
-away at the fifth Boo and not at the fourth.
+`fakedoor.prm`, `eldoor01.prm` and `enelementfire.prm`.
+
+**What was tested** (USA version, in an emulator; keys, bosses, Boos, fire and water
+were set directly and not earned in play):
+
+- The Washroom lock goes away at the fifth Boo, not at the fourth.
+- The barrier at door 3 breaks only with both the key and Chauncey beaten. The one at
+  door 59 broke with its key and Boolossus beaten, but not without the key or with no
+  boss beaten. Trying door 3 too early costs 5 HP.
+- A fake door costs 10 HP and burns away as described. The six extra ones are there in
+  the blackout.
+- Both burning doors cost 10 HP and are safe after water.
+- The door to the Observatory leads back until script flag 83 is set.
+
+The rest is read from code and data.

@@ -17,6 +17,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
+- [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
 - [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice

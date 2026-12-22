@@ -2,7 +2,7 @@
 
 Some portrait ghosts do nothing until Luigi disturbs an object in their room. Each object
 reacts to one thing only: a knock (the A button), the vacuum or the flashlight. This page
-lists them, with what the game checks.
+lists them, with what the game checks. For ordinary ghosts, see [when ghosts come out](When-Ghosts-Come-Out.md).
 
 ## What to do in each room
 

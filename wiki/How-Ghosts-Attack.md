@@ -16,9 +16,12 @@ Portrait ghosts follow their own rules; see [Catching portrait ghosts](Catching-
 | Garbage Can Ghost | throws banana peels | 5 for slipping on one |
 | Purple Bomber | hangs from the ceiling and drops a [small bomb](Items-and-Hazards.md#bombs) | 5 |
 | Ceiling Surprise | only drops down and mocks him | - |
-| Mr. Bones | flies around and throws a bone while he is on screen | not measured |
-| Bowling Ghost | circles Luigi and throws a ball | not measured |
+| Mr. Bones | flies around and throws a bone while he is on screen | 5 |
+| Bowling Ghost | circles Luigi and throws a ball | 5 |
 | Speedy Spirits | none, they run away | - |
+
+**Mr. Bones never tires.** In the dark he threw 21 bones in 88 seconds at a Luigi who stood still, and every one
+hit. The Bowling Ghost throws once, vanishes and comes back, so his balls are about 9 seconds apart.
 
 Bumping into a ghost is separate from its attack. It costs 5 HP, and the ghost is knocked back for one second.
 
@@ -37,7 +40,7 @@ The light, fire, water and ice do nothing to a ghost while it is holding Luigi. 
 
 ## Before and after
 
-1. **It looks for Luigi,** appears, and floats toward him. This is the moment to use the [flashlight](Flashlight.md).
+1. **It waits for [its moment](When-Ghosts-Come-Out.md),** appears, and floats toward him. This is the moment to use the [flashlight](Flashlight.md).
 2. **It attacks.** The light does not work now.
 3. **If it hit, it laughs. If it missed, it looks around, startled.** The light works again in both cases.
 4. **Then it attacks again or vanishes,** depending on the ghost:
@@ -57,9 +60,9 @@ Surprise never do this.
 ## What was tested
 
 In an emulator, with the USA version. Our program put Luigi in a room, let him stand still, and wrote down
-every change of his HP. The punch, uppercut, shockwave, spear, small bomb, banana and both kinds of grab were measured
+every change of his HP. The punch, uppercut, shockwave, spear, small bomb, banana, bone, ball and both kinds of grab were measured
 this way, and so were the flicks, the A button and doing nothing. The rest is from the code and the
-settings: Mr. Bones, the Bowling Ghost, the fire, ice and water kinds, the table of what
+settings: the fire, ice and water kinds, the table of what
 follows an attack, and giving up.
 
 **Where this comes from:** `EnAttackStrategies_GetStrategyId` (`0x800E421C`) with `mAttackPattern1`, `mHitDamage`,

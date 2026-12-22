@@ -60,26 +60,26 @@ against 1, ice against 2 and fire against 3.
 
 ## Speedy Spirits
 
-Fifteen blue ghosts (`iyapoo1` to `iyapoo15`) hide in furniture. Each has 10 HP and
+Fifteen blue ghosts (`iyapoo1` to `iyapoo15`) hide in furniture and come out when Luigi [shakes them loose](When-Ghosts-Come-Out.md#ghosts-in-furniture). Each has 10 HP and
 drops a [fixed treasure](Treasure-and-Rank.md#blue-ghosts-and-gold-mice).
 
-| Number | Room | |
-|---|---|---|
-| 1 | Storage Room |  |
-| 2 | Billiards Room |  |
-| 3 | Dining Room |  |
-| 4 | Study |  |
-| 5 | The Twins' Room |  |
-| 6 | Nana's Room |  |
-| 7 | Kitchen |  |
-| 8 | Sealed Room |  |
-| 9 | Rec Room |  |
-| 10 | Wardrobe Room |  |
-| 11 | Cellar |  |
-| 12 | Breaker Room |  |
-| 13 | Hidden Room | only in the blackout |
-| 14 | Conservatory | only in the blackout |
-| 15 | Nursery | only in the blackout |
+| Number | Room | Hides in | |
+|---|---|---|---|
+| 1 | Storage Room | chair (`isu14_1`) |  |
+| 2 | Billiards Room | chair (`isu12_2`) |  |
+| 3 | Dining Room | chest of drawers (`tans`) |  |
+| 4 | Study | chair (`isu34_1`) |  |
+| 5 | The Twins' Room | bunk bed (`bed25`) |  |
+| 6 | Nana's Room | sofa (`o_sofa1`) |  |
+| 7 | Kitchen | `wash` |  |
+| 8 | Sealed Room | box (`boxb`) |  |
+| 9 | Rec Room | exercise bike (`o_ziten1`) |  |
+| 10 | Wardrobe Room | `chest1` |  |
+| 11 | Cellar | wooden box (`a_wbox_1`) |  |
+| 12 | Breaker Room | table (`a_tabl_1`) |  |
+| 13 | Hidden Room | box (`obox1`) | only in the blackout |
+| 14 | Conservatory | chair (`o_isu1`) | only in the blackout |
+| 15 | Nursery | crib (`bed24`) | only in the blackout |
 
 The game also has settings for more of them (`iyapoo16` and up), but the
 mansion's two tables never place those.

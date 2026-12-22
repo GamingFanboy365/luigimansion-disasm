@@ -20,6 +20,7 @@ the numbers are the ones the game uses, not measurements.
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
+- [Things that wake a ghost](Things-That-Wake-a-Ghost.md): curtains, toys, instruments, yarn and what else to knock on
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
 - [Boos](Boos.md): all 35 mansion Boos with their HP

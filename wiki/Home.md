@@ -39,7 +39,9 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [The title screen](The-Title-Screen.md): the letter that blinks, and what happens if you wait a minute
 - [Controls](Controls.md): what Standard and Sidestep really change, and a third setting nobody can choose
+- [Rumble](Rumble.md): what shakes the controller, and what never does
 - [The camera](The-Camera.md): where it stands, when it rises, and why narrow hallways look different
 - [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut

@@ -499,6 +499,14 @@ that it was not meant is our guess):
   `PauseMenu_Run`, `GameOptions_SendSettingToPlayer`) only pass 1 or 2.
   Sent by hand, layout 0 works.
 
+- **Title screen leftovers (files, and an emulator run for the second).**
+  - The Japanese `res_titl.szp` holds `timg/begin.bti` (320x32, the words
+    "FROM THE BEGINNING"). The layout `testtitl.blo` does not use it and the
+    program has no such name. The USA archive does not have the picture.
+  - The USA layout has a pane `mpc2` with alpha 0 at (174, 14), above the
+    logo. `TitleScreen_Run` still shows and hides it every 430 frames. In the
+    Japanese layout it is visible and makes the "a" of "Mansion" blink.
+
 - **Player camera set 9 (code).** `PlayerCam_StaticData+0x38` holds 16
   parameter sets. No call of `PlayerCam_SelectParamSet` asks for set 9
   (466, 410, 781, 1335).

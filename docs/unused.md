@@ -409,6 +409,14 @@ that it was not meant is our guess):
   `SaEnBossTelesa_UpdateCollisionShape` compares it with the radius, which is at
   most 40. The height is therefore never more than 40.
 
+## Leftovers around doors and the blackout
+
+- **Door 13** is in the list of doors that start locked (`GameProgress_DefaultLockBits`),
+  but no door in the mansion map has that number and no key opens it.
+- **An old copy of the lever scene** follows the end of `event45`, where the blackout
+  ends. The developers marked it 旧 ("old"). Nothing jumps to it. In the old copy the
+  power comes back before the last wait and not after it.
+
 ## Unreachable game code
 
 - **Two-player views (confirmed at run time).** The view setup

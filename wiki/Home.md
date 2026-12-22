@@ -8,6 +8,8 @@ the numbers are the ones the game uses, not measurements.
 
 - [Rooms](Rooms.md): room numbers, names and which Boo starts where
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
+- [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and saving
+- [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [Boos](Boos.md): all 35 mansion Boos with their HP

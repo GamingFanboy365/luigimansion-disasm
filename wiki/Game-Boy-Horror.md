@@ -44,7 +44,9 @@ Secret Altar. The Mirror Room has none.
 | C Stick | moves the map |
 | A | zooms in and out |
 
-- Rooms you have not seen are dark grey. Rooms you have seen are pale green.
+- Rooms you have not seen are dark grey, and rooms you have seen are light grey. A lit
+  room takes the colour of [its area](Areas-and-Blackout.md). Most corridors are pale
+  green once you have been there.
 - Doors that can be locked have an icon: one for locked, one for open.
 - A key appears on a locked door when Luigi holds its key. Four doors have their own key
   picture.

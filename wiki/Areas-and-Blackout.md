@@ -45,6 +45,7 @@ caught and gets a step from 0 to 4.
 A room normally lights up when its ghosts are gone. In some rooms that means every
 ghost, in others only the last group or the portrait ghost. Boss rooms light up when
 the boss is beaten. A few have their own rule: the Breaker Room waits for the lever.
+[How each room lights up](Lighting-Rooms.md) lists them all.
 
 What changes in a lit room:
 

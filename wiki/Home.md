@@ -11,6 +11,7 @@ the numbers are the ones the game uses, not measurements.
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
+- [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames

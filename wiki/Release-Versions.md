@@ -25,6 +25,28 @@ here.
 | Damaged save data | reset without a word | a notice is shown |
 | Options menu | 5 rows | 6 rows; the new one plays a movie |
 
+## Smaller changes
+
+- **A hit during a mirror trip** costs HP in Japan, but not in the USA.
+- **Being pushed** while Luigi walks by himself, for example in a scene: in Japan he keeps
+  walking, in the USA the walk stops.
+- **The money count at the end** frames each portrait with the grade from this playthrough
+  in the USA. Japan uses the grade in the gallery's record.
+- **After the last picture of the staff roll**, the USA version waits at most ten seconds for the music to
+  finish. Japan waits as long as it takes.
+- **The ghost list** says "Years Old" in the USA. Japan has no such words.
+- **Bowser's bombs** rumble and thud in the USA version only.
+- **Two spots in the mansion** have a slightly different shape, see
+  [Floors and walls](Floors-and-Walls.md).
+- **33 event scripts** differ, mostly in sounds and waiting times. A staff note next to one
+  waiting time reads "from the American version" (アメリカ版より).
+
+## What is the same
+
+- Every ghost's HP, and where [ordinary ghosts](Ordinary-Ghosts.md) appear.
+- The rules that [light up the rooms](Lighting-Rooms.md) and the [candles](Candles.md).
+- The floors and walls of the 13 maps other than the mansion.
+
 ## The movie
 
 Only the USA disc has a movie, `Movie/pikminS.h4m`: about two minutes of

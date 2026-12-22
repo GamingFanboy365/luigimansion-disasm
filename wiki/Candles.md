@@ -8,10 +8,10 @@ react.
 
 | Room | Candles | At the start | What to do | What happens |
 |---|---|---|---|---|
-| Parlor | 6 | burning | put all out | the paintings speak, then three waves of ghosts come |
+| Parlor | 6 | burning | put all out | the paintings speak, the doors lock, and three Gold Ghosts come one after another |
 | Fortune-teller's Room | 12 | out | light all | key 7 appears |
-| Mirror Room | 6 | out | light all | the doors unlock |
-| Sitting Room | 2 | out | light both | five Gold Ghosts appear |
+| Mirror Room | 6 | out | light all | the doors unlock, even while the ghosts are still there |
+| Sitting Room | 2 | out | light both | five Gold Ghosts appear, then two Temper Terrors. The doors lock as soon as Luigi enters |
 | Dining Room | 6 | two burning, four out | light the other four | Mr. Luggs appears |
 | Astral Hall | 15 | out | light all, then stand in the middle | see below |
 
@@ -26,6 +26,8 @@ A staff note in the script of the Parlor scene says it starts when all candles a
   It depends on chance, so some last longer than others.
 - **Ice** puts them out too. By the code, so does **water**, but only when a drop
   comes close to the flame.
+- **Walking off undoes the work.** In the Astral Hall and the Fortune-teller's Room,
+  half-finished candles were all out again when Luigi came back.
 - **A few cannot be put out** at all, such as the two in the Dining Room that
   burn from the start.
 
@@ -60,7 +62,19 @@ Japan and the USA have the same candles, the same scene and the same rules here.
 `CondCandleAllOn_ExecState` (`0x800DCCAC`), `CondCandleAllOff_ExecState`
 (`0x800DCD5C`) and `SaEnFood_TriggerEaterAppearByCandles` (`0x8014C46C`).
 
-**What was tested** (Astral Hall, USA version, in an emulator):
+**What was tested** (USA version, in an emulator)
+
+In the other rooms:
+
+- Lighting all 12 candles in the Fortune-teller's Room made the key appear.
+- Lighting the four in the Dining Room switched on the flag that Mr. Luggs waits for.
+- In the Mirror Room, the doors unlocked with five ghosts left, and the room stayed dark.
+- In the Sitting Room, both candles brought the ghosts. The doors opened when the light came
+  on.
+- In the Parlor, ice and the vacuum each put out all six candles from one spot, and the
+  scene began.
+
+In the Astral Hall:
 
 - All 15 candles were lit with fire, several times. With 14 burning, nothing happened.
 - Leaving with four burning put them all out. Leaving after all 15 had burned did not
@@ -71,5 +85,8 @@ Japan and the USA have the same candles, the same scene and the same rules here.
 - The vacuum and ice each put a candle out. Water did not in nine tries, from different
   distances.
 
-Luigi was placed in the room with a full tank of fire that we kept refilling. The other
-rooms are read from code and data.
+Luigi was placed in each room with a full tank that we kept refilling. For the Parlor we
+also switched on the story flag that its candles need, and in the Sitting Room, Mirror Room
+and Parlor we removed the ghosts directly too.
+
+[How each room lights up](Lighting-Rooms.md) lists the ghosts of all rooms.

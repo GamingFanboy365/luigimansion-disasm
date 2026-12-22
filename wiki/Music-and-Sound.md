@@ -38,7 +38,10 @@ so only in lit rooms.
 
 ## What the file names tell
 
-The sequences have names. A few examples:
+The sequences have names, and most end in `.com`. That is only a file ending; they are not
+web addresses. The list on the disc has room for 13 letters, so long names are cut off: it
+really says `LuigiSings.co`, and `PianistQuiz01` has no ending left at all. This wiki writes
+the ending out where it is clear. A few examples:
 
 | Name | Played |
 |---|---|

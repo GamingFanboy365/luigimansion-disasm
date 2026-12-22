@@ -17785,7 +17785,8 @@ Descriptive names (ours) for everything that was still unnamed in the USA build,
 constants. `_DeadReturn` and `_DeadBranch` are instructions the compiler left behind a function that nothing
 reaches. `VSlot<offset>` names an empty virtual function by its place in the class table. `Unread` means the
 program stores a value and no direct access reads it; the ending is the last part of the address or the offset.
-The number constants in `.sdata2` are left as they are: they are plain numbers in the middle of calculations.
+The 3,331 number constants in `.sdata2` are left as they are: they are plain numbers in the middle of calculations,
+only ever read, and `tools/progress.py` counts them as needing no name.
 
 | Address | Name | Evidence |
 | --- | --- | --- |
@@ -17913,3 +17914,9 @@ The number constants in `.sdata2` are left as they are: they are plain numbers i
 | `804D9350` | `AudioAram_UnreadWord50` | 0, set by AudioAram_Init; never read |
 | `804D9354` | `AudioAram_UnreadWord54` | 0x40, set by AudioAram_Init; never read |
 | `804D9358` | `AudioAram_UnreadBaseCopy` | the ARAM base address, set by AudioAram_Init; never read |
+| `8039562C` | `stateReady_SwitchTable` | jump table whose entries all lie in stateReady |
+| `80396508` | `longlong2str_SwitchTable` | jump table whose entries all lie in longlong2str |
+| `804DA410` | `DataSelect_LastRowByColumn` | halfwords {3, 2, 2}: DataSelect_Run compares and wraps the menu row +5 with the entry picked by byte +4 |
+| `804DB940` | `EnAppear_AltEffectTypes` | character types {0x0D, 0xAF} searched by EnAppear_IsAltEffectType |
+| `804DB998` | `EnLight_FadeAttachedTypes` | character types {0xA5, 0xA6}: EnLight_ExecFadeOut gives attached characters of these types the alpha of their parent |
+| `804DBB08` | `ObjType_TelesaTypes` | character types {0xDE, 0xDD} searched by ObjType_IsTelesa |

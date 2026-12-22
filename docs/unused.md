@@ -359,6 +359,13 @@ found".
 - **Eight instrument records** (`80300F64`) in front of the only one that is read
   (`Furniture_InstrumentNoteParams`).
 
+- `AEnBeam1_UnusedVecTable` (`803670F4`): nine vectors laid out like
+  `AEnBeam1_LaunchDirs` just before it, but with z 20 and x 0, 17.5 or 35 to
+  either side. They look like start positions for the beams. The code only
+  indexes the first table, so these are never read.
+- 61 source files carry an unread copy of the same 8 to 14 floats, and 70 class
+  base lists are leftover duplicates (see `docs/naming_log.md`).
+
 ## Unreachable game code
 
 - **Two-player views (confirmed at run time).** The view setup

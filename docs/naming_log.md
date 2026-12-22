@@ -15365,3 +15365,565 @@ The class name is the one in the type record that points to the list.
 | `80394074` | `JSUMemoryOutputStream_RttiBases` |
 | `80394118` | `JSUMemoryInputStream_RttiBases` |
 | `803945A4` | `JUTException_RttiBases` |
+
+## Names for type data and table entries
+
+These objects are not used by code directly: other tables point to them, or nothing does.
+
+### Type records and base lists
+
+The compiler writes one record {class-name string, base list} per class and source file, so a class can
+have many copies. The class name is the game's own string; the `_TypeRecord` / `_RttiBases` ending is ours.
+`_2`, `_3` ... number the copies of one class in address order, and a base list named in this pass
+carries the number of the record that points to it. Records that already had a `__RTTI__` name keep it and count as copies.
+
+- 1093 type records: the first word points to the class name, the second to the base list or is 0.
+- 724 base lists: every first word of a pair points to a type record, the list ends with a zero word, and one record points to it.
+- 70 leftover base lists (`_UnusedRttiBases`): duplicates that no record points to, followed by zeros.
+  The class comes from the unused name string just before the list. Where there is none, the name says
+  `<last base>Child`.
+
+### Shared header floats
+
+61 source files keep their own copy of the same floats: six 1.0, then 1.0/0.95/0.9/0.85 and 1.0/0.9/0.75/0.3.
+The copies named `HeaderFloats_UnusedCopy_<n>`, `HeaderOnes_UnusedCopy_<n>` (first six only) and
+`HeaderRamps_UnusedCopy_<n>` (last eight only) are never referred to. What the floats were for is not known.
+
+### Table entries
+
+| Address | Name | Evidence |
+|---|---|---|
+| `803049B0` | `FontTest_SampleLine_00` | Shift-JIS sample text line 0 of FontTest_SampleLines |
+| `803049DC` | `FontTest_SampleLine_01` | Shift-JIS sample text line 1 of FontTest_SampleLines |
+| `80304A08` | `FontTest_SampleLine_02` | Shift-JIS sample text line 2 of FontTest_SampleLines |
+| `80304A30` | `FontTest_SampleLine_03` | Shift-JIS sample text line 3 of FontTest_SampleLines |
+| `80304A70` | `FontTest_SampleLine_04` | Shift-JIS sample text line 4 of FontTest_SampleLines |
+| `80304AAC` | `FontTest_SampleLine_05` | Shift-JIS sample text line 5 of FontTest_SampleLines |
+| `80304AE0` | `FontTest_SampleLine_06` | Shift-JIS sample text line 6 of FontTest_SampleLines |
+| `80304B0C` | `FontTest_SampleLine_07` | Shift-JIS sample text line 7 of FontTest_SampleLines |
+| `80304B38` | `FontTest_SampleLine_08` | Shift-JIS sample text line 8 of FontTest_SampleLines |
+| `80304B64` | `FontTest_SampleLine_09` | Shift-JIS sample text line 9 of FontTest_SampleLines |
+| `80304B94` | `FontTest_SampleLine_10` | Shift-JIS sample text line 10 of FontTest_SampleLines |
+| `80304BC0` | `FontTest_SampleLine_11` | Shift-JIS sample text line 11 of FontTest_SampleLines |
+| `80359C20` | `Player_DrawPassStrings` | debug text formats and other strings Player_DrawPass passes on (+0x0, +0xC, +0x18 ...) |
+| `80359CF4` | `KtHataChild_UnusedRttiBases_1` | leftover duplicate base list (2 entry(ies)), class name not kept; its last base is KtHata; 12 zero bytes after it; nothing points here |
+| `8035B7B8` | `TBaseParamChild_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035B918` | `EnChaseChild_UnusedRttiBases_1` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8035B968` | `EnRotationFar_UnusedRttiBases_1` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `8035BFD8` | `EnChaseChild_UnusedRttiBases_2` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8035C028` | `EnRotationFar_UnusedRttiBases_2` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `8035C398` | `TBaseParamChild_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035C908` | `TBaseParamChild_UnusedRttiBases_3` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035C930` | `TParamT_float_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 12 zero bytes after it; nothing points here |
+| `8035CF10` | `TBaseParamChild_UnusedRttiBases_4` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035CF38` | `TParamT_long_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 12 zero bytes after it; nothing points here |
+| `8035DE28` | `TBaseParamChild_UnusedRttiBases_5` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035DE50` | `TParamT_long_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 12 zero bytes after it; nothing points here |
+| `8035EA54` | `EnChaseChild_UnusedRttiBases_3` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8035EAA4` | `EnRotationFar_UnusedRttiBases_3` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `8035F4E8` | `EnChaseChild_UnusedRttiBases_4` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8035F538` | `EnRotationFar_UnusedRttiBases_4` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `8035F828` | `TBaseParamChild_UnusedRttiBases_6` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8035F850` | `TParamT_long_UnusedRttiBases_3` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 24 zero bytes after it; nothing points here |
+| `8035F8A4` | `TParamT_float_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `80360098` | `TBaseParamChild_UnusedRttiBases_7` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `803600CC` | `TParamT_JUtility_TColor_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<JUtility::TColor>"; 12 zero bytes after it; nothing points here |
+| `803600F4` | `TParamT_float_UnusedRttiBases_3` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `80360FD4` | `TBaseParamChild_UnusedRttiBases_8` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `803616C0` | `TBaseParamChild_UnusedRttiBases_9` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `803616E8` | `TParamT_short_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<short>"; 12 zero bytes after it; nothing points here |
+| `803622B8` | `TBaseParamChild_UnusedRttiBases_10` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `803622E0` | `TParamT_long_UnusedRttiBases_4` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 28 zero bytes after it; nothing points here |
+| `80362A28` | `TBaseParamChild_UnusedRttiBases_11` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80362A50` | `TParamT_short_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<short>"; 24 zero bytes after it; nothing points here |
+| `80362B10` | `TParamT_JUtility_TColor_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<JUtility::TColor>"; 12 zero bytes after it; nothing points here |
+| `80362B38` | `TParamT_float_UnusedRttiBases_4` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 12 zero bytes after it; nothing points here |
+| `803638E4` | `TBaseParamChild_UnusedRttiBases_12` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036390C` | `TParamT_long_UnusedRttiBases_5` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 24 zero bytes after it; nothing points here |
+| `8036399C` | `TParamT_float_UnusedRttiBases_5` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `80366168` | `EnChaseChild_UnusedRttiBases_5` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `803661B8` | `EnRotationFar_UnusedRttiBases_5` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `80366244` | `TParamT_float_UnusedRttiBases_6` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `803670F4` | `AEnBeam1_UnusedVecTable` | nine vectors with z 20 and x 0, +-17.5 or +-35, same row layout as AEnBeam1_LaunchDirs just before it; the index in AEnBeam1_ExecHeldByPlayer never reaches it |
+| `80368708` | `TBaseParamChild_UnusedRttiBases_13` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80368730` | `TParamT_long_UnusedRttiBases_6` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 28 zero bytes after it; nothing points here |
+| `80368AC0` | `TBaseParamChild_UnusedRttiBases_14` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80368AE8` | `TParamT_long_UnusedRttiBases_7` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 28 zero bytes after it; nothing points here |
+| `80368E44` | `TBaseParamChild_UnusedRttiBases_15` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80368E6C` | `TParamT_long_UnusedRttiBases_8` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 24 zero bytes after it; nothing points here |
+| `8036922C` | `TBaseParamChild_UnusedRttiBases_16` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80369254` | `TParamT_long_UnusedRttiBases_9` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 24 zero bytes after it; nothing points here |
+| `80369648` | `TBaseParamChild_UnusedRttiBases_17` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `80369670` | `TParamT_long_UnusedRttiBases_10` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 28 zero bytes after it; nothing points here |
+| `8036A2AC` | `TBaseParamChild_UnusedRttiBases_18` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036A2D4` | `TParamT_long_UnusedRttiBases_11` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 12 zero bytes after it; nothing points here |
+| `8036A2FC` | `TParamT_short_UnusedRttiBases_3` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<short>"; 12 zero bytes after it; nothing points here |
+| `8036A32C` | `TParamT_u8_UnusedRttiBases_1` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<unsigned char>"; 16 zero bytes after it; nothing points here |
+| `8036AC60` | `TBaseParamChild_UnusedRttiBases_19` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036AC88` | `TParamT_long_UnusedRttiBases_12` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<long>"; 12 zero bytes after it; nothing points here |
+| `8036ACB0` | `TParamT_short_UnusedRttiBases_4` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<short>"; 12 zero bytes after it; nothing points here |
+| `8036ACE0` | `TParamT_u8_UnusedRttiBases_2` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<unsigned char>"; 12 zero bytes after it; nothing points here |
+| `8036AFC8` | `EnChaseChild_UnusedRttiBases_6` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8036B018` | `EnRotationFar_UnusedRttiBases_6` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 36 zero bytes after it; nothing points here |
+| `8036B454` | `EnChaseChild_UnusedRttiBases_7` | leftover duplicate base list (3 entry(ies)), class name not kept; its last base is EnChase; 36 zero bytes after it; nothing points here |
+| `8036B4A4` | `EnRotationFar_UnusedRttiBases_7` | leftover duplicate base list (3 entry(ies)), follows the unused class-name string "EnRotationFar"; 40 zero bytes after it; nothing points here |
+| `8036BC7C` | `TBaseParamChild_UnusedRttiBases_20` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036BCA4` | `TParamT_float_UnusedRttiBases_7` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `8036C7E8` | `TBaseParamChild_UnusedRttiBases_21` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036CDDC` | `TBaseParamChild_UnusedRttiBases_22` | leftover duplicate base list (1 entry(ies)), class name not kept; its last base is TBaseParam; 12 zero bytes after it; nothing points here |
+| `8036CE04` | `TParamT_short_UnusedRttiBases_5` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<short>"; 12 zero bytes after it; nothing points here |
+| `8036CE2C` | `TParamT_float_UnusedRttiBases_8` | leftover duplicate base list (1 entry(ies)), follows the unused class-name string "TParamT<float>"; 16 zero bytes after it; nothing points here |
+| `8036E308` | `WaterMgr_DropTables` | "drop01.bti" and the word tables WaterMgr_Ctor reads from +0xC |
+| `8036E4B0` | `GbhModel_DemoData` | "gb_demo" cut data of the Game Boy Horror model: actor record (+0xC) and .scd/.sco names (+0x2C/+0x30), read by GbhModel_Ctor as GbhModel_StaticData +0x74/+0x94/+0x98 |
+| `8037C898` | `AEnZakoBaseChild_UnusedRttiBases_1` | leftover duplicate base list (5 entry(ies)), class name not kept; its last base is AEnZakoBase; 0 zero bytes after it; nothing points here |
+| `80382F30` | `Effect_HeartObStrings` | copy of the shared header floats, then "heart2ob.pcr" (+0x20) used by Effect_EmitHeartOb |
+| `803831A0` | `Effect_MusicNoteStrings` | "note3.bti" and other names that Effect_MusicNoteTexNames points into |
+| `803831E0` | `Effect_TelesaMokuPcrNames` | "tc_s8.pcr" and the "telesa_mok..." particle names Effect_EmitTelesaMoku uses |
+| `8038364C` | `Effect_FireworksNames` | particle file names starting with "fireworks.pcr", used by Effect_EmitFireworks |
+| `803853B8` | `EffectBase_ClassNameText_8` | starts with the class name "EffectBase" of EffectBase_TypeRecord_8 |
+| `80385430` | `MdlEffectBaseChild_UnusedRttiBases_1` | leftover duplicate base list (2 entry(ies)), class name not kept; its last base is MdlEffectBase; 72 zero bytes after it; nothing points here |
+| `803856C0` | `MdlDataIceBarrier_FileNames` | "hyochu.btk" and the ice-barrier model file names MdlDataIceBarrier_Load uses |
+| `803857A4` | `MdlEffectBaseChild_UnusedRttiBases_2` | leftover duplicate base list (2 entry(ies)), class name not kept; its last base is MdlEffectBase; 72 zero bytes after it; nothing points here |
+| `80385AE8` | `EffectBase_ClassNameText_10` | starts with the class name "EffectBase" of EffectBase_TypeRecord_10 |
+| `80385B60` | `MdlEffectBaseChild_UnusedRttiBases_3` | leftover duplicate base list (2 entry(ies)), class name not kept; its last base is MdlEffectBase; 72 zero bytes after it; nothing points here |
+| `804D01A8` | `SkyBox_VrballB_BrkNames` | .brk name table of SkyBoxDesc_VrballB (pointer at +0x3c): /vrb_mb.brk |
+| `804D01AC` | `SkyBox_VrballM_BtkNames` | .btk name table of SkyBoxDesc_VrballM (pointer at +0x34): /vrball01.btk |
+| `804D01B0` | `SkyBox_VrKoopa_BckNames` | .bck name table of SkyBoxDesc_VrKoopa (pointer at +0x44): /k_vrbx.bck |
+| `804D01E8` | `MapData_Map1ArchivePaths` | archive path list, map descriptor 1 field +4: /Iwamoto/map1/hakase.arc |
+| `804D01EC` | `MapData_Map1RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 1 |
+| `804D01F0` | `MapData_Map1RoomLoadLists` | pointer list of per-room load lists, map descriptor 1 field +8 |
+| `804D01F4` | `MapData_Map2RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 2 |
+| `804D01FC` | `MapData_Map2RoomLoadList_01` | -1 terminated s16 room list for room 1 of map 2 |
+| `804D0204` | `MapData_Map2RoomLoadList_02` | -1 terminated s16 room list for room 2 of map 2 |
+| `804D020C` | `MapData_Map2RoomLoadList_04` | -1 terminated s16 room list for room 4 of map 2 |
+| `804D0214` | `MapData_Map2RoomLoadList_05` | -1 terminated s16 room list for room 5 of map 2 |
+| `804D021C` | `MapData_Map2RoomLoadList_08` | -1 terminated s16 room list for room 8 of map 2 |
+| `804D0224` | `MapData_Map2RoomLoadList_11` | -1 terminated s16 room list for room 11 of map 2 |
+| `804D022C` | `MapData_Map2RoomLoadList_13` | -1 terminated s16 room list for room 13 of map 2 |
+| `804D0234` | `MapData_Map2RoomLoadList_14` | -1 terminated s16 room list for room 14 of map 2 |
+| `804D023C` | `MapData_Map2RoomLoadList_15` | -1 terminated s16 room list for room 15 of map 2 |
+| `804D0244` | `MapData_Map2RoomLoadList_16` | -1 terminated s16 room list for room 16 of map 2 |
+| `804D024C` | `MapData_Map2RoomLoadList_17` | -1 terminated s16 room list for room 17 of map 2 |
+| `804D0254` | `MapData_Map2RoomLoadList_20` | -1 terminated s16 room list for room 20 of map 2 |
+| `804D025C` | `MapData_Map2RoomLoadList_21` | -1 terminated s16 room list for room 21 of map 2 |
+| `804D0264` | `MapData_Map2RoomLoadList_22` | -1 terminated s16 room list for room 22 of map 2 |
+| `804D026C` | `MapData_Map2RoomLoadList_24` | -1 terminated s16 room list for room 24 of map 2 |
+| `804D0274` | `MapData_Map2RoomLoadList_25` | -1 terminated s16 room list for room 25 of map 2 |
+| `804D027C` | `MapData_Map2RoomLoadList_27` | -1 terminated s16 room list for room 27 of map 2 |
+| `804D0284` | `MapData_Map2RoomLoadList_28` | -1 terminated s16 room list for room 28 of map 2 |
+| `804D028C` | `MapData_Map2RoomLoadList_32` | -1 terminated s16 room list for room 32 of map 2 |
+| `804D0294` | `MapData_Map2RoomLoadList_33` | -1 terminated s16 room list for room 33 of map 2 |
+| `804D029C` | `MapData_Map2RoomLoadList_34` | -1 terminated s16 room list for room 34 of map 2 |
+| `804D02A4` | `MapData_Map2RoomLoadList_35` | -1 terminated s16 room list for room 35 of map 2 |
+| `804D02AC` | `MapData_Map2RoomLoadList_37` | -1 terminated s16 room list for room 37 of map 2 |
+| `804D02B4` | `MapData_Map2RoomLoadList_38` | -1 terminated s16 room list for room 38 of map 2 |
+| `804D02BC` | `MapData_Map2RoomLoadList_39` | -1 terminated s16 room list for room 39 of map 2 |
+| `804D02C4` | `MapData_Map2RoomLoadList_41` | -1 terminated s16 room list for room 41 of map 2 |
+| `804D02CC` | `MapData_Map2RoomLoadList_42` | -1 terminated s16 room list for room 42 of map 2 |
+| `804D02D4` | `MapData_Map2RoomLoadList_45` | -1 terminated s16 room list for room 45 of map 2 |
+| `804D02DC` | `MapData_Map2RoomLoadList_46` | -1 terminated s16 room list for room 46 of map 2 |
+| `804D02E4` | `MapData_Map2RoomLoadList_47` | -1 terminated s16 room list for room 47 of map 2 |
+| `804D02EC` | `MapData_Map2RoomLoadList_51` | -1 terminated s16 room list for room 51 of map 2 |
+| `804D02F4` | `MapData_Map2RoomLoadList_54` | -1 terminated s16 room list for room 54 of map 2 |
+| `804D02FC` | `MapData_Map2RoomLoadList_55` | -1 terminated s16 room list for room 55 of map 2 |
+| `804D0304` | `MapData_Map2RoomLoadList_56` | -1 terminated s16 room list for room 56 of map 2 |
+| `804D030C` | `MapData_Map2RoomLoadList_57` | -1 terminated s16 room list for room 57 of map 2 |
+| `804D0314` | `MapData_Map2RoomLoadList_59` | -1 terminated s16 room list for room 59 of map 2 |
+| `804D031C` | `MapData_Map2RoomLoadList_60` | -1 terminated s16 room list for room 60 of map 2 |
+| `804D0324` | `MapData_Map2RoomLoadList_61` | -1 terminated s16 room list for room 61 of map 2 |
+| `804D032C` | `MapData_Map2RoomLoadList_66` | -1 terminated s16 room list for room 66 of map 2 |
+| `804D0334` | `MapData_Map2RoomLoadList_67` | -1 terminated s16 room list for room 67 of map 2 |
+| `804D033C` | `MapData_Map2RoomLoadList_68` | -1 terminated s16 room list for room 68 of map 2 |
+| `804D0344` | `MapData_Map2RoomLoadList_69` | -1 terminated s16 room list for room 69 of map 2 |
+| `804D034C` | `MapData_Map2RoomLoadList_70` | -1 terminated s16 room list for room 70 of map 2 |
+| `804D0354` | `MapData_Map2RoomLoadList_72` | -1 terminated s16 room list for room 72 of map 2 |
+| `804D035C` | `MapData_Map2RoomLoadList_73` | -1 terminated s16 room list for room 73 of map 2 |
+| `804D0364` | `MapData_Map3ArchivePaths` | archive path list, map descriptor 3 field +4: /Iwamoto/map3/h_07_00.arc |
+| `804D0368` | `MapData_Map3RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 3 |
+| `804D036C` | `MapData_Map3RoomLoadLists` | pointer list of per-room load lists, map descriptor 3 field +8 |
+| `804D0370` | `MapData_Map4ArchivePaths` | archive path list, map descriptor 4 field +4: /Iwamoto/map4/h_02.bin |
+| `804D0374` | `MapData_Map4RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 4 |
+| `804D0378` | `MapData_Map4RoomLoadLists` | pointer list of per-room load lists, map descriptor 4 field +8 |
+| `804D037C` | `MapData_Map5RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 5 |
+| `804D0384` | `MapData_Map5RoomLoadList_01` | -1 terminated s16 room list for room 1 of map 5 |
+| `804D038C` | `MapData_Map5RoomLoadList_02` | -1 terminated s16 room list for room 2 of map 5 |
+| `804D0394` | `MapData_Map5RoomLoadList_03` | -1 terminated s16 room list for room 3 of map 5 |
+| `804D039C` | `MapData_Map6RoomLoadList_03` | -1 terminated s16 room list for room 3 of map 6 |
+| `804D03A4` | `MapData_Map7RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 7 |
+| `804D03AC` | `MapData_Map7RoomLoadList_01` | -1 terminated s16 room list for room 1 of map 7 |
+| `804D03B4` | `MapData_Map7RoomLoadList_02` | -1 terminated s16 room list for room 2 of map 7 |
+| `804D03BC` | `MapData_Map7RoomLoadList_03` | -1 terminated s16 room list for room 3 of map 7 |
+| `804D03C4` | `MapData_Map8RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 8 |
+| `804D03CC` | `MapData_Map8RoomLoadList_01` | -1 terminated s16 room list for room 1 of map 8 |
+| `804D03D4` | `MapData_Map8RoomLoadList_02` | -1 terminated s16 room list for room 2 of map 8 |
+| `804D03DC` | `MapData_Map8RoomLoadList_03` | -1 terminated s16 room list for room 3 of map 8 |
+| `804D03E4` | `MapData_Map9ArchivePaths` | archive path list, map descriptor 9 field +4: /Iwamoto/map9/lastroof.arc |
+| `804D03E8` | `MapData_Map9RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 9 |
+| `804D03EC` | `MapData_Map9RoomLoadLists` | pointer list of per-room load lists, map descriptor 9 field +8 |
+| `804D03F0` | `MapData_Map10ArchivePaths` | archive path list, map descriptor 10 field +4: /Iwamoto/map10/roombed.arc |
+| `804D03F4` | `MapData_Map10RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 10 |
+| `804D03F8` | `MapData_Map10RoomLoadLists` | pointer list of per-room load lists, map descriptor 10 field +8 |
+| `804D03FC` | `MapData_Map11ArchivePaths` | archive path list, map descriptor 11 field +4: /Iwamoto/map11/beranda.arc |
+| `804D0400` | `MapData_Map11RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 11 |
+| `804D0404` | `MapData_Map11RoomLoadLists` | pointer list of per-room load lists, map descriptor 11 field +8 |
+| `804D0408` | `MapData_Map12ArchivePaths` | archive path list, map descriptor 12 field +4: /Iwamoto/map12/h_02.bin |
+| `804D040C` | `MapData_Map13ArchivePaths` | archive path list, map descriptor 13 field +4: /Iwamoto/map13/tombboss.arc |
+| `804D0410` | `MapData_Map13RoomLoadList_00` | -1 terminated s16 room list for room 0 of map 13 |
+| `804D0414` | `MapData_Map13RoomLoadLists` | pointer list of per-room load lists, map descriptor 13 field +8 |
+| `804D0560` | `HudRoomName_EmptyPath` | empty string used where a room has no name texture (HudRoomName_RoomTexPaths) |
+| `804D0568` | `SysMsg_EmptyLine` | empty string used for blank lines in the system message line tables |
+| `804D05E8` | `DataSelect_EmptyName` | empty string used for scenes without a file in the data-select name tables |
+| `804D5160` | `GbhModel_KeyNames` | .key motion file name list of the actor record in GbhModel_DemoData |
+| `804D5164` | `GbhModel_TxpNames` | texture-pattern or colour file name list of the actor record in GbhModel_DemoData |
+| `804D5190` | `DemoCut_gb_demo_Actor0_KeyNames` | .key motion file name list of DemoCut_gb_demo_Actor0 (field +0xc): gb_demo.key |
+| `804D5194` | `DemoCut_gb_demo_Actor0_TxpNames` | texture-pattern or colour file name list of DemoCut_gb_demo_Actor0 (field +0x10): gb_demo.clr |
+| `804D5198` | `DemoCut_gb_demo_ActorList` | actor list of cut 72 ("/Ajioka/ADemo/gameboy.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D519C` | `DemoCut_hodemo02_Actor0_KeyNames` | .key motion file name list of DemoCut_hodemo02_Actor0 (field +0xc): d02_hkop.key |
+| `804D51A0` | `DemoCut_hodemo02_Actor1_KeyNames` | .key motion file name list of DemoCut_hodemo02_Actor1 (field +0xc): hR_hkop.key |
+| `804D51A4` | `DemoCut_hodemo02_Actor2_KeyNames` | .key motion file name list of DemoCut_hodemo02_Actor2 (field +0xc): k_hkop.key |
+| `804D51A8` | `DemoCut_nodemo02_Actor0_KeyNames` | .key motion file name list of DemoCut_nodemo02_Actor0 (field +0xc): d02_noop.key |
+| `804D51AC` | `DemoCut_nodemo02_Actor1_KeyNames` | .key motion file name list of DemoCut_nodemo02_Actor1 (field +0xc): hR_noop.key |
+| `804D51B0` | `DemoCut_nodemo02_ActorList` | actor list of cut 1 ("/Ajioka/ADemo/nodemo02.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D51B8` | `DemoCut_oodemo02_Actor0_KeyNames` | .key motion file name list of DemoCut_oodemo02_Actor0 (field +0xc): d02_osop.key |
+| `804D51BC` | `DemoCut_oodemo02_Actor1_KeyNames` | .key motion file name list of DemoCut_oodemo02_Actor1 (field +0xc): hR_osop.key |
+| `804D51C0` | `DemoCut_oodemo02_Actor2_KeyNames` | .key motion file name list of DemoCut_oodemo02_Actor2 (field +0xc): k_osop.key |
+| `804D51C4` | `DemoCut_scene01_Actor0_KeyNames` | .key motion file name list of DemoCut_scene01_Actor0 (field +0xc): scene01.key |
+| `804D51C8` | `DemoCut_scene01_ActorList` | actor list of cut 3 ("/Ajioka/ADemo/gbdemo01.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D51CC` | `DemoCut_scene02_Actor0_KeyNames` | .key motion file name list of DemoCut_scene02_Actor0 (field +0xc): scene02.key |
+| `804D51D0` | `DemoCut_scene02_ActorList` | actor list of cut 4 ("/Ajioka/ADemo/gbdemo02.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D51D4` | `DemoCut_scene03_Actor0_KeyNames` | .key motion file name list of DemoCut_scene03_Actor0 (field +0xc): scene03.key |
+| `804D51D8` | `DemoCut_scene03_ActorList` | actor list of cut 5 ("/Ajioka/ADemo/gbdemo03.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D51DC` | `DemoCut_hodemo04_Actor0_KeyNames` | .key motion file name list of DemoCut_hodemo04_Actor0 (field +0xc): d04_hkop.key |
+| `804D51E0` | `DemoCut_hodemo04_Actor1_KeyNames` | .key motion file name list of DemoCut_hodemo04_Actor1 (field +0xc): hR_hkop.key |
+| `804D51E4` | `DemoCut_hodemo04_Actor2_KeyNames` | .key motion file name list of DemoCut_hodemo04_Actor2 (field +0xc): k_hkop.key |
+| `804D51E8` | `DemoCut_nodemo04_Actor0_KeyNames` | .key motion file name list of DemoCut_nodemo04_Actor0 (field +0xc): d04_noop.key |
+| `804D51EC` | `DemoCut_nodemo04_Actor1_KeyNames` | .key motion file name list of DemoCut_nodemo04_Actor1 (field +0xc): hR_noop.key |
+| `804D51F0` | `DemoCut_nodemo04_ActorList` | actor list of cut 7 ("/Ajioka/ADemo/nodemo04.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D51F8` | `DemoCut_oodemo04_Actor0_KeyNames` | .key motion file name list of DemoCut_oodemo04_Actor0 (field +0xc): d04_osop.key |
+| `804D51FC` | `DemoCut_oodemo04_Actor1_KeyNames` | .key motion file name list of DemoCut_oodemo04_Actor1 (field +0xc): hR_osop.key |
+| `804D5200` | `DemoCut_oodemo04_Actor2_KeyNames` | .key motion file name list of DemoCut_oodemo04_Actor2 (field +0xc): k_osop.key |
+| `804D5204` | `DemoCut_hodemo03_Actor0_KeyNames` | .key motion file name list of DemoCut_hodemo03_Actor0 (field +0xc): d03_hkop.key |
+| `804D5208` | `DemoCut_hodemo03_Actor1_KeyNames` | .key motion file name list of DemoCut_hodemo03_Actor1 (field +0xc): hR_hkop.key |
+| `804D520C` | `DemoCut_hodemo03_Actor2_KeyNames` | .key motion file name list of DemoCut_hodemo03_Actor2 (field +0xc): k_hkop.key |
+| `804D5210` | `DemoCut_nodemo03_Actor0_KeyNames` | .key motion file name list of DemoCut_nodemo03_Actor0 (field +0xc): d03_noop.key |
+| `804D5214` | `DemoCut_nodemo03_Actor1_KeyNames` | .key motion file name list of DemoCut_nodemo03_Actor1 (field +0xc): hR_noop.key |
+| `804D5218` | `DemoCut_nodemo03_ActorList` | actor list of cut 10 ("/Ajioka/ADemo/nodemo03.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5220` | `DemoCut_oodemo03_Actor0_KeyNames` | .key motion file name list of DemoCut_oodemo03_Actor0 (field +0xc): d03_osop.key |
+| `804D5224` | `DemoCut_oodemo03_Actor1_KeyNames` | .key motion file name list of DemoCut_oodemo03_Actor1 (field +0xc): hR_osop.key |
+| `804D5228` | `DemoCut_oodemo03_Actor2_KeyNames` | .key motion file name list of DemoCut_oodemo03_Actor2 (field +0xc): k_osop.key |
+| `804D522C` | `DemoCut_scene04_Actor0_KeyNames` | .key motion file name list of DemoCut_scene04_Actor0 (field +0xc): scene04.key |
+| `804D5230` | `DemoCut_scene04_ActorList` | actor list of cut 12 ("/Ajioka/ADemo/gbdemo04.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D5234` | `DemoCut_scene05_Actor0_KeyNames` | .key motion file name list of DemoCut_scene05_Actor0 (field +0xc): scene05.key |
+| `804D5238` | `DemoCut_scene05_ActorList` | actor list of cut 13 ("/Ajioka/ADemo/gbdemo05.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D523C` | `DemoCut_scene06_Actor0_KeyNames` | .key motion file name list of DemoCut_scene06_Actor0 (field +0xc): scene06.key |
+| `804D5240` | `DemoCut_scene06_ActorList` | actor list of cut 14 ("/Ajioka/ADemo/gbdemo06.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D5244` | `DemoCut_scene07_Actor0_KeyNames` | .key motion file name list of DemoCut_scene07_Actor0 (field +0xc): scene07.key |
+| `804D5248` | `DemoCut_scene07_ActorList` | actor list of cut 15 ("/Ajioka/ADemo/gbdemo07.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D524C` | `DemoCut_hodemo01_Actor0_KeyNames` | .key motion file name list of DemoCut_hodemo01_Actor0 (field +0xc): d01_hkop.key |
+| `804D5250` | `DemoCut_hodemo01_Actor1_KeyNames` | .key motion file name list of DemoCut_hodemo01_Actor1 (field +0xc): hR_hkop.key |
+| `804D5254` | `DemoCut_hodemo01_Actor2_KeyNames` | .key motion file name list of DemoCut_hodemo01_Actor2 (field +0xc): k_hkop.key |
+| `804D5258` | `DemoCut_nodemo01_Actor0_KeyNames` | .key motion file name list of DemoCut_nodemo01_Actor0 (field +0xc): d01_noop.key |
+| `804D525C` | `DemoCut_nodemo01_Actor1_KeyNames` | .key motion file name list of DemoCut_nodemo01_Actor1 (field +0xc): hR_noop.key |
+| `804D5260` | `DemoCut_nodemo01_ActorList` | actor list of cut 17 ("/Ajioka/ADemo/nodemo01.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5268` | `DemoCut_oodemo01_Actor0_KeyNames` | .key motion file name list of DemoCut_oodemo01_Actor0 (field +0xc): d01_osop.key |
+| `804D526C` | `DemoCut_oodemo01_Actor1_KeyNames` | .key motion file name list of DemoCut_oodemo01_Actor1 (field +0xc): hR_osop.key |
+| `804D5270` | `DemoCut_oodemo01_Actor2_KeyNames` | .key motion file name list of DemoCut_oodemo01_Actor2 (field +0xc): k_osop.key |
+| `804D5274` | `DemoCut_codemo02_Actor0_KeyNames` | .key motion file name list of DemoCut_codemo02_Actor0 (field +0xc): d02_cnop.key |
+| `804D5278` | `DemoCut_codemo02_Actor1_KeyNames` | .key motion file name list of DemoCut_codemo02_Actor1 (field +0xc): hR_cnop.key |
+| `804D527C` | `DemoCut_codemo02_ActorList` | actor list of cut 19 ("/Ajioka/ADemo/codemo02.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5284` | `DemoCut_codemo01_Actor0_KeyNames` | .key motion file name list of DemoCut_codemo01_Actor0 (field +0xc): d01_cnop.key |
+| `804D5288` | `DemoCut_codemo01_Actor1_KeyNames` | .key motion file name list of DemoCut_codemo01_Actor1 (field +0xc): hR_cnop.key |
+| `804D528C` | `DemoCut_codemo01_ActorList` | actor list of cut 20 ("/Ajioka/ADemo/codemo01.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5294` | `DemoCut_codemo03_Actor0_KeyNames` | .key motion file name list of DemoCut_codemo03_Actor0 (field +0xc): d03_cnop.key |
+| `804D5298` | `DemoCut_codemo03_Actor1_KeyNames` | .key motion file name list of DemoCut_codemo03_Actor1 (field +0xc): hR_cnop.key |
+| `804D529C` | `DemoCut_codemo03_ActorList` | actor list of cut 21 ("/Ajioka/ADemo/codemo03.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D52A4` | `DemoCut_codemo04_Actor0_KeyNames` | .key motion file name list of DemoCut_codemo04_Actor0 (field +0xc): d04_cnop.key |
+| `804D52A8` | `DemoCut_codemo04_Actor1_KeyNames` | .key motion file name list of DemoCut_codemo04_Actor1 (field +0xc): hR_cnop.key |
+| `804D52AC` | `DemoCut_codemo04_ActorList` | actor list of cut 22 ("/Ajioka/ADemo/codemo04.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D52B4` | `DemoCut_opwf_Actor0_KeyNames` | .key motion file name list of DemoCut_opwf_Actor0 (field +0xc): opwf_luigi.key |
+| `804D52B8` | `DemoCut_opwf_Actor0_SlsNames` | .sls morph shape file name list of DemoCut_opwf_Actor0 (field +0x14): opwf_luigi.sls |
+| `804D52BC` | `DemoCut_opwf_Actor0_SlkNames` | .slk morph key file name list of DemoCut_opwf_Actor0 (field +0x18): opwf_luigi.slk |
+| `804D52C0` | `DemoCut_opwf_Actor1_KeyNames` | .key motion file name list of DemoCut_opwf_Actor1 (field +0xc): opwf_bg.key |
+| `804D52C4` | `DemoCut_opwf_Actor2_KeyNames` | .key motion file name list of DemoCut_opwf_Actor2 (field +0xc): opwf_handlight.key |
+| `804D52C8` | `DemoCut_opwf_Actor2_TxpNames` | texture-pattern or colour file name list of DemoCut_opwf_Actor2 (field +0x10): opwf_handlight.clr |
+| `804D52CC` | `DemoCut_opwf_Actor3_KeyNames` | .key motion file name list of DemoCut_opwf_Actor3 (field +0xc): opwf_cone.key |
+| `804D52D0` | `DemoCut_opwf_Actor3_TxpNames` | texture-pattern or colour file name list of DemoCut_opwf_Actor3 (field +0x10): opwf_cone.clr |
+| `804D52D4` | `DemoCut_opeg_Actor0_KeyNames` | .key motion file name list of DemoCut_opeg_Actor0 (field +0xc): entergate.key |
+| `804D52D8` | `DemoCut_opeg_Actor0_SlsNames` | .sls morph shape file name list of DemoCut_opeg_Actor0 (field +0x14): entergate.sls |
+| `804D52DC` | `DemoCut_opeg_Actor0_SlkNames` | .slk morph key file name list of DemoCut_opeg_Actor0 (field +0x18): entergate.slk |
+| `804D52E0` | `DemoCut_opeg_Actor1_KeyNames` | .key motion file name list of DemoCut_opeg_Actor1 (field +0xc): opeg_mansion.key |
+| `804D52E4` | `DemoCut_opeg_Actor2_KeyNames` | .key motion file name list of DemoCut_opeg_Actor2 (field +0xc): opeg_handlight.key |
+| `804D52E8` | `DemoCut_opeg_Actor2_TxpNames` | texture-pattern or colour file name list of DemoCut_opeg_Actor2 (field +0x10): opeg_handlight.clr |
+| `804D52EC` | `DemoCut_opeg_Actor3_KeyNames` | .key motion file name list of DemoCut_opeg_Actor3 (field +0xc): opeg_cone.key |
+| `804D52F0` | `DemoCut_opeg_Actor3_TxpNames` | texture-pattern or colour file name list of DemoCut_opeg_Actor3 (field +0x10): opeg_cone.clr |
+| `804D52F4` | `DemoCut_opeg_Actor4_KeyNames` | .key motion file name list of DemoCut_opeg_Actor4 (field +0xc): torch.key |
+| `804D52F8` | `DemoCut_opeg_Actor4_TxpNames` | texture-pattern or colour file name list of DemoCut_opeg_Actor4 (field +0x10): torch.txp |
+| `804D52FC` | `DemoActor_opcn_karasu1_KeyNames` | .key motion file name list of DemoActor_opcn_karasu1 (field +0xc): karasu1.key |
+| `804D5300` | `DemoActor_opcn_op_mansion_KeyNames` | .key motion file name list of DemoActor_opcn_op_mansion (field +0xc): op_mansion.key |
+| `804D5304` | `DemoCut_opcn_ActorList` | actor list of cut 25 ("/Ajioka/ADemo/opcn.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D530C` | `DemoActor_opsu_entergate_KeyNames` | .key motion file name list of DemoActor_opsu_entergate (field +0xc): opsu_luigi.key |
+| `804D5310` | `DemoActor_opsu_entergate_SlsNames` | .sls morph shape file name list of DemoActor_opsu_entergate (field +0x14): opsu_luigi.sls |
+| `804D5314` | `DemoActor_opsu_entergate_SlkNames` | .slk morph key file name list of DemoActor_opsu_entergate (field +0x18): opsu_luigi.slk |
+| `804D5318` | `DemoActor_opsu_op_mansion_KeyNames` | .key motion file name list of DemoActor_opsu_op_mansion (field +0xc): op_mansion.key |
+| `804D531C` | `DemoActor_opsu_opsu_handlight_KeyNames` | .key motion file name list of DemoActor_opsu_opsu_handlight (field +0xc): opsu_handlight.key |
+| `804D5320` | `DemoActor_opsu_opsu_handlight_TxpNames` | texture-pattern or colour file name list of DemoActor_opsu_opsu_handlight (field +0x10): opsu_handlight.clr |
+| `804D5328` | `DemoActor_opsu_opsu_cone_KeyNames` | .key motion file name list of DemoActor_opsu_opsu_cone (field +0xc): opsu_cone.key |
+| `804D532C` | `DemoActor_opsu_opsu_cone_TxpNames` | texture-pattern or colour file name list of DemoActor_opsu_opsu_cone (field +0x10): opsu_cone.clr |
+| `804D5330` | `DemoActor_oppm_op_bighand_KeyNames` | .key motion file name list of DemoActor_oppm_op_bighand (field +0xc): oppm_hand.key |
+| `804D5334` | `DemoActor_oppm_op_mansion_KeyNames` | .key motion file name list of DemoActor_oppm_op_mansion (field +0xc): op_mansion.key |
+| `804D5338` | `DemoActor_oppm_oppm_lightning_KeyNames` | .key motion file name list of DemoActor_oppm_oppm_lightning (field +0xc): oppm_lightning.key |
+| `804D533C` | `DemoActor_oppm_oppm_lightning_TxpNames` | texture-pattern or colour file name list of DemoActor_oppm_oppm_lightning (field +0x10): oppm_lightning.clr |
+| `804D5340` | `DemoActor_oppm_torch_KeyNames` | .key motion file name list of DemoActor_oppm_torch (field +0xc): torch.key |
+| `804D5344` | `DemoActor_oppm_torch_TxpNames` | texture-pattern or colour file name list of DemoActor_oppm_torch (field +0x10): torch.txp |
+| `804D5348` | `DemoActor_opdn_op_mansion_KeyNames` | .key motion file name list of DemoActor_opdn_op_mansion (field +0xc): op_mansion.key |
+| `804D534C` | `DemoCut_opdn_ActorList` | actor list of cut 28 ("/Ajioka/ADemo/opdn.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D5350` | `DemoActor_opod_entergate_KeyNames` | .key motion file name list of DemoActor_opod_entergate (field +0xc): opod_luigi.key |
+| `804D5354` | `DemoActor_opod_entergate_SlsNames` | .sls morph shape file name list of DemoActor_opod_entergate (field +0x14): opod_luigi.sls |
+| `804D5358` | `DemoActor_opod_entergate_SlkNames` | .slk morph key file name list of DemoActor_opod_entergate (field +0x18): opod_luigi.slk |
+| `804D535C` | `DemoActor_opod_op_mansion_KeyNames` | .key motion file name list of DemoActor_opod_op_mansion (field +0xc): opod_mansion.key |
+| `804D5360` | `DemoActor_opod_opod_handlight_KeyNames` | .key motion file name list of DemoActor_opod_opod_handlight (field +0xc): opod_handlight.key |
+| `804D5364` | `DemoActor_opod_opod_handlight_TxpNames` | texture-pattern or colour file name list of DemoActor_opod_opod_handlight (field +0x10): opod_handlight.clr |
+| `804D536C` | `DemoActor_opod_opod_cone_KeyNames` | .key motion file name list of DemoActor_opod_opod_cone (field +0xc): opod_cone.key |
+| `804D5370` | `DemoActor_opod_opod_cone_TxpNames` | texture-pattern or colour file name list of DemoActor_opod_opod_cone (field +0x10): opod_cone.clr |
+| `804D5374` | `DemoActor_dotb_tb_bg_KeyNames` | .key motion file name list of DemoActor_dotb_tb_bg (field +0xc): tb_bg.key |
+| `804D5378` | `DemoActor_dotb_tb_bg_TxpNames` | texture-pattern or colour file name list of DemoActor_dotb_tb_bg (field +0x10): tb_bg.clr |
+| `804D537C` | `DemoCut_thunderbolt_ActorList` | actor list of cut 30 ("/Ajioka/ADemo/dotb.szp"): Demo_CutTable entry field +4, 1 pointer(s) |
+| `804D5380` | `DemoActor_dodb_db_bg_KeyNames` | .key motion file name list of DemoActor_dodb_db_bg (field +0xc): db_bg.key |
+| `804D5384` | `DemoActor_dodb_db_bg_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_db_bg (field +0x10): db_bg.clr |
+| `804D5388` | `DemoActor_dodb_db_luigi_KeyNames` | .key motion file name list of DemoActor_dodb_db_luigi (field +0xc): db_luigi.key |
+| `804D538C` | `DemoActor_dodb_db_luigi_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_db_luigi (field +0x10): db_luigi.txp |
+| `804D5390` | `DemoActor_dodb_db_luigi_SlsNames` | .sls morph shape file name list of DemoActor_dodb_db_luigi (field +0x14): db_luigi.sls |
+| `804D5394` | `DemoActor_dodb_db_luigi_SlkNames` | .slk morph key file name list of DemoActor_dodb_db_luigi (field +0x18): db_luigi.slk |
+| `804D5398` | `DemoActor_dodb_db_sojiki_KeyNames` | .key motion file name list of DemoActor_dodb_db_sojiki (field +0xc): db_sojiki.key |
+| `804D539C` | `DemoActor_dodb_db_sojiki_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_db_sojiki (field +0x10): db_sojiki.clr |
+| `804D53A0` | `DemoActor_dodb_db_sojiki_SlsNames` | .sls morph shape file name list of DemoActor_dodb_db_sojiki (field +0x14): db_sojiki.sls |
+| `804D53A4` | `DemoActor_dodb_db_sojiki_SlkNames` | .slk morph key file name list of DemoActor_dodb_db_sojiki (field +0x18): db_sojiki.slk |
+| `804D53A8` | `DemoActor_dodb_int02fir_KeyNames` | .key motion file name list of DemoActor_dodb_int02fir (field +0xc): int02fir.key |
+| `804D53AC` | `DemoActor_dodb_int02fir_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_int02fir (field +0x10): int02fir.txp |
+| `804D53B0` | `DemoActor_dodb_db_handlight_KeyNames` | .key motion file name list of DemoActor_dodb_db_handlight (field +0xc): db_handlight.key |
+| `804D53B4` | `DemoActor_dodb_db_handlight_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_db_handlight (field +0x10): db_handlight.clr |
+| `804D53B8` | `DemoActor_dodb_db_cone_KeyNames` | .key motion file name list of DemoActor_dodb_db_cone (field +0xc): db_cone.key |
+| `804D53BC` | `DemoActor_dodb_db_cone_TxpNames` | texture-pattern or colour file name list of DemoActor_dodb_db_cone (field +0x10): db_cone.clr |
+| `804D53C0` | `DemoActor_dodb_db_lohakase_KeyNames` | .key motion file name list of DemoActor_dodb_db_lohakase (field +0xc): db_lohakase.key |
+| `804D53C4` | `DemoActor_dodb_db_lohakase_SlsNames` | .sls morph shape file name list of DemoActor_dodb_db_lohakase (field +0x14): db_lohakase.sls |
+| `804D53C8` | `DemoActor_dodb_db_lohakase_SlkNames` | .slk morph key file name list of DemoActor_dodb_db_lohakase (field +0x18): db_lohakase.slk |
+| `804D53CC` | `DemoActor_hodemo05_d05_KeyNames` | .key motion file name list of DemoActor_hodemo05_d05 (field +0xc): d05_hkop.key |
+| `804D53D0` | `DemoActor_hodemo05_hR_KeyNames` | .key motion file name list of DemoActor_hodemo05_hR (field +0xc): hR_hkop.key |
+| `804D53D4` | `DemoActor_hodemo05_k_KeyNames` | .key motion file name list of DemoActor_hodemo05_k (field +0xc): k_hkop.key |
+| `804D53D8` | `DemoActor_nodemo05_d05_KeyNames` | .key motion file name list of DemoActor_nodemo05_d05 (field +0xc): d05_noop.key |
+| `804D53DC` | `DemoActor_nodemo05_hR_KeyNames` | .key motion file name list of DemoActor_nodemo05_hR (field +0xc): hR_noop.key |
+| `804D53E0` | `DemoCut_nodemo05_ActorList` | actor list of cut 33 ("/Ajioka/ADemo/nodemo05.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D53E8` | `DemoActor_oodemo05_d05_KeyNames` | .key motion file name list of DemoActor_oodemo05_d05 (field +0xc): d05_osop.key |
+| `804D53EC` | `DemoActor_oodemo05_hR_KeyNames` | .key motion file name list of DemoActor_oodemo05_hR (field +0xc): hR_osop.key |
+| `804D53F0` | `DemoActor_oodemo05_k_KeyNames` | .key motion file name list of DemoActor_oodemo05_k (field +0xc): k_osop.key |
+| `804D53F4` | `DemoActor_codemo05_d05_KeyNames` | .key motion file name list of DemoActor_codemo05_d05 (field +0xc): d05_cnop.key |
+| `804D53F8` | `DemoActor_codemo05_hR_KeyNames` | .key motion file name list of DemoActor_codemo05_hR (field +0xc): hR_cnop.key |
+| `804D53FC` | `DemoCut_codemo05_ActorList` | actor list of cut 35 ("/Ajioka/ADemo/codemo05.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5404` | `DemoActor_hodemo06_d06_KeyNames` | .key motion file name list of DemoActor_hodemo06_d06 (field +0xc): d06_hkop.key |
+| `804D5408` | `DemoActor_hodemo06_hR_KeyNames` | .key motion file name list of DemoActor_hodemo06_hR (field +0xc): hR_hkop.key |
+| `804D540C` | `DemoActor_hodemo06_k_KeyNames` | .key motion file name list of DemoActor_hodemo06_k (field +0xc): k_hkop.key |
+| `804D5410` | `DemoActor_nodemo06_d06_KeyNames` | .key motion file name list of DemoActor_nodemo06_d06 (field +0xc): d06_noop.key |
+| `804D5414` | `DemoActor_nodemo06_hR_KeyNames` | .key motion file name list of DemoActor_nodemo06_hR (field +0xc): hR_noop.key |
+| `804D5418` | `DemoCut_nodemo06_ActorList` | actor list of cut 37 ("/Ajioka/ADemo/nodemo06.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5420` | `DemoActor_oodemo06_d06_KeyNames` | .key motion file name list of DemoActor_oodemo06_d06 (field +0xc): d06_osop.key |
+| `804D5424` | `DemoActor_oodemo06_hR_KeyNames` | .key motion file name list of DemoActor_oodemo06_hR (field +0xc): hR_osop.key |
+| `804D5428` | `DemoActor_oodemo06_k_KeyNames` | .key motion file name list of DemoActor_oodemo06_k (field +0xc): k_osop.key |
+| `804D542C` | `DemoActor_codemo06_d06_KeyNames` | .key motion file name list of DemoActor_codemo06_d06 (field +0xc): d06_cnop.key |
+| `804D5430` | `DemoActor_codemo06_hR_KeyNames` | .key motion file name list of DemoActor_codemo06_hR (field +0xc): hR_cnop.key |
+| `804D5434` | `DemoCut_codemo06_ActorList` | actor list of cut 39 ("/Ajioka/ADemo/codemo06.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D543C` | `DemoActor_hodemo07_d07_KeyNames` | .key motion file name list of DemoActor_hodemo07_d07 (field +0xc): d07_hkop.key |
+| `804D5440` | `DemoActor_hodemo07_hR_KeyNames` | .key motion file name list of DemoActor_hodemo07_hR (field +0xc): hR_hkop.key |
+| `804D5444` | `DemoActor_hodemo07_k_KeyNames` | .key motion file name list of DemoActor_hodemo07_k (field +0xc): k_hkop.key |
+| `804D5448` | `DemoActor_nodemo07_d07_KeyNames` | .key motion file name list of DemoActor_nodemo07_d07 (field +0xc): d07_noop.key |
+| `804D544C` | `DemoActor_nodemo07_hR_KeyNames` | .key motion file name list of DemoActor_nodemo07_hR (field +0xc): hR_noop.key |
+| `804D5450` | `DemoCut_nodemo07_ActorList` | actor list of cut 41 ("/Ajioka/ADemo/nodemo07.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5458` | `DemoActor_oodemo07_d07_KeyNames` | .key motion file name list of DemoActor_oodemo07_d07 (field +0xc): d07_osop.key |
+| `804D545C` | `DemoActor_oodemo07_hR_KeyNames` | .key motion file name list of DemoActor_oodemo07_hR (field +0xc): hR_osop.key |
+| `804D5460` | `DemoActor_oodemo07_k_KeyNames` | .key motion file name list of DemoActor_oodemo07_k (field +0xc): k_osop.key |
+| `804D5464` | `DemoActor_codemo07_d07_KeyNames` | .key motion file name list of DemoActor_codemo07_d07 (field +0xc): d07_cnop.key |
+| `804D5468` | `DemoActor_codemo07_hR_KeyNames` | .key motion file name list of DemoActor_codemo07_hR (field +0xc): hR_cnop.key |
+| `804D546C` | `DemoCut_codemo07_ActorList` | actor list of cut 43 ("/Ajioka/ADemo/codemo07.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5474` | `DemoActor_hodemo08_d08_KeyNames` | .key motion file name list of DemoActor_hodemo08_d08 (field +0xc): d08_hkop.key |
+| `804D5478` | `DemoActor_hodemo08_hR_KeyNames` | .key motion file name list of DemoActor_hodemo08_hR (field +0xc): hR_hkop.key |
+| `804D547C` | `DemoActor_hodemo08_k_KeyNames` | .key motion file name list of DemoActor_hodemo08_k (field +0xc): k_hkop.key |
+| `804D5480` | `DemoActor_nodemo08_d08_KeyNames` | .key motion file name list of DemoActor_nodemo08_d08 (field +0xc): d08_noop.key |
+| `804D5484` | `DemoActor_nodemo08_hR_KeyNames` | .key motion file name list of DemoActor_nodemo08_hR (field +0xc): hR_noop.key |
+| `804D5488` | `DemoCut_nodemo08_ActorList` | actor list of cut 45 ("/Ajioka/ADemo/nodemo08.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5490` | `DemoActor_oodemo08_d08_KeyNames` | .key motion file name list of DemoActor_oodemo08_d08 (field +0xc): d08_osop.key |
+| `804D5494` | `DemoActor_oodemo08_hR_KeyNames` | .key motion file name list of DemoActor_oodemo08_hR (field +0xc): hR_osop.key |
+| `804D5498` | `DemoActor_oodemo08_k_KeyNames` | .key motion file name list of DemoActor_oodemo08_k (field +0xc): k_osop.key |
+| `804D549C` | `DemoActor_codemo08_d08_KeyNames` | .key motion file name list of DemoActor_codemo08_d08 (field +0xc): d08_cnop.key |
+| `804D54A0` | `DemoActor_codemo08_hR_KeyNames` | .key motion file name list of DemoActor_codemo08_hR (field +0xc): hR_cnop.key |
+| `804D54A4` | `DemoCut_codemo08_ActorList` | actor list of cut 47 ("/Ajioka/ADemo/codemo08.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D54AC` | `DemoActor_hodemo09_d09_KeyNames` | .key motion file name list of DemoActor_hodemo09_d09 (field +0xc): d09_hkop.key |
+| `804D54B0` | `DemoActor_hodemo09_hR_KeyNames` | .key motion file name list of DemoActor_hodemo09_hR (field +0xc): hR_hkop.key |
+| `804D54B4` | `DemoActor_hodemo09_k_KeyNames` | .key motion file name list of DemoActor_hodemo09_k (field +0xc): k_hkop.key |
+| `804D54B8` | `DemoActor_nodemo09_d09_KeyNames` | .key motion file name list of DemoActor_nodemo09_d09 (field +0xc): d09_noop.key |
+| `804D54BC` | `DemoActor_nodemo09_hR_KeyNames` | .key motion file name list of DemoActor_nodemo09_hR (field +0xc): hR_noop.key |
+| `804D54C0` | `DemoCut_nodemo09_ActorList` | actor list of cut 49 ("/Ajioka/ADemo/nodemo09.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D54C8` | `DemoActor_oodemo09_d09_KeyNames` | .key motion file name list of DemoActor_oodemo09_d09 (field +0xc): d09_osop.key |
+| `804D54CC` | `DemoActor_oodemo09_hR_KeyNames` | .key motion file name list of DemoActor_oodemo09_hR (field +0xc): hR_osop.key |
+| `804D54D0` | `DemoActor_oodemo09_k_KeyNames` | .key motion file name list of DemoActor_oodemo09_k (field +0xc): k_osop.key |
+| `804D54D4` | `DemoActor_codemo09_d09_KeyNames` | .key motion file name list of DemoActor_codemo09_d09 (field +0xc): d09_cnop.key |
+| `804D54D8` | `DemoActor_codemo09_hR_KeyNames` | .key motion file name list of DemoActor_codemo09_hR (field +0xc): hR_cnop.key |
+| `804D54DC` | `DemoCut_codemo09_ActorList` | actor list of cut 51 ("/Ajioka/ADemo/codemo09.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D54E4` | `DemoActor_hodemo10_d10_KeyNames` | .key motion file name list of DemoActor_hodemo10_d10 (field +0xc): d10_hkop.key |
+| `804D54E8` | `DemoActor_hodemo10_hR_KeyNames` | .key motion file name list of DemoActor_hodemo10_hR (field +0xc): hR_hkop.key |
+| `804D54EC` | `DemoActor_hodemo10_k_KeyNames` | .key motion file name list of DemoActor_hodemo10_k (field +0xc): k_hkop.key |
+| `804D54F0` | `DemoActor_nodemo10_d10_KeyNames` | .key motion file name list of DemoActor_nodemo10_d10 (field +0xc): d10_noop.key |
+| `804D54F4` | `DemoActor_nodemo10_hR_KeyNames` | .key motion file name list of DemoActor_nodemo10_hR (field +0xc): hR_noop.key |
+| `804D54F8` | `DemoCut_nodemo10_ActorList` | actor list of cut 53 ("/Ajioka/ADemo/nodemo10.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5500` | `DemoActor_oodemo10_d10_KeyNames` | .key motion file name list of DemoActor_oodemo10_d10 (field +0xc): d10_osop.key |
+| `804D5504` | `DemoActor_oodemo10_hR_KeyNames` | .key motion file name list of DemoActor_oodemo10_hR (field +0xc): hR_osop.key |
+| `804D5508` | `DemoActor_oodemo10_k_KeyNames` | .key motion file name list of DemoActor_oodemo10_k (field +0xc): k_osop.key |
+| `804D550C` | `DemoActor_codemo10_d10_KeyNames` | .key motion file name list of DemoActor_codemo10_d10 (field +0xc): d10_cnop.key |
+| `804D5510` | `DemoActor_codemo10_hR_KeyNames` | .key motion file name list of DemoActor_codemo10_hR (field +0xc): hR_cnop.key |
+| `804D5514` | `DemoCut_codemo10_ActorList` | actor list of cut 55 ("/Ajioka/ADemo/codemo10.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D551C` | `DemoActor_hodemo11_d11_KeyNames` | .key motion file name list of DemoActor_hodemo11_d11 (field +0xc): d11_hkop.key |
+| `804D5520` | `DemoActor_hodemo11_hR_KeyNames` | .key motion file name list of DemoActor_hodemo11_hR (field +0xc): hR_hkop.key |
+| `804D5524` | `DemoActor_hodemo11_k_KeyNames` | .key motion file name list of DemoActor_hodemo11_k (field +0xc): k_hkop.key |
+| `804D5528` | `DemoActor_nodemo11_d11_KeyNames` | .key motion file name list of DemoActor_nodemo11_d11 (field +0xc): d11_noop.key |
+| `804D552C` | `DemoActor_nodemo11_hR_KeyNames` | .key motion file name list of DemoActor_nodemo11_hR (field +0xc): hR_noop.key |
+| `804D5530` | `DemoCut_nodemo11_ActorList` | actor list of cut 57 ("/Ajioka/ADemo/nodemo11.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5538` | `DemoActor_oodemo11_d11_KeyNames` | .key motion file name list of DemoActor_oodemo11_d11 (field +0xc): d11_osop.key |
+| `804D553C` | `DemoActor_oodemo11_hR_KeyNames` | .key motion file name list of DemoActor_oodemo11_hR (field +0xc): hR_osop.key |
+| `804D5540` | `DemoActor_oodemo11_k_KeyNames` | .key motion file name list of DemoActor_oodemo11_k (field +0xc): k_osop.key |
+| `804D5544` | `DemoActor_codemo11_d11_KeyNames` | .key motion file name list of DemoActor_codemo11_d11 (field +0xc): d11_cnop.key |
+| `804D5548` | `DemoActor_codemo11_hR_KeyNames` | .key motion file name list of DemoActor_codemo11_hR (field +0xc): hR_cnop.key |
+| `804D554C` | `DemoCut_codemo11_ActorList` | actor list of cut 59 ("/Ajioka/ADemo/codemo11.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5554` | `DemoActor_hodemo12_d12_KeyNames` | .key motion file name list of DemoActor_hodemo12_d12 (field +0xc): d12_hkop.key |
+| `804D5558` | `DemoActor_hodemo12_hR_KeyNames` | .key motion file name list of DemoActor_hodemo12_hR (field +0xc): hR_hkop.key |
+| `804D555C` | `DemoActor_hodemo12_k_KeyNames` | .key motion file name list of DemoActor_hodemo12_k (field +0xc): k_hkop.key |
+| `804D5560` | `DemoActor_nodemo12_d12_KeyNames` | .key motion file name list of DemoActor_nodemo12_d12 (field +0xc): d12_noop.key |
+| `804D5564` | `DemoActor_nodemo12_hR_KeyNames` | .key motion file name list of DemoActor_nodemo12_hR (field +0xc): hR_noop.key |
+| `804D5568` | `DemoCut_nodemo12_ActorList` | actor list of cut 61 ("/Ajioka/ADemo/nodemo12.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5570` | `DemoActor_oodemo12_d12_KeyNames` | .key motion file name list of DemoActor_oodemo12_d12 (field +0xc): d12_osop.key |
+| `804D5574` | `DemoActor_oodemo12_hR_KeyNames` | .key motion file name list of DemoActor_oodemo12_hR (field +0xc): hR_osop.key |
+| `804D5578` | `DemoActor_oodemo12_k_KeyNames` | .key motion file name list of DemoActor_oodemo12_k (field +0xc): k_osop.key |
+| `804D557C` | `DemoActor_codemo12_d12_KeyNames` | .key motion file name list of DemoActor_codemo12_d12 (field +0xc): d12_cnop.key |
+| `804D5580` | `DemoActor_codemo12_hR_KeyNames` | .key motion file name list of DemoActor_codemo12_hR (field +0xc): hR_cnop.key |
+| `804D5584` | `DemoCut_codemo12_ActorList` | actor list of cut 63 ("/Ajioka/ADemo/codemo12.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D558C` | `DemoActor_hodemo13_d13_KeyNames` | .key motion file name list of DemoActor_hodemo13_d13 (field +0xc): d13_hkop.key |
+| `804D5590` | `DemoActor_hodemo13_hR_KeyNames` | .key motion file name list of DemoActor_hodemo13_hR (field +0xc): hR_hkop.key |
+| `804D5594` | `DemoActor_hodemo13_k_KeyNames` | .key motion file name list of DemoActor_hodemo13_k (field +0xc): k_hkop.key |
+| `804D5598` | `DemoActor_nodemo13_d13_KeyNames` | .key motion file name list of DemoActor_nodemo13_d13 (field +0xc): d13_noop.key |
+| `804D559C` | `DemoActor_nodemo13_hR_KeyNames` | .key motion file name list of DemoActor_nodemo13_hR (field +0xc): hR_noop.key |
+| `804D55A0` | `DemoCut_nodemo13_ActorList` | actor list of cut 65 ("/Ajioka/ADemo/nodemo13.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D55A8` | `DemoActor_oodemo13_d13_KeyNames` | .key motion file name list of DemoActor_oodemo13_d13 (field +0xc): d13_osop.key |
+| `804D55AC` | `DemoActor_oodemo13_hR_KeyNames` | .key motion file name list of DemoActor_oodemo13_hR (field +0xc): hR_osop.key |
+| `804D55B0` | `DemoActor_oodemo13_k_KeyNames` | .key motion file name list of DemoActor_oodemo13_k (field +0xc): k_osop.key |
+| `804D55B4` | `DemoActor_codemo13_d13_KeyNames` | .key motion file name list of DemoActor_codemo13_d13 (field +0xc): d13_cnop.key |
+| `804D55B8` | `DemoActor_codemo13_hR_KeyNames` | .key motion file name list of DemoActor_codemo13_hR (field +0xc): hR_cnop.key |
+| `804D55BC` | `DemoCut_codemo13_ActorList` | actor list of cut 67 ("/Ajioka/ADemo/codemo13.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D55C4` | `DemoActor_hodemo14_d14_KeyNames` | .key motion file name list of DemoActor_hodemo14_d14 (field +0xc): d14_hkop.key |
+| `804D55C8` | `DemoActor_hodemo14_hR_KeyNames` | .key motion file name list of DemoActor_hodemo14_hR (field +0xc): hR_hkop.key |
+| `804D55CC` | `DemoActor_hodemo14_k_KeyNames` | .key motion file name list of DemoActor_hodemo14_k (field +0xc): k_hkop.key |
+| `804D55D0` | `DemoActor_nodemo14_d14_KeyNames` | .key motion file name list of DemoActor_nodemo14_d14 (field +0xc): d14_noop.key |
+| `804D55D4` | `DemoActor_nodemo14_hR_KeyNames` | .key motion file name list of DemoActor_nodemo14_hR (field +0xc): hR_noop.key |
+| `804D55D8` | `DemoCut_nodemo14_ActorList` | actor list of cut 69 ("/Ajioka/ADemo/nodemo14.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D55E0` | `DemoActor_oodemo14_d14_KeyNames` | .key motion file name list of DemoActor_oodemo14_d14 (field +0xc): d14_osop.key |
+| `804D55E4` | `DemoActor_oodemo14_hR_KeyNames` | .key motion file name list of DemoActor_oodemo14_hR (field +0xc): hR_osop.key |
+| `804D55E8` | `DemoActor_oodemo14_k_KeyNames` | .key motion file name list of DemoActor_oodemo14_k (field +0xc): k_osop.key |
+| `804D55EC` | `DemoActor_codemo14_d14_KeyNames` | .key motion file name list of DemoActor_codemo14_d14 (field +0xc): d14_cnop.key |
+| `804D55F0` | `DemoActor_codemo14_hR_KeyNames` | .key motion file name list of DemoActor_codemo14_hR (field +0xc): hR_cnop.key |
+| `804D55F4` | `DemoCut_codemo14_ActorList` | actor list of cut 71 ("/Ajioka/ADemo/codemo14.szp"): Demo_CutTable entry field +4, 2 pointer(s) |
+| `804D5600` | `DemoCuts_Entry75` | cut number list of demo 75 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5604` | `DemoCuts_Entry74` | cut number list of demo 74 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5608` | `DemoCuts_Entry73` | cut number list of demo 73 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D560C` | `DemoCuts_Entry72` | cut number list of demo 72 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5610` | `DemoCuts_Entry71` | cut number list of demo 71 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5614` | `DemoCuts_Entry70` | cut number list of demo 70 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5618` | `DemoCuts_Entry69` | cut number list of demo 69 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D561C` | `DemoCuts_donyu` | cut number list of demo 0 "donyu" (Demo_Table field +8, 0xFF ends) |
+| `804D5624` | `DemoCuts_Entry1` | cut number list of demo 1 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5628` | `DemoCuts_Entry2` | cut number list of demo 2 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D562C` | `DemoCuts_gb_endcall` | cut number list of demo 59 "gb_endcall" (Demo_Table field +8, 0xFF ends) |
+| `804D5634` | `DemoCuts_gb_call01` | cut number list of demo 61 "gb_call01" (Demo_Table field +8, 0xFF ends) |
+| `804D5638` | `DemoCuts_Entry62` | cut number list of demo 62 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D563C` | `DemoCuts_Entry63` | cut number list of demo 63 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5640` | `DemoCuts_Entry64` | cut number list of demo 64 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5644` | `DemoCuts_Entry65` | cut number list of demo 65 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5648` | `DemoCuts_Entry66` | cut number list of demo 66 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D564C` | `DemoCuts_Entry67` | cut number list of demo 67 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5650` | `DemoCuts_Entry68` | cut number list of demo 68 "None" (Demo_Table field +8, 0xFF ends) |
+| `804D5654` | `DemoCuts_hodemo01` | cut number list of demo 5 "hodemo01" (Demo_Table field +8, 0xFF ends) |
+| `804D5658` | `DemoCuts_nodemo01` | cut number list of demo 6 "nodemo01" (Demo_Table field +8, 0xFF ends) |
+| `804D565C` | `DemoCuts_oodemo01` | cut number list of demo 3 "oodemo01" (Demo_Table field +8, 0xFF ends) |
+| `804D5660` | `DemoCuts_codemo01` | cut number list of demo 4 "codemo01" (Demo_Table field +8, 0xFF ends) |
+| `804D5664` | `DemoCuts_hodemo02` | cut number list of demo 9 "hodemo02" (Demo_Table field +8, 0xFF ends) |
+| `804D5668` | `DemoCuts_nodemo02` | cut number list of demo 10 "nodemo02" (Demo_Table field +8, 0xFF ends) |
+| `804D566C` | `DemoCuts_oodemo02` | cut number list of demo 7 "oodemo02" (Demo_Table field +8, 0xFF ends) |
+| `804D5670` | `DemoCuts_codemo02` | cut number list of demo 8 "codemo02" (Demo_Table field +8, 0xFF ends) |
+| `804D5674` | `DemoCuts_hodemo03` | cut number list of demo 13 "hodemo03" (Demo_Table field +8, 0xFF ends) |
+| `804D5678` | `DemoCuts_nodemo03` | cut number list of demo 14 "nodemo03" (Demo_Table field +8, 0xFF ends) |
+| `804D567C` | `DemoCuts_oodemo03` | cut number list of demo 11 "oodemo03" (Demo_Table field +8, 0xFF ends) |
+| `804D5680` | `DemoCuts_codemo03` | cut number list of demo 12 "codemo03" (Demo_Table field +8, 0xFF ends) |
+| `804D5684` | `DemoCuts_hodemo04` | cut number list of demo 17 "hodemo04" (Demo_Table field +8, 0xFF ends) |
+| `804D5688` | `DemoCuts_nodemo04` | cut number list of demo 18 "nodemo04" (Demo_Table field +8, 0xFF ends) |
+| `804D568C` | `DemoCuts_oodemo04` | cut number list of demo 15 "oodemo04" (Demo_Table field +8, 0xFF ends) |
+| `804D5690` | `DemoCuts_codemo04` | cut number list of demo 16 "codemo04" (Demo_Table field +8, 0xFF ends) |
+| `804D5694` | `DemoCuts_hodemo05` | cut number list of demo 21 "hodemo05" (Demo_Table field +8, 0xFF ends) |
+| `804D5698` | `DemoCuts_nodemo05` | cut number list of demo 22 "nodemo05" (Demo_Table field +8, 0xFF ends) |
+| `804D569C` | `DemoCuts_oodemo05` | cut number list of demo 19 "oodemo05" (Demo_Table field +8, 0xFF ends) |
+| `804D56A0` | `DemoCuts_codemo05` | cut number list of demo 20 "codemo05" (Demo_Table field +8, 0xFF ends) |
+| `804D56A4` | `DemoCuts_hodemo06` | cut number list of demo 25 "hodemo06" (Demo_Table field +8, 0xFF ends) |
+| `804D56A8` | `DemoCuts_nodemo06` | cut number list of demo 26 "nodemo06" (Demo_Table field +8, 0xFF ends) |
+| `804D56AC` | `DemoCuts_oodemo06` | cut number list of demo 23 "oodemo06" (Demo_Table field +8, 0xFF ends) |
+| `804D56B0` | `DemoCuts_codemo06` | cut number list of demo 24 "codemo06" (Demo_Table field +8, 0xFF ends) |
+| `804D56B4` | `DemoCuts_hodemo07` | cut number list of demo 29 "hodemo07" (Demo_Table field +8, 0xFF ends) |
+| `804D56B8` | `DemoCuts_nodemo07` | cut number list of demo 30 "nodemo07" (Demo_Table field +8, 0xFF ends) |
+| `804D56BC` | `DemoCuts_oodemo07` | cut number list of demo 27 "oodemo07" (Demo_Table field +8, 0xFF ends) |
+| `804D56C0` | `DemoCuts_codemo07` | cut number list of demo 28 "codemo07" (Demo_Table field +8, 0xFF ends) |
+| `804D56C4` | `DemoCuts_hodemo08` | cut number list of demo 33 "hodemo08" (Demo_Table field +8, 0xFF ends) |
+| `804D56C8` | `DemoCuts_nodemo08` | cut number list of demo 34 "nodemo08" (Demo_Table field +8, 0xFF ends) |
+| `804D56CC` | `DemoCuts_oodemo08` | cut number list of demo 31 "oodemo08" (Demo_Table field +8, 0xFF ends) |
+| `804D56D0` | `DemoCuts_codemo08` | cut number list of demo 32 "codemo08" (Demo_Table field +8, 0xFF ends) |
+| `804D56D4` | `DemoCuts_hodemo09` | cut number list of demo 37 "hodemo09" (Demo_Table field +8, 0xFF ends) |
+| `804D56D8` | `DemoCuts_nodemo09` | cut number list of demo 38 "nodemo09" (Demo_Table field +8, 0xFF ends) |
+| `804D56DC` | `DemoCuts_oodemo09` | cut number list of demo 35 "oodemo09" (Demo_Table field +8, 0xFF ends) |
+| `804D56E0` | `DemoCuts_codemo09` | cut number list of demo 36 "codemo09" (Demo_Table field +8, 0xFF ends) |
+| `804D56E4` | `DemoCuts_hodemo10` | cut number list of demo 41 "hodemo10" (Demo_Table field +8, 0xFF ends) |
+| `804D56E8` | `DemoCuts_nodemo10` | cut number list of demo 42 "nodemo10" (Demo_Table field +8, 0xFF ends) |
+| `804D56EC` | `DemoCuts_oodemo10` | cut number list of demo 39 "oodemo10" (Demo_Table field +8, 0xFF ends) |
+| `804D56F0` | `DemoCuts_codemo10` | cut number list of demo 40 "codemo10" (Demo_Table field +8, 0xFF ends) |
+| `804D56F4` | `DemoCuts_hodemo11` | cut number list of demo 45 "hodemo11" (Demo_Table field +8, 0xFF ends) |
+| `804D56F8` | `DemoCuts_nodemo11` | cut number list of demo 46 "nodemo11" (Demo_Table field +8, 0xFF ends) |
+| `804D56FC` | `DemoCuts_oodemo11` | cut number list of demo 43 "oodemo11" (Demo_Table field +8, 0xFF ends) |
+| `804D5700` | `DemoCuts_codemo11` | cut number list of demo 44 "codemo11" (Demo_Table field +8, 0xFF ends) |
+| `804D5704` | `DemoCuts_hodemo12` | cut number list of demo 49 "hodemo12" (Demo_Table field +8, 0xFF ends) |
+| `804D5708` | `DemoCuts_nodemo12` | cut number list of demo 50 "nodemo12" (Demo_Table field +8, 0xFF ends) |
+| `804D570C` | `DemoCuts_oodemo12` | cut number list of demo 47 "oodemo12" (Demo_Table field +8, 0xFF ends) |
+| `804D5710` | `DemoCuts_codemo12` | cut number list of demo 48 "codemo12" (Demo_Table field +8, 0xFF ends) |
+| `804D5714` | `DemoCuts_hodemo13` | cut number list of demo 53 "hodemo13" (Demo_Table field +8, 0xFF ends) |
+| `804D5718` | `DemoCuts_nodemo13` | cut number list of demo 54 "nodemo13" (Demo_Table field +8, 0xFF ends) |
+| `804D571C` | `DemoCuts_oodemo13` | cut number list of demo 51 "oodemo13" (Demo_Table field +8, 0xFF ends) |
+| `804D5720` | `DemoCuts_codemo13` | cut number list of demo 52 "codemo13" (Demo_Table field +8, 0xFF ends) |
+| `804D5724` | `DemoCuts_hodemo14` | cut number list of demo 57 "hodemo14" (Demo_Table field +8, 0xFF ends) |
+| `804D5728` | `DemoCuts_nodemo14` | cut number list of demo 58 "nodemo14" (Demo_Table field +8, 0xFF ends) |
+| `804D572C` | `DemoCuts_oodemo14` | cut number list of demo 55 "oodemo14" (Demo_Table field +8, 0xFF ends) |
+| `804D5730` | `DemoCuts_codemo14` | cut number list of demo 56 "codemo14" (Demo_Table field +8, 0xFF ends) |
+| `804D5734` | `DemoCuts_gameboy` | cut number list of demo 77 "gameboy" (Demo_Table field +8, 0xFF ends) |
+| `804D6DE0` | `Effect_EmptyName` | empty string used by unused entries of Effect_ByIdTable and Effect_MapByIdTable |
+| `804D6F98` | `ParticlePool_EmptyName` | empty string used by entries without a second texture in ParticlePool_SecondBtiNames |
+| `804D7040` | `MdlDataGeneral_Files_k03_elem1_eyes` | file-name list of model "k03-elem1_eyes.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Default) |
+| `804D7044` | `MdlDataGeneral_Files_oryap` | file-name list of model "oryap.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7054` | `MdlDataGeneral_Files_dia` | file-name list of model "dia.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7058` | `MdlDataGeneral_Files_cdia` | file-name list of model "cdia.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D705C` | `MdlDataGeneral_Files_rdia` | file-name list of model "rdia.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7060` | `MdlDataGeneral_Files_gold` | file-name list of model "gold.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7064` | `MdlDataGeneral_Files_emerald` | file-name list of model "emerald.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7068` | `MdlDataGeneral_Files_ruby` | file-name list of model "ruby.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D706C` | `MdlDataGeneral_Files_sapphire` | file-name list of model "sapphire.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7070` | `MdlDataGeneral_Files_spearl` | file-name list of model "spearl.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7074` | `MdlDataGeneral_Files_mpearl` | file-name list of model "mpearl.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7078` | `MdlDataGeneral_Files_lpearl` | file-name list of model "lpearl.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D707C` | `MdlDataGeneral_Files_sheart` | file-name list of model "sheart.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7080` | `MdlDataGeneral_Files_mheart` | file-name list of model "mheart.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7084` | `MdlDataGeneral_Files_lheart` | file-name list of model "lheart.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7088` | `MdlDataGeneral_Files_babyp` | file-name list of model "babyp.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7090` | `MdlDataGeneral_Files_moon_glow` | file-name list of model "moon_glow.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7094` | `MdlDataGeneral_Files_oukan` | file-name list of model "oukan.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D7098` | `MdlDataGeneral_Files_elefire` | file-name list of model "elefire.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D709C` | `MdlDataGeneral_Files_eleice` | file-name list of model "eleice.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D70A0` | `MdlDataGeneral_Files_elewater` | file-name list of model "elewater.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+| `804D70A4` | `MdlDataGeneral_Files_funsui` | file-name list of model "funsui.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |

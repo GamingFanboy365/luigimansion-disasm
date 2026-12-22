@@ -6,12 +6,12 @@ mansion. The game never loads four of the others.
 | Map | What it is | Collision triangles |
 |---|---|---|
 | 0 | test house, **unused** | 746 |
-| 1 | the Professor's lab | 292 |
+| 1 | the Professor's [lab](The-Lab.md) | 292 |
 | 2 | the mansion, 72 [rooms](Rooms.md) | 11,829 |
 | 3 | Training Room | 766 |
 | 4 | room of the Ghost Portrificationizer | 174 |
 | 5 | Gallery hall, short, **unused** | 743 |
-| 6 | Gallery | 1,472 |
+| 6 | [Gallery](Gallery.md) | 1,472 |
 | 7 | Gallery hall, long, **unused** | 871 |
 | 8 | Gallery hall, longest, **unused** | 792 |
 | 9 | the roof, where Bowser is fought | 338 |

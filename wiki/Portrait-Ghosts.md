@@ -72,6 +72,8 @@ Luigi's own health when they are caught:
 For Boolossus that is the moment the last small Boo is caught. For King Boo it is
 the moment Luigi picks up the crown. We checked these limits in an emulator.
 
+The pictures hang in the [Gallery](Gallery.md), in an order of their own.
+
 **Where this comes from:** `list_2.blo` inside `main.dol` (names, titles, ages),
 `EnBasicTsuri_SpawnPearl` (`0x800CB708`), `EnBasicTsuri_PearlTypeByGrade`
 (`0x8020C828`), `GalleryRec_RaisePortraitGrade` (`0x800554F0`), and message `0x15` of

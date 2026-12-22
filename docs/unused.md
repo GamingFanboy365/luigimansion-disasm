@@ -556,6 +556,22 @@ sequence entered, the JIT compiled the blocks after the wait loop
 (`0x80005A20`, `0x80005A44`, ...) and the matcher's match path (`0x8000AF48`).
 In a control run without the sequence, none of those blocks ran.
 
+### Three more button codes (confirmed never read)
+
+`StaticInit_ButtonToggles` (`8000AFA8`) runs at start-up and fills three 0x18-byte records
+(`ButtonToggles_Unused`, `803A3A98`). They have the layout that
+`CrashScreen_CheckButtonSequence` works on: a list of buttons, how far the player
+has got, and an on/off state. The lists are in `ButtonToggles_StaticData` at `0x8021DA98`:
+
+| List | Values | Buttons |
+|---|---|---|
+| 1 | `0x40 0x20 0x40 0x20` | L, R, L, R |
+| 2 | `0x08 0x08 0x04 0x04` | D-pad Up, Up, Down, Down |
+| 3 | `0x01 0x01 0x02 0x02` | D-pad Left, Left, Right, Right |
+
+No other code refers to the records, so entering the codes does nothing. What they
+switched on is not known. The Japanese build has the same function and lists.
+
 ### Player debug overlays (confirmed never enabled)
 
 `Player_DrawPass` (`800B172C`) (a draw routine for the object built by `Player_Ctor`) has three

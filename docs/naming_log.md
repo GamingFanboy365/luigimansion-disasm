@@ -17778,3 +17778,138 @@ Names for the values and variables that functions read directly. Each row says w
 | `804D9864` | `DB_PendingBytes` | low 15 bits of the mailbox word, returned by DBQueryData and cleared by DBRead |
 | `804D9868` | `DB_DataFlagPtr` | address of the data flag given to the caller of DBInitComm |
 | `804D986C` | `DB_DataReceivedFlag` | flag byte set by DB_OnDataReceived and DBQueryData and cleared by DBRead |
+
+## The last unnamed functions and data
+
+Descriptive names (ours) for everything that was still unnamed in the USA build, apart from text and number
+constants. `_DeadReturn` and `_DeadBranch` are instructions the compiler left behind a function that nothing
+reaches. `VSlot<offset>` names an empty virtual function by its place in the class table. `Unread` means the
+program stores a value and no direct access reads it; the ending is the last part of the address or the offset.
+The number constants in `.sdata2` are left as they are: they are plain numbers in the middle of calculations.
+
+| Address | Name | Evidence |
+| --- | --- | --- |
+| `8000AFA8` | `StaticInit_ButtonToggles` | .ctors entry; fills the three 0x18-byte records ButtonToggles_Unused, each pointing at one zero-terminated button list, in the layout CrashScreen_CheckButtonSequence uses; nothing reads them afterwards |
+| `80018EC4` | `RoomState_GetHallwayAxis` | bits of word +4 of the room record at room state +0x18: 2 for bit 1 (the 11 mansion rooms with it are all longest in z), 1 for bit 2 (9 of 10 are longest in x, most of them 550 units deep), else 0; SaEnTelesa_EnterNormal_S02 doubles its timer when it is not 0 |
+| `8001CF24` | `RoomVis_InitUnusedOverride` | clears RoomVis_UnusedInitFlag and RoomVis_UnusedOverrideSet; called by GameWorld_Init; nothing reads either byte |
+| `8001CF34` | `RoomVis_ClearUnusedOverride` | clears RoomVis_UnusedOverrideSet; called by GameWorld_PrepareView; the byte is never read |
+| `8001CF40` | `RoomVis_SetUnusedOverride` | 0 clears RoomVis_UnusedOverrideSet, any other argument is stored in RoomVis_UnusedOverrideArg and sets it; both map-screen callers pass 0 and nothing reads the result |
+| `800265E4` | `RoomObj_Init_DeadReturn` | return instruction left after the last branch of RoomObj_Init; nothing reaches it |
+| `800468AC` | `StaticInit_CoinModelNop` | empty .ctors entry behind CoinModel_Destroy |
+| `80058364` | `StaticInit_MdlNop` | empty .ctors entry behind Mdl_GetTevStageCount |
+| `8005E9D0` | `Character_GetDefaultFloatA4` | returns the first float of ObjType_FloatPairs (40) whatever type it is given; Character_Ctor and Character_SetObjType store it at +0xA4 |
+| `8005E9DC` | `Character_GetDefaultFloatA8` | returns the second float of ObjType_FloatPairs (200) whatever type it is given; stored at character +0xA8 by the same two callers |
+| `80061C8C` | `Mdl_Relocate_DeadBranch` | branch back into Mdl_Relocate left after its return; nothing reaches it |
+| `80061C90` | `Mdl_Relocate_DeadReturn` | return instruction left after Mdl_Relocate; nothing reaches it |
+| `8006A348` | `Character_VSlot18Nop` | empty function in vtable slot +0x18 of Character, Player and KtOyadama; no caller found |
+| `8006A34C` | `Character_VSlot1CReturn0` | returns 0; vtable slot +0x1C of Character, Player and KtOyadama; no caller found |
+| `8007506C` | `PlayerState_Init_DeadReturn` | return instruction left after the last branch of PlayerState_Init; nothing reaches it |
+| `80078000` | `KudaEnd_InitFromConfig_DeadReturn` | return instruction left after the last branch of KudaEnd_InitFromConfig; nothing reaches it |
+| `8009B444` | `KtEnKihon_VSlot98Nop` | empty function in vtable slot +0x98 of KtEnKihon and the portrait ghosts that inherit it, behind KtEnKihon_OnVacLinkStartHook |
+| `800BB1A4` | `MapCol_PolygonHookNop` | empty function; EnBasicTsuri_PickMogakuYaw and EnBasicTsuri_UpdateMogakuFlight call it with a found map polygon number and 0xFFF8 |
+| `800C231C` | `EnemyStrategy_VSlot18Nop` | empty function in vtable slot +0x18 of EnemyStrategy and the classes that inherit it, behind EnemyStrategy_CanBeVacuumedAlwaysFalse |
+| `800F5CB8` | `AEnZakoBase_VSlotBCNop` | empty function in vtable slot +0xBC of AEnZakoBase and the classes that inherit it, behind AEnZakoBase_EmitIceHitVanishEffect |
+| `8012BEB4` | `PtclEmitter_ResetTimer` | sets the halfword timer +0x2C of a particle emitter to its interval +0xA8 minus the byte +0x109; the four DustlevelMgr emit functions call it before they switch the emitter on |
+| `80141690` | `SuctionWarp_CalcEasedProgress_DeadBranch1` | branch back into SuctionWarp_CalcEasedProgress left after its return; nothing reaches it |
+| `80141694` | `SuctionWarp_CalcEasedProgress_DeadBranch2` | second branch of the same kind |
+| `80141698` | `SuctionWarp_CalcEasedProgress_DeadReturn` | return instruction left after SuctionWarp_CalcEasedProgress; nothing reaches it |
+| `80142C14` | `SaEnDancer_IsPlayerOffSpinZone` | 1 while byte +0x7A of the player data is 0; Player_RefreshPlayerData copies it from Player +0xFC3, which Player_UpdateMoveVelocity sets while SpinZone_GetCarryOffset carries the player round |
+| `80188710` | `Sound_ExtraUpdateNop` | empty function; Game_RunScene calls it each frame when Game_ExtraSoundUpdateEnabled is set |
+| `80190E3C` | `StaticInit_AudioListenerPtrs` | .ctors entry; stores the addresses of AudioSys_ListenerPos, AudioSys_ListenerVecB and AudioSys_ListenerMtx in AudioSys_ListenerPtrs |
+| `80197460` | `StaticInit_AudioNullActorPos` | .ctors entry; zeroes the four words of AudioSys_NullActorPos |
+| `8019F824` | `AudioChList_PushBack_DeadReturn` | return instruction left after the last branch of AudioChList_PushBack; nothing reaches it |
+| `801A1740` | `AudioDspBlk_SetField0E` | stores a byte as halfword +0xE of DSP channel block n; AudioCh_WriteDspStartParams passes byte +0x60 of the channel manager (0 from AudioChMgr_Init), AudioStream_StartDspBlock passes 0 |
+| `801A1A60` | `AudioDspBlk_SetField150` | stores halfword +0x150 of DSP channel block n; AudioCh_WriteDspParams passes +0x4C of the channel manager |
+| `801BCCE0` | `J3DFog_VSlot0CNop` | empty function in the slot behind the destructor in both J3DFog vtables |
+| `801C26E4` | `J3DMat2_CountUniqueEntries_DeadReturn` | return instruction left after the last branch of J3DMat2_CountUniqueEntries; nothing reaches it |
+| `801E26CC` | `PSVECSquareMag_DeadReturn` | second return instruction behind PSVECSquareMag; nothing reaches it |
+| `8020C060` | `RoomArc_LoadAnms_UpVecs` | two (0,1,0) vectors at the start of the constants of RoomArc_LoadAnms |
+| `8020C754` | `Player_ZeroVec_Unused` | second zero vector behind Player_ZeroVec; no direct access |
+| `8020D290` | `Effect_UnusedTcPcrNames` | pointers to the names tc_s2.pcr, tc_s4.pcr and tc_s8.pcr; no direct access |
+| `80216860` | `CharColSpheres_Unused1` | sphere record {-1, radius 100, offset (0,-50,0)} that CharColDef_Unused1 points to |
+| `80216874` | `CharColCylinder_Unused1` | cylinder record {20, 100, offset (0,-150,0)} that CharColDef_Unused1 points to |
+| `80216888` | `CharColDef_Unused1` | collision definition between those of obaasan and eater; no table points to it |
+| `80217178` | `CharColSpheres_Unused2` | sphere record {-1, radius 55, no offset} that CharColDef_Unused2 points to |
+| `8021718C` | `CharColCylinder_Unused2` | cylinder record {10, 20, offset (0,-10,0)} that CharColDef_Unused2 points to |
+| `802171A0` | `CharColDef_Unused2` | collision definition between those of kopabom and tubone; no table points to it |
+| `8021765C` | `Std_ExceptionNames` | names std::exception and bad_alloc; __RTTI__Q23std9exception points to the first |
+| `802181B4` | `HeaderOnes_UnusedCopy_12` | zero word and six 1.0 floats, another copy of the shared header floats; no direct access |
+| `8021DA80` | `ButtonToggles_StaticData` | six 1.0 header floats, then three zero-terminated button lists: L R L R, Up Up Down Down, Left Left Right Right; StaticInit_ButtonToggles puts their addresses in ButtonToggles_Unused |
+| `8021DFAC` | `Scene_NamePoolPad` | single zero byte behind the strings before SceneBoot_StaticData; no direct access |
+| `80300F64` | `Furniture_InstrumentSoundParams` | eight 0x18-byte records {note effect, track byte +4, offset floats, frames +0x14}, reached as Furniture_StaticData +0x1B4: Furniture_UpdateInstrumentToggle passes the track to Sound_SetInstrumentPlaying and the effect to Effect_EmitMusicNote |
+| `80301058` | `JKRFileFinder_UnusedRttiBases_1` | zeros behind an unused copy of the name JKRFileFinder; no record points here |
+| `80304988` | `JSUIosBase_UnusedRttiBases_1` | zeros behind an unused copy of the name JSUIosBase; no record points here |
+| `80335D40` | `JSUIosBase_UnusedRttiBases_2` | same as JSUIosBase_UnusedRttiBases_1 |
+| `803380C8` | `JSUIosBase_UnusedRttiBases_3` | same as JSUIosBase_UnusedRttiBases_1 |
+| `803389C8` | `JSUIosBase_UnusedRttiBases_4` | same as JSUIosBase_UnusedRttiBases_1 |
+| `80338C08` | `JSUIosBase_UnusedRttiBases_5` | same as JSUIosBase_UnusedRttiBases_1 |
+| `80338CAC` | `Mdl_UnusedIndexTable` | the numbers 0 to 7 and a zero word behind the string s3dmodel.cpp; no direct access |
+| `80338F98` | `ObjType_FloatPairs` | room for 381 float pairs, the first five are (40, 200) and the rest 0; Character_GetDefaultFloatA4 and Character_GetDefaultFloatA8 only ever read the first pair |
+| `80339C00` | `JKRFileFinder_UnusedRttiBases_2` | same as JKRFileFinder_UnusedRttiBases_1 |
+| `8033B104` | `JKRFileFinder_UnusedRttiBases_3` | same as JKRFileFinder_UnusedRttiBases_1 |
+| `80352DDC` | `PlayerState_UnusedStrengthNames` | value and name pairs None, Normal, Very, VeryVery, VeryVeryVery, Weapon in front of PlayerState_AttackedKindNames; no direct access |
+| `80359F20` | `JKRFileFinder_UnusedRttiBases_4` | same as JKRFileFinder_UnusedRttiBases_1 |
+| `8035A1A4` | `EnThought_EffectStopPtmf` | member function pointer {0, -1, EffectPtr_StopVCall} in front of EnThought_EffectStartPtmf; no direct access |
+| `8036E260` | `WaterMgr_UnusedSphereModelData` | string sphere.mdl, then a table that points to the names ball.mdl and sphere.mdl; no direct access |
+| `8036E2B8` | `WaterMgr_UnusedCylinderModelData` | string cylinder.mdl, then a table that points to the names pipe.mdl and cylinder.mdl; no direct access |
+| `803767D8` | `PtclSys_UnusedFloats` | floats 2.0, 1.2, 2.0; no direct access |
+| `8037E608` | `TBaseParam_TypeData_26` | name string that TBaseParam_TypeRecord_26 points to, then the unused name, base lists and header floats of TParamT<long> |
+| `80381AF0` | `PEBase_UnusedRttiBases` | zeros and the word -4 behind PEBase_RttiBases_2; no record points here |
+| `80384F94` | `MdlPeObakeP_UnusedRttiBases` | zeros behind MdlPeObakeP_RttiBases; no record points here |
+| `80385F68` | `ElemObake_HeaderOnes` | six 1.0 floats that StaticInit_ElemObake reads |
+| `80392EA0` | `J3D_UnusedPairTable` | the 16 byte pairs (0,0) to (3,3) and eight halfwords from 285 to 362 in steps of 11; no direct access |
+| `8039489E` | `OSInit_ReportStrings` | messages from "Kernel built" to the arena report, starting with two padding bytes |
+| `80394AE9` | `OSCache_ReportStrings` | messages about machine checks, DMA errors and the caches, starting with padding bytes |
+| `80394EDE` | `OSContext_ReportStrings` | messages of the register dump and the unhandled exceptions, starting with two padding bytes |
+| `803955F5` | `DVD_BootStrings` | messages load fst, app booted from bootrom and bootrom, starting with padding bytes |
+| `80395752` | `DVD_DiskInfoStrings` | messages Company, Disk #, Game ver and Streaming, starting with two padding bytes |
+| `803A3A98` | `ButtonToggles_Unused` | three 0x18-byte button sequence records filled by StaticInit_ButtonToggles; nothing reads them |
+| `803A3C78` | `GameWorld_WorkHead` | 16 bytes in front of GameWorld_GhostHpScreenRect; GameWorld_Init and GameWorld_SetupOnePlayerViews only use the address as a base to reach that rectangle |
+| `8043130C` | `AudioSys_ListenerVecB` | second vector of the listener, its address is stored in AudioSys_ListenerPtrs by StaticInit_AudioListenerPtrs |
+| `8049E488` | `AudioSeq_TrackRecordsPad` | 0x18 bytes between AudioSeq_TrackRecords and AudioFileStream_Slots; no direct access |
+| `804D5B14` | `SaEnTelesa_AppearField310` | 1.0 stored at SaEnTelesa +0x310 by SaEnTelesa_EnterAppear |
+| `804D5B18` | `SaEnTelesa_AppearField314` | 1.0 stored at SaEnTelesa +0x314 by SaEnTelesa_EnterAppear |
+| `804D7940` | `AudioCh_DefaultOscTable` | halfwords {1, 10, 0, 15} that AudioCh_DefaultOscillator points to |
+| `804D8228` | `RoomVis_UnusedInitFlag` | cleared by RoomVis_InitUnusedOverride; never read |
+| `804D8229` | `RoomVis_UnusedOverrideSet` | set and cleared by the three RoomVis override functions; never read |
+| `804D822C` | `RoomVis_UnusedOverrideArg` | argument stored by RoomVis_SetUnusedOverride; never read |
+| `804D8260` | `PlayerCam_UnreadFlag60` | cleared by PlayerCam_ResetState; never read |
+| `804D8384` | `SkyBox_UnreadWord84` | cleared by SkyBox_Init; never read |
+| `804D83C0` | `GameWorld_UnreadMapColFlag` | cleared by GameWorld_InitMapColGroups; never read |
+| `804D8400` | `TitleScreen_UnreadFloat` | set by TitleScreen_Load; never read |
+| `804D849A` | `LifeMeter_UnreadValue9A` | 180, set by LifeMeter_LoadTextures; never read |
+| `804D849C` | `LifeMeter_UnreadValue9C` | 192, set by LifeMeter_LoadTextures; never read |
+| `804D849E` | `LifeMeter_UnreadValue9E` | 342, set by LifeMeter_LoadTextures; never read |
+| `804D84FE` | `MsgWindow_UnreadValueFE` | 350, set by MsgWindow_LoadTextures; never read |
+| `804D8500` | `MsgWindow_UnreadValue00` | 294, set by MsgWindow_LoadTextures; never read |
+| `804D8502` | `MsgWindow_UnreadPosX` | 28, the value MsgWindow_LoadTextures also puts in the x entries of windows 0, 1 and 3; never read |
+| `804D8504` | `MsgWindow_UnreadPosY` | 21, the value MsgWindow_LoadTextures also puts in the y entries of windows 0, 1 and 3; never read |
+| `804D8536` | `MsgWindow_UnreadWindow2PosX` | 19, the value MsgWindow_LoadTextures also puts in the x entry of window 2; never read |
+| `804D8538` | `MsgWindow_UnreadWindow2PosY` | 353, the value MsgWindow_LoadTextures also puts in the y entry of window 2; never read |
+| `804D853A` | `MsgWindow_UnreadValue3A` | 472, set by MsgWindow_LoadTextures; never read |
+| `804D859C` | `HudStub_UnreadByte9C` | 0, set by HudStub_Init; never read |
+| `804D859D` | `HudStub_UnreadByte9D` | 255, set by HudStub_Init; never read |
+| `804D859E` | `HudStub_UnreadByte9E` | 234, set by HudStub_Init; never read |
+| `804D859F` | `HudStub_UnreadByte9F` | 0, set by HudStub_Init; never read |
+| `804D85A0` | `HudStub_UnreadByteA0` | 255, set by HudStub_Init; never read |
+| `804D85A2` | `HudStub_UnreadValueA2` | 40, set by HudStub_Init; never read |
+| `804D85A4` | `HudStub_UnreadValueA4` | 26, set by HudStub_Init; never read |
+| `804D85BC` | `CoinModel_UnreadByteBC` | 0, set by CoinModel_Ctor; never read |
+| `804D85C0` | `CoinModel_UnreadFloatC0` | set by CoinModel_Ctor; never read |
+| `804D85C4` | `CoinModel_UnreadFloatC4` | set by CoinModel_Ctor; never read |
+| `804D85C8` | `CoinModel_UnreadFloatC8` | set by CoinModel_Ctor; never read |
+| `804D85CC` | `CoinModel_UnreadFloatCC` | set by CoinModel_Ctor; never read |
+| `804D85D0` | `CoinModel_UnreadValueD0` | 5, set by CoinModel_Ctor; never read |
+| `804D85D2` | `CoinModel_UnreadValueD2` | 0, set by CoinModel_Ctor; never read |
+| `804D85D4` | `CoinModel_UnreadValueD4` | 2, set by CoinModel_Ctor; never read |
+| `804D85D6` | `CoinModel_UnreadValueD6` | 0, set by CoinModel_Ctor; never read |
+| `804D85D8` | `CoinModel_UnreadValueD8` | 0, set by CoinModel_Ctor; never read |
+| `804D85DA` | `CoinModel_UnreadByteDA` | 150, set by CoinModel_Ctor; never read |
+| `804D85DB` | `CoinModel_UnreadByteDB` | 1, set by CoinModel_Ctor; never read |
+| `804D8D98` | `SaEnZakoUtility_DefaultByte5C` | byte that SaEnZakoUtility_Init copies to +0x5C; never written |
+| `804D9344` | `AudioAram_UnreadWord44` | 0, set by AudioAram_Init; never read |
+| `804D9348` | `AudioAram_UnreadWord48` | 0, set by AudioAram_Init; never read |
+| `804D934C` | `AudioAram_UnreadWord4C` | 0, set by AudioAram_Init; never read |
+| `804D9350` | `AudioAram_UnreadWord50` | 0, set by AudioAram_Init; never read |
+| `804D9354` | `AudioAram_UnreadWord54` | 0x40, set by AudioAram_Init; never read |
+| `804D9358` | `AudioAram_UnreadBaseCopy` | the ARAM base address, set by AudioAram_Init; never read |

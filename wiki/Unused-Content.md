@@ -48,6 +48,9 @@ page is a tour; the evidence for each item is in
 
 ## Code that can never run
 
+- **Three button codes.** The game sets up three secret codes when it starts:
+  L R L R, Up Up Down Down, and Left Left Right Right. Each was meant to switch
+  something on and off, but nothing checks them any more, so we don't know what.
 - **Two-player views.** The program can set up a second player's view, but the
   count of extra players is never raised. Forcing it in an emulator ran without
   crashing.

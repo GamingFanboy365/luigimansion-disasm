@@ -42,6 +42,9 @@ disassembly is complete.
   flashlight, Game Boy Horror) to name the code behind each feature.
 
 ### Naming (main progress metric)
+- **USA names are finished.** Every function and every data object that is not a
+  plain constant has a name. The 3,335 objects still counted as unnamed are number
+  constants in `.sdata2`; text strings are already counted as needing no name.
 - **More splits.** 219 `.text` TUs are applied: the 215 high/medium ones
   from `tools/tu_boundaries.py` and 4 that `tools/tu_pins.py` pinned with
   further evidence (order of literals, pool bases, function alignment,

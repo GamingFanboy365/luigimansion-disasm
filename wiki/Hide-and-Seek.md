@@ -19,9 +19,9 @@ feel the suction. The other three do not move at all.
 5. **The fight starts.** The doors lock. About 3 seconds later the twins vanish, their boxes shut and open once
    more, and after 6 seconds they come out with their toys, a car and a plane.
 
-From here on it is a normal catch: suck a toy away and its owner falls, and his
-[heart shows](Catching-Portrait-Ghosts.md) for about 2 seconds. After that he gets his toy
-back and tries again.
+From here on it is a normal catch. Hold the vacuum on a toy for about 20 frames (0.7 seconds) without a break and
+it comes loose. Its owner falls, and his [heart shows](Catching-Portrait-Ghosts.md) for about 2 seconds. Switch to the ghost
+in that time. If he gets away, he gets his toy back and tries again.
 
 ## If you open an empty box
 
@@ -46,15 +46,18 @@ its own flag, and event 49 uses them to choose what the twins say.
 ## What was tested
 
 In an emulator, with the USA version. A small program of ours put Luigi in the room and in the corridor
-outside, said yes with the A button, and opened the boxes directly.
+outside and kept his health up. Everything else was done with the game's own controls: A to say yes and
+to knock on the boxes, the vacuum for the toys and the ghosts.
 
 - **Boxes:** all five appeared only after Luigi had been in the corridor, and the pair with the twins
   changed whenever the room was out of sight.
 - **Vacuum:** we held the real vacuum next to each box. The two with a twin shook, the three empty ones stayed
   perfectly still.
-- **Right boxes:** both twins appeared, then the car and the plane, and the fight ran as described. The
-  toys were taken away directly, not with the vacuum.
-- **Empty box:** all five boxes opened and both twins came out. After a trip to the corridor there was a
+- **Right boxes:** both twins came out, then the car and the plane, and the fight ran as described.
+- **The fight, start to finish:** each toy was pulled off with the vacuum, and both twins were caught from
+  100 HP down to 0. One took three pulls (67, 21 and 0 HP left), the other two (17 and 0), about 95 seconds in all.
+  Then the boxes and toys disappeared.
+- **Empty box**, opened directly by our program: all five boxes opened and both twins came out. After a trip to the corridor there was a
   new round with a new pair.
 
 Only read from the code: the locked doors, leaving during the fight, and opening an empty box as the

@@ -28,7 +28,7 @@ a hermit in a wardrobe is called "telephone".
 |---|---|---|
 | Boo | `telesa` | Teresa, his name in Japan |
 | Toad | `kinopio` | Kinopio, his name in Japan |
-| Ceiling Surprise | `tenjyo` | 天井 (tenjou), ceiling |
+| Purple Bomber | `tenjyo` | 天井 (tenjou), ceiling |
 | Garbage Can Ghost | `banaoba` | banana and おばけ (obake), ghost |
 
 Why the Gold Ghost is `yapoo`, the Speedy Spirit `iyapoo` and the Purple Puncher `mapoo`, we do not

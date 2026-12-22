@@ -23,10 +23,10 @@ the group before is gone. The light comes on after the final group.
 | Projection Room | 1 Cinema Ghost; 1; 2; 3. The first one waits until Luigi turns on the projector with A | |
 | Storage Room | Purple Puncher; Grabbing Ghost; one of each | |
 | Bathroom (1F) | 2 white Grabbing Ghosts | |
-| Courtyard | Purple Bomber and Ceiling Surprise; 2 Ceiling Surprises | |
+| Courtyard | Ceiling Surprise and Purple Bomber; 2 Purple Bombers | |
 | Sitting Room | 5 Gold Ghosts, once the [candles](Candles.md) burn; 2 Temper Terrors | locked as soon as Luigi enters |
 | Parlor | 1 Gold Ghost; 1; 1, after the [candles](Candles.md) are out | locked during the fight |
-| Sealed Room | Gold Ghost, Purple Puncher, Blue Twirler and Ceiling Surprise at once | |
+| Sealed Room | Gold Ghost, Purple Puncher, Blue Twirler and Purple Bomber at once | |
 | Wardrobe Room | Gold Ghost; Gold Ghost; Garbage Can Ghost and Gold Ghost; the same again | |
 | Anteroom | Gold Ghost; Purple Puncher; 2 Gold Ghosts; Purple Puncher and Gold Ghost | locked during the fight |
 | Astral Hall | three groups, see [Candles](Candles.md) | locked during the fight |
@@ -55,7 +55,8 @@ In the Dining Room this includes Mr. Luggs's two waiters.
 **The Artist's Studio** works the same way, but first has seven groups of three. They start
 once Luigi has talked to Vincent, and each painting wakes up when the group before is gone: Gold
 Ghosts, Purple Punchers, Blue Twirlers, Grabbing Ghosts, Ghost Guys, Garbage Can Ghosts
-and Ceiling Surprises. Its doors stay locked until the light is on.
+and Purple Bombers. Its doors stay locked until the light is on. The whole fight
+has [its own page](The-Artists-Studio.md).
 
 ## Rooms with a rule of their own
 
@@ -68,7 +69,7 @@ and Ceiling Surprises. Its doors stay locked until the light is on.
 | Balcony | after the last piece of Boolossus |
 | Ceramics Studio | after Jarvis |
 | Breaker Room | with the lever |
-| Bottom of the Well | when its Purple Bomber is gone |
+| Bottom of the Well | when its Ceiling Surprise is gone |
 
 ## What was tested
 
@@ -86,7 +87,7 @@ rooms with Toad were left out, and the Bottom of the Well was not finished.
   Room wait for, instead of playing up to them. With the flag the light came on. Without it,
   the Nursery and the last four of these rooms stayed dark. The other three were not tried
   without it.
-- **Bottom of the Well:** its Purple Bomber appeared, but we did not get as far as the light.
+- **Bottom of the Well:** its Ceiling Surprise appeared, but we did not get as far as the light.
 
 - **Leaving halfway:** in the Storage Room and the Anteroom we cleared the first group, saw
   the second, and then took Luigi far away. When he came back, the first group was there again.

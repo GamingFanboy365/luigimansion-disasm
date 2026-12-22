@@ -45,7 +45,7 @@ top speed, and he collapses again after one round.
 | Ghost | When | For how long |
 |---|---|---|
 | Melody Pianissima | First answer [her question](Melodys-Quiz.md). Then: none of her six sheets of music is left | about 6.5 seconds, until she sends new ones |
-| Vincent Van Gore | All seven groups of [painted ghosts](Lighting-Rooms.md#rooms-with-a-portrait-ghost) are beaten, and he has made his speech | about 20 seconds, again and again |
+| Vincent Van Gore | All seven groups of [painted ghosts](The-Artists-Studio.md) are beaten, and he has made his speech | about 20 seconds, again and again |
 | Clockwork Soldiers | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the vacuum has pulled the key off the soldier's back, which only works from behind and while the key turns, and it is not attacking | while it wobbles |
 | Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |
 
@@ -92,8 +92,8 @@ per second.
 | Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
 | Melody Pianissima | real: all 7 instruments, her question, and the vacuum on her sheets | heart 3 times, for 188 to 215 frames |
 | Madame Clairvoya | real light on the crystal ball and all five readings; short cut: the five things were given to Luigi | heart for 302 and 850 frames, then for 130 when the test ended |
-| Henry and Orville | their real event and boxes; short cut: boxes opened and toys taken directly | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
-| Vincent Van Gore | his real events; short cut: painted ghosts removed (with real play our program caught only one of them in three minutes) | all seven groups came, then his speech, then the heart 4 times in a row, for 555 to 667 frames |
+| Henry and Orville | their real game and fight: boxes opened with A, toys pulled off with the vacuum, both caught | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
+| Vincent Van Gore | real: all seven groups of [painted ghosts](The-Artists-Studio.md) caught, then Vincent himself with light and vacuum | caught in three pulls. In an earlier test we left him alone, and the heart came 4 times in a row, for 555 to 667 frames |
 | Jarvis | his real event and real ice, with Luigi put in front of each jar | two tries: once all 7 looks were hit and the fight began, once not; heart many times, mostly for 25 to 52 frames |
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.

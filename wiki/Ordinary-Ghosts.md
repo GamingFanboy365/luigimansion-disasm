@@ -20,12 +20,14 @@ mansion: one for normal play and one for the blackout.
 | Garbage Can Ghost | `banaoba` | 40 | Wardrobe Room, Armory, Safari Room, The Artist's Studio | Laundry Room, Dining Room, Guest Room |
 | Mr. Bones | `skul` | 30 | Graveyard, Telephone Room | - |
 | Bowling Ghost | `putcher1` | 0 | 5 unnamed places | 6 unnamed places |
-| Ceiling Surprise | `tenjyo` | 0 | Courtyard, Sealed Room, The Artist's Studio, 3 unnamed places | 8 unnamed places |
-| Purple Bomber | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places |
+| Purple Bomber | `tenjyo` | 0 | Courtyard, Sealed Room, The Artist's Studio, 3 unnamed places | 8 unnamed places |
+| Ceiling Surprise | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places |
 
 - "Unnamed places" are mostly hallways; they have a [room number](Rooms.md) but no name.
 - The table shows where ghosts are placed, not when or how many appear. That is in
   [How each room lights up](Lighting-Rooms.md) and [Ghosts in the blackout](Blackout-Ghosts.md).
+
+What each of them does to Luigi is in [How ghosts attack](How-Ghosts-Attack.md).
 
 ## Light first, then the vacuum
 

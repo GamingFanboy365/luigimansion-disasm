@@ -7638,7 +7638,7 @@ Capture and despawn handlers (message 4 asks an enemy to despawn; the first slot
 | `80147A28` | `ElemShot_HitEnemiesInVisibleRooms` | Walks the mission enemy slots, and for enemies in a visible room that pass the hit test ElemShot_HitTestCharacter sends them a CharMessage (id 0) via EnThought_HandleMessageDefault. |
 | `80147B40` | `ElemShot_FinishWithSe` | Plays SE 0x824/0x823 by element +0x98, releases the +0x9C effect through slot +0x28 (Release) and sets state +0xB4 to 2 or 0. |
 | `80147C00` | `ElemShot_Cancel` | Optionally plays SE 0x824/0x823 by element +0x98, then clears +0xB4 and releases/forgets the +0x9C effect; called by owner destructors. |
-| `80147E1C` | `ElemShot_ShrinkScale` | Multiplies scale factor +0x30 by a decay constant (clamped) and writes base size +0x24..+0x2C times it into matrix diagonal +0x34/+0x48/+0x5C. |
+| `80147E1C` | `ElemShot_GrowPlayerShotScale` | (called for the player's shots) Multiplies scale factor +0x30 by 1.7 up to a limit of 1.2 and writes base size +0x24..+0x2C times it into matrix diagonal +0x34/+0x48/+0x5C. |
 | `80147E7C` | `ElemShot_GrowScale` | Adds a growth step to scale factor +0x30, clamps by element type +0x98, and writes the scaled diagonal +0x34/+0x48/+0x5C. |
 | `801497F8` | `SaEnCook_PushTypeStrategyOnVacLinkStart` | shared handler (SaEnCook, SaEnKeito1, KtEnKeito, reached through thunk SaEnCook_PushTypeStrategyOnVacLinkStartThunk) for CharMessage 9 (sent by EnThought_UpdateVacLink from EnThought_Update): EnStrategy_PushTypeContainer then state 7 |
 | `8014A3D0` | `SaEnEater_ExecWaitThenAttack` | State 3 exec: counts down the random wait at +0x14C then plays ATTACK01 and switches to state 5. |
@@ -7921,8 +7921,8 @@ Room visibility through door portals, room drawing, lights and thunder, doors an
 | `800243F0` | `EvtCamera_OnUpdate` | update callback given by EvtCamera_Start/EvtCamera_StartG: EvtCamera_EvalKeys, then advances the frame +0xE4 by 1 clamped to the track length of EvtCamera_CmnData |
 | `800245CC` | `EvtCamera_IsFinished` | returns EvtCamera_Finished, cleared by EvtCamera_Start/EvtCamera_StartG and set by EvtCamera_EvalKeys when the key frames run out; polled by EvtScr_Interpret |
 | `800245D4` | `CamCtrl_OnBeginLookAt` | begin callback used by EvtCamera_SetTarget and CamCtrl_StartLookAtPoint: clears PlayerCam_ParamSetChanged, sets the fade RoomMgr_FadeAlpha to 0xFF, resets the frame counter +0xE0, sets fov 26 (PlayerCam_DefaultFovY) and room-vis mode 0 |
-| `80024680` | `CamCtrl_UpdateLookAtPoint` | override update of CamCtrl_StartLookAtPoint: eases the target +0x8C toward the stored point and the eye +0x98 toward the point raised/shifted by CamCtrl_LookAtFrames/CamCtrl_LookAtFrame (Vec_ApproachDamped, rate 2), and ends the override (CamCtrl_End) when the frame counter  |
-| `80024804` | `CamCtrl_StartLookAtPoint` | stores point r3 at PlayerCam_SpecialMode +0x1C, the y/z offsets r4/r5 in CamCtrl_LookAtFrames/CamCtrl_LookAtFrame and the duration r6 in lbl_804D82B0, then starts an override on controller GameWorld_ViewCameras[0] with CamCtrl_Begin (update CamCtrl_UpdateLookAtPoint, begin CamCtrl_OnBeginLook |
+| `80024680` | `CamCtrl_UpdateLookAtPoint` | override update of CamCtrl_StartLookAtPoint: eases the target +0x8C toward the stored point and the eye +0x98 toward the point raised/shifted by CamCtrl_LookAtEyeOffsetZ/CamCtrl_LookAtEyeOffsetY (Vec_ApproachDamped, rate 2), and ends the override (CamCtrl_End) when the frame counter  |
+| `80024804` | `CamCtrl_StartLookAtPoint` | stores point r3 at PlayerCam_SpecialMode +0x1C, the eye offsets r4 (z) and r5 (y) in CamCtrl_LookAtEyeOffsetZ/CamCtrl_LookAtEyeOffsetY and the duration r6 in CamCtrl_LookAtPointFrames, then starts an override on controller GameWorld_ViewCameras[0] with CamCtrl_Begin (update CamCtrl_UpdateLookAtPoint, begin CamCtrl_OnBeginLook |
 | `80024874` | `CamCtrl_EndMainOverride` | calls CamCtrl_End(GameWorld_ViewCameras[0], 1); called by GameWorld_UpdateObjects |
 | `800248A4` | `Mirror_CreateAll` | GameWorld_Init step: allocates the scene's 0x24C-byte render-view records Mirror_Array (count Mirror_Count by scene id, element init Mirror_InitObject) and places each at fixed coordinates with Room_FindAtPos and a facing from Vec_DirFromAnglesS32; Mirror_Calc |
 | `800254DC` | `Mirror_InitObject` | array element init passed by Mirror_CreateAll: RoomObj_InitAtPos at the origin, sets up the embedded camera controller +0x11C (CamCtrl_InitWithFov, callbacks Mirror_UpdateReflectedCamera/Mirror_CamInit via CamCtrl_SetCallbacks), a 640x480 viewport, the copy te |
@@ -9179,7 +9179,7 @@ Descriptive names (ours, not the original ones) for dust, money pieces and vacuu
 | `801425F4` | `SaEnDancer_ResetDanceState` | Called by SaEnDancer_EnterNormal and the respawn state: clears the EnLight pointer +0x1E4 and dance counters/flags +0x3AC..+0x3B0, +0x3C1, +0x390, +0x411 and sets the random limit +0x3AF to 5. |
 | `80142624` | `SaEnDancer_OnRoomHiddenNop` | Main-vtable target of the msg 0xA (room hidden) observer thunk: does nothing and returns 1 so the default handling is skipped. |
 | `80142700` | `SaEnDancer_IsEnLightRunning` | SaEnDancer vtable +0x14: returns whether the EnLight running pointer +0x1E4 (inherited SaEnCook layout, set by SaEnCook_UpdateEnLight) is non-null. |
-| `8014271C` | `SaEnDancer_CalcSpinOffset` | Accelerates the spin speed +0x3D6 in states 0xE/0x13 (Kamae1/Chankama) and decelerates it otherwise within limits, advances angle +0x3D4, builds the circular offset +0x3C4 from the sin/cos tables and faces along the circle. |
+| `8014271C` | `SaEnDancer_CalcSpinOffset` | Changes the (negative) spin speed +0x3D6 by 8 per frame: slows it to -200 in states 0xE/0x13 (Kamae1/Chankama) and speeds it up to -800 otherwise, advances angle +0x3D4, builds the circular offset +0x3C4 from the sin/cos tables and faces along the circle. |
 | `8014288C` | `SaEnDancer_UpdateSpinPosition` | Called from SaEnDancer_ExecState: removes the previous circular offset +0x3C4 from the position, recomputes it with SaEnDancer_CalcSpinOffset and sets the new position. |
 | `80142998` | `SaEnDancer_MoveEffectToBody` | Each frame, if effect +0x3D8 exists, moves it to the dancer's position (with a height offset) through its vtable +0x10. |
 | `80142A10` | `SaEnDancer_AttachPartner` | Unless already attached (+0x3C1), finds the character spawned from object-table row 209 (dancer2) with SaEnDancer_FindEnSlotByRow, stores it in +0x3DC and attaches it as a child at a rotated offset matrix +0x3E0. |
@@ -10539,7 +10539,7 @@ Descriptive names (not the original names) for functions in 0x80130000-0x8021000
 | `80149288` | `SaEnCook_ExecWaitThenStartReplace` | SaEnCook state 9 exec: once the state frame count reaches +0x2D8 it sends itself event 8, whose default handler starts the EnReplace strategy at EnThought+0x8EC, and returns to state 0; new evidence: event 8 default handler read. |
 | `801495CC` | `SaEnCook_SetMoveSpeedFromRailInfo` | Called only by SaEnCook_ReadRailInfo: converts the rail-info integer to a float speed in +0x2C0, which the path-move execs copy to EnThought +0x944; new evidence: the consumer of +0x2C0 was read. |
 | `8014A464` | `SaEnEater_EnterAttack01` | SaEnEater state 5 enter from the state table: sets flag +0x164 read by the attack exec and returns 0. |
-| `8014A690` | `SaEnEater_ExecRunSubStrategyThenBranch` | SaEnEater state 6 exec: grows scale +0x16C to its limit, runs the embedded sub-strategy +0x128 and goes to state 8, 9 or 0xA on results 0x100, 0x101, 0x102; new evidence: +0x128 is set by fn_8014AE38 to the embedded KtEnTsuriKihon strategy at +0x18. |
+| `8014A690` | `SaEnEater_ExecRunSubStrategyThenBranch` | SaEnEater state 6 exec: shrinks scale +0x16C (x0.95 per frame) to its lower limit 1.2, runs the embedded sub-strategy +0x128 and goes to state 8, 9 or 0xA on results 0x100, 0x101, 0x102; new evidence: +0x128 is set by fn_8014AE38 to the embedded KtEnTsuriKihon strategy at +0x18. |
 | `8014AB7C` | `SaEnEater_EmitEatEffects` | Called by SaEnEater_ExecEat01: in four frame windows from SaEnEater_StaticData+0x2DC emits effects 8/0xA at model joint matrix 16 and 9/0xB at joint matrix 24, tracking the phase in +0x148; new evidence: read in full. |
 | `8014AE38` | `SaEnEater_BindEmbeddedSubStrategy` | Copies the EnThought pointer +4 and field +8 into the strategy object embedded at +0x18 and returns it; the caller stores the result in the current sub-strategy pointer +0x128. |
 | `8014B408` | `SaEnEater_IsShotIdleWithBulletsLeft` | Returns 1 when shot state +0x228 is idle and bullet count +0x155 is non-zero; gates the throw state. |
@@ -13221,8 +13221,8 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D829C` | `PlayerCam_BFireRoomEntered_InitGuard` | guard byte of the function-local static PlayerCam_BFireRoomEntered (PlayerCam_BFireRoomEntered) in PlayerCam_UpdateBFireRoomMode: tested with lbz/extsb. before the first initialisation and set to 1 after it |
 | `804D82A0` | `EvtCamera_CmnData` | camera animation data returned by EvtCamera_LoadCmn (EvtCamera_Start/StartG) and passed to EvtCamera_EvalKeys |
 | `804D82A4` | `EvtCamera_Finished` | EvtCamera_EvalKeys stores 1 at the end, EvtCamera_Start/StartG 0; returned by EvtCamera_IsFinished |
-| `804D82A8` | `CamCtrl_LookAtFrames` | word set by CamCtrl_StartLookAtPoint, converted to float in CamCtrl_UpdateLookAtPoint |
-| `804D82AC` | `CamCtrl_LookAtFrame` | word set by CamCtrl_StartLookAtPoint, converted to float in CamCtrl_UpdateLookAtPoint together with CamCtrl_LookAtFrames |
+| `804D82A8` | `CamCtrl_LookAtEyeOffsetZ` | word set from r4 of CamCtrl_StartLookAtPoint; CamCtrl_UpdateLookAtPoint adds it to the z of the stored point to place the eye |
+| `804D82AC` | `CamCtrl_LookAtEyeOffsetY` | word set from r5 of CamCtrl_StartLookAtPoint; CamCtrl_UpdateLookAtPoint adds it to the y of the stored point to place the eye |
 | `804D82B8` | `Mirror_Array` | Runtime_ConstructNewArray'd mirror object array (Mirror_CreateAll), walked by Mirror_UpdateAll/Mirror_ApplyCamera |
 | `804D82BC` | `Mirror_Current` | mirror selected by Mirror_UpdateAll (0 when none); returned by Mirror_GetCurrent |
 | `804D82C0` | `Mirror_Count` | byte mirror count: 0 then 0x12 in Mirror_CreateAll; loop bound in Mirror_UpdateAll/Mirror_ApplyCamera/Mirror_CopyTexture |
@@ -15927,3 +15927,1854 @@ The copies named `HeaderFloats_UnusedCopy_<n>`, `HeaderOnes_UnusedCopy_<n>` (fir
 | `804D709C` | `MdlDataGeneral_Files_eleice` | file-name list of model "eleice.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
 | `804D70A0` | `MdlDataGeneral_Files_elewater` | file-name list of model "elewater.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
 | `804D70A4` | `MdlDataGeneral_Files_funsui` | file-name list of model "funsui.bmd" (first word of a 12-byte entry in MdlDataGeneral_DefList_Scene2) |
+
+## Tuning values and variables
+
+Names for the values and variables that functions read directly. Each row says what the code does with it.
+"Never written" and "never read" mean that no direct access was found.
+
+| Address | Name | Evidence |
+|---|---|---|
+| `8020BE20` | `Vec_DirFromAnglesForwardAxis` | (0,0,1) copied to the stack in Vec_DirFromAnglesS32 and rotated by the pitch and yaw matrices |
+| `8020BE30` | `GameWorld_SpecularLightVecADefault` | (0,100,0) that GameWorld_DrawOpa copies into the first specular light vector before the rooms are drawn |
+| `8020BE3C` | `GameWorld_SpecularLightVecBDefault` | (0,-1,0) that GameWorld_DrawOpa copies into the second specular light vector before the rooms are drawn |
+| `8020BE48` | `RoomRender_DefaultLightPos` | (0,10000,10000) light position given to Light_LoadPointImm when CharLight_OwnSpotEnabled is 0 (used in RoomRender_Begin) |
+| `8020BE6C` | `Light_ThunderDir` | (0,-1,-0.2) turned into the pitch and yaw of the main light for a thunder flash in a room (used in Light_StartThunderInRoom) |
+| `8020BE84` | `Light_MansionLightPosC` | (-1000,320,-5900) position passed to Light_Add for room 0x17 of the mansion, third beside Light_MansionLightPosA and B (used in Light_AddSceneLightsMansion) |
+| `8020BE90` | `Light_DefaultLightPos` | zero position passed to Light_Add when the light list is reset with one default light (used in Light_ResetWithDefault) |
+| `8020BEF8` | `Door_UnitScale` | (1,1,1) passed as the scale of Mtx_MakeSRT_S32 by Door_CreateDoubleDoorLeaf, Door_CreateAll and Door_UpdateShake |
+| `8020BF08` | `EvtCamera_UpAxis` | (0,1,0) used by EvtCamera_EvalKeys in the two PSVECCrossProduct calls that build the camera axes |
+| `8020BF18` | `Cloth_ProjTexCameraUp` | (0,1,0) up vector of the C_MTXLookAt call in Cloth_SetupProjTexStage |
+| `8020BF24` | `Event05_FrontCameraUp` | (0,1,0) up vector of the C_MTXLookAt call in Event05_BuildFrontLookAtMtx |
+| `8020BF30` | `LightEye_CameraUp` | (0,1,0) copied by LightEye_PlaceForDepthPass into Camera_Main+0x18, the camera up vector |
+| `8020BFD8` | `MapScreen_UpdateCameraInputConsts` | zero move vector and (1,1,1) scale block copied to the stack by MapScreen_UpdateCameraInput |
+| `8020C048` | `SkyBox_DrawRot` | (0,0,0) vector on the stack at r1+0x4C, passed as the rotation argument r5 of Mtx_MakeSRT_S32 (used in SkyBox_Draw) |
+| `8020C054` | `SkyBox_DrawScale` | (1,1,1) passed as the scale argument r6 of Mtx_MakeSRT_S32 (used in SkyBox_Draw) |
+| `8020C0C8` | `Furniture_SwingHitOffset` | (0,-100,0) local hit point of a swinging furniture piece, transformed before the hit check (used in Furniture_UpdateSwingHitPlayer) |
+| `8020C0D4` | `Furniture_FallHitTipOffset` | (0,-100,0) local tip point of falling furniture used for its hit check (used in Furniture_UpdateFallHitPlayer) |
+| `8020C0E0` | `Furniture_FallHitShapeOffset` | (0,-50,0) local shape centre of falling furniture used for its hit check (used in Furniture_UpdateFallHitPlayer) |
+| `8020C0EC` | `Furniture_SearchAnimHitOffset` | (3,3,185) local hit point of furniture while its search animation plays (used in Furniture_UpdateAnimHitPlayerAfterSearch) |
+| `8020C0F8` | `Furniture_LampLightEyeOffset` | (0,70,-90) local offset added to the lamp position for LightEye_SetOverrideEyeAndTarget and Light_AddWithDir (used in Furniture_UpdateLampInDark) |
+| `8020C104` | `Furniture_LampLightPosOffset` | (0,70,-90) local offset turned into world space and passed as the position of Light_Add (used in Furniture_UpdateLampInDark) |
+| `8020C110` | `Furniture_ShakeAnimHitOffset` | (-150,0,20) local hit point of furniture while its shake animation plays (used in Furniture_UpdateShakeAnimHitPlayerSetFlag) |
+| `8020C11C` | `Furniture_BurstLightDir` | (0,-1,0) direction of the light added when furniture bursts (used in Furniture_Burst) |
+| `8020C148` | `SysText_ShadowColorCode` | text escape codes that set both print colours to 00000000 before the shadow copy is printed (used in SysText_PrintShadowed) |
+| `8020C160` | `SysText_WhiteTextShadowColorCode` | same two escape codes with 00000000, used for the shadow of the white text printer (used in SysText_PrintWhiteShadowed) |
+| `8020C178` | `SysText_WhiteColorCode` | text escape codes that set both print colours to ffffffff (used in SysText_PrintWhiteShadowed) |
+| `8020C198` | `CharLight_SpotLightPosInit` | first of four vectors copied into the static light vectors of CharLight, spot light position start value (used in CharLight_LoadSpotLight) |
+| `8020C1A4` | `CharLight_SpotLightDirInit` | start value of the CharLight spot light direction vector (used in CharLight_LoadSpotLight) |
+| `8020C1B0` | `CharLight_SpecularLightPosInit` | start value of the CharLight specular light position vector (used in CharLight_LoadSpecularLight) |
+| `8020C1BC` | `CharLight_SpecularLightDirInit` | start value of the CharLight specular light direction vector (used in CharLight_LoadSpecularLight) |
+| `8020C1C8` | `MdlInst_UnitScale` | (1,1,1) scale given to a model instance matrix (used in MdlInst_CalcJoints) |
+| `8020C1D8` | `Character_AttachPosInit` | zero start value of the position vector filled by the Character attach code (used in Character_CalcAttachMtx) |
+| `8020C1E8` | `AIFall_StartVelocity` | (0,-3,0) start velocity of the fall behaviour (used in AIFall_EnterFall) |
+| `8020C1F8` | `KudaRig_HoseEndOffset` | (0,19,-25) local point stored with its matrix in the attach block of the hose simulation (used in KudaRig_UpdateHose) |
+| `8020C208` | `KudaEnd_AttachPointInits` | zero start values of the two attach point vectors of the hose end (used in KudaEnd_CalcAttachPoints) |
+| `8020C220` | `PlayerRail_AxisInit` | zero start value of the rail axis vector (used in PlayerRail_UpdateStepInput) |
+| `8020C22C` | `PlayerRail_DefaultDir` | (0,0,1) direction used before the rail code has computed one (used in PlayerRail_Ctor) |
+| `8020C238` | `PlayerItemGet_DefaultDir` | (0,0,1) direction used by the item-get code before one is computed (used in PlayerItemGet_Ctor) |
+| `8020C248` | `FurnCtrl_SearchPointInit` | zero vector overwritten with the translation of the furniture matrix before Vec_DirectionTo (used in FurnCtrl_TrySearchFurniture) |
+| `8020C254` | `FurnCtrl_ClothPosInit` | zero vector overwritten with the cloth position, then stored at +0x3C of the cloth setup (used in FurnCtrl_SetupRoomCloths) |
+| `8020C260` | `PlayerJointLook_JointPosInit` | zero start value of the joint position vector in the player look code (used in PlayerJointLook_CalcRotation) |
+| `8020C270` | `VacLinkPlayerInput_DefaultPos` | zero start value of the position part of the VacLink player input (used in VacLinkPlayerInput_Reset) |
+| `8020C27C` | `VacLinkPlayerInput_DefaultDir` | (0,0,1) start value of the direction part of the VacLink player input (used in VacLinkPlayerInput_Reset) |
+| `8020C288` | `HandLight_CameraPosInit` | zero start value of the camera position vector in the hand light code (used in HandLight_Draw) |
+| `8020C294` | `HandLight_BeamScaleInit` | zero vector overwritten with the beam scale and stored at +0x10 of the beam model (used in HandLight_Update) |
+| `8020C2A0` | `PlayerScanWarp_UpdateConsts` | mix of start vectors copied to the stack by the scan warp update (used in PlayerScanWarp_Update) |
+| `8020C2D0` | `LightningFx_UpdateConsts` | mix of start vectors copied to the stack by the lightning effect update (used in LightningFx_Update) |
+| `8020C2F8` | `Bomb_SpawnedCharacterOffset` | (0,150,0) added to the bomb position before Character_SetPos of the character it releases (used in Bomb_Update) |
+| `8020C308` | `KtKuda_JointAxisInit` | zero start value of the joint axis vector of the hose simulation (used in KtKuda_Update) |
+| `8020C314` | `KtKuda_UnitScale` | (1,1,1) scale of the hose joint matrix (used in KtKuda_CalcJointMatrices) |
+| `8020C320` | `KtKiryuu_UnitScale` | (1,1,1) scale of the KtKiryuu matrix (used in KtKiryuu_CalcJointMatrices) |
+| `8020C330` | `KtNuno_SetupConsts` | mix of start vectors copied to the stack by the cloth setup (used in KtNuno_SetupFromFurniture) |
+| `8020C348` | `KtNuno_DefaultNormal` | (0,1,0) normal used where the cloth code has not computed one (used in KtNuno_Ctor) |
+| `8020C354` | `KtNuno_CtorConsts` | mix of start vectors copied to the stack by the cloth constructor (used in KtNuno_Ctor) |
+| `8020C384` | `KtNuno_GravityVecInit` | zero start value of the cloth gravity vector (used in KtNuno_ApplyGravity) |
+| `8020C390` | `KtNuno_FallbackNormal` | (0,1,0) normal used when the computed cloth normal is degenerate (used in KtNuno_CalcParticleNormals) |
+| `8020C3E0` | `RoomWall_VecInits` | zero start values of the wall direction and wall normal vectors (used in RoomWall_Update) |
+| `8020C420` | `DebugDraw_AxisVecInit` | zero start value of the axis vector in the debug draw helper (used in DebugDraw_MtxAxes) |
+| `8020C430` | `Mtx_AxisVecInits` | zero start values of the axis vectors in the matrix helper (used in Quat_GetAxes) |
+| `8020C448` | `Quat_RollStepUpAxis` | (0,1,0) up axis used in the quaternion roll step (used in Quat_FromRollStep) |
+| `8020C458` | `Character_JointPosInit` | zero start value of the joint position vector (used in Character_GetJointWorldPos) |
+| `8020C464` | `LightEye_FlashlightFallbackDir` | (0,0,1) flashlight direction used when none can be computed (used in LightEye_SetCameraFromFlashlight) |
+| `8020C470` | `KtEnTsuri_MoveDirInit` | zero vector stored in the move direction +0x9C when state MogakuA starts (used in KtEnTsuri_EnterMogakuA) |
+| `8020C47C` | `KtEnTsuri_NoTargetDir` | direction used by KtEnTsuri when it has no target (used in KtEnTsuri_UpdateTargetDir) |
+| `8020C488` | `KtEnTsuriKihon_MoveDirInit` | zero vector stored in the move direction +0x9C (used in KtEnTsuriKihon_InitMovePattern) |
+| `8020C498` | `KtEnTsuriYoko_MoveDirInit` | zero vector stored in the move direction +0x9C (used in KtEnTsuriYoko_InitMovePattern) |
+| `8020C4A4` | `KtEnTsuriYoko_UpAxis` | (0,1,0) up axis used by KtEnTsuriYoko (used in KtEnTsuriYoko_UpdateMovePattern) |
+| `8020C4B0` | `KtEnTsuriKaiten_MoveDirInit` | zero vector stored in the move direction +0x9C (used in KtEnTsuriKaiten_InitMovePattern) |
+| `8020C4BC` | `KtEnTsuriKaiten_UpAxis` | (0,1,0) up axis used by KtEnTsuriKaiten (used in KtEnTsuriKaiten_UpdateMovePattern) |
+| `8020C4C8` | `KtEnTsuriTako_Pattern2UpAxis` | (0,1,0) up axis used in pattern 2 of KtEnTsuriTako (used in KtEnTsuriTako_UpdatePattern2) |
+| `8020C4D4` | `KtEnTsuriTako_Pattern2StartUpAxis` | (0,1,0) up axis used when pattern 2 of KtEnTsuriTako starts (used in KtEnTsuriTako_StartPattern2) |
+| `8020C4E0` | `KtEnTsuriTako_Pattern2StartFacing` | (0,1,0) stored at +0x114, the vector KtEnTsuriTako_FaceMoveDir uses to turn the model (used in KtEnTsuriTako_StartPattern2) |
+| `8020C4F0` | `KtEnObaasan_JointAxisInit` | zero start value of the joint axis vector of KtEnObaasan (used in KtEnObaasan_UpdateMoveAndShoot) |
+| `8020C4FC` | `KtEnObaasan_TailFxStartOffset` | (0,-110,-40) first end point given to TailFxEmitter_Init, x replaced per side (used in KtEnObaasan_InitTailFxPair) |
+| `8020C508` | `KtEnObaasan_TailFxEndOffset` | (0,-110,-40) second end point given to TailFxEmitter_Init, x replaced per side (used in KtEnObaasan_InitTailFxPair) |
+| `8020C518` | `KtEnBaby_PoyonCornerInits` | zero vectors overwritten with the four corner points computed in the Poyon state (used in KtEnBaby_ExecPoyon) |
+| `8020C570` | `KtEnMoku_ChargeVecInits` | zero start values of the vectors used by the KtEnMoku charge (used in KtEnMoku_EnterCharge) |
+| `8020C588` | `KtEnMoku2_TailFxStartOffset` | (0,30,-80) first end point given to TailFxEmitter_Init, x replaced per side (used in KtEnMoku2_InitTailFxPair) |
+| `8020C594` | `KtEnMoku2_TailFxEndOffset` | (0,30,-80) second end point given to TailFxEmitter_Init, x replaced per side (used in KtEnMoku2_InitTailFxPair) |
+| `8020C5A0` | `KtEnMoku_StartPosInit` | zero start value of the KtEnMoku start position (used in KtEnMoku_EnterInit) |
+| `8020C5AC` | `KtEnMoku_FadeOutPosInit` | zero start value of the position used when KtEnMoku fades out (used in KtEnMoku_ExecFadeOut) |
+| `8020C5C8` | `KtEnBabyball_StartPosInit` | zero start value of the KtEnBabyball start position (used in KtEnBabyball_EnterInit) |
+| `8020C5D8` | `KtEnKoopa_ModelMtxOffset` | (4.84,33.81,-32.6) written into the translation column of the scaled and rotated matrix in the constructor (used in KtEnKoopa_Ctor) |
+| `8020C5E4` | `KtEnKoopa_DefaultDir` | (0,0,1) stored in the KtEnKoopa direction field +0x1E0 (used in KtEnKoopa_EnterFindParts) |
+| `8020C5F0` | `KtEnKoopa_JumpVelocity` | (0,250,0) velocity given to KtEnKoopa for its jump (used in KtEnKoopa_EnterJumpLp_S05) |
+| `8020C5FC` | `KtEnKoopa_HitHeadOffset` | (83.09,309.8,697.2) local point turned into the world position given to the detached head at the hit frame (used in KtEnKoopa_ExecHit) |
+| `8020C608` | `KtEnKoopa_FurafuraHeadOffset` | (1.75,222.03,391.63) local point turned into the world position given to the detached head in the dizzy state (used in KtEnKoopa_ExecFurafura) |
+| `8020C618` | `KtEnKoopahead_JointVecInit` | zero start value of a joint vector of KtEnKoopahead (used in KtEnKoopahead_UpdateFireBreath) |
+| `8020C624` | `KtEnKoopahead_DefaultDir` | direction KtEnKoopahead uses before one is computed (used in KtEnKoopahead_EnterFindParts) |
+| `8020C630` | `KtEnPillar_SheartDropVelocity` | (0,15,0) velocity argument of Item_SpawnCharacterAt for object type 0xCD (sheart) (used in KtEnPillar_DropRandomItem) |
+| `8020C63C` | `KtEnPillar_MkinokoDropVelocity` | (0,15,0) velocity argument of Item_SpawnCharacterAt for object type 0xC1 (mkinoko) (used in KtEnPillar_DropRandomItem) |
+| `8020C6F0` | `OyadamaCleaner_VecInits` | zero start values of the work vectors of OyadamaCleaner (used in OyadamaCleaner_Ctor) |
+| `8020C730` | `KtOyadama_DefaultDir` | direction KtOyadama uses before one is computed (used in KtOyadama_Ctor) |
+| `8020C73C` | `KtOyadama_JointScale` | (0.7,1,1) joint scale used only for object type 0xB3 (used in KtOyadama_Ctor) |
+| `8020C748` | `Player_ZeroVec` | zero vector used by the Player code (used in Player_Ctor) |
+| `8020C790` | `Player_AttachDirForJoint13` | (49.47,15.25,63.83) direction on joint 0x13 along which a grabbed character is attached when Player +0x3C is 0 (used in Player_HandleMessage) |
+| `8020C79C` | `Player_AttachDirForRootJoint` | (0,0,80) direction on joint 0 along which a grabbed character is attached when Player +0x3C is not 0 (used in Player_HandleMessage) |
+| `8020C7A8` | `Player_InputUpAxis` | (0,1,0) axis around which the stick input is turned (used in Player_UpdateInput) |
+| `8020C920` | `EnAtkSpearDance_TypePortValues` | six pairs of object type (0x1B to 0x20) and value given to JAAAnimation_SetPortFValue (used in EnAtkSpearDance_Enterance) |
+| `8020CA40` | `AEnAtPlane_BombDropVelocity` | (0,10,0) velocity argument of Item_SpawnCharacterAt when a bomb is dropped (used in AEnAtPlane_EnterDropBomb) |
+| `8020CA50` | `Sco_CameraUp` | (0,1,0) up vector of the Sco camera (used in Sco_EvalCamera) |
+| `8020CA5C` | `Demo_KeyedCameraUp` | (0,1,0) up vector of the keyed demo camera (used in Demo_ApplyKeyedRenderTextureCamera) |
+| `8020CA68` | `Demo_DefaultLightEye` | (0,200,1000) first argument of Camera_SetLightEyeAndTarget when the demo has no keyed light camera (used in Demo_ApplyLightCamera) |
+| `8020CA74` | `Demo_DefaultLightTarget` | (0,200,-1000) second argument of Camera_SetLightEyeAndTarget when the demo has no keyed light camera (used in Demo_ApplyLightCamera) |
+| `8020CA80` | `EvtActors_ZeroVec` | zero vector used by the event actor code (used in EvtActors_Ctor) |
+| `8020CB68` | `SaEnDust_VacuumedEffectDir` | direction given to the effect of dust that is vacuumed up (used in SaEnDust_UpdateVacuumShrink) |
+| `8020CB74` | `SaEnDust_ColOffsetInit` | zero start value of the collision offset of SaEnDust (used in SaEnDust_UpdateCollisionShape) |
+| `8020CB80` | `SaEnKoopaTelesa_DownAxis` | (0,-1,0) used by SaEnKoopaTelesa (used in SaEnKoopaTelesa_ExecNormal_S01) |
+| `8020CB8C` | `SaEnKoopaTelesa_UpAxis` | (0,1,0) used by SaEnKoopaTelesa (used in SaEnKoopaTelesa_ExecNormal_S01) |
+| `8020CB98` | `SaEnKoopaTelesa_ColOffsetInit` | zero start value of the collision offset of SaEnKoopaTelesa (used in SaEnKoopaTelesa_UpdateCollisionShape) |
+| `8020CBA8` | `ElemPtcl_EmitterUpDirs` | (0,1,0) vectors given to the emitters of ElemPtcl (used in ElemPtcl_Init) |
+| `8020CBC0` | `PtclSys_RandomVelInit` | zero start value of the random velocity vector (used in PtclSys_EmitParticle) |
+| `8020CBCC` | `PtclSys_AtEmitterRandomVelInit` | zero start value of the random velocity vector for particles born at the emitter (used in PtclSys_EmitParticleAtEmitterPos) |
+| `8020CBD8` | `PtclSys_MapSweepInit` | start values of the map sweep block (used in PtclSys_CollideParticleWithMap) |
+| `8020CBF4` | `PtclSys_PosRangeInit` | zero start value of the position range vector (used in PtclSys_InitParticlePosRandomXYZ) |
+| `8020CC60` | `ElemPtcl_AIShowerEmitDir` | emit direction of the AIShower particles (used in ElemPtcl_SpawnForAIShower) |
+| `8020CC6C` | `ElemPtcl_UranaiEmitDir` | emit direction of the Uranai particles (used in ElemPtcl_SpawnForKtEnUranai) |
+| `8020CC78` | `ElemPtcl_DemoTelesaType03EmitDir` | emit direction of the demo telesa particles of type 3 (used in ElemPtcl_SpawnForDemoTelesaType03) |
+| `8020CC84` | `ElemPtcl_DemoTelesaType04EmitDir` | emit direction of the demo telesa particles of type 4 (used in ElemPtcl_SpawnForDemoTelesaType04) |
+| `8020CC90` | `ElemPtcl_BossTelesaEmitDir` | emit direction of the boss telesa particles (used in ElemPtcl_SpawnForBossTelesa) |
+| `8020CCA0` | `DustlevelMgr_PuffMinInit` | start value of the lower corner of the puff area (used in DustlevelMgr_EmitImpactPuff) |
+| `8020CCAC` | `DustlevelMgr_PuffStepInit` | start value of the step vector of the puff area (used in DustlevelMgr_EmitImpactPuff) |
+| `8020CCB8` | `DustlevelMgr_AltEmitDir` | (0,1,0) used instead of the vector at +0x20 of the parameter record when emitter byte +0x3E is set (used in DustlevelMgr_UpdateEmitter) |
+| `8020CCC8` | `SaEnTelesa_DownAxis` | (0,-1,0) used by SaEnTelesa (used in SaEnTelesa_ExecNormal_S01) |
+| `8020CCD4` | `SaEnTelesa_UpAxis` | (0,1,0) used by SaEnTelesa (used in SaEnTelesa_ExecNormal_S01) |
+| `8020CCE0` | `SaEnTelesa_NigeruUpAxis` | (0,1,0) used by the Nigeru state of SaEnTelesa (used in SaEnTelesa_EnterNigeru_S07) |
+| `8020CCEC` | `SaEnTelesa_S09PushDownDir` | (0,-1,0) stored in SaEnTelesa +0x250 by state 9 (used in SaEnTelesa_ExecNormal_S09) |
+| `8020CD34` | `SaEnTelesa_ColOffsetInit` | zero start value of the collision offset of SaEnTelesa (used in SaEnTelesa_UpdateCollisionShape) |
+| `8020CD40` | `LeafManager_DefaultFacing` | (0,0,1) stored in the leaf facing field +0x38 (used in LeafManager_InitPiece) |
+| `8020CD4C` | `LeafManager_BlowUpDir` | direction in which leaves are blown up (used in LeafManager_UpdatePiece) |
+| `8020CD58` | `SaEnRat3_LandedUpDir` | (0,1,0) up direction of SaEnRat3 when it has landed (used in SaEnRat3_ExecState) |
+| `8020CD64` | `SaEnRat3_StartUpDir` | up direction SaEnRat3 starts with (used in SaEnRat3_EnterNormal_S00) |
+| `8020CD70` | `SaEnRat3_FallEndUpDir` | up direction of SaEnRat3 at the end of its fall (used in SaEnRat3_UpdateFall) |
+| `8020CDA0` | `SaEnBossTelesa_ColOffsetInit` | zero start value of the collision offset of SaEnBossTelesa (used in SaEnBossTelesa_Ctor) |
+| `8020CDAC` | `SaEnBossTelesa_StartPos` | (0,3098,-15.5853) world position SaEnBossTelesa starts at (used in SaEnBossTelesa_EnterInit) |
+| `8020CDB8` | `SaEnBossTelesa_WarauPos` | (0,800,800) position used by the Warau state of SaEnBossTelesa (used in SaEnBossTelesa_EnterWarau_S0A) |
+| `8020CE10` | `SaEnBossTelesa_FlyUpAxis` | (0,1,0) axis used by the fly code of SaEnBossTelesa (used in SaEnBossTelesa_CalcFlyDir) |
+| `8020CE20` | `SaEnBossMiniTelesa_DownAxis` | (0,-1,0) used by SaEnBossMiniTelesa (used in SaEnBossMiniTelesa_ExecNormal_S01) |
+| `8020CE2C` | `SaEnBossMiniTelesa_UpAxis` | (0,1,0) used by SaEnBossMiniTelesa (used in SaEnBossMiniTelesa_ExecNormal_S01) |
+| `8020CE38` | `SaEnBossMiniTelesa_SpinUpAxis` | (0,1,0) axis of the spin of SaEnBossMiniTelesa (used in SaEnBossMiniTelesa_EnterSpinShrink) |
+| `8020CE44` | `SaEnBossMiniTelesa_S0BPushUpDir` | (0,1,0) stored in SaEnBossMiniTelesa +0x214 by state 0xB (used in SaEnBossMiniTelesa_ExecNormal_S0B) |
+| `8020CE50` | `SaEnBossMiniTelesa_ColOffsetInit` | zero start value of the collision offset of SaEnBossMiniTelesa (used in SaEnBossMiniTelesa_UpdateCollisionShape) |
+| `8020CE60` | `SuctionWarp_ZeroDistDir` | (0,1,0) direction kept when the target is too close to normalise the difference vector (used in SuctionWarp_CalcDirTowardConeAxis) |
+| `8020CE70` | `SaEnSituji_ActiveColOffsetInit` | zero collision offset whose y is replaced before it is stored at +0x3B4 (used in SaEnSituji_UpdateCollisionShape) |
+| `8020CE7C` | `SaEnSituji_InactiveColOffsetInit` | zero collision offset whose y is replaced by a second constant before it is stored at +0x3B4 (used in SaEnSituji_UpdateCollisionShape) |
+| `8020CE88` | `ElemShot_UpAxis` | (0,1,0) used to build the ElemShot matrix (used in ElemShot_CalcMtxFromVelocity) |
+| `8020CE94` | `ElemShot_ForwardColumnInit` | zero start value of the forward column of the ElemShot matrix (used in ElemShot_CalcMtxFromVelocity) |
+| `8020CEA0` | `ElemShot_MapSweepInit` | start values of the map sweep block of ElemShot (used in ElemShot_CollideMap) |
+| `8020CEC0` | `SaEnKeito1_DampAxis` | axis used when SaEnKeito1 damps its motion (used in SaEnKeito1_DampVecAlongFixedAxis) |
+| `8020CED0` | `BillManager_BlowUpDir` | direction in which bills are blown up (used in BillManager_UpdatePiece) |
+| `8020CEDC` | `BillManager_DefaultFacing` | default facing vector of a bill (used in BillManager_InitPiece) |
+| `8020CEE8` | `MoneyPiece_MapSweepInit` | start values of the map sweep block of a money piece (used in MoneyPiece_CollideMap) |
+| `8020CFE0` | `SaEnTelesa2_DownAxis` | (0,-1,0) used by SaEnTelesa2 (used in SaEnTelesa2_ExecNormal) |
+| `8020CFEC` | `SaEnTelesa2_UpAxis` | (0,1,0) used by SaEnTelesa2 (used in SaEnTelesa2_ExecNormal) |
+| `8020CFF8` | `SaEnTelesa2_SpinUpAxis` | (0,1,0) axis of the spin of SaEnTelesa2 (used in SaEnTelesa2_EnterSpin) |
+| `8020D008` | `CoinManager_PieceAxisInits` | start values of the axis vectors of a coin (used in CoinManager_InitPiece) |
+| `8020D020` | `CoinManager_PieceFacing` | (0,0,1) facing vector given to a coin (used in CoinManager_UpdatePiece) |
+| `8020D02C` | `CoinManager_ModelDefaultUp` | (0,1,0) up vector used when a coin matrix is built (used in CoinManager_CreateModel) |
+| `8020D038` | `CoinManager_ModelDefaultFacing` | (1,0,0) facing vector used when a coin matrix is built (used in CoinManager_CreateModel) |
+| `8020D044` | `CoinManager_ModelMtxConsts` | mix of start vectors for the coin model matrix (used in CoinManager_SetPieceModelMtx) |
+| `8020D074` | `CoinManager_MapSweepInit` | start values of the map sweep block of a coin (used in CoinManager_CollideMap) |
+| `8020D090` | `SaEnBat_FlyDir` | (0,-1,0) direction of SaEnBat when it flies off (used in SaEnBat_EnterFly) |
+| `8020D0A0` | `SaEnBat2_FlyDir` | (0,-1,0) direction of SaEnBat2 when it flies off (used in SaEnBat2_EnterFly) |
+| `8020D0B0` | `SaEnAtBodyPress_OuUpDir` | up direction in the Ou state of SaEnAtBodyPress (used in SaEnAtBodyPress_ExecOu) |
+| `8020D0BC` | `SaEnAtBodyPress_WaitUpDir` | up direction in the wait state of SaEnAtBodyPress (used in SaEnAtBodyPress_ExecWait) |
+| `8020D0C8` | `Effect_ZeroVecInit` | zero vector copied to the stack by the Effect code (used in StaticInit_EffectZeroVec) |
+| `8020D120` | `PECandle_SwayScaleInit` | start value of the flame scale vector while it sways (used in PECandle_UpdateSwayNearPlayer) |
+| `8020D12C` | `PECandle_PulledScaleInit` | start value of the flame scale vector while it is pulled (used in PECandle_UpdatePulledByVacuum) |
+| `8020D138` | `PECandle_FlameEmitDirInit` | zero vector whose y becomes the up or down sign +0x3C, stored in the emit direction +0x220 (used in PECandleMgr_CreateForTool) |
+| `8020D144` | `PECandle_FlameDriftInit` | zero vector whose y becomes the sign times a constant, stored in the per-step position offset +0x174 (used in PECandleMgr_CreateForTool) |
+| `8020D4C0` | `PEWashing_RampInSwirlAxis` | (0,1,0) stored in the swirl axis +0x180 of the emitter during the first 0x32 frames (used in PEWashing_OnEmitterUpdate) |
+| `8020D4CC` | `PEWashing_RampOutSwirlAxis` | (0,1,0) stored in the swirl axis +0x180 of the emitter from frame 0x10E to 0x140 (used in PEWashing_OnEmitterUpdate) |
+| `8020D4D8` | `SparkLine_PointInit` | zero start value of a spark line point (used in SparkLine_Update) |
+| `8020D608` | `MdlDataPeObakeP_ScaleInit` | zero vector overwritten with one factor in x, y and z and passed to the virtual at +0x14 (used in MdlDataPeObakeP_SpawnForEnemy) |
+| `8020D618` | `MdlDataCobweb_ShrinkScaleInit` | start value of the scale vector of a shrinking cobweb (used in MdlDataCobweb_Update) |
+| `8020D624` | `MdlDataCobweb_FullScale` | (1,1,1) scale of an unburnt cobweb (used in MdlDataCobweb_Update) |
+| `8020D630` | `MdlDataFreezing_FirstEmitterPosInit` | zero vector overwritten with the model translation, stored as position of the emitter at +0x20 (used in MdlDataFreezing_Update) |
+| `8020D63C` | `MdlDataFreezing_SecondEmitterPosInit` | zero vector overwritten with the model translation, stored as position of the emitter at +0x24 (used in MdlDataFreezing_Update) |
+| `8020D668` | `GlowSpriteMgr_SlotInit` | start values of one glow sprite slot (used in GlowSpriteMgr_Init) |
+| `8020D6F0` | `khGenStar_EffectSpawnPos` | (6000,539,-3465) fixed world position where khGenStar_ExecSpawnEffectOnce emits its effect |
+| `8020D700` | `khDemoTelesa_WanderBoxHalfSizeInit` | (40,12,65) copied at start-up to StaticData+0x38, where the enter code doubles it as the range of the random start offset |
+| `8020D70C` | `khGenDemoTelesa_SpawnPos` | (2250,-236,-3403) fixed world position where khGenDemoTelesa spawns its character (used in khGenDemoTelesa_ExecSpawnTelesa) |
+| `8020D718` | `khEnGoldRat_FallEndUpDir` | up direction of khEnGoldRat at the end of its fall (used in khEnGoldRat_UpdateFall) |
+| `8020D728` | `UpModel_LightPos` | (-10,90,-380) light position used when an UpModel is drawn (used in UpModel_Draw) |
+| `802175B0` | `J3D_ColorChanIds` | table (0,2,1,3) that maps a material channel index to the GX colour channel id (used in J3D_LoadColorChan) |
+| `802175C0` | `J3D_TexMtxIds` | eleven bytes 1E,21,24..3C written into the third byte of each entry of J3D_TexGenComboTable (GX texture matrix ids) (used in fn_801BF938) |
+| `802175D0` | `J3DMtxCalcBasic_UnitScale` | (1,1,1) start scale of J3DMtxCalcBasic (used in J3DMtxCalcBasic_Init) |
+| `802175DC` | `J3DMtxCalcMaya_UnitScale` | (1,1,1) start scale of J3DMtxCalcMaya (used in J3DMtxCalcMaya_Init) |
+| `802175E8` | `J3DJoint_BoundVecAInit` | zero vector stored in the first bounding vector +0x40 of a new joint (used in J3DJoint_Init) |
+| `802175F4` | `J3DJoint_BoundVecBInit` | zero vector stored in the second bounding vector +0x4C of a new joint (used in J3DJoint_Init) |
+| `80217688` | `Runtime_BadCastTypeidNames` | type name strings of bad_cast and bad_typeid, each with their base class exception (used in fn_80200900) |
+| `8021770C` | `Runtime_BadCastWhatText` | text returned by the what function of bad_cast (used in what__Q23std8bad_castCFv) |
+| `80217728` | `Runtime_BadExceptionStrings` | type name strings of the bad_exception exception (used in Runtime_HandleUnexpectedException) |
+| `802177A0` | `Runtime_BadExceptionWhatText` | text returned by the what function of bad_exception (used in what__Q23std13bad_exceptionCFv) |
+| `802177C0` | `Runtime_DoubleToU32Consts` | constants (0 and powers of two) used by the double to unsigned int conversion (used in Runtime_DoubleToU32) |
+| `802180A8` | `TRK_MemoryRanges` | table of address ranges checked by the TRK memory access validation (used in TRK_ValidateMemoryRange) |
+| `802FF5E8` | `PlayerCam_TweakOffsets` | ten s16 values, all 0, never written; entry 0 is added to the Koopa framing distance and to the frame number of the lit furniture search |
+| `80355EB8` | `KtEnObaasan_OrbitCenter` | position subtracted from her position, normalised on an ellipse, turned a little and added back in KtEnObaasan_UpdateMoveAndShoot |
+| `80364198` | `JmpMessageSender_CodeNameHandlerPtmf` | member function pointer (0,0x14,0) passed to the virtual at +0x18 when a row with the code name is found |
+| `803641A4` | `JmpMessageSender_FieldNames` | column names CodeName, appear_flag, disappear_flag and event_set_no, the first is hashed with Jmp_HashName |
+| `80369940` | `AEnHustler_KamaeruBeamOffsetMtx` | 3x4 matrix whose x and z translation (-17.8 and element 0x2C) give the local spawn point of BeamLink_SpawnAtPos |
+| `8036E418` | `PlayerWater_ResetVec` | vector that PlayerWater_Init fills with Vec3_Zero; no other function uses it |
+| `8037C7B4` | `TelesaGenerator_Names` | strings appear_time and SaEnTelesa used by the delay and the spawn state |
+| `80383234` | `DataSelect_ParticleFileNames` | particle and texture file names loaded by DataSelect_EmitMenuSmoke |
+| `803859DC` | `MdlDataCascade_FileNames` | model and texture file names loaded by MdlDataCascade_Load |
+| `80385A40` | `MdlDataRiver_SparkleFileNames` | particle and texture file names loaded by MdlDataRiver_EnsureSparkleEmitter |
+| `80391D00` | `J2DScreen_ErrorStrings` | source file name and message text passed to the panic call for unknown panes |
+| `80392048` | `J3DSkin_ClearWAddend` | pair (0,-1) added to (z,1) so that w becomes 0 when normals are transformed in J3DSkin_TransformVertices |
+| `80393A5C` | `JKRAram_NotAlignedMsg` | text of the report about an address that is not aligned, used by the three ARAM copy functions |
+| `80396848` | `TRK_Extended1WrittenFlags` | byte flags set when the debugger writes extended registers and tested by TRK_RestoreExtended1Block |
+| `803A3C88` | `GameWorld_GhostHpScreenRect` | rectangle 0x19,0x1C,0x238,0x1AE set in GameWorld_Init and used by LifeMeter_DrawGhostHp to keep the HP numbers on the screen |
+| `803CE3B0` | `ListScreen_Work` | the first word is the J2DScreen that ListScreen_DrawJ2DScreen draws in a 640x480 port |
+| `803CF908` | `CoinModel_VecsUnused` | three vectors filled by CoinModel_Ctor and read by nothing |
+| `803CF9B8` | `DataSelectMenu_Screens` | three J2DScreen pointers created by DataSelectMenu_Load, drawn by DataSelect_Draw2D and deleted by the destructor |
+| `803CF9DC` | `DataSelectMenu_ValueTexPathsA` | three pointers to texture path tables, set at the end of DataSelectMenu_Load and indexed with the option value for the panes at +0x2B8 |
+| `803CF9E8` | `DataSelectMenu_ValueTexPathsB` | three pointers to the second set of texture path tables, used the same way for the panes at +0x2C4 |
+| `803CFA50` | `AccountTally_Screens` | three J2DScreen pointers created by AccountTally_BuildLayout and deleted by AccountTally_Free |
+| `803CFAF0` | `Key_ParentScale` | three scale floats left by Key_CalcJointLocal and read by Key_CalcJointTree while it builds the joint matrices |
+| `803CFB00` | `IK_TargetPos` | target point set in JointCtrl_SolveIKChain, pulled back into reach and solved for in IK_SolveTwoBone |
+| `803CFB84` | `JointLook_SpareCtrl` | second global joint controller, only initialised by StaticInit_GlobalJointCtrls and used by nothing |
+| `803D1D40` | `EvtScr_Work` | start of the event script state (current event number at +0x1000, script text at +0x100C, message text at +0x1010, event flags at +0x1659) |
+| `803D4AA0` | `AIShadow_FuyuToTargetVec` | vector from the shadow to its target computed by PSVECSubtract each frame of the Fuyu state |
+| `803D65B8` | `EnAtkToritsuki_ApproachForward` | constant vector set at start-up, blended by Vec_InterpDirection with the direction of the enemy in EnAtkToritsuki_ApplyApproachMtx |
+| `803D7E48` | `Demo_DrawCamVecs` | six floats that hold the camera eye and target while Demo_Draw changes them, read back afterwards |
+| `803DAB2C` | `ParticlePool_KpaHinoko` | particle pool of 10 set up with kind 3 only in mode 9, its destructor link is ParticlePool_KpaHinoko_DtorLink |
+| `803DAF88` | `khGenDemoTelesa2_SpawnPos` | position read from the tool data by khGenDemoTelesa2_EnterReadToolPos and used as centre by the spawn and circle states |
+| `803F01D8` | `Movie_LockedCacheRowPtrs` | ten row addresses in the locked cache set by Movie_SetupLockedCache and used by the plane to tile copies |
+| `803F0248` | `AudioSys_ListenerPtrs` | three pointers to the listener vectors and matrix; AudioSys_InitListenerMatrix sets the vectors and builds the matrix through them |
+| `804312C0` | `AudioSys_NullActorPos` | four words, all 0 at start-up, used by AudioSys_StartSeSound when the caller gives no owner and position block |
+| `804312D0` | `AudioSys_ListenerMtx` | matrix written by C_MTXLookAt in AudioSys_InitListenerMatrix and pointed to by the listener pointers |
+| `80431300` | `AudioSys_ListenerPos` | vector passed as eye position to C_MTXLookAt in AudioSys_InitListenerMatrix through the pointer lbl_803F0248+0 |
+| `80434D90` | `AudioDsp_FrameBuffers` | three buffer pointers allocated on the first call of AudioDsp_RunFrame and indexed by the write and play index |
+| `80434DA0` | `AudioMixRing_Buffers` | three buffer pointers allocated by AudioMixRing_Ctrl and indexed by the write and play index |
+| `80451360` | `AudioCh_StartQueueSecondWord` | 0x20 words beside AudioCh_StartQueue; AudioCh_QueueStart stores 0 there for every entry and nothing reads it |
+| `804C8818` | `AudioFileStream_BufferPtrs` | three 0x80000 byte buffer addresses (State+0x40) set by AudioFileStream_Start and used as read targets |
+| `804C8824` | `AudioFileStream_FileHeader` | copy of the first 0x44 bytes of the file; the word at +0x18 is the block count that ends the playback |
+| `804CB240` | `OSReboot_LoaderHeader` | 0x20 byte header read from the disc by __OSReboot; +0x14 and +0x18 give the sizes of the part loaded next |
+| `804CDD58` | `MSL_SignalHandlers` | six handler pointers indexed by the signal number in raise and cleared before the call |
+| `804CF750` | `TRK_SerialInputState` | start word -1, byte +8 and word +0xC cleared by TRKInitializeSerialHandler; TRK_PostRequestEvent resets the start word |
+| `804CF808` | `TRK_ExecuteStubArg` | address loaded into r4 just before TRK_ExecuteStub calls the generated instruction |
+| `804CFCF0` | `TRK_LockedCacheBase` | 0xE0000000 set by TRKInitializeTarget; TRK_TranslateAddress keeps the 0x4000 bytes from there untranslated |
+| `804CFF2C` | `AudioFileStream_BufferSlots` | three 0x10 byte records with state byte +4, file offset +8 and length +0xC of the read buffers |
+| `804CFF80` | `Video_CopyClearColor` | colour passed to GXSetCopyClear for the frame-buffer copy |
+| `804CFF84` | `Color_White` | 0xFFFFFFFF colour record shared by several drawing units |
+| `804CFF88` | `Color_Black` | black colour record shared by several drawing units |
+| `804CFFB0` | `SceneBoot_DrawMatColor` | SceneBoot_Draw passes it to GXSetChanMatColor before drawing; SceneBoot_Init sets its alpha byte |
+| `804CFFF4` | `GameWorld_MirrorEnabled` | constant 1 tested before the mirror work of GameWorld; never written |
+| `804CFFF8` | `GameWorld_ClothEnabled` | constant 1 tested before the cloth work of GameWorld; never written |
+| `804CFFFC` | `GameWorld_SkyBoxEnabled` | constant 1 tested before the sky box work of GameWorld; never written |
+| `804D0000` | `CamCtrl_DefaultNearClip` | stored at camera controller +0xB4, which CamCtrl_ApplyToMainCamera copies to the camera near field +0x98 |
+| `804D0004` | `CamCtrl_DefaultFarClip` | stored at camera controller +0xB8, which CamCtrl_ApplyToMainCamera copies to the camera far field +0x9C |
+| `804D0040` | `RoomRender_ChanAttnFn` | attenuation function argument used when the room renderer sets up its colour channels |
+| `804D0058` | `Light_MansionLightBColor` | colour of the second fixed light added by Light_AddSceneLightsMansion |
+| `804D005C` | `Light_S11LightColor` | colour of the two type-8 lights added by Light_AddSceneLights_S11 |
+| `804D0070` | `RoomVis_UsePassedRect` | constant 1 that makes the room visibility code use the rectangle it was given |
+| `804D0098` | `PlayerCam_RoomFrontMargin` | distance kept from the room front bound when PlayerCam computes its look-at and room-centred view |
+| `804D00A0` | `PlayerCam_ApproachSetDelayFrames` | delay argument of PlayerCam_SelectParamSet for set 2 in PlayerCam_SelectParamSetForPlayer |
+| `804D00A1` | `PlayerCam_DefaultSetDelayFrames` | delay argument of PlayerCam_SelectParamSet for set 0 in PlayerCam_SelectParamSetForPlayer |
+| `804D00C0` | `Mirror_QuadVtxColor` | vertex colour of the quad drawn for the mirror |
+| `804D00C8` | `LightEye_ThunderTevKColor` | TEV constant colour used by LightEye for the thunder preset |
+| `804D00CC` | `LightEye_DefaultTevKColor` | TEV constant colour LightEye uses outside the thunder preset |
+| `804D00D8` | `MapScreen_PulseColor` | MapScreen_Update animates its bytes 1 and 2 every frame; nothing reads it |
+| `804D00E0` | `MapScreen_AmbientColor` | ambient colour set by the MapScreen draw functions |
+| `804D01B8` | `Furniture_InFrontMinAlpha` | lowest alpha given by Furniture_CalcAlphaInFrontOfPlayer to furniture between camera and player |
+| `804D01E0` | `Furniture_DarkLampLightColor` | light colour used by furniture lamps while the room is dark |
+| `804D0420` | `PauseMenu_TerPaneTags` | pane tags ter1 and ter2 looked up for the pause menu layout |
+| `804D0428` | `PauseMenu_ContQuitPaneTagsA` | pane tags cona and quia (first layer) of the pause menu |
+| `804D0430` | `PauseMenu_ContQuitPaneTagsB` | pane tags of the second layer of the cona/quia pair |
+| `804D0438` | `PauseMenu_TpPaneTagsA` | pane tags tpaa and tpba of the pause menu |
+| `804D0440` | `PauseMenu_TpPaneTagsB` | second-layer pane tags of the tpaa/tpba pair |
+| `804D0448` | `PauseMenu_Oc12LeftPaneTags` | pane tags oc1l and oc2l of the pause menu |
+| `804D0450` | `PauseMenu_Oc12RightPaneTags` | right-hand partners of the pane tags oc1l and oc2l |
+| `804D0458` | `PauseMenu_Oc34LeftPaneTags` | left pane tags of the oc3/oc4 pair of the pause menu |
+| `804D0460` | `PauseMenu_Oc34RightPaneTags` | right pane tags of the oc3/oc4 pair of the pause menu |
+| `804D0468` | `PauseMenu_TpcPaneTags` | pane tags tpca and tpcb of the pause menu |
+| `804D0470` | `PauseMenu_NoYesPaneTagsA` | pane tags nooa and yesa of the pause menu |
+| `804D0478` | `PauseMenu_NoYesPaneTagsB` | second-layer pane tags of the nooa/yesa pair |
+| `804D04E0` | `GameHud_SlideStep` | amount the HUD panels move per frame when sliding in or out |
+| `804D04E4` | `GameHud_PlayerHpCopy` | GameHud_CalcRadarLevel stores the player data halfword +0x48 (character life +0xFC) here; nothing reads it |
+| `804D04E8` | `GameHud_PlayerDataH4ACopy` | GameHud_CalcRadarLevel stores player data halfword +0x4A (Player +0xFFC) here; nothing reads it |
+| `804D04F0` | `GameHud_PlayerDataH50Copy` | GameHud_CalcRadarLevel stores player data halfword +0x50 here; nothing reads it |
+| `804D04F8` | `SysText_FontWidthEscape` | text escape prefix FX that SysText_Print puts before the character width |
+| `804D0500` | `SysText_FontHeightEscape` | text escape prefix FY that SysText_Print puts before the character height |
+| `804D0508` | `SysText_LineSpacingEscape` | text escape prefix SV that SysText_Print puts before the line spacing value |
+| `804D0518` | `MsgWindow_TextScale` | scale applied to the text of the message window |
+| `804D051C` | `GameHud_RadarNearDist` | distance at or below which GameHud_CalcRadarLevel gives the full level |
+| `804D051E` | `GameHud_RadarFarDist` | distance beyond which GameHud_CalcRadarLevel gives no level |
+| `804D0522` | `GameHud_RadarExtraHoldFrames` | added to 120 frames for the time the radar level is held |
+| `804D0524` | `GameHud_RadarPosX` | x position of the radar pane |
+| `804D0526` | `GameHud_RadarHiddenY` | y position of the radar pane while the HUD hides it |
+| `804D0528` | `GameHud_RadarNormalY` | y position of the radar pane in normal play |
+| `804D052A` | `GameHud_RadarMsgWindowY` | y position of the radar pane while a message window is open |
+| `804D052C` | `GameHud_RadarLoweredY` | y position of the radar pane in its lowered state |
+| `804D052E` | `Hud_MeterMaxAlpha` | upper alpha limit shared by EMeter, LifeMeter and HudTeresaR |
+| `804D052F` | `GameHud_RadarMinAlpha` | lower alpha limit of the radar pane |
+| `804D0530` | `LifeMeter_ShownHp` | LifeMeter_Draw stores the shown life value here; nothing reads it |
+| `804D0534` | `LifeMeter_GhostHpNumberScale` | scale of the life number drawn at a ghost |
+| `804D0538` | `LifeMeter_NumberScale` | scale of the number drawn on the life meter |
+| `804D053C` | `LifeMeter_GhostHpQueryMsgId` | message id 0x14 sent to an enemy slot to read the life value to show |
+| `804D0540` | `MsgWindow_TextOffsetX` | x offset of the text inside the message window |
+| `804D0542` | `MsgWindow_TextOffsetY` | y offset of the text inside the message window |
+| `804D0544` | `MsgWindow_ChoiceTextOffsetX` | x offset of the choice text |
+| `804D0546` | `MsgWindow_ChoiceTextOffsetY` | y offset of the choice text |
+| `804D0548` | `MsgWindow_IconOffsetX` | x offset of the message window icon |
+| `804D054A` | `MsgWindow_IconOffsetY` | y offset of the message window icon |
+| `804D054C` | `MsgWindow_ChoiceBoxPadX` | horizontal padding of the choice box around its text |
+| `804D054E` | `MsgWindow_PromptOffsetX` | x offset of the continue prompt |
+| `804D0550` | `MsgWindow_PromptOffsetY` | y offset of the continue prompt |
+| `804D0552` | `MsgWindow_OpenFrames` | frames of the window opening |
+| `804D0554` | `MsgWindow_CloseFrames` | frames of the window closing |
+| `804D0556` | `MsgWindow_LineScrollStep` | amount the text scrolls per frame when moving to the next lines |
+| `804D0558` | `MsgWindow_ChoiceBoxPositions` | two x,y pairs for the choice box; the second is used when window 2 is active |
+| `804D0578` | `DataSelectMenu_Me56PaneTagsA` | pane tags me5a and me6a |
+| `804D0580` | `DataSelectMenu_Me56PaneTagsB` | second-layer pane tags of the me5a/me6a pair |
+| `804D0588` | `DataSelectMenu_YesNo1PaneTagsA` | pane tags ye1a and no1a |
+| `804D0590` | `DataSelectMenu_YesNo1PaneTagsB` | second-layer pane tags of the ye1a/no1a pair |
+| `804D0598` | `DataSelectMenu_Oc1YesNoPaneTags` | pane tags oc1y and oc1n |
+| `804D05A0` | `DataSelectMenu_YesNo2PaneTagsA` | first-layer pane tags of the ye2/no2 pair |
+| `804D05A8` | `DataSelectMenu_YesNo2PaneTagsB` | second-layer pane tags of the ye2/no2 pair |
+| `804D05B0` | `DataSelectMenu_Oc2YesNoPaneTags` | pane tags oc2y and oc2n |
+| `804D05B8` | `DataSelectMenu_SavePaneTagsA` | pane tags sv1a and sv2a |
+| `804D05C0` | `DataSelectMenu_SavePaneTagsB` | second-layer pane tags of the sv1a/sv2a pair |
+| `804D0600` | `AccountTally_BnmPaneTags` | pane tags bnma and bnmb |
+| `804D0608` | `AccountTally_PlnDCPaneTags` | pane tags plnd and plnc |
+| `804D0610` | `AccountTally_PlnFEPaneTags` | pane tags plnf and plne |
+| `804D0618` | `AccountTally_CalTlgPaneTags` | pane tags cal0 and tlgo |
+| `804D0620` | `AccountTally_HscPaneTags` | pane tags hsc2 and hsc1 |
+| `804D0628` | `AccountTally_GhostGroupSizes` | first byte of the four-byte array 3,6,7,7 indexed by ghost page in AccountTally |
+| `804D062C` | `AccountTally_GhostPageScroll` | four signed offsets 0, -350, -725, -1138 used to scroll the ghost pages |
+| `804D0638` | `ControllerScreen_ColorPulseFrames` | ControllerScreen_Run takes the frame count modulo this value and mixes two colours over each half |
+| `804D064C` | `ControllerScreen_MesPaneTags` | pane tags mesm and mesc |
+| `804D0660` | `ListScreen_ButATextPaneTags` | pane tags buta and txt3 |
+| `804D0668` | `ListScreen_ButCTextPaneTags` | pane tags butc and txt1 |
+| `804D0670` | `ListScreen_TitlePaneTagsA` | pane tags tl1a and tl2a |
+| `804D0678` | `ListScreen_TitlePaneTagsB` | second-layer pane tags of the tl1a/tl2a pair |
+| `804D0680` | `ListScreen_Row03NumPaneTags` | pane tags 03n1 and 03n2 |
+| `804D0688` | `ListScreen_Row04NumPaneTags` | pane tags 04n1 and 04n2 |
+| `804D0690` | `ListScreen_Row05NumPaneTags` | pane tags 05n1 and 05n2 |
+| `804D0698` | `ListScreen_Row06NumPaneTags` | pane tags 06n1 and 06n2 |
+| `804D06A0` | `ListScreen_Row07NumPaneTags` | pane tags 07n1 and 07n2 |
+| `804D06A8` | `ListScreen_Row08NumPaneTags` | pane tags 08n1 and 08n2 |
+| `804D06B0` | `ListScreen_Row09NumPaneTags` | pane tags 09n1 and 09n2 |
+| `804D06B8` | `ListScreen_Row0CNumPaneTags` | pane tags 0cn1 and 0cn2 |
+| `804D06C0` | `ListScreen_SaiPaneTags` | pane tags saia and saib |
+| `804D0708` | `SaveScreen_NsEr3PaneTagsB` | pane tags ns3b and er3b |
+| `804D0710` | `SaveScreen_NsEr4PaneTagsA` | first-layer pane tags of the ns4/er4 pair |
+| `804D0718` | `SaveScreen_NsEr4PaneTagsB` | second-layer pane tags of the ns4/er4 pair |
+| `804D0720` | `SaveScreen_NsEr5PaneTagsA` | first-layer pane tags of the ns5/er5 pair |
+| `804D0728` | `SaveScreen_NsEr5PaneTagsB` | second-layer pane tags of the ns5/er5 pair |
+| `804D0730` | `SaveScreen_M2PaneTagsA` | pane tags m21a and m22a |
+| `804D0738` | `SaveScreen_M2PaneTagsB` | second-layer pane tags of the m21a/m22a pair |
+| `804D0740` | `SaveScreen_Me34PaneTagsA` | pane tags me3a and me4a |
+| `804D0748` | `SaveScreen_Me34PaneTagsB` | second-layer pane tags of the me3a/me4a pair |
+| `804D0750` | `SaveScreen_F1YesNoPaneTagsA` | pane tags f1ya and f1na |
+| `804D0758` | `SaveScreen_F1YesNoPaneTagsB` | second-layer pane tags of the f1ya/f1na pair |
+| `804D0760` | `SaveScreen_Oc3YesNoPaneTags` | pane tags oc3y and oc3n |
+| `804D0768` | `SaveScreen_Oc4YesNoPaneTags` | pane tags oc4y and oc4n |
+| `804D0770` | `SaveScreen_TnPaneTags` | pane tags 1tn2 and 1tn1 |
+| `804D0788` | `ListScreen_CnPaneTagsA` | pane tags cn1a and cn2a |
+| `804D0790` | `ListScreen_CnPaneTagsB` | second-layer pane tags of the cn1a/cn2a pair |
+| `804D0798` | `ListScreen_JnPaneTagsA` | pane tags jn1a and jn2a |
+| `804D07A0` | `ListScreen_JnPaneTagsB` | second-layer pane tags of the jn1a/jn2a pair |
+| `804D07B0` | `ResHisc_TlcPaneTags` | pane tags tlc1 and tlc2 |
+| `804D07B8` | `ResHisc_HscPaneTags` | hsc pane tag pair of the ResHisc layout |
+| `804D07D0` | `RoomBin_FirstFreeTevSlots` | bytes 0 and 2 are the first TEV stage and first texture coordinate used by Cloth_SetupMaterial, KtNuno_DrawMesh and RoomBin_DrawBatch |
+| `804D07D8` | `MdlInst_PanicMsg` | empty message string passed to the panic call of MdlInst |
+| `804D07E0` | `LightDepthMap_TevKColorSettings` | word +4 is the colour written by LightDepthMap_SetTevKColor and passed to GXSetTevKColor in LightDepthMap_SetupTev |
+| `804D07F0` | `MainGame_LightDepthPassEnabled` | constant 1 tested before the light depth pass; never written |
+| `804D07FC` | `GoodNight_DesatTevColorR` | red weight of the TEV colour GoodNight uses to desaturate the picture |
+| `804D0800` | `GoodNight_DesatTevColorG` | green weight of the TEV colour GoodNight uses to desaturate the picture |
+| `804D0804` | `GoodNight_DesatTevColorB` | blue weight of the TEV colour GoodNight uses to desaturate the picture |
+| `804D0810` | `Key_PanicMsg` | empty message string passed to the panic call of the key loader and CharArc_Load |
+| `804D0880` | `Character_CollideQueryMsgIdSelf` | message id 0x1B (may collide) sent to the first character in Character_CollideWithOthers |
+| `804D0884` | `Character_CollideQueryMsgIdOther` | message id 0x1B (may collide) sent to the other character in Character_CollideWithOthers |
+| `804D0888` | `Character_PushedNotifyMsgIdSelf` | message id 0x1C sent to the first character after Character_CollideWithOthers pushed both apart |
+| `804D088C` | `Character_PushedNotifyMsgIdOther` | message id 0x1C sent to the other character after Character_CollideWithOthers pushed both apart |
+| `804D1CF0` | `AIGirl_LitQueryMsgId` | message id 0x15 asking the owner thought whether the hand light is on it |
+| `804D1D38` | `AIShower_LitQueryMsgId` | message id 0x15 asking the owner thought whether the hand light is on it |
+| `804D1D78` | `AITubone_RoomHiddenDespawnMsgId` | message id 4 (despawn) sent when the room is no longer shown |
+| `804D1D7C` | `AITubone_AnimEndDespawnMsgId` | message id 4 (despawn) sent when the animation has ended |
+| `804D1D80` | `AITubone_HitDespawnMsgId` | message id 4 (despawn) sent after a hit |
+| `804D1DD8` | `AIFire_LitQueryMsgId` | message id 0x15 asking the owner thought whether the hand light is on it |
+| `804D1E20` | `AIShadow_SuctionQueryMsgId` | message id 0x16 asking the owner thought whether the vacuum is pulling it |
+| `804D1E24` | `AIShadow_DespawnMsgId` | message id 4 (despawn) sent to its own thought |
+| `804D1E60` | `AITurara_DespawnMsgId` | message id 4 (despawn) sent to its own thought |
+| `804D1EF8` | `AISnowman_LitQueryMsgId` | message id 0x15 asking the owner thought whether the hand light is on it |
+| `804D1F38` | `AIIce_RoomHiddenDespawnMsgId` | message id 4 (despawn) sent when the room is no longer shown |
+| `804D1F3C` | `AIIce_EffectEndDespawnMsgId` | message id 4 (despawn) sent when its effect has ended |
+| `804D2008` | `PlayerDoor_ReachDist` | added to the radius for the door box test in PlayerDoor_FindDoorAhead |
+| `804D200C` | `PlayerDoor_MinFacingDot` | lowest dot product of facing and door direction accepted by PlayerDoor_FindDoorAhead |
+| `804D2018` | `Player_ItemGetDespawnMsgId` | message id 4 (despawn) sent to an item the player has taken |
+| `804D2028` | `VacLink_CaptureMsgInitId` | placeholder id 0 for the capture message, overwritten before it is sent |
+| `804D202C` | `VacLink_StatusTimerMax` | 900 stored in the link timer and its maximum reported to the player; nothing in VacLink counts it down |
+| `804D2030` | `VacLink_EscapeFrames` | frames of lost pull after which the ghost gets away |
+| `804D2034` | `VacLink_KickFrames` | frames of the kick applied when the link starts to pull |
+| `804D2038` | `VacLink_KickSpeed` | speed of the kick applied while the kick frames run |
+| `804D203C` | `VacLink_OpposedPullsToRelease` | number of opposed pulls after which the link is released |
+| `804D2040` | `VacLink_MaxSpringSpeed` | clamp of the spring speed that pulls the ghost to the player |
+| `804D2044` | `VacLink_MinLength` | shortest allowed link length |
+| `804D2048` | `VacLink_RestLength` | link length without spring force |
+| `804D204C` | `VacLink_ReelInStep` | change of the link length per frame while reeling in |
+| `804D2050` | `VacLink_CaptureDelayFrames` | frames between ghost life 0 and the finished capture |
+| `804D2054` | `VacLink_PullMarginPerDrainTick` | change of the pull angle margin for each drain tick |
+| `804D2058` | `VacLink_FastDrainFrames` | frames of a pull during which life drains fast, normal mansion |
+| `804D205C` | `VacLink_HiddenFastDrainFrames` | frames of a pull during which life drains fast, hidden mansion |
+| `804D2060` | `VacLink_HiddenFastDrainInterval` | frames per life point in the fast drain phase of the hidden mansion |
+| `804D2064` | `VacLink_OpposedPullCheckEnabled` | constant 1 tested before counting opposed pulls; never written |
+| `804D2068` | `VacLink_CaptureDespawnMsgId` | message id 4 (despawn) sent to a captured ghost |
+| `804D206C` | `VacLink_CaptureDespawnReason` | reason value stored at +0x14 of the capture despawn message |
+| `804D2070` | `PlayerVac_ReleaseMsgInitId` | placeholder id 0 for the release message, overwritten before it is sent |
+| `804D2074` | `PlayerVac_VacuumTouchMsgId` | message id 1 (touched by the vacuum) sent by PlayerVac_HitEnemiesInView |
+| `804D2078` | `PlayerVac_CanVacuumQueryMsgId` | message id 0x1A (can be vacuumed) asked by PlayerVac_HitEnemiesInView |
+| `804D207C` | `PlayerVac_ReleaseDespawnMsgId` | message id 4 (despawn) sent by the PlayerVac release code |
+| `804D2080` | `HandLight_HitMsgInitId` | placeholder id 0 for the hand light hit message |
+| `804D2084` | `HandLight_LightDropByPitch` | HandLight_Update lowers the light source by this times the downward direction component |
+| `804D2088` | `HandLight_PitchScale` | factor on the pitch angle before HandLight_Update clamps it |
+| `804D208C` | `HandLight_LightAngleParam` | last halfword parameter (light record +0x20) of the Light_AddWithDir call for the hand light |
+| `804D2098` | `HandLight_HitMsgId` | message id 2 (hit by the hand light) sent to lit enemies |
+| `804D20A0` | `PlayerScanWarp_ScaleXY` | x and y scale of the warp model set by PlayerScanWarp_Update |
+| `804D20A4` | `PlayerScanWarp_ScaleZ` | z scale of the warp model set by PlayerScanWarp_Update |
+| `804D20A8` | `PlayerScanWarp_ModelUpOffset` | distance along the view up column at which PlayerScanWarp_Update puts the warp model |
+| `804D20AC` | `PlayerScanWarp_ModelViewDist` | distance along the negated view z column from the camera to the warp model |
+| `804D20F0` | `LineSpark_Gravity` | added to the vertical speed of a line spark every frame |
+| `804D20F4` | `LineSpark_Damping` | speed factor of a line spark per frame |
+| `804D20F8` | `LineSpark_BounceFactor` | factor of the velocity part along the normal when a line spark hits the map |
+| `804D20FC` | `LineSpark_MaxLifeFrames` | longest life of a line spark |
+| `804D2100` | `LineSpark_CollideWithMap` | constant 1 tested before the map collision of line sparks; never written |
+| `804D2420` | `PlayerTimedModeTable_OtherTypesInfo` | table pointer and count used for types other than 0 and 1 |
+| `804D2428` | `PlayerTimedModeTable_Type01Info` | table pointer and count used for types 0 and 1 |
+| `804D2450` | `KtEnTsuri_PatternTwoSpeedScale` | factor on the approach velocity in UpdatePattern2 of KtEnTsuriTako and KtEnTsuriKoe |
+| `804D2530` | `KtEnTubone_ShownAlpha` | alpha written to +0xE3 and +0xE7 when the bone appears |
+| `804D2748` | `KtEnTubone_DespawnMsgId` | message id 4 (despawn) sent by KtEnTubone |
+| `804D2878` | `KtEnMoku_ChargeSpeed` | speed of the charge towards the player |
+| `804D287C` | `KtEnMoku_FastChargeSpeed` | charge speed when flag +0x1B9 is set |
+| `804D2888` | `KtEnMoku_ContactMsgId` | message id 0xC (player contact) sent by KtEnMoku |
+| `804D2950` | `KtEnKoopa_S18WalkFrames` | frames of the walk in state 0x18 |
+| `804D2954` | `KtEnKoopa_DespawnMsgId` | message id 4 (despawn) sent by KtEnKoopa |
+| `804D2A10` | `KtEnKoopahead_ShotIntervalFrames` | KtEnKoopahead_ExecHedHuyu_S07 stores it in the countdown +0x29C after ElemShot_Fire |
+| `804D2AB0` | `KtEnPillar_DespawnMsgId` | message id 4 (despawn) sent by KtEnPillar |
+| `804D2B30` | `Player_MoveDamping` | all-axis damping (+0x18) of the player MoveStepParams |
+| `804D2B34` | `Player_FacingStickMinDot` | dot product of facing and stick direction above which the player counts as facing the stick |
+| `804D2B38` | `Player_StickDeadZone` | stick amount below which there is no movement (+0x40 of the MoveStepParams) |
+| `804D2B3C` | `Player_StickWalkMin` | stick amount from which the player walks |
+| `804D2B40` | `Player_StickRunMin` | stick amount from which the player moves at full speed |
+| `804D2B44` | `Player_Gravity` | gravity (+0x28) of the player MoveStepParams |
+| `804D2B48` | `Player_AirExtraGravity` | extra gravity while in the air (+0x2C) of the player MoveStepParams |
+| `804D2B4C` | `Player_MaxTurnStep` | largest body turn in degrees per step (+4 of BodyTurnParams) |
+| `804D2B50` | `Player_AimTurnMaxSpeed` | largest aim turn speed (+0x10 of BodyTurnParams) |
+| `804D2B54` | `Player_SlipFloorAimTurnMaxSpeed` | largest aim turn speed while the floor flag +0x134D is set |
+| `804D2B58` | `Player_AimTurnAccel` | aim turn acceleration (+8 of BodyTurnParams) |
+| `804D2B5C` | `Player_UnusedModeAimTurnAccel` | aim turn acceleration while mode flag +0x134C is set, which never happens |
+| `804D2B60` | `Player_VacuumModeFiveAimTurnAccel` | aim turn acceleration while the vacuum mode +0x1180 is 5 |
+| `804D2B64` | `Player_ScanViewAimTurnAccel` | aim turn acceleration in the scan view (+0x1142) |
+| `804D2B68` | `Player_SlipFloorAimTurnAccel` | aim turn acceleration while the floor flag +0x134D is set |
+| `804D2B6C` | `Player_UnusedModeAimTurnDamping` | aim turn damping while mode flag +0x134C is set, which never happens |
+| `804D2B70` | `Player_SlipFloorAimTurnDamping` | aim turn damping while the floor flag +0x134D is set |
+| `804D2B74` | `Player_GroundFrictionIdle` | ground friction (+0x1C) with the stick released |
+| `804D2B78` | `Player_GroundFrictionMoving` | ground friction (+0x20) with the stick held |
+| `804D2B7C` | `Player_UnusedModeGroundFriction` | ground friction while mode flag +0x134C is set, which never happens |
+| `804D2B80` | `Player_SlipFloorGroundFriction` | ground friction while the floor flag +0x134D is set |
+| `804D2B84` | `Player_WalkAccelMin` | stick acceleration (+0x30) at the lower end of the walking range |
+| `804D2B88` | `Player_WalkAccelMax` | stick acceleration (+0x30) at the upper end of the walking range |
+| `804D2B8C` | `Player_VacuumAccel` | stick acceleration while the vacuum is in use |
+| `804D2B90` | `Player_UnusedModeAccel` | stick acceleration while mode flag +0x134C is set, which never happens |
+| `804D2B94` | `Player_SlipFloorAccel` | stick acceleration while the floor flag +0x134D is set |
+| `804D2B98` | `Player_WallClipFactor` | factor (+0x24) given to MoveStep_ClipAgainstPolygon; -1 removes the speed into the wall |
+| `804D2B9C` | `Player_UnusedModeWallClipFactor` | wall clip factor while mode flag +0x134C is set, which never happens |
+| `804D2BA0` | `Player_SlipFloorWallClipFactor` | wall clip factor while the floor flag +0x134D is set; below -1 the player bounces off |
+| `804D2BA4` | `Player_DefaultTurnRate` | turn rate (+0x109C) used unless another state sets one |
+| `804D2BA8` | `Player_SlowWalkTurnRate` | turn rate (+0x109C) while the slow walk timer +0x1114 runs |
+| `804D2BAC` | `Player_VacuumAimTurnRate` | turn rate (+0x109C) when the vacuum aim hold +0x10A0 ends and the body turns to the stored target |
+| `804D2BB0` | `Player_VacPullTurnBoost` | turn factor while link flag 0x4000 is set |
+| `804D2BB4` | `Player_ScanViewLookScale` | factor on the look input in the scan view |
+| `804D2BB8` | `Player_WalkSpeedMin` | walking speed at the lower end returned by Player_GetMoveSpeed |
+| `804D2BBC` | `Player_WalkSpeedMax` | walking speed at the upper end returned by Player_GetMoveSpeed |
+| `804D2BC0` | `Player_VacuumMoveSpeed` | move speed returned by Player_GetMoveSpeed while the vacuum is in use |
+| `804D2BC4` | `Player_SlowWalkSpeed` | move speed returned by Player_GetMoveSpeed while timer +0x1114 runs |
+| `804D2BC8` | `Player_UnusedModeSpeed` | move speed while mode flag +0x134C is set, which never happens |
+| `804D2BCC` | `Player_SlipFloorSpeed` | move speed while the floor flag +0x134D is set |
+| `804D2BD0` | `Player_TrappedSpeedScale` | speed factor while the trapped timer +0x1130 runs |
+| `804D2BD4` | `Player_BurnSpeedScale` | speed factor while the damage state +0x1338 is 2 |
+| `804D2BD8` | `Player_ShrunkSpeedScale` | speed factor while the player is shrunk |
+| `804D2BDC` | `Player_OwnLightHeight` | height above the player at which Player_UpdateOwnLight places his own light |
+| `804D2BE0` | `Player_OwnLightBackDist` | distance behind the facing direction at which Player_UpdateOwnLight places the light |
+| `804D2BE4` | `Player_HandLightRadius` | stored at +0x10 of the hand light input and at player data +0x714, which LightEye_SetFlashlightProjection reads |
+| `804D2BE8` | `Player_HandLightReach` | multiplied by the player scale and stored at +0x14 of the hand light input |
+| `804D2BEC` | `Player_HandLightColor` | normal colour given to the hand light input |
+| `804D2BF0` | `Player_ExamineLightColor` | colour given to the hand light input while examining (+0x1143) |
+| `804D2BF4` | `Player_SuctionDistScale` | multiplied by +0x1118 into player data +0x71C, next to the suction value +0x718; nothing reads +0x71C |
+| `804D2BF8` | `Player_NoticeMaxDist` | largest distance at which player message 2 (scare) has an effect |
+| `804D2BFC` | `Player_FarFactorMinDist` | distance at which the factor +0xF8C starts |
+| `804D2C00` | `Player_FarFactorMaxDist` | distance at which the factor +0xF8C is complete |
+| `804D2C04` | `Player_InvincibleFrames` | frames stored in the invincibility timer +0x10C4 after a hit |
+| `804D2C08` | `Player_StrongHitInvincibleFrames` | invincibility frames for hit reaction kinds 2 and 3 |
+| `804D2C0C` | `Player_VacuumGaugeMax` | maximum of the vacuum gauge +0x1004 |
+| `804D2C10` | `Player_VacuumGaugeRecover` | amount added to the vacuum gauge +0x1004 per frame |
+| `804D2C14` | `Player_VacuumStoppedDelay` | compared with the delay counter +0x1008 to set player data +0x54 |
+| `804D2C18` | `Player_BurnCycles` | count stored at +0x133C when the player catches fire |
+| `804D2C1C` | `Player_DrainFrames` | frames of one life drain step (+0x1340) |
+| `804D2C20` | `Player_DrainIdleFrames` | frames without input counted in +0x1344 during the drain state |
+| `804D2C24` | `Player_GasPoisonFrames` | frames of the poison timer +0x1348 set by player message 0x30 |
+| `804D2C28` | `Player_VacuumAimHoldFrames` | frames stored in +0x10A0 when player message 0xA sets an aim target |
+| `804D2C2C` | `Player_ElementGaugeMax` | maximum of the element gauge +0x1188 |
+| `804D2C30` | `Player_ElementUseScale` | factor on the element used per unit in player message 0x2E |
+| `804D2C34` | `Player_ElementShotCost` | element taken from the gauge +0x1188 by player message 0x2F |
+| `804D2C38` | `Player_VacuumModeChangeFrames` | frames stored in +0x118C when the vacuum mode changes |
+| `804D2C3C` | `Player_TrapPressFrames` | frames a button press counts while trapped (+0x1138) |
+| `804D2C40` | `Player_TrapIdleFrames` | frames without input counted in +0x113C while trapped |
+| `804D2C44` | `Player_MirrorWarpWaitFrames` | frames before the first spin in Player_UpdateMirrorWarp; part of Player_MirrorWarpFrames |
+| `804D2C48` | `Player_MirrorWarpArriveFrames` | last frames of Player_UpdateMirrorWarp, after the position change; also the length of the spin at arrival |
+| `804D2C4C` | `Player_StatusEightIdleFrames` | idle frame limit (+0x116C) in Player_UpdateStateMachine while status flag 8 is set |
+| `804D2C50` | `Player_SlipFloorIdleFrames` | idle frame limit (+0x116C) while the floor flag +0x134D is set |
+| `804D2C54` | `Player_LowHpIdleFrames` | idle frame limit (+0x116C) while flag +0x1040 is set |
+| `804D2C58` | `Player_IdleFrames` | normal idle frame limit compared with +0x116C in Player_UpdateStateMachine |
+| `804D2C5C` | `Player_VacLinkHpLossInterval` | Player_UpdateVacLinks takes one life point every this many frames while dragged (state +0x32C is 2) |
+| `804D2C60` | `Player_ShrinkInFrames` | frames of the scale change to the small size in Player_GetCurrentScale |
+| `804D2C64` | `Player_ShrinkOutFrames` | frames of the scale change back to normal in Player_GetCurrentScale |
+| `804D2C68` | `Player_VacPullRumbleMaxFrames` | Player_UpdateVacLinks plays rumble 7 while the pull time +0x11D0 is below this |
+| `804D2C6C` | `Player_DoorChangeLockFrames` | stored in counter +0x10E4 after a door or room change; no new change is tested until it is zero |
+| `804D2C70` | `Player_SquashFrames` | divides the timer +0x105C for the squash scale in Player_GetCurrentScale |
+| `804D2C74` | `Player_SetLifeMsgId` | message id 6 (set life) sent by the player code |
+| `804D2C78` | `Player_ShakeOffDespawnMsgId` | message id 4 (despawn) sent to an enemy that is shaken off |
+| `804D2C84` | `Player_ChestBumpMsgId` | message id 0x13 (bumped by the player) sent to what the player walks into |
+| `804D2C88` | `Player_ContactMsgId` | message id 0xC (player contact) sent to a touched character |
+| `804D2D18` | `MapCol_EmptyCell` | empty polygon list returned for cells outside the grid |
+| `804D2D40` | `MapCol_NoPolygon` | 0xFFFF index that means no polygon |
+| `804D2D44` | `MapCol_FloorNormalMinY` | normal y above which MapColQuery treats a polygon as floor (below the negative as ceiling) |
+| `804D2D58` | `EnThought_InitAlphaMin` | first alpha limit (+0x8A8) set by EnThought_Ctor |
+| `804D2D5C` | `EnThought_InitAlphaMax` | second alpha limit (+0x8AC) set by EnThought_Ctor |
+| `804D2D60` | `EnThought_HeartEmitIntervalFrames` | stored in counter +0x8A0 after EnThought_UpdateHpFx emits a heart effect |
+| `804D2D64` | `EnThought_LitFrames` | stored at +0x908 when the hand light message arrives |
+| `804D2D68` | `EnThought_SuctionFrames` | stored at +0x90C when the vacuum message arrives |
+| `804D2D6C` | `EnThought_ResetAlphaMax` | alpha limit set when the thought is reset |
+| `804D2D70` | `EnThought_ResetAlphaMin` | alpha limit set when the thought is reset |
+| `804D2DB4` | `EnThought_VacLinkStartMsgId` | message id 9 (vacuum link start) |
+| `804D2DB8` | `EnThought_CaptureStartMsgId` | message id 3 (capture start) |
+| `804D2E00` | `EnThought_ResetLifeMsgId` | message id 7 (life back to the type default) |
+| `804D2E78` | `EnemyGenerator_WaitFrames` | wait frames shared by the bat, rat and telesa generators and AGeSimple1/2 |
+| `804D2ED4` | `EnemyGenManager_DefaultTypeName` | empty string used when a generator has no type name |
+| `804D2EED` | `EnemyGenManager_NeededTypesInit` | fill byte for the needed-types array |
+| `804D2EEE` | `EnemyGenManager_CollectedTypesInit` | fill byte for the second type array next to the needed types |
+| `804D2F40` | `TelesaManager_DecoyRowFirst` | first row number passed to TelesaDecoyTable_GetRow |
+| `804D2F44` | `TelesaManager_DecoyRowSecond` | second row number passed to TelesaDecoyTable_GetRow |
+| `804D2FA0` | `EnHeyMask_DefaultThrowName` | null name used until the parameters give a throw name |
+| `804D2FAC` | `EnHeyMask_DespawnMsgId` | message id 4 (despawn) sent by EnHeyMask |
+| `804D2FC0` | `EnHeyMask_SuctionQueryMsgId` | message id 0x16 asking whether the vacuum is pulling; also used by EnZenmai |
+| `804D3048` | `EnemyTypicalStrategy_InitElementKind` | initial 0 of +0x5A4, the element kind EnGhostA_TryStartSubB tests (1, 2 or 3 when set) |
+| `804D304C` | `EnGhostA_KnockbackMoveScale` | part of the current velocity taken off in EnGhostA_ExecKnockback |
+| `804D3050` | `EnGhostA_DimAlphaScale` | alpha factor while the ghost is dimmed |
+| `804D3054` | `EnGhostA_KnockbackDamping` | factor on the knockback vector +0x5AC per frame |
+| `804D3078` | `EnGhostA_FireHitSubBArg` | argument of EnGhostA_TryStartSubB after a fire hit |
+| `804D307C` | `EnGhostA_IceHitSubBArg` | argument of EnGhostA_TryStartSubB after an ice hit |
+| `804D3080` | `EnGhostA_WaterHitSubBArg` | argument of EnGhostA_TryStartSubB after a water hit |
+| `804D309C` | `EnGhostA_SubAEndReplaceMsgId` | message id 8 (start replacement) sent when sub-strategy A ends |
+| `804D30A0` | `EnGhostA_DefaultAccessName` | null name used until the parameters give an access name |
+| `804D30AC` | `EnGhostA_KieruReplaceMsgId` | message id 8 (start replacement) sent at the end of the KIERU state |
+| `804D3210` | `EnPianist_ReplaceMsgId` | message id 8 (start replacement) sent by EnPianist |
+| `804D3320` | `EnAtkToritsuki_RoomHiddenMsgId` | message id 0xA (room hidden) handled by EnAtkToritsuki |
+| `804D33A0` | `EnFont_DespawnMsgId` | message id 4 (despawn) sent by EnFont |
+| `804D33C8` | `EnItem_RoomHiddenDespawnMsgId` | message id 4 (despawn) sent when the item room is hidden |
+| `804D33CC` | `EnItem_CollectedDespawnMsgId` | message id 4 (despawn) sent when the item has been taken |
+| `804D33D4` | `EnKey_ChimeNames` | one-entry name list; when the key access name is in it EnKey_LoadParams plays sound 0x381C |
+| `804D33D8` | `EnKey_DefaultParamName` | null name used until the parameters give one; also used by EnThrowUp |
+| `804D33E4` | `EnMarioItem_RoomHiddenMsgId` | message id 0xA (room hidden) used by EnMarioItem |
+| `804D33F0` | `EnFiniteItem_DespawnMsgId` | message id 4 (despawn) sent by EnFiniteItem |
+| `804D3550` | `EnFrighten_ScareWaveFrames` | EnFrighten_UpdateFrighten divides the state frame by it for the growing radius and scares the player only before it is reached |
+| `804D35A8` | `EnReplace_ResetWaitFrames` | frames EnReplace_ExecWaitThenResetPos waits before the character is put back |
+| `804D35AC` | `EnReplace_PlayerAwayDist` | distance the player must be away before the replacement goes on |
+| `804D35B0` | `EnReplace_DespawnMsgId` | message id 4 (despawn) sent when no map position is found |
+| `804D35F8` | `EnItemObake_GivenDespawnMsgId` | message id 4 (despawn) sent after the item was given |
+| `804D35FC` | `EnItemObake_WaitDespawnMsgId` | message id 4 (despawn) sent from the waiting state |
+| `804D3660` | `EnAtkSyougeki_HoverHeight` | height above the floor held in the EnAtkSyougeki states |
+| `804D36C8` | `EnTree_WrongTypeDespawnMsgId` | message id 4 (despawn) sent when the character type does not fit |
+| `804D37E8` | `EnTelesaBall_DespawnMsgId` | message id 4 (despawn) sent by EnTelesaBall |
+| `804D3848` | `EnFindPlayerOnRail_FindDist` | distance at which EnFindPlayerOnRail finds the player |
+| `804D3998` | `EnLight_FadeOutFrames` | frames of the fade out of EnLight |
+| `804D399C` | `EnLight_LitQueryMsgId` | message id 0x15 asking whether the hand light is on the target |
+| `804D39A0` | `EnLight_MinBindFrames` | lower limit of the result of EnLight_CalcBindFrames |
+| `804D39C8` | `EnElementFire_DespawnMsgId` | message id 4 (despawn) sent by EnElementFire |
+| `804D39CC` | `EnElementFire_DespawnReason` | element kind 2 stored at +0x14 of the despawn message |
+| `804D39D0` | `EnElementIce_DespawnMsgId` | message id 4 (despawn) sent by EnElementIce |
+| `804D39D4` | `EnElementIce_DespawnReason` | element kind 3 stored at +0x14 of the despawn message |
+| `804D39D8` | `EnElementWater_DespawnMsgId` | message id 4 (despawn) sent by EnElementWater |
+| `804D39DC` | `EnElementWater_DespawnReason` | element kind 4 stored at +0x14 of the despawn message |
+| `804D3A28` | `CondAccess_DefaultConditionName` | name used by CondAccess until the parameters give a condition |
+| `804D3B20` | `EnAtkPunch_AttackDamping` | speed factor per frame during the punch |
+| `804D3B24` | `EnAtkPunch_RetreatFrames` | frames of the retreat after the punch |
+| `804D3B28` | `EnAtkPunch_AttackDist` | distance to the player at which EnAtkPunch starts the attack |
+| `804D3B2C` | `EnAtkPunch_PunchDist` | distance to the player at which the punch itself starts |
+| `804D3B30` | `EnAtkPunch_GiveUpDistMargin` | share added to the attack distance before EnAtkPunch gives up |
+| `804D3B34` | `EnAtkPunch_HoverHeight` | height above the floor held in the EnAtkPunch states |
+| `804D3B90` | `EnAtkChakasuBase_GiveUpDistMargin` | share added to the attack distance before EnAtkChakasuBase gives up |
+| `804D3B94` | `EnAtkChakasuBase_HoverHeight` | height above the floor held in the EnAtkChakasuBase states |
+| `804D3B98` | `EnAtkChakasuBase_TyakasuActionLoops` | loop count argument of EnThought_SetAction (+0x8CC) after which EnThought_UpdateActionDone reports the TYAKASU action as finished |
+| `804D3BD4` | `EnBanana_DespawnMsgId` | message id 4 (despawn) sent by EnBanana |
+| `804D3BF0` | `EnBanana_ExpireDespawnMsgId` | message id 4 (despawn) sent by EnBanana_Expire |
+| `804D3DC8` | `EnManager_CollectTypesMsgId` | message id 0x1D (collect needed object types) |
+| `804D3DCC` | `EnManager_NeededRowsInit` | fill byte for the needed-rows array |
+| `804D3DCD` | `EnManager_NeededTypesInit` | fill byte for the needed-types array |
+| `804D3E48` | `Player_IsPosBehindUsesNozzleDir` | constant 1 that makes Player_IsPosBehind use the nozzle direction (data +0x710) instead of data +0x10 |
+| `804D3EDC` | `TreasureTable_DefaultOtherName` | null name used by TreasureTable_MarkOtherCharType |
+| `804D3F48` | `Character_DefaultFindName` | null name used by the character search |
+| `804D3F4C` | `EnSlot_RoomHiddenMsgId` | message id 0xA (room hidden) sent by EnSlot |
+| `804D3F50` | `EnSlot_RoomShownMsgId` | message id 0xB (room shown) sent by EnSlot |
+| `804D3F54` | `ObjType_KindNone` | kind -1 that ObjType_IsKindNot tests against |
+| `804D3F58` | `ObjType_KindNamedGhost` | kind 3 tested by ObjType_IsNamedGhostKind |
+| `804D3F5C` | `ObjType_KindCommonGhost` | kind 2 tested for the common ghosts |
+| `804D3F60` | `ObjType_KindExcludedFromCount` | kind 1 that ObjType_IsCountedGhost rejects |
+| `804D3F90` | `JmpMessageSender_LoadTypesInit` | fill byte for the load-types array |
+| `804D3FAA` | `FurnitureInfo_ItemTypesInit` | fill byte for the first item-type array of FurnitureInfo |
+| `804D3FAB` | `FurnitureInfo_OtherTypesInit` | fill byte for the second type array of FurnitureInfo |
+| `804D3FAC` | `JmpMessageSender_NeededTypesInit` | fill byte for the needed-types array |
+| `804D3FF0` | `EnBanana_DefaultThrowName` | null name used until the parameters give a throw name |
+| `804D40B0` | `EnThought_VanishDespawnMsgId` | message id 4 (despawn) sent when the thought vanishes |
+| `804D40D4` | `EnThought_EnZakoTypeRecord` | type record (name EnZako) that EnThought_FindTypeInSameRoom passes to Runtime_DynamicCast |
+| `804D4110` | `AEnKaguBase_RattleTicksToOpen` | AEnKaguBase_ExecNormal goes to the open state when the rattle count +0x18 is above it |
+| `804D4114` | `AEnKaguBase_RattleStrength` | strength passed to EnThought_RattleUnderSuction and used for the swing |
+| `804D4118` | `AEnKaguBase_ForcedRattleTicks` | count added by the fire, water and ice hits and by AEnNoMove2 with a hider inside |
+| `804D41F0` | `AEnKiEtc_DespawnMsgId` | message id 4 (despawn) sent by AEnKiEtc |
+| `804D4210` | `AEnBeam1_ReleaseSpeed` | speed of the beam when it is let go |
+| `804D4214` | `AEnBeam1_SuctionDelayFrames` | flight frames before AEnBeam1_ExecFly sets +0x7F, which enables the suction test in AEnZakoBase_ExecState |
+| `804D4218` | `AEnBeam1_ContactDelayFrames` | flight frames before AEnBeam1_ExecFly sets +0x83, which enables the player contact test |
+| `804D421C` | `AEnBeam1_LaunchSparkCount` | count argument of LineSparkPool_Emit in AEnBeam1_Launch |
+| `804D4220` | `AEnBeam1_LaunchSparkSpeed` | speed argument of LineSparkPool_Emit in AEnBeam1_Launch |
+| `804D4224` | `AEnBeam1_TailTextureIds` | texture index per beam kind passed to TailFxEmitter_Init |
+| `804D4228` | `AEnBeam1_TailLifeFrames` | segment life per beam kind passed to TailFxEmitter_Init |
+| `804D422C` | `AEnBeam1_TailStartDelays` | start delay per beam kind passed to TailFxEmitter_Init |
+| `804D4230` | `AEnBeam1_MaxBounceCounts` | per beam kind, stored in the wall and floor bounce limits +0x1A9 and +0x1AA that AEnBeamBase_ExecState tests |
+| `804D42A0` | `AEnBeam2_TailTextureIds` | texture index per beam kind passed to TailFxEmitter_Init |
+| `804D42A4` | `AEnBeam2_TailLifeFrames` | segment life per beam kind passed to TailFxEmitter_Init |
+| `804D42A8` | `AEnBeam2_TailStartDelays` | start delay per beam kind passed to TailFxEmitter_Init |
+| `804D4358` | `AEnSimple1_AppearFrames` | frames of the appear state |
+| `804D435C` | `AEnSimple1_OrbitRadiusPerSlot` | added per slot to the orbit radius +0x1B4 |
+| `804D4360` | `AEnSimple1_OrbitOffsetPerSlot` | subtracted per slot from +0x1C0 |
+| `804D43C0` | `AEnSimple2_HeatTurnAngle` | turn in degrees while the fuse is heating |
+| `804D43C4` | `AEnSimple2_HeatTurnFrames` | frames of one turn while heating |
+| `804D43C8` | `AEnSimple2_HeatPauseFrames` | pause frames between two turns while heating |
+| `804D43CC` | `AEnSimple2_WaitFrames` | frames of the wait state |
+| `804D43D0` | `AEnSimple2_HeatFrames` | frames from the start of heating to the explosion |
+| `804D43D4` | `AEnSimple2_BlinkStartFrame` | frame of the heating state at which the blinking starts |
+| `804D43D8` | `AEnSimple2_ExplodeFrames` | frames of the explosion state |
+| `804D43DC` | `AEnSimple2_BlastGrowFrames` | frames during which the blast radius grows |
+| `804D43E0` | `AEnSimple2_BlastGrowPerFrame` | growth of the blast radius per frame |
+| `804D43E4` | `AEnSimple2_HeatColor` | colour towards which the model is tinted while heating |
+| `804D43E8` | `AEnSimple2_FuseJoint` | joint number at which the fuse effect is placed |
+| `804D4440` | `AEnAtUpper_UpperSpeed` | speed of the upward attack |
+| `804D4444` | `AEnAtUpper_ThroughSpeed` | speed of the pass through the player |
+| `804D4448` | `AEnAtUpper_ThroughSpeedDrop` | speed lost per frame of the pass |
+| `804D444C` | `AEnAtUpper_GoalDamping` | speed factor per frame while moving to the goal point |
+| `804D4450` | `AEnAtUpper_HoverHeight` | height above the floor held while hovering |
+| `804D4454` | `AEnAtUpper_KamaeFrames` | frames of the KAMAE (ready) state |
+| `804D4458` | `AEnAtUpper_GoalTimeoutFrames` | frames after which moving to the goal point ends |
+| `804D445C` | `AEnAtUpper_UpperTimeoutFrames` | frames after which the upward attack ends |
+| `804D4460` | `AEnAtUpper_ThroughFrames` | frames of the pass |
+| `804D4464` | `AEnAtUpper_SwingPull` | pull factor of the swing movement |
+| `804D4468` | `AEnAtUpper_ThroughSwingPull` | pull factor of the swing during the pass |
+| `804D446C` | `AEnAtUpper_GoalHeight` | height of the goal point |
+| `804D4470` | `AEnAtUpper_AttackMaxDist` | largest distance to the player for the attack |
+| `804D4474` | `AEnAtUpper_TailJoints` | two joint numbers (15 and 15) between which TailFxEmitter_Update spans the tail |
+| `804D447C` | `AEnAtUpper_TailColor` | tail colour passed to TailFxEmitter_Init |
+| `804D4480` | `AEnAtUpper_TailPointDrift` | float at +8 of the tail emitter; TailFxSeg_Update moves the segment points by it when it is not zero |
+| `804D4484` | `AEnAtUpper_TailLifeFrames` | segment life passed to TailFxEmitter_Init |
+| `804D4485` | `AEnAtUpper_TailStartDelay` | start delay passed to TailFxEmitter_Init |
+| `804D44D8` | `AEnAtThrow_OrbitRadius` | base value of the orbit radius +0x58 chosen in AEnAtThrow_EnterInitThrow |
+| `804D44DC` | `AEnAtThrow_OrbitRadiusVariation` | random plus or minus range added to the orbit radius +0x58 |
+| `804D44E0` | `AEnAtThrow_HoverHeight` | height above the floor held in the create and chase states |
+| `804D44E4` | `AEnAtThrow_CastHoverHeight` | height argument of EnThought_CalcSeekHeightVelY in AEnAtThrow_ExecCast |
+| `804D44E8` | `AEnAtThrow_StopDamping` | x and z velocity factor per frame in the create and cast states |
+| `804D44EC` | `AEnAtThrow_ProjectileSpeed` | horizontal speed to which AEnAtThrow_ExecCast scales the launch vector for BeamLink_Launch |
+| `804D44F0` | `AEnAtThrow_OrbitSpeed` | sideways part of the circling velocity in AEnAtThrow_ExecChase (sign from +0x5C) |
+| `804D4560` | `AEnAtSkull_PathPointReachScale` | a path point counts as reached when nearer than this times the move speed +0x944 |
+| `804D4564` | `AEnAtSkull_StopDamping` | x and z velocity factor per frame while throwing the beam |
+| `804D4568` | `AEnAtSkull_HoverHeight` | height range argument of EnThought_CalcHoverVelY while flying to a path point |
+| `804D456C` | `AEnAtSkull_BeamSpeed` | speed of the vector passed to BeamLink_Launch |
+| `804D4570` | `AEnAtSkull_BeamAimRaise` | added to the vertical part of the vector to the player before it is normalised |
+| `804D45F0` | `AEnAtCar_HoverHeight` | height argument of EnThought_CalcSeekHeightVelY in both AEnAtCar states |
+| `804D45F4` | `AEnAtCar_DriveStraightFrames` | frames of the straight drive before the turn state |
+| `804D45F8` | `AEnAtCar_DriveAccel` | stored in thought +0x93C (acceleration) when the straight drive starts |
+| `804D45FC` | `AEnAtCar_DriveSpeed` | stored in thought +0x944 (highest speed) when the straight drive starts |
+| `804D4600` | `AEnAtCar_TurnFrames` | frames of the turn towards the player |
+| `804D4604` | `AEnAtCar_TurnStep` | largest yaw step per frame while turning to the player |
+| `804D4608` | `AEnAtCar_TurnAccel` | stored in thought +0x93C (acceleration) when the turn starts |
+| `804D460C` | `AEnAtCar_TurnSpeed` | stored in thought +0x944 (highest speed) when the turn starts |
+| `804D4680` | `AEnAtPlane_OrbitHeight` | stored at +0x68, the height of the orbit point above the centre |
+| `804D4684` | `AEnAtPlane_GoalHeight` | stored at +0x70, the height argument of RoomBox_CalcGoalPos |
+| `804D4688` | `AEnAtPlane_OrbitRadius` | stored at +0x5C, the radius argument of EnThought_SteerToOrbitPointAndBank |
+| `804D468C` | `AEnAtPlane_WallMargin` | stored at +0x64, the distance RoomBox_SteerToward keeps from the room walls |
+| `804D4690` | `AEnAtPlane_TurnSpeedScale` | factor on the start turn speed +0x7C |
+| `804D4694` | `AEnAtPlane_BombRunRadiusDrop` | amount the orbit radius shrinks over the bomb run frames |
+| `804D4698` | `AEnAtPlane_BombRunExtraHeight` | added to the orbit height worked out for the end of the bomb run |
+| `804D469C` | `AEnAtPlane_FlySpeed` | highest speed argument of EnThought_SteerToOrbitPointAndBank |
+| `804D46A0` | `AEnAtPlane_CentreSpeed` | highest speed of the orbit centre in RoomBox_SteerToward |
+| `804D46A4` | `AEnAtPlane_CentreAccel` | acceleration of the orbit centre in RoomBox_SteerToward |
+| `804D46A8` | `AEnAtPlane_BombRunBankAngle` | bank angle divided by the bomb run frames into the step +0x78 |
+| `804D46AC` | `AEnAtPlane_BombRunFrames` | length of the bomb run; the steps for radius, height, turn and bank are divided by it |
+| `804D46B0` | `AEnAtPlane_MinChaseFrames` | chase frames after which +0x54 allows the bomb run |
+| `804D4728` | `AEnHustler_BallFlightFrames` | frames a cast ball flies before AEnHustler_ExecCast destroys it; also divides the distance for its speed |
+| `804D4729` | `AEnHustler_HitFrames` | frames of the hit state |
+| `804D472A` | `AEnHustler_ChanceFrames` | frames of the CHANCE state in which he can be caught |
+| `804D472B` | `AEnHustler_FadeInStep` | alpha step +0xE8 set when he comes back |
+| `804D472C` | `AEnHustler_HitsToDown` | number of hits by his own ball (+0x1C7) that bring him to the down state |
+| `804D472E` | `AEnHustler_PlayerFacingAwayAngle` | angle argument of EnThought_IsPlayerFacingAway that decides whether he is shown |
+| `804D4730` | `AEnHustler_RespawnWaitFrames` | frames before AEnHustler_ExecRespawnWhenPlayerAway tests the distance |
+| `804D4734` | `AEnHustler_RespawnPlayerDist` | distance the player must have from the map position before he comes back |
+| `804D4738` | `AEnHustler_StopDamping` | x and z velocity factor per frame while he stands |
+| `804D473C` | `AEnHustler_SplitBallSpeed` | forward speed of the balls sent out when the cast ball breaks |
+| `804D4740` | `AEnHustler_SplitBallAngle` | spread angle in degrees of the balls sent out when the cast ball breaks |
+| `804D4744` | `AEnHustler_LastPhaseSplitBallSpeed` | forward speed of the split balls when only one more hit is needed |
+| `804D4748` | `AEnHustler_LastPhaseSplitBallAngle` | spread angle in degrees of the split balls when only one more hit is needed |
+| `804D474C` | `AEnHustler_CueBallType` | object type 0xA1 passed to BeamLink_SpawnAtPos in the KAMAERU state |
+| `804D4750` | `AEnHustler_CastSparkCount` | count argument of LineSparkPool_Emit when the ball is cast |
+| `804D4754` | `AEnHustler_CastSparkSpeed` | speed argument of LineSparkPool_Emit when the ball is cast |
+| `804D4758` | `AEnHustler_PathPointReachScale` | a path point counts as reached when nearer than this times the move speed +0x944 |
+| `804D475C` | `AEnHustler_HoverHeight` | height range argument of EnThought_CalcHoverVelY |
+| `804D4760` | `AEnHustler_FlyAccel` | acceleration argument of Vec_AccelAlongYawXZ while flying to a path point |
+| `804D4764` | `AEnHustler_TurnStep` | largest yaw step per frame towards a path point |
+| `804D4766` | `AEnHustler_CourseTurnStep` | largest step per frame of the flight direction towards a path point |
+| `804D4808` | `AEnFamily_LeafGustSpeed` | scale of the gust direction and speed argument of LeafManager_SpawnIfActive |
+| `804D480C` | `AEnFamily_LeafGustDelay` | third argument of LeafManager_SpawnIfActive, stored as the group delay +0xB2 |
+| `804D480D` | `AEnFamily_LeafGustCount` | fourth argument of LeafManager_SpawnIfActive, stored as the piece count +0xAC |
+| `804D480E` | `AEnFamily_LeafGustLifeFrames` | fifth argument of LeafManager_SpawnIfActive, stored as the piece life +0xAE |
+| `804D4810` | `AEnFamily_ReadyStartFrame` | frame of state 4 at which AEnFamily_ExecReady sets the READY action |
+| `804D4814` | `AEnFamily_MotherSinpakuFrames` | heartbeat frames after which kind 1 goes on to state 9 (SIMERU) |
+| `804D4818` | `AEnFamily_MotherSinpakuAnimSpeed` | stored in character +0xD8 for kind 1 in the heartbeat state |
+| `804D481C` | `AEnFamily_SimeruPathReachScale` | a path point counts as reached when nearer than this times the move speed +0x944 |
+| `804D4820` | `AEnFamily_SimeruHoverHeight` | height range argument of EnThought_CalcHoverVelY in AEnFamily_ExecSimeru |
+| `804D4824` | `AEnFamily_SimeruAccel` | acceleration argument of Vec_AccelAlongYawXZ in AEnFamily_ExecSimeru |
+| `804D4828` | `AEnFamily_SimeruSpeed` | stored in thought +0x944 (highest speed) when the SIMERU state starts |
+| `804D482C` | `AEnFamily_SimeruTurnStep` | largest yaw step per frame in AEnFamily_ExecSimeru |
+| `804D482E` | `AEnFamily_SimeruCourseTurnStep` | largest step per frame of the flight direction in AEnFamily_ExecSimeru |
+| `804D4904` | `AEnFamily_LitQueryMsgId` | message id 0x15 asking its own thought whether the hand light is on it |
+| `804D4928` | `AEnBarbell_ThrowGravity` | gravity used to work out the throw time and lowered from the vertical speed in the thrown state |
+| `804D492C` | `AEnBarbell_HitSparkSpeedScale` | spark speed as a share of the barbell speed for LineSparkPool_Emit |
+| `804D4930` | `AEnBarbell_HitSparkCountScale` | spark count as a share of the barbell speed for LineSparkPool_Emit |
+| `804D4960` | `AEnDog_ClinchPlayerJoint` | joint number of the player whose matrix gives the point the dog holds on to |
+| `804D49C4` | `AEnDog_LitQueryMsgId` | message id 0x15 asking its own thought whether the hand light is on it |
+| `804D4AF8` | `AEnEBone_FlyFrames` | frames of the flight to AEnEBone_FlyTarget |
+| `804D4AFC` | `AEnEBone_FlyTurnCount` | turns made during the flight (multiplied by frame over AEnEBone_FlyFrames) |
+| `804D4B00` | `AEnEBone_FlyGravity` | gravity of the flight arc |
+| `804D4B40` | `AEnTwins_OtiruVelocityY` | vertical speed per twin (index +0x2E8) at the start of the OTIRU fall |
+| `804D4B48` | `AEnTwins_ToyTypes` | object type of the toy per twin (0x9B and 0x9C) |
+| `804D4B50` | `AEnTwins_ToyAttachJoints` | joint number per twin passed to Character_AttachChild for the toy |
+| `804D4B98` | `AEnTwins_LitQueryMsgId` | message id 0x15 asking its own thought whether the hand light is on it |
+| `804D4C08` | `AEnToy_AppearFrames` | frames of the appear state |
+| `804D4C0C` | `AEnToy_TailTextureIds` | texture index per toy kind passed to TailFxEmitter_Init |
+| `804D4C10` | `AEnToy_TailColors` | colour per toy kind passed to TailFxEmitter_Init |
+| `804D4C18` | `AEnToy_TailPointDrifts` | float +8 per toy kind passed to TailFxEmitter_Init |
+| `804D4C20` | `AEnToy_TailLifeFrames` | segment life per toy kind passed to TailFxEmitter_Init |
+| `804D4C24` | `AEnToy_TailStartDelays` | start delay per toy kind passed to TailFxEmitter_Init |
+| `804D4C60` | `AEnBuilder_TyakasuActionLoops` | finished action loops after which the TYAKASU state ends |
+| `804D4C61` | `AEnBuilder_HitsToDown` | number of swinging-furniture hits (+0x1C4) that send him to the down state |
+| `804D4C62` | `AEnBuilder_HitsToDash` | number of hits from which he goes to the dash state instead of circling |
+| `804D4C63` | `AEnBuilder_FadeStep` | alpha step +0xE8 set when he fades in or out |
+| `804D4C64` | `AEnBuilder_TurnStep` | largest yaw step per frame towards the player in the chase and circle states |
+| `804D4C66` | `AEnBuilder_PlayerFacingAwayAngle` | angle argument of EnThought_IsPlayerFacingAway that switches between hidden and visible |
+| `804D4C68` | `AEnBuilder_CircleFrames` | frames of circling before the chase state |
+| `804D4C6C` | `AEnBuilder_SinpakuFrames` | heartbeat frames before the retry state |
+| `804D4C70` | `AEnBuilder_TurnCycleFrames` | cycle length; he only turns to the player in the first half of it |
+| `804D4C74` | `AEnBuilder_RespawnWaitFrames` | frames before the respawn distance test |
+| `804D4C78` | `AEnBuilder_RespawnPlayerDist` | distance the player must have from the map position before he comes back |
+| `804D4C7C` | `AEnBuilder_AttackActionDist` | below this distance to the player the KOUGEKI action is used, above it CHASE |
+| `804D4C80` | `AEnBuilder_HoverHeight` | height range argument of EnThought_CalcHoverVelY and CalcSeekHeightVelY |
+| `804D4C84` | `AEnBuilder_StopDamping` | x and z velocity factor per frame in the stagger, down and retry states |
+| `804D4C88` | `AEnBuilder_RetryRiseSpeed` | vertical speed set at the start of the retry state |
+| `804D4C8C` | `AEnBuilder_FirstHitKnockSpeed` | horizontal speed given by the first swinging-furniture hit |
+| `804D4C90` | `AEnBuilder_HitKnockSpeed` | horizontal speed given by the later swinging-furniture hits |
+| `804D4C94` | `AEnBuilder_DownKnockRiseSpeed` | vertical speed given by the hit that sends him down |
+| `804D4C98` | `AEnBuilder_DownGravity` | taken from the vertical speed every frame in the down state |
+| `804D4C9C` | `AEnBuilder_CircleRadius` | distance from the player kept while circling |
+| `804D4CA0` | `AEnBuilder_CircleSpeed` | sideways part of the circling velocity |
+| `804D4CA4` | `AEnBuilder_SwingHitStartFrame` | first frame of a furniture swing that can hit and has a trail |
+| `804D4CA8` | `AEnBuilder_SwingHitEndFrame` | end frame of a furniture swing that can hit and has a trail |
+| `804D4CAC` | `AEnBuilder_SwingHitDistHolding` | hit distance used when the second argument of AEnBuilder_CheckSwingFurnitureHit is set (it then also drops the barbell) |
+| `804D4CB0` | `AEnBuilder_SwingHitDist` | hit distance used when the second argument of AEnBuilder_CheckSwingFurnitureHit is 0 |
+| `804D4CB4` | `AEnBuilder_TrailInnerScale` | factor on the swing vector for the first end of the trail |
+| `804D4CB8` | `AEnBuilder_TrailOuterScale` | factor on the swing vector for the second end of the trail |
+| `804D4CBC` | `AEnBuilder_TrailTextureId` | texture index passed to TailFxEmitter_Init |
+| `804D4CC0` | `AEnBuilder_TrailColor` | colour passed to TailFxEmitter_Init |
+| `804D4CC4` | `AEnBuilder_TrailLifeFrames` | segment life passed to TailFxEmitter_Init |
+| `804D4CC8` | `AEnBuilder_TouchDamage` | word +0x18 of player message 3 sent when the hit joint overlaps the player |
+| `804D4CCC` | `AEnBuilder_TouchHitJoint` | joint number whose position AEnBuilder_ExecState tests against the player |
+| `804D4D38` | `AEnBuilder_LitQueryMsgId` | message id 0x15 asking its own thought whether the hand light is on it |
+| `804D4DF0` | `AEnItemBomb_FuseJoint` | joint number at which the fuse effect is placed |
+| `804D4DF4` | `AEnItemBomb_BlinkTxpSlots` | two texture slots passed to Character_SetTxpSlot; near the end of the fuse they alternate every frame |
+| `804D4DFC` | `AEnItemBomb_HitPlayerDespawnMsgId` | message id 4 (despawn) sent after the blast has hurt the player |
+| `804D4E00` | `AEnItemBomb_BlastEndDespawnMsgId` | message id 4 (despawn) sent when the blast counter +0x214 has run out |
+| `804D4E0C` | `AEnItemBomb_WaterHitDespawnMsgId` | message id 4 (despawn) sent when water hits the bomb |
+| `804D4E88` | `AGeSimple1_RequestIntervals` | two frame counts stored at +0x30 for types 0x46 and 0x47 |
+| `804D4FB0` | `AGeHideSeek_TwinTypes` | object types 0x31 and 0x32 of the twins the generator asks for and watches |
+| `804D4FB8` | `AGeHideSeek_ToyTypes` | object types 0x9B and 0x9C of the toys the generator asks for |
+| `804D4FC0` | `AGeHideSeek_FightKieruFrame` | frame of the fight sequence at which AEnTwins_RequestKieru is called |
+| `804D4FC4` | `AGeHideSeek_FightCloseBoxesFrame` | frame of the fight sequence at which AEnKaguBase_RequestClose is called for the boxes |
+| `804D4FC8` | `AGeHideSeek_FightOpenBoxesFrame` | frame of the fight sequence at which AEnKaguBase_RequestOpen is called for the boxes |
+| `804D4FCC` | `AGeHideSeek_FightToyAttackFrame` | frame of the fight sequence at which AEnTwins_RequestToyAttack is called |
+| `804D4FD0` | `AGeHideSeek_FightFadeBoxesFrame` | frame of the fight sequence at which AEnNoMove2_FadeOut is called for the boxes |
+| `804D4FD4` | `AGeHideSeek_FightCameraFrame` | frame of the fight sequence at which camera mode 4 is set |
+| `804D4FD8` | `AGeHideSeek_WrongRattleFrame` | frame after which the closed boxes rattle when the wrong box was opened |
+| `804D4FDC` | `AGeHideSeek_WrongOpenBoxesFrame` | frame at which all boxes open after a wrong choice |
+| `804D4FE0` | `AGeHideSeek_WrongKieruFrame` | frame at which AEnTwins_RequestKieru is called after a wrong choice |
+| `804D5044` | `AGeHideSeek_FirstTypeDespawnMsgId` | message id 4 (despawn) sent to the thought found by the first search in AGeHideSeek_EnterFinish |
+| `804D5048` | `AGeHideSeek_SecondTypeDespawnMsgId` | message id 4 (despawn) sent to the thought found by the second search (type 0x34) in AGeHideSeek_EnterFinish |
+| `804D50D8` | `TailFxSeg_MinMoveDist` | when both segment ends together moved no more than this TailFxSeg_TryStart starts nothing |
+| `804D50E8` | `WaterDrop_HitMsgInitId` | placeholder id 0 for the water drop messages, overwritten before they are sent |
+| `804D50F0` | `WaterEmitter_ModeTwoFadeStep` | alpha step of a drop in WaterEmitter_UpdateDropMode2 |
+| `804D50F1` | `WaterEmitter_SplashFadeStep` | alpha step of a drop after it has hit something |
+| `804D50F2` | `WaterEmitter_PuddleFadeStep` | alpha step of the slowly growing spot left by a drop |
+| `804D50F3` | `WaterEmitter_SlideFadeStep` | small alpha step used in drop modes 1 and 2 |
+| `804D50F4` | `WaterEmitter_FlyFadeStep` | alpha step used in drop modes 0 and 2 |
+| `804D50F5` | `WaterEmitter_MinDropAlpha` | a drop ends when its alpha +3 falls below this |
+| `804D50F8` | `WaterEmitter_PuddleGrowStep` | added to the x scale +8 of the spot per frame |
+| `804D50FC` | `WaterEmitter_LightColor` | start of the four-byte light colour copied for the Light_Add calls of the water emitter |
+| `804D5100` | `WaterEmitter_LightRadius` | sixth argument of Light_Add (light record +0x1E) |
+| `804D5102` | `WaterEmitter_LightAngleParam` | seventh argument of Light_Add (light record +0x20) for the light at the emitter itself |
+| `804D5104` | `WaterEmitter_ModeThreeSuctionMinDot` | dot product with the nozzle direction above which mode 3 drops are pulled in |
+| `804D5108` | `WaterEmitter_ModeThreeSuctionMaxDist` | distance to the nozzle below which mode 3 drops are pulled in |
+| `804D510C` | `WaterEmitter_ModeThreeSuctionAccel` | strength of the pull towards the nozzle on mode 3 drops |
+| `804D5110` | `WaterEmitter_ModeThreeSuctionDamping` | velocity factor per frame of a mode 3 drop that is pulled in |
+| `804D5114` | `WaterEmitter_ModeThreeSuctionGravityScale` | factor on the gravity of a mode 3 drop that is pulled in |
+| `804D5118` | `WaterEmitter_ModeTwoSuctionMinDot` | dot product with the nozzle direction above which mode 2 drops are pulled in |
+| `804D511C` | `WaterEmitter_ModeTwoSuctionAccel` | strength of the pull towards the nozzle on mode 2 drops |
+| `804D5120` | `WaterEmitter_ModeTwoSuctionDamping` | velocity factor per frame of a mode 2 drop that is pulled in |
+| `804D5124` | `WaterEmitter_ModeTwoSuctionGravityScale` | factor on the gravity of a mode 2 drop that is pulled in |
+| `804D5128` | `WaterEmitter_ModeTwoStartSpeed` | multiplies the emitter direction +0x2C into the drop velocity |
+| `804D512C` | `WaterEmitter_FlySpeedGrowth` | velocity factor per frame in drop modes 0 and 2 |
+| `804D5130` | `PlayerWater_SwayMaxStep` | largest change per frame of the sway vector +0x698 in PlayerWater_Update |
+| `804D5134` | `PlayerWater_SwayVelocityScale` | factor on the player velocity that gives the target of the sway vector |
+| `804D5138` | `WaterDrop_WaterHitQueryMsgId` | message id 0x18 asked before the water hit of WaterDrop_SendWaterHitToEnemies |
+| `804D513C` | `WaterDrop_WaterHitMsgId` | message id 0xF (water hit) sent by WaterDrop_SendWaterHitToEnemies |
+| `804D5140` | `WaterDrop_StopWaterHitQueryMsgId` | message id 0x18 asked before the water hit of WaterDrop_SendWaterHitAndStop |
+| `804D5144` | `WaterDrop_StopWaterHitMsgId` | message id 0xF (water hit) sent by WaterDrop_SendWaterHitAndStop |
+| `804D5148` | `WaterDrop_EventTwelveQueryMsgId` | message id 0x18 asked before the event of WaterDrop_SendEvent12ToEnemies |
+| `804D514C` | `WaterDrop_EventTwelveMsgId` | message id 0x12 sent by WaterDrop_SendEvent12ToEnemies |
+| `804D5154` | `PlayerWater_UnusedHandleId` | set to -2 next to PlayerWater_ActiveEmitterId and PlayerWater_SoundHandleId by Init and Release; nothing reads it |
+| `804D5750` | `SaEnTelesaBase_PullBreakCountLimit` | cap on the interrupted-pull count +0x7B in UpdateVacuumPull; once passed the ghost no longer faces against the pull velocity |
+| `804D5751` | `SaEnTelesaBase_BreakAwayFrames` | struggle frame count +0x79 is compared with it before the break-away flag +0x75 is set |
+| `804D5754` | `SaEnTelesaBase_HoldStillDist` | CalcPullVelocity zeroes the velocity while struggling when the player distance is below it |
+| `804D5770` | `SaEnDust_MsgInitId` | message id 0 used to construct the message member at +0x1A8 |
+| `804D5774` | `SaEnDust_PullTestRadius` | times the size scale gives +0x1E8, the radius passed to Vacuum_GetPullAtPos |
+| `804D5778` | `SaEnDust_ShownAlpha` | target alpha set on the character when the dust fades in |
+| `804D5779` | `SaEnDust_FadeInFrames` | divides the shown alpha into the per-frame alpha step +0xE8 |
+| `804D577C` | `SaEnDust_FullScale` | size scale at full life; UpdateVacuumShrink multiplies it by life left / start life |
+| `804D5780` | `SaEnDust_LifeCount` | start value of the life pair +0x1EC/+0x1F0 that vacuuming counts down |
+| `804D5784` | `SaEnDust_PullPerLifeStep` | summed pull +0x1F4 that must be reached to take one step of life |
+| `804D5788` | `SaEnDust_CloudRange` | times the size scale is f2 of DustMgr_SpawnDustEnemyCloud |
+| `804D578C` | `SaEnDust_CloudStrengthPerPull` | times the vacuum pull is f1 of DustMgr_SpawnDustEnemyCloud |
+| `804D5790` | `SaEnDust_ColRadius` | times the size scale is the first field (radius) of the collision cylinder |
+| `804D5794` | `SaEnDust_ColHeight` | second field (height) of the collision cylinder, not scaled |
+| `804D5798` | `SaEnDust_BurstScale` | when the size scale falls below it the collapse flag +0x1FC is set and a sound plays |
+| `804D579C` | `SaEnDust_BurstShrinkStep` | taken from the size scale each frame once the collapse flag +0x1FC is set |
+| `804D57A8` | `SaEnDust_DespawnMsgId` | message id 4 sent to itself when the life reaches 0 |
+| `804D57F0` | `SaEnCandle_MsgInitId` | message id 0 used to construct the message member |
+| `804D57F4` | `SaEnCandle_ShownAlpha` | target alpha set on enter and compared in SyncAlphaWithSituji |
+| `804D57F8` | `SaEnCandle_ModelScale` | written to the three character scale fields on enter |
+| `804D57FC` | `SaEnCandle_FadeFrames` | divides the alpha into the per-frame fade step on enter |
+| `804D5840` | `SaEnKoopaTelesa_MsgInitId` | message id 0 used to construct the message member |
+| `804D5844` | `SaEnKoopaTelesa_ShowCrownFrame` | state frame of ExecOutKopa at which ShowOrSpawnCrown is called |
+| `804D5848` | `SaEnKoopaTelesa_MoveAccel` | base acceleration for thought +0x93C |
+| `804D584C` | `SaEnKoopaTelesa_MoveSpeed` | base top speed for thought +0x944 |
+| `804D5850` | `SaEnKoopaTelesa_DirChangeFrames` | frames until a new wander direction is chosen |
+| `804D5854` | `SaEnKoopaTelesa_WanderConeSize` | both cone arguments of SaEnZakoUtility_RandomDirInCone |
+| `804D5858` | `SaEnKoopaTelesa_TargetHeightJitter` | random height range added to the target point in CalcApproachOrRetreatDir |
+| `804D585C` | `SaEnKoopaTelesa_DirChangeRandomShare` | random share of the direction-change time in ExecNormal_S01 |
+| `804D5860` | `SaEnKoopaTelesa_HeightBounceScale` | times a direction dot gives the vertical direction +0x264 when a height limit is reached in ExecNormal_S01 |
+| `804D5864` | `SaEnKoopaTelesa_ModelScale` | written to the character scale fields |
+| `804D5868` | `SaEnKoopaTelesa_HeightInsetScale` | times the body size is the margin kept from floor and ceiling in ClampHeightToBounds |
+| `804D586C` | `SaEnKoopaTelesa_RetreatDist` | player nearer than this sets the retreat flag +0x30C |
+| `804D5870` | `SaEnKoopaTelesa_ApproachDist` | player farther than this clears the retreat flag +0x30C |
+| `804D5874` | `SaEnKoopaTelesa_BodyRadius` | written to base body radius +0x218 |
+| `804D5878` | `SaEnKoopaTelesa_EscapeAccelBoost` | acceleration factor while the escaped flag +0x23F is set |
+| `804D587C` | `SaEnKoopaTelesa_EscapeSpeedBoost` | speed factor while the escaped flag +0x23F is set |
+| `804D5880` | `SaEnKoopaTelesa_EscapeBoostFrames` | limit of the boost frame counter +0x242 |
+| `804D5884` | `SaEnKoopaTelesa_FullDrainDist` | DrainHp lowers the drain timer by min(1, this / player distance) per frame |
+| `804D5888` | `SaEnKoopaTelesa_DrainTicksPerHp` | drain timer +0x294 reload; one HP is taken when it runs out |
+| `804D588C` | `SaEnKoopaTelesa_MinHpAccelScale` | acceleration scale reached at 0 HP in SetSpeedScalesByHp |
+| `804D5890` | `SaEnKoopaTelesa_MinHpSpeedScale` | speed scale reached at 0 HP in SetSpeedScalesByHp |
+| `804D5894` | `SaEnKoopaTelesa_PullSpeedScale` | f2 of SaEnTelesaBase_UpdateVacuumPull in the normal states |
+| `804D5898` | `SaEnKoopaTelesa_NigeruPullSpeedScale` | f2 of SaEnTelesaBase_UpdateVacuumPull in the Nigeru state |
+| `804D589C` | `SaEnKoopaTelesa_ColRadius` | times the size scale is the collision cylinder radius |
+| `804D58A0` | `SaEnKoopaTelesa_ColHeight` | times the size scale is the collision cylinder height |
+| `804D58A4` | `SaEnKoopaTelesa_ColOffsetY` | times the size scale is the y offset of the collision cylinder |
+| `804D58A8` | `SaEnKoopaTelesa_MaxHp` | start and maximum HP |
+| `804D5918` | `ElemPtcl_HitMsgInitId` | message id 0 used to construct the hit message before the element id is set |
+| `804D591C` | `PtclSys_MaxParticleSpeed` | ClampParticleSpeed limits the velocity length to it |
+| `804D5920` | `PtclSys_NozzlePullSidewaysScale` | scale of the sideways part of the pull in AccelParticleTowardNozzle |
+| `804D5924` | `PtclSys_NozzlePullScale` | scale of the pull toward the nozzle in AccelParticleTowardNozzle |
+| `804D5928` | `PtclSys_NozzlePullMin` | lowest pull toward the nozzle in AccelParticleTowardNozzle |
+| `804D592C` | `PtclSys_DirectedBurstRadiusShare` | extra factor on the particle radius range in EmitDirectedBurst; EmitPlayerShotBurst has none |
+| `804D5930` | `PtclSys_BurstParticleRadiusRange` | base of emitter value +0x128, the random range of the own collision radius +0x30 of a burst particle |
+| `804D5934` | `PtclSys_BurstMinStrength` | bursts weaker than this get 0 in the emitter field that is otherwise scaled by the strength |
+| `804D5938` | `ElemPtcl_FirstEmitterRaise` | added to the y of the first permanent emitter position in ElemPtcl_Init |
+| `804D593C` | `ElemPtcl_IceHitMsgId` | message id 0xE sent for emitter type 0xA |
+| `804D5940` | `ElemPtcl_FireHitMsgId` | message id 0xD sent for emitter type 0xB |
+| `804D5944` | `PtclEmitter_MaxBurstCount` | cap on the particle count in PtclEmitter_SetBurstCountCapped and ElemPtcl_SpawnForIceGenerator |
+| `804D5948` | `ElemPtcl_LightColorKindOne` | orange light colour chosen for element kind 1 in AddElementLight |
+| `804D594C` | `ElemPtcl_LightColorKindZero` | blue light colour chosen for element kind 0 in AddElementLight |
+| `804D5950` | `ElemPtcl_LightColorKindTwo` | green light colour chosen for element kind 2 in AddElementLight |
+| `804D5954` | `ElemPtcl_LightRadius` | times the strength is the light radius in AddElementLight |
+| `804D5958` | `ElemPtcl_LightBrightenScale` | colour channels are multiplied by it and clamped to 255 in AddElementLight |
+| `804D5960` | `SaEnDancer2_MsgInitId` | message id 0 used to construct the message member |
+| `804D5964` | `SaEnDancer2_ModelScale` | written to the character scale fields |
+| `804D5A00` | `DustlevelMgr_KiryuuDustMaxStrength` | cap on the strength argument of EmitKiryuuDust |
+| `804D5A04` | `DustlevelMgr_KiryuuDustCountScale` | times the capped strength is the particle count in EmitKiryuuDust |
+| `804D5A08` | `DustlevelMgr_RoomDustReducedSizeScale` | scales the size vector in InitRoomDustEmitter when the last argument is set |
+| `804D5A0C` | `DustlevelMgr_VacuumScatterFrames` | when cone counter +0x5B passes it EmitVacuumDust sets the scatter byte +0x5A |
+| `804D5A10` | `DustlevelMgr_VacuumConeMinDot` | default f3 of the particle vacuum callbacks, the cone cosine limit in VacuumParticlePullInCone |
+| `804D5A70` | `SaEnTelesa_MsgInitId` | message id 0 used to construct the message member |
+| `804D5A74` | `SaEnTelesa_AppearAccel` | thought acceleration +0x93C set in EnterAppear |
+| `804D5A78` | `SaEnTelesa_AppearSpeed` | thought top speed +0x944 set in EnterAppear |
+| `804D5A7C` | `SaEnTelesa_NigeruStartSpeedScale` | scales the start velocity when the Nigeru state is entered |
+| `804D5A80` | `SaEnTelesa_NigeruFrames` | length of the Nigeru state; also divides the spin angle |
+| `804D5A82` | `SaEnTelesa_NigeruSpinTurns` | full turns spread over the Nigeru frames, giving spin step +0x2A8 |
+| `804D5A84` | `SaEnTelesa_WarauLookFrames` | r4 (duration) of CamCtrl_StartLookAtPoint in both Warau states |
+| `804D5A86` | `SaEnTelesa_WarauMinFrames` | shortest time in the Warau states |
+| `804D5A88` | `SaEnTelesa_WarauMaxFrames` | longest time in the Warau states |
+| `804D5A8C` | `SaEnTelesa_DefaultAccel` | base acceleration +0x35C when there is no table entry |
+| `804D5A90` | `SaEnTelesa_DefaultSpeed` | base speed +0x360 when there is no table entry |
+| `804D5A94` | `SaEnTelesa_DirChangeFrames` | frames until a new wander direction is chosen in ExecNormal_S01 |
+| `804D5A98` | `SaEnTelesa_DefaultWanderConeSize` | default for +0x364, the cone factor of RandomDirInCone in ExecNormal_S01; overwritten later in EnterAppear |
+| `804D5A9C` | `SaEnTelesa_TargetHeightJitter` | random height range added to the target in CalcDirToJitteredPoint |
+| `804D5AA0` | `SaEnTelesa_DirChangeRandomShare` | random share of the direction-change time in ExecNormal_S01 |
+| `804D5AA4` | `SaEnTelesa_AccelRandomShare` | random share of the acceleration in ExecNormal_S01 |
+| `804D5AA8` | `SaEnTelesa_HeightBounceScale` | times a direction dot gives the vertical direction +0x264 when a height limit is reached in ExecNormal_S01 |
+| `804D5AAC` | `SaEnTelesa_HeightRangeLow` | added to the room floor as the low end given to SetHeightRange |
+| `804D5AB0` | `SaEnTelesa_HeightRangeHigh` | added to the room floor as the high end given to SetHeightRange |
+| `804D5AB4` | `SaEnTelesa_ModelScale` | written to the character scale fields in EnterAppear |
+| `804D5AB8` | `SaEnTelesa_NigeruSpinDamping` | factor applied to the spin step each frame of the Nigeru state |
+| `804D5ABC` | `SaEnTelesa_ExitWallMargin` | distance from the exit wall used by the exit check |
+| `804D5AC0` | `SaEnTelesa_ExitPointBeyondWall` | how far past the wall the exit target point is placed |
+| `804D5AC4` | `SaEnTelesa_HeightInsetScale` | times the body size is the margin kept from floor and ceiling |
+| `804D5AC8` | `SaEnTelesa_WarauEndPlayerDist` | ExecWarau_S03 and S04 end early when the ghost is on screen and the player is nearer than this |
+| `804D5ACC` | `SaEnTelesa_FacingPairMaxDist` | largest player distance in IsBehindNearbyPlayer |
+| `804D5AD0` | `SaEnTelesa_FacingPairMinDot` | lowest dot of own facing and direction to the player in IsBehindNearbyPlayer |
+| `804D5AD4` | `SaEnTelesa_PlayerBackMinDot` | lowest dot of own facing and the reversed player facing in IsBehindNearbyPlayer |
+| `804D5AD8` | `SaEnTelesa_BodyRadius` | written to base body radius +0x218 |
+| `804D5ADC` | `SaEnTelesa_TereFrames` | state frames after which ExecTere ends and an escape room is chosen |
+| `804D5AE0` | `SaEnTelesa_FuseruAimRaise` | added to the player height for the aim point in EnterFuseru |
+| `804D5AE4` | `SaEnTelesa_DarkRoomDrainPerFrame` | drain per frame used by DrainHp when the room light is off (+0x276) |
+| `804D5AE8` | `SaEnTelesa_PullBreakCountLimit` | interrupted-pull count +0x243 from which IsBehindNearbyPlayer returns false |
+| `804D5AE9` | `SaEnTelesa_WanderHoldMaxCount` | upper end of the random hold count in CalcWanderDir |
+| `804D5AEA` | `SaEnTelesa_TereBoostFrames` | boost frame counter +0x394 set when ExecTere ends |
+| `804D5AEB` | `SaEnTelesa_EscapeBoostFrames` | limit of the boost frame counter +0x242 |
+| `804D5AEC` | `SaEnTelesa_MinHpAccelScale` | acceleration scale reached at 0 HP in SetSpeedScalesByHp |
+| `804D5AF0` | `SaEnTelesa_MinHpSpeedScale` | speed scale reached at 0 HP in SetSpeedScalesByHp |
+| `804D5AF4` | `SaEnTelesa_PullSpeedScale` | f2 of SaEnTelesaBase_UpdateVacuumPull |
+| `804D5AF8` | `SaEnTelesa_EscapeAccelBoost` | acceleration factor while the escaped flag +0x23F is set |
+| `804D5AFC` | `SaEnTelesa_EscapeSpeedBoost` | speed factor while the escaped flag +0x23F is set |
+| `804D5B00` | `SaEnTelesa_TereAccelBoost` | acceleration factor while the boost flag +0x390 from ExecTere is set |
+| `804D5B04` | `SaEnTelesa_TereSpeedBoost` | speed factor while the boost flag +0x390 from ExecTere is set |
+| `804D5B08` | `SaEnTelesa_ColRadius` | times the size scale is the collision cylinder radius |
+| `804D5B0C` | `SaEnTelesa_ColHeight` | times the size scale is the collision cylinder height |
+| `804D5B10` | `SaEnTelesa_ColOffsetY` | times the size scale is the y offset of the collision cylinder |
+| `804D5B1C` | `SaEnTelesa_DarkRoomAccelScale` | acceleration factor in UpdateSpeedParams when the room light is off (+0x276) |
+| `804D5B20` | `SaEnTelesa_DarkRoomSpeedScale` | speed factor in UpdateSpeedParams when the room light is off (+0x276) |
+| `804D5B24` | `SaEnTelesa_StateEightAccelScale` | acceleration factor in UpdateSpeedParams while the state is 8 |
+| `804D5B28` | `SaEnTelesa_StateEightSpeedScale` | speed factor in UpdateSpeedParams while the state is 8 |
+| `804D5B2C` | `SaEnTelesa_DrainTicksPerHp` | drain timer +0x34C reload; one HP is taken when it runs out |
+| `804D5B30` | `SaEnTelesa_FullDrainDist` | DrainHp lowers the drain timer by min(1, this / player distance) per frame |
+| `804D5B34` | `SaEnTelesa_DefaultMaxHp` | HP pair +0x344/+0x348 when there is no table entry; only the maximum +0x348 survives EnterAppear |
+| `804D5B36` | `SaEnTelesa_WaitForPlayerFrames` | EnterNormal_S02 timer +0x33C; when it runs out without the player in the room it despawns or leaves |
+| `804D5B38` | `SaEnTelesa_BehindPlayerMinDot` | lowest dot with the reversed player facing in CheckBehindPlayer |
+| `804D5B3C` | `SaEnTelesa_BehindPlayerMinDist` | lowest player distance in CheckBehindPlayer |
+| `804D5B40` | `SaEnTelesa_BehindPlayerMaxDist` | largest player distance in CheckBehindPlayer |
+| `804D5B44` | `SaEnTelesa_StateNineAccelScale` | acceleration factor in UpdateSpeedParams while the state is 9 |
+| `804D5B48` | `SaEnTelesa_StateNineSpeedScale` | speed factor in UpdateSpeedParams while the state is 9 |
+| `804D5B4C` | `SaEnTelesa_StateNineSpinStep` | added to the spin angle +0x2A4 every frame of ExecNormal_S09 |
+| `804D5B50` | `SaEnTelesa_BehindPlayerMaxHeightDiff` | largest height difference in CheckBehindPlayer |
+| `804D5B54` | `SaEnTelesa_BehindPlayerHeightOffset` | added to the player height before the height test in CheckBehindPlayer |
+| `804D5B58` | `SaEnTelesa_RewardCatchCount` | OnDespawn spawns item 0xCA when player count +0x74 is one below it |
+| `804D5BBC` | `SaEnTelesa_DespawnMsgId` | message id 4 used to despawn itself |
+| `804D5C10` | `LeafManager_PieceScale` | times the piece size byte / 255 is the leaf scale +0x50 |
+| `804D5C14` | `LeafManager_MinSuctionScale` | f2 of MoneyPiece_ScaleByNozzleDist, the size at the nozzle |
+| `804D5C18` | `LeafManager_PieceAlpha` | written to the alpha field of LeafManager_PieceColor every update |
+| `804D5C1C` | `LeafManager_ColRadius` | f1 of MoneyPiece_CollideMap; times the leaf scale is the sphere radius |
+| `804D5C20` | `LeafManager_RollStepBase` | constant part of the roll angle step +0x4C per frame in the air |
+| `804D5C24` | `LeafManager_RollStepPerSpeed` | times the speed is added to the roll angle step in the air |
+| `804D5C28` | `LeafManager_SuctionShrinkDist` | f3 of MoneyPiece_ScaleByNozzleDist, distance where shrinking starts |
+| `804D5C2C` | `LeafManager_MaxSpeed` | velocity length limit of a leaf |
+| `804D5C30` | `LeafManager_RegrowScale` | growth factor per frame back to full size when not sucked in |
+| `804D5C34` | `LeafManager_FlutterPerTilt` | times the up/down share +0x280 of the leaf direction is added to the flutter push |
+| `804D5C38` | `LeafManager_FlutterRandomness` | its square times a random number reduces the flutter push |
+| `804D5C3C` | `LeafManager_DragMinShare` | share of the drag scale that is left when the tilt term is 0 |
+| `804D5C40` | `LeafManager_Gravity` | taken from the y acceleration of a falling leaf each frame |
+| `804D5C44` | `LeafManager_DragScale` | scale of the vertical and sideways velocity factors +0x284/+0x288 |
+| `804D5C48` | `LeafManager_FlutterDelayFrames` | counter +0x65 must pass it before the next flutter push |
+| `804D5C4C` | `LeafManager_AccelDamping` | factor on the leaf acceleration +0x8 each frame in the air |
+| `804D5C50` | `LeafManager_MaxAccel` | length limit of the leaf acceleration |
+| `804D5C54` | `LeafManager_AirTurnStep` | angle step +0x2A4 for MoneyPiece_StepRotationToward in the air |
+| `804D5C58` | `LeafManager_SuckedTurnScale` | f1 of MoneyPiece_StepRotationToward, applied to the turn step only when the leaf is being sucked in |
+| `804D5C5C` | `LeafManager_SettleRollStep` | roll change per frame of a resting leaf until it lies flat |
+| `804D5C60` | `LeafManager_RestSpeed` | f2 of MoneyPiece_CollideMap; a leaf slower than it on contact is marked resting |
+| `804D5C64` | `LeafManager_GroundTurnStep` | angle step +0x2A4 for MoneyPiece_StepRotationToward at rest |
+| `804D5C66` | `LeafManager_MinPieceSizeByte` | lowest random size byte +0x64 in InitPiece |
+| `804D5C90` | `SaEnRat3_RunAccel` | thought acceleration +0x93C in ExecNormal_S00 and S03 |
+| `804D5C94` | `SaEnRat3_RunSpeed` | thought top speed +0x944; also sets the animation speed |
+| `804D5C98` | `SaEnRat3_GoalReachDist` | +0x230; within it and with growing distance to the goal the next path point is taken |
+| `804D5D08` | `SaEnBossTelesa_InitMsgId` | message id 0 copied by CharMessage_Init into the message member +0x1A8 in the constructor |
+| `804D5D0C` | `SaEnBossTelesa_FullBodyScale` | written to scale fields +0x1FC/+0x200 and the character scale +0x90..+0x98 in EnterWarau_S0A and EnterFocusCameraThenGotoSt9 |
+| `804D5D10` | `SaEnBossTelesa_MukumukuStartScale` | ExecMukumuku interpolates the character scale from this value to +0x268 as the state frame count runs |
+| `804D5D14` | `SaEnBossTelesa_MukumukuFrames` | ExecMukumuku divides the state frame by it for the scale growth and goes to state 7 when counter +0x2D0 passes it |
+| `804D5D18` | `SaEnBossTelesa_BodyRadius` | times scale +0x268 it is the radius given to BounceOffArenaWalls and the downward offset of the smoke effect in ExecFly02 |
+| `804D5D1C` | `SaEnBossTelesa_FarPlayerDist` | horizontal player distance above which SetFlySpeedByPlayerDistance picks the larger of two values for +0x93C |
+| `804D5D20` | `SaEnBossTelesa_FarFlyAccel` | stored in +0x93C when the player is farther than the limit; +0x93C scales the fly direction added to the velocity each frame |
+| `804D5D24` | `SaEnBossTelesa_SplitPointAvoidDist` | CalcFlyDir circles around the nearer of the points +0x2AC/+0x2B8 while closer than this instead of flying at the player |
+| `804D5D28` | `SaEnBossTelesa_WallPushSpeed` | BounceOffArenaWalls adds the wall normal times this to the reflected x/z velocity |
+| `804D5D2C` | `SaEnBossTelesa_SplitPhaseFrames` | ExecTimerThenGotoSt6 leaves for state 6 when counter +0x240 (zeroed by EnterSplit) passes it |
+| `804D5D2E` | `SaEnBossTelesa_FadeFrames` | divides 250 to give the alpha step +0xE8 when the body fades (states ExecFadeOutAfter300ThenGotoSt3 and ExecFly02) |
+| `804D5D30` | `SaEnBossTelesa_GatherLeadFrames` | ExecTimerThenGotoSt6 moves the boss to the gather position this many frames before the split phase ends |
+| `804D5D34` | `SaEnBossTelesa_GatherLaneMargin` | EnterInit insets both x sides of the arena box by it before dividing the rest into gather lanes (+0x25C/+0x260) |
+| `804D5D38` | `SaEnBossTelesa_FlyGravity` | subtracted from the y velocity every frame in ExecFly02 |
+| `804D5D3C` | `SaEnBossTelesa_NearFlyAccel` | stored in +0x93C when the player is within the limit; +0x93C scales the fly direction added to the velocity each frame |
+| `804D5D40` | `SaEnBossTelesa_MaxFlySpeed` | maximum length passed to Vec_BlendClampLength for the velocity in ExecFly02 |
+| `804D5D44` | `SaEnBossTelesa_MapHitBounceSpeed` | y velocity set in ExecFly02 when PushOutOfMapCollision reports a hit and the boss is not being sucked |
+| `804D5D48` | `SaEnBossTelesa_VacuumTestRadius` | sphere radius given to Vacuum_GetPullAtPos in ExecFly02 |
+| `804D5D4C` | `SaEnBossTelesa_PullNearDamp` | scales the accumulated pull velocity +0x244 in ExecFly02 while the boss is closer to the pull target than the limit |
+| `804D5D50` | `SaEnBossTelesa_PullNearDist` | length returned by CalcVacuumPullDir is compared with it to decide whether +0x244 is damped |
+| `804D5D54` | `SaEnBossTelesa_PullAccel` | scales the unit vector from CalcVacuumPullDir before it is added to pull velocity +0x244 |
+| `804D5D58` | `SaEnBossTelesa_PullTargetDist` | CalcVacuumPullDir places the pull target this far along the player vector +0x9C from the point +0x98 |
+| `804D5D5C` | `SaEnBossTelesa_PullReleaseUpSpeed` | added to the y velocity in ExecFly02 on the first frame after suction ends |
+| `804D5D60` | `SaEnBossTelesa_PullRampFrames` | caps suction frame counter +0x2E4, which is divided by it to weight pull velocity +0x244 |
+| `804D5D64` | `SaEnBossTelesa_PullStartDownSpeed` | divided by scale +0x268 and subtracted from the y pull velocity until suction counter +0x2E4 is full |
+| `804D5D68` | `SaEnBossTelesa_PullToBasePointAccel` | scales the direction to base point +0x250 added to the pull velocity during the first 120 frames of ExecFly02 |
+| `804D5D6C` | `SaEnBossTelesa_SplitCamHeight` | second argument (y offset) of CamCtrl_StartLookAtPoint in EnterSplit |
+| `804D5D6E` | `SaEnBossTelesa_SplitCamDist` | third argument (z offset) of CamCtrl_StartLookAtPoint in EnterSplit |
+| `804D5D70` | `SaEnBossTelesa_SplitPauseFrames` | duration given to CamCtrl_StartLookAtPoint in EnterSplit and the frame count after which ExecWaitThenGotoSt3 goes on |
+| `804D5D74` | `SaEnBossTelesa_HitRadius` | maximum of collision radius +0x298, scaled by the body scale into shape record +0x26C |
+| `804D5D78` | `SaEnBossTelesa_HitHeight` | initial value and maximum of collision height +0x29C, scaled into shape record +0x270 |
+| `804D5D7C` | `SaEnBossTelesa_HitOffsetY` | y offset of the collision shape (+0x2A4), multiplied by the body scale |
+| `804D5D80` | `SaEnBossTelesa_CollisionOffFrames` | while flag +0x291 is set the shape has size zero; counter +0x292 passing this clears the flag |
+| `804D5D84` | `SaEnBossTelesa_WarauLoopCount` | third argument of EnThought_SetAction (stored at +0x8CC, counted down per motion loop) for action WARAU in EnterWarau_S09 |
+| `804D5D85` | `SaEnBossTelesa_GatherLaneCount` | number of x lanes: EnterInit divides the arena width by it and CalcGatherPosByPlayerLane loops over it |
+| `804D5D86` | `SaEnBossTelesa_WaitBeforeSt1Frames` | ExecWaitThenGotoSt1 goes to state 1 when the state frame count passes it |
+| `804D5D87` | `SaEnBossTelesa_RakkaFrames` | ExecRakka goes to state 0xD when the state frame count passes it |
+| `804D5D88` | `SaEnBossTelesa_WaitBeforeStAFrames` | ExecWaitThenGotoStA goes to state 0xA when the state frame count passes it |
+| `804D5D89` | `SaEnBossTelesa_WarauFrames` | ExecWarau_S0A goes to state 0xB when the state frame count passes it |
+| `804D5D8A` | `SaEnBossTelesa_RakkaImpactLeadFrames` | ExecRakka sets +0x2C7 this many frames before the state ends; ExecState then bursts the emitter, shakes the camera and plays SE 0x4849 |
+| `804D5DAC` | `SaEnBossTelesa_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecWaitMinisCaught |
+| `804D5E00` | `SaEnBossMiniTelesa_MinHeight` | EnterInit adds it to the player y for +0x24C, the lower flight limit at which ExecNormal_S01 steers up |
+| `804D5E04` | `SaEnBossMiniTelesa_MaxHeight` | EnterInit adds it to the player y for +0x248, the upper flight limit at which ExecNormal_S01 steers down |
+| `804D5E08` | `SaEnBossMiniTelesa_WanderTargetMinHeight` | CalcWanderDirOrStartNigeru adds it plus a random part to the player y to get the point the wander direction refers to |
+| `804D5E0C` | `SaEnBossMiniTelesa_TurnTimeJitter` | random share of the time +0x3CC until the next direction change (+0x210) in ExecNormal_S01 |
+| `804D5E10` | `SaEnBossMiniTelesa_AccelJitter` | random share of the acceleration written to +0x93C in ExecNormal_S01 and ExecNigeru_S0A |
+| `804D5E14` | `SaEnBossMiniTelesa_SuctionGravity` | subtracted from the y velocity each frame of ExecSuction while not pulled and off the ground |
+| `804D5E18` | `SaEnBossMiniTelesa_SuctionWobbleAngle` | s16 amplitude of the sine added to the yaw in ExecSuction |
+| `804D5E1A` | `SaEnBossMiniTelesa_SuctionWobblePhaseStep` | added every frame to wobble phase +0x28E in ExecSuction |
+| `804D5E1C` | `SaEnBossMiniTelesa_SuctionEndWobbleFrames` | ExecSuction wobbles the yaw during this many last frames before time limit +0x3D8 |
+| `804D5E20` | `SaEnBossMiniTelesa_CaptureDist` | last float of SaEnZakoUtility_UpdateSuction, which reaches Vacuum_CalcPullZako as the nozzle distance that counts as captured |
+| `804D5E24` | `SaEnBossMiniTelesa_FarPlayerDist` | UpdateSpeedByPlayerDistance uses fixed speed factors when the player is farther than this |
+| `804D5E28` | `SaEnBossMiniTelesa_FadeFrames` | divides 250 to give the alpha step +0xE8 in EnterInit and EnterNigeru |
+| `804D5E29` | `SaEnBossMiniTelesa_GatherFadeFrames` | divides 250 to give the alpha step +0xE8 in EnterGather |
+| `804D5E2C` | `SaEnBossMiniTelesa_NigeruLaunchSpeed` | scales the unit direction to the starting velocity in EnterNigeru |
+| `804D5E30` | `SaEnBossMiniTelesa_GatherAccel` | acceleration argument of Vec_BlendClampLength in ExecGather |
+| `804D5E34` | `SaEnBossMiniTelesa_GatherMaxSpeed` | maximum speed argument of Vec_BlendClampLength in ExecGather |
+| `804D5E38` | `SaEnBossMiniTelesa_GatherFadeOutDist` | ExecGather sets the target alpha to 0 when closer than this to the gather point |
+| `804D5E3C` | `SaEnBossMiniTelesa_GatherArriveDist` | ExecGather hides the character and goes to state 8 when closer than this to the gather point |
+| `804D5E40` | `SaEnBossMiniTelesa_FleeEndDist` | ExecNigeru_S0A stops fleeing when the player is farther than this |
+| `804D5E44` | `SaEnBossMiniTelesa_FleeAccelFactor` | written to +0x290 in EnterNigeru_S0A, the factor on base value +0x3C4 for acceleration +0x93C |
+| `804D5E48` | `SaEnBossMiniTelesa_FleeSpeedFactor` | written to +0x294 in EnterNigeru_S0A, the factor on base value +0x3C8 for maximum speed +0x944 |
+| `804D5E4C` | `SaEnBossMiniTelesa_ApproachStartDist` | role 1 switches +0x2AC to fly at the player when farther than this in CalcWanderDirOrStartNigeru |
+| `804D5E50` | `SaEnBossMiniTelesa_RetreatStartDist` | role 1 switches +0x2AC to fly away from the player when closer than this in CalcWanderDirOrStartNigeru |
+| `804D5E54` | `SaEnBossMiniTelesa_LaughMinDist` | CanLaughBehindPlayer needs a horizontal player distance above this |
+| `804D5E58` | `SaEnBossMiniTelesa_LaughMaxDist` | CanLaughBehindPlayer needs a horizontal player distance below this |
+| `804D5E5C` | `SaEnBossMiniTelesa_RollStep` | added every frame to the z rotation angle +0x29C (degrees) in ExecNormal_S0B |
+| `804D5E60` | `SaEnBossMiniTelesa_LaughHeightTolerance` | CanLaughBehindPlayer needs the height difference to the point above the player to be below this |
+| `804D5E64` | `SaEnBossMiniTelesa_LaughHeightOffset` | added to the player y in CanLaughBehindPlayer to get the height the mini must be near |
+| `804D5E68` | `SaEnBossMiniTelesa_HeightLimitSteer` | scales the dot of the flight direction with the up or down axis into vertical steer +0x23C at the height limits |
+| `804D5E6C` | `SaEnBossMiniTelesa_SpinLaunchScale` | multiplies the current velocity once in EnterSpinShrink |
+| `804D5E70` | `SaEnBossMiniTelesa_SpinShrinkFrames` | length of state 5; EnterSpinShrink divides the turn angle and the scale excess by it for the per-frame steps |
+| `804D5E72` | `SaEnBossMiniTelesa_WaitAfterSpinFrames` | state 6 (entered from the spin) returns to state 1 at this frame count |
+| `804D5E74` | `SaEnBossMiniTelesa_SpinTurnCount` | multiplied by 360 and divided by the frame count to give spin step +0x274 |
+| `804D5E78` | `SaEnBossMiniTelesa_SpinDecay` | spin step +0x274 is multiplied by it every frame in ExecSpinShrinkThenGotoSt6 |
+| `804D5E7C` | `SaEnBossMiniTelesa_FaceToFaceDist` | IsFaceToFaceWithPlayer needs a horizontal player distance below this |
+| `804D5E80` | `SaEnBossMiniTelesa_FacingPlayerMinDot` | IsFaceToFaceWithPlayer needs the dot of the direction to the player with its own yaw vector above this |
+| `804D5E84` | `SaEnBossMiniTelesa_PlayerFacingMinDot` | IsFaceToFaceWithPlayer needs the dot of the reversed player yaw vector with its own yaw vector above this |
+| `804D5E88` | `SaEnBossMiniTelesa_SuctionColor` | RGBA word written to character color +0xE4 in EnterSuction |
+| `804D5E8C` | `SaEnBossMiniTelesa_HitRadius` | times scale +0x34 it is the first size of shape record +0x3FC |
+| `804D5E90` | `SaEnBossMiniTelesa_HitHeight` | times scale +0x34 it is the second size +0x400 of the shape record |
+| `804D5E94` | `SaEnBossMiniTelesa_HitOffsetY` | times scale +0x34 it is the y offset of the collision shape |
+| `804D5EA8` | `SaEnBossMiniTelesa_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in ExecNormal_S01; a yes switches to state 2 |
+| `804D5F10` | `SaEnDancer_InitMsgId` | message id 0 copied by CharMessage_Init into the message member +0x350 in the constructor |
+| `804D5F14` | `SaEnDancer_FadeFrames` | divides the visible alpha for alpha step +0xE8 and is the wait before state 2 after reappearing |
+| `804D5F18` | `SaEnDancer_MoveAccel` | written to +0x93C/+0x940 in EnterNormal, the acceleration used when moving |
+| `804D5F1C` | `SaEnDancer_PointArriveDist` | stored in +0x2C4 and compared with the distance to the path point in ExecDanceToPoint |
+| `804D5F20` | `SaEnDancer_PathSlowdown` | multiplies speed limit +0x944 each frame in ExecDanceToPoint while faster than path speed +0x2C0 |
+| `804D5F24` | `SaEnDancer_HiddenFrames` | ExecWaitThenGotoSt9 (hidden state 0xF) goes to state 9 when the state frame count passes it |
+| `804D5F25` | `SaEnDancer_ChankamaFrames` | ExecChankama goes to state 0x14 when the state frame count passes it |
+| `804D5F28` | `SaEnDancer_BodyScale` | written to the character scale in ExecNormal |
+| `804D5F2C` | `SaEnDancer_VisibleAlpha` | target alpha +0xE7 at spawn and the visible argument of SaEnUtil_SetTargetAlphaByPlayerFacing |
+| `804D5F2D` | `SaEnDancer_HiddenAlpha` | hidden argument of SaEnUtil_SetTargetAlphaByPlayerFacing, used while the player faces the dancer |
+| `804D5F2E` | `SaEnDancer_ContactMinAlpha` | OnPlayerContact deals damage only when the current alpha +0xE3 is above this |
+| `804D5F2F` | `SaEnDancer_SolidMinAlpha` | limit of current alpha +0xE3 tested by IsAlphaAboveThreshold |
+| `804D5F30` | `SaEnDancer_WaitBeforeRekamaeFrames` | ExecWaitThenRekamae plays the next action and goes to state 0xA when the state frame count passes it |
+| `804D5F34` | `SaEnDancer_RechankaMotionRate` | written to motion rate +0xD8 in EnterRechanka |
+| `804D5F38` | `SaEnDancer_MaxActionsBeforeChankama` | limits random count +0x3AF and resets cycle counter +0x3B0 in EnterChooseNextAction |
+| `804D5F3C` | `SaEnDancer_SpinRadius` | stored in +0x3D0, the radius of the circular offset built by CalcSpinOffset |
+| `804D5F40` | `SaEnDancer_SpinFastSpeed` | lower clamp of angular speed +0x3D6 (the fastest turn) outside states 0xE/0x13 in CalcSpinOffset |
+| `804D5F42` | `SaEnDancer_SpinSlowSpeed` | starting angular speed +0x3D6 and its upper clamp (the slowest turn) in states 0xE/0x13 |
+| `804D5F44` | `SaEnDancer_SpinSpeedStep` | added to or subtracted from angular speed +0x3D6 each frame in CalcSpinOffset |
+| `804D5F48` | `SaEnDancer_EffectHeight` | added to y for the position of effect +0x3D8 in EnterNormal and MoveEffectToBody |
+| `804D5F4C` | `SaEnDancer_DanceActionFrames` | ExecDanceToPoint switches the dance action when counter +0x410 passes it |
+| `804D5FE8` | `SaEnZakoUtility_PullResistStrength` | stored in +0x54; Vacuum_CalcPullZako pushes back against the pull by it times the remaining share of the resist timer |
+| `804D5FEC` | `SaEnZakoUtility_PullResistDistScale` | stored in +0x58; Vacuum_CalcPullZako divides it by the nozzle distance for the length of the resist timer |
+| `804D6030` | `Vacuum_MoneyPieceCaptureDist` | Vacuum_CalcPullMoneyPiece returns 2 (captured) when the piece is within this of the nozzle |
+| `804D6034` | `Vacuum_ParticleCaptureDist` | Vacuum_CalcPullParticle returns 2 (captured) when the particle is within this of the nozzle |
+| `804D6038` | `Vacuum_CoinCaptureDist` | third float of Vacuum_CalcPullCoin, the nozzle distance at which it returns 2 (captured) |
+| `804D603C` | `Vacuum_MaxReach` | passed as full range to the radius callbacks of the CalcPull functions, and divides the nozzle distance for the strength in Vacuum_GetPullAtPos |
+| `804D6040` | `Vacuum_MaxPullSpeed` | maximum length of the pull vector at the end of Vacuum_AddAxisPull |
+| `804D6044` | `Vacuum_ParticleTestRadius` | fourth float of Vacuum_CalcPullParticle, the sphere radius for the hose reach test (vtable +0x3C) |
+| `804D6048` | `Vacuum_ZakoTestRadius` | first float of Vacuum_CalcPullZako, the sphere radius for the hose reach test (vtable +0x3C) |
+| `804D604C` | `Vacuum_CoinTestRadius` | first float of Vacuum_CalcPullCoin, the sphere radius for the hose reach test (vtable +0x3C) |
+| `804D6050` | `Vacuum_ZakoCenteringScale` | second float of Vacuum_CalcPullZako; Vacuum_AddAxisPull multiplies strength/distance by it for the push toward the suction axis |
+| `804D6054` | `Vacuum_PullStrengthScale` | Vacuum_AddAxisPull multiplies suction strength over distance squared by it to get the pull along the nozzle direction |
+| `804D6058` | `Vacuum_SideDampScale` | Vacuum_AddAxisPull uses it times strength/distance to reduce the object's own velocity |
+| `804D605C` | `Vacuum_SideDampFullDist` | Vacuum_AddAxisPull divides the distance from the suction axis by it (capped at 1) to weight the velocity damping |
+| `804D6060` | `Vacuum_ParticleKeepPullEnabled` | byte switch in Vacuum_CalcPullParticle: when set, a particle already being pulled keeps being pulled straight to the nozzle after it leaves the reach test |
+| `804D6064` | `Vacuum_ZakoMinPull` | lower limit of the pull given to Vacuum_AddAxisPull by Vacuum_CalcPullZako and Vacuum_CalcPullElement |
+| `804D6068` | `Vacuum_ZakoMinFrontDot` | the dot of the nozzle offset with the suction direction must be above it in Vacuum_CalcPullZako and Vacuum_CalcPullElement |
+| `804D606C` | `Vacuum_MoneyCenteringScale` | first float of Vacuum_CalcPullMoneyPiece; Vacuum_AddMoneyAxisPull multiplies strength/distance by it for the push toward the axis |
+| `804D6070` | `Vacuum_MoneyPullStrengthScale` | second float of Vacuum_CalcPullMoneyPiece; Vacuum_AddMoneyAxisPull multiplies strength over distance squared by it |
+| `804D6074` | `Vacuum_MoneyAxisRadius` | Vacuum_CalcMoneyAxisDir pushes along the nozzle direction once a piece is within this times (1 + random) of the suction axis |
+| `804D6078` | `Vacuum_MoneyDampFullDist` | Vacuum_AddMoneyAxisPull divides the nozzle distance by it (capped at 1) to blend the velocity damping |
+| `804D607C` | `Vacuum_MoneyMinPull` | lower limit of the pull along the nozzle direction in Vacuum_AddMoneyAxisPull |
+| `804D6080` | `Vacuum_MoneyNearDamp` | velocity factor at the nozzle in Vacuum_AddMoneyAxisPull, rising to 1 at the full distance |
+| `804D6084` | `Vacuum_MoneyMinFrontDot` | the dot of the nozzle offset with the suction direction must be above it in Vacuum_CalcPullMoneyPiece |
+| `804D6088` | `SaEnSituji_InitMsgId` | message id 0 copied by CharMessage_Init into the message member +0x350 in the constructor |
+| `804D608C` | `SaEnSituji_VisibleAlpha` | target alpha +0xE7 at spawn and the visible argument of SaEnUtil_SetTargetAlphaByPlayerFacing |
+| `804D6090` | `SaEnSituji_BodyScale` | written to the character scale +0x90..+0x98 in EnterNormal |
+| `804D6094` | `SaEnSituji_HiddenAlpha` | hidden argument of SaEnUtil_SetTargetAlphaByPlayerFacing, used for both arguments while flag +0x3A3 is clear |
+| `804D6095` | `SaEnSituji_FadeFrames` | divides the visible alpha for alpha step +0xE8 and is the wait before state 2 after reappearing |
+| `804D6098` | `SaEnSituji_MoveAccel` | written to +0x93C/+0x940, the acceleration argument of Vec_BlendClampLength in ExecMoveToPathPoint |
+| `804D609C` | `SaEnSituji_PointArriveDist` | stored in +0x2C4 and compared with the distance to the path point in ExecMoveToPathPoint |
+| `804D60A0` | `SaEnSituji_PathSlowdown` | multiplies speed limit +0x944 each frame in ExecMoveToPathPoint while faster than path speed +0x2C0 |
+| `804D60A4` | `SaEnSituji_StopFrames` | ExecStopWaitThenGotoSt15 goes to state 0xF when the state frame count passes it |
+| `804D60A8` | `SaEnSituji_CandleOffsetZ` | z of the translation built for all three candles in CalcCandlePos |
+| `804D60AC` | `SaEnSituji_CandleOffsetX` | x of the translation built for all three candles in CalcCandlePos |
+| `804D60B0` | `SaEnSituji_Candle1OffsetY` | y of the translation for candle index 1 in CalcCandlePos |
+| `804D60B4` | `SaEnSituji_Candle2OffsetY` | y of the translation for candle index 2 in CalcCandlePos |
+| `804D60B8` | `SaEnSituji_MotionRatePerPathSpeed` | written to +0x348, which SaEnKeito1 code multiplies by path speed +0x2C0 for motion rate +0xD8 |
+| `804D60BC` | `SaEnSituji_PaceMaxSpeed` | maximum speed argument of Vec_BlendClampLength in ExecMoveUntilCandlesLit |
+| `804D60C0` | `SaEnSituji_PaceAccel` | acceleration argument of Vec_BlendClampLength in ExecMoveUntilCandlesLit |
+| `804D60C4` | `SaEnSituji_PaceTurnDist` | ExecMoveUntilCandlesLit reverses x direction +0x38C when farther than this from start x +0x370 |
+| `804D60C8` | `SaEnSituji_HitRadius` | first size of shape record +0x3AC while the collision is on |
+| `804D60CC` | `SaEnSituji_HitHeight` | second size +0x3B0 of the shape record while the collision is on |
+| `804D60D0` | `SaEnSituji_HitOffsetY` | y offset +0x3B8 of the collision shape while the collision is on |
+| `804D60D4` | `SaEnSituji_HitOffOffsetY` | y offset +0x3B8 of the zero-sized collision shape used while the collision is off |
+| `804D60D8` | `SaEnSituji_ContactCooldownFrames` | written to timer +0x3CC when the player is touched; UpdateCollisionShape keeps the shape at size zero while it runs |
+| `804D6114` | `SaEnSituji_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in UpdateEnLight before the EnLight strategy starts |
+| `804D6170` | `ElemShot_HitMsgId` | initial id 0 of the message in HitEnemiesInVisibleRooms, replaced by the shot's own message id +0xB0 before sending |
+| `804D6174` | `ElemShot_FireSpeed` | speed given to ElemShot_Fire for the first player shot (+0xC, vacuum mode 2) |
+| `804D6178` | `ElemShot_SecondFireSpeed` | speed given to ElemShot_Fire for the second player shot (+0xC4, vacuum mode 4) |
+| `804D617C` | `ElemShot_PlayerShotRadius` | sphere radius given to ElemShot_CollideMap for a player shot |
+| `804D6180` | `ElemShot_EnemyShotRadius` | sphere radius given to ElemShot_CollideMap for an enemy shot |
+| `804D6184` | `ElemShot_PlayerShotLifeFrames` | a player shot ends when its frame counter +0x94 passes it |
+| `804D6186` | `ElemShot_LightFadeFrames` | FinishWithSe stores it in +0xA0 and UpdatePlayerShot counts that down, using the remaining share for the fading light |
+| `804D6188` | `ElemShot_StartScale` | scale factor +0x30 of a new shot in ElemShot_Fire |
+| `804D618C` | `ElemShot_ImpactGrowFactor` | scale factor +0x30 is multiplied by it in ElemShot_GrowPlayerShotScale |
+| `804D6190` | `ElemShot_GrowStep` | added to scale factor +0x30 in ElemShot_GrowScale |
+| `804D6194` | `ElemShot_ImpactMaxScale` | upper clamp of scale factor +0x30 in ElemShot_GrowPlayerShotScale |
+| `804D61C0` | `SaEnCook_ReplaceMsgId` | message id 8 (starts the replace strategy) sent to its own EnThought in ExecWaitThenStartReplace |
+| `804D61E4` | `SaEnCook_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in UpdateEnLight before the EnLight strategy starts |
+| `804D61E8` | `SaEnUtil_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in SetTargetAlphaByPlayerFacing; a yes picks the hidden alpha |
+| `804D6228` | `SaEnEater_FadeFrames` | divides 250 to give the alpha step +0xE8 in InitHomeFromMapEntry |
+| `804D6229` | `SaEnEater_WaitMinFrames` | fixed part of the random wait +0x14C in PickRandomWait |
+| `804D622A` | `SaEnEater_WaitRandomFrames` | random part (0 to this) of the wait +0x14C in PickRandomWait |
+| `804D622B` | `SaEnEater_AttackDelayMinFrames` | fixed part of attack delay +0x154 in EnterPickAttackDelay |
+| `804D622C` | `SaEnEater_AttackDelayRandomFrames` | random part of attack delay +0x154 in EnterPickAttackDelay |
+| `804D6230` | `SaEnEater_SpitMotionFrame` | ExecAttack01 spits the bullet once the motion frame reaches it |
+| `804D6234` | `SaEnEater_ReturnHomeWaitFrames` | ExecWaitThenReturnHome acts once the state frame count reaches it |
+| `804D6235` | `SaEnEater_ShotsPerAttack` | ExecAttack01 goes to state 0xD when shot counter +0x16A reaches it, else it repeats the action |
+| `804D6236` | `SaEnEater_TaoreFrames` | ExecTaore01 gets up and goes to state 3 when the state frame count passes it |
+| `804D6238` | `SaEnEater_BulletDamage` | damage word (+0xB0) of player message 0x2A sent in UpdateShot when a bullet hits the player |
+| `804D623C` | `SaEnEater_BodyScale` | initial scale +0x16C and character scale in InitHomeFromMapEntry and EnterKyoro2 |
+| `804D6240` | `SaEnEater_SuckedMinScale` | lower limit of scale +0x16C in ExecRunSubStrategyThenBranch |
+| `804D6244` | `SaEnEater_SuckedShrinkRate` | scale +0x16C is multiplied by it every frame in ExecRunSubStrategyThenBranch |
+| `804D6248` | `SaEnEater_AimUntilMotionFrame` | ExecAttack01 turns to the target player only while the motion frame is below it |
+| `804D62A4` | `SaEnEater_ReplaceMsgId` | message id 8 (starts the replace strategy) sent to its own EnThought in ExecWaitThenReturnHome |
+| `804D62A8` | `SaEnEater_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in UpdateEnLight before the EnLight strategy starts |
+| `804D62AC` | `SaEnEater_WaiterDespawnMsgId` | message id 4 (despawn request) sent to each waiter slot in DespawnWaitersOnCaptureStart |
+| `804D62B0` | `SaEnEater_AlphaLitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in UpdateTargetAlpha; a yes sets the target alpha to 1 |
+| `804D62E8` | `SaEnFood_InitMsgId` | message id 0 copied by CharMessage_Init into the message member +0x1A8 in the constructor |
+| `804D62EC` | `SaEnFood_VacuumTestRadius` | stored in +0x1D8, the sphere radius given to Vacuum_GetPullAtPos in UpdateSuckedPortions |
+| `804D62F0` | `SaEnFood_RadiusShrinkPerPortion` | vacuum test radius +0x1D8 is multiplied by it each time a portion is removed |
+| `804D62F4` | `SaEnFood_EffectHeight` | added to y for the position given to EmitRiceShrimpEffects in EnterNormal_S00 |
+| `804D62F8` | `SaEnFood_VisibleAlpha` | divided by the fade frames for alpha step +0xE8 in EnterNormal_S00 and used as alpha in UpdateVisibility |
+| `804D62F9` | `SaEnFood_FadeFrames` | divides the visible alpha to give alpha step +0xE8 in EnterNormal_S00 |
+| `804D62FC` | `SaEnFood_BodyScale` | written to the character scale every frame in ExecState |
+| `804D6300` | `SaEnFood_FirstPortionPull` | stored in +0x1D4, the accumulated pull needed to remove the first portion in UpdateSuckedPortions |
+| `804D630C` | `SaEnFood_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecNormal_S00 when no eater is present |
+| `804D6328` | `SaEnFood_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in UpdateVisibility; a yes sets the target alpha to 1 |
+| `804D6370` | `SaEnBatBase_PlayerTargetHeight` | added to the player y for +0x1F0 in ClampHeightToPlayer |
+| `804D63B8` | `SaEnKeito1_AppearFadeFrames` | divides the visible alpha to give alpha step +0xE8 in EnterWait |
+| `804D63B9` | `SaEnKeito1_VisibleAlpha` | target alpha +0xE7 in EnterWait and after the warp, and the dividend of both alpha steps |
+| `804D63BC` | `SaEnKeito1_PointArriveDist` | ExecKaiten takes the next path point when within this distance and moving away again |
+| `804D63C0` | `SaEnKeito1_MoveAccel` | acceleration written to +0x93C/+0x940 in EnterWait and in ExecKaiten while not pulled |
+| `804D63C4` | `SaEnKeito1_PulledAccel` | acceleration written to +0x93C/+0x940 in ExecKaiten while CalcJitteredPullDir reports suction |
+| `804D63C8` | `SaEnKeito1_PathSlowdown` | multiplies speed limit +0x944 each frame in ExecKaiten while faster than path speed +0x2C0 |
+| `804D63CC` | `SaEnKeito1_VacuumTestRadius` | sphere radius given to Vacuum_GetPullAtPos in ExecWaitSuckedThenGotoSt5 and CalcJitteredPullDir |
+| `804D63D0` | `SaEnKeito1_PullTurnMax` | largest random s16 angle added to heading +0x344 per frame in CalcJitteredPullDir |
+| `804D63D2` | `SaEnKeito1_WanderFrames` | ExecWanderRaisingDust goes to state 0xA when the state frame count passes it |
+| `804D63D4` | `SaEnKeito1_BounceDamp` | y velocity factor given to DampVecAlongFixedAxis on ground contact |
+| `804D63D8` | `SaEnKeito1_BounceReflectScale` | factor on the reversed y velocity given to DampVecAlongFixedAxis on ground contact |
+| `804D63DC` | `SaEnKeito1_Gravity` | subtracted from the y velocity every frame in ExecKaiten, ExecWanderRaisingDust and ExecFadeOutThenWarpToPath |
+| `804D63E0` | `SaEnKeito1_WanderMaxSpeed` | maximum speed argument of Vec_BlendClampLength in ExecWanderRaisingDust |
+| `804D63E4` | `SaEnKeito1_WanderAccel` | acceleration argument of Vec_BlendClampLength in ExecWanderRaisingDust |
+| `804D63E8` | `SaEnKeito1_WanderSpeedKeep` | velocity keep factor (fourth value) of Vec_BlendClampLength in ExecWanderRaisingDust |
+| `804D63EC` | `SaEnKeito1_WanderTurnMax` | largest random s16 angle added to heading +0x344 per frame in ExecWanderRaisingDust |
+| `804D63F0` | `SaEnKeito1_MotionRatePerPathSpeed` | stored in +0x348 by the constructor; multiplied by path speed +0x2C0 for motion rate +0xD8 |
+| `804D63F4` | `SaEnKeito1_FadeOutFrames` | divides the visible alpha to give alpha step +0xE8 in EnterFadeOut |
+| `804D63F8` | `SaEnKeito1_WarpHeight` | added to the y of the first path point in ExecFadeOutThenWarpToPath |
+| `804D63FC` | `SaEnKeito1_DustSizePerSpeed` | multiplied by the speed for the size given to DustMgr_SpawnImpactPuff in ExecWanderRaisingDust |
+| `804D6400` | `SaEnKeito1_DustIntervalFrames` | ExecWanderRaisingDust spawns a dust puff when counter +0x346 reaches it |
+| `804D6478` | `SaEnWaiter_InitMsgId` | message id 0 copied by CharMessage_Init into the message member +0x350 in the constructor |
+| `804D647C` | `SaEnWaiter_OrooroLoopCount` | third argument of EnThought_SetAction (stored at +0x8CC, counted down per motion loop) for action OROORO |
+| `804D647D` | `SaEnWaiter_FadeFrames` | divides 250 to give the alpha step +0xE8 in EnterInitFromMapEntry |
+| `804D6480` | `SaEnWaiter_ServeDist` | ServeFoodWhenNear serves when the measured distance is at most this |
+| `804D6484` | `SaEnWaiter_BodyScale` | written to the character scale in EnterInitFromMapEntry |
+| `804D6488` | `SaEnWaiter_BasePointArriveDist` | stored in +0x2C4 in ExecInitThenGotoSt1, the arrive distance the SaEnCook move code reads |
+| `804D648C` | `SaEnWaiter_PathSlowdown` | multiplies speed limit +0x944 each frame in ExecMoveToPathPoint while faster than path speed +0x2C0 |
+| `804D6490` | `SaEnWaiter_PointArriveDist` | compared with the distance to the path point in ExecMoveToPathPoint |
+| `804D64E4` | `SaEnWaiter_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecKieru once the alpha is 0 |
+| `804D64E8` | `SaEnWaiter_ServeFoodMsgId` | message id 7 sent to the food slot in ServeFoodWhenNear before its state is set to 3 |
+| `804D6548` | `SaEnTelephone_PlayerRadius` | horizontal radius of the player search cylinder in TrySetArgFlag |
+| `804D654C` | `SaEnTelephone_PlayerMaxHeight` | height limit of the player search cylinder in TrySetArgFlag |
+| `804D6550` | `SaEnTelephone_FrontMinDot` | IsPlayerInFront needs the dot product with the phone's front above this |
+| `804D6554` | `SaEnTelephone_FacingMinDot` | IsPlayerFacingPhone needs the dot of the reversed player direction with the phone's front above this |
+| `804D65D0` | `BillManager_PieceScale` | scale +0x50 of a new bill in InitPiece and the full scale it regrows to |
+| `804D65D4` | `BillManager_SuckedMinScale` | minimum scale argument of MoneyPiece_ScaleByNozzleDist while a bill is pulled |
+| `804D65D8` | `BillManager_HitRadius` | sphere radius given to MoneyPiece_CollideMap |
+| `804D65DC` | `BillManager_SpinStepBase` | fixed part of the step added to spin angle +0x4C per frame |
+| `804D65E0` | `BillManager_SpinStepPerSpeed` | multiplied by the speed and added to the spin step of +0x4C |
+| `804D65E4` | `BillManager_SuckedShrinkDist` | nozzle distance argument of MoneyPiece_ScaleByNozzleDist, where a pulled bill starts to shrink |
+| `804D65E8` | `BillManager_PulledMaxSpeed` | velocity limit in UpdatePiece while a bill is pulled |
+| `804D65EC` | `BillManager_RegrowRate` | scale +0x50 is multiplied by it every frame until the full scale once a bill is no longer pulled |
+| `804D65F0` | `BillManager_FlutterStrength` | size of the flutter acceleration given to a falling bill in UpdatePiece |
+| `804D65F4` | `BillManager_FlutterRandomness` | squared random share of the flutter acceleration in UpdatePiece |
+| `804D65F8` | `BillManager_MinDragShare` | lower limit of the drag share a falling bill gets from its tilt in UpdatePiece |
+| `804D65FC` | `BillManager_Gravity` | subtracted from the y velocity of a flying bill every frame |
+| `804D6600` | `BillManager_AirDragKeep` | velocity factor of a flying bill in UpdatePiece |
+| `804D6604` | `BillManager_FlutterIntervalFrames` | UpdatePiece renews the flutter every this many frames |
+| `804D6605` | `MoneyManager_SuctionDelayFrames` | group counter +0xB3 must reach it before +0xB0 is set, which lets UpdatePiece call the vacuum pull |
+| `804D6608` | `MoneyManager_SpawnForwardDist` | distance along the push direction added to the spawn position of a money group |
+| `804D660C` | `BillManager_FlutterDecay` | flutter acceleration factor applied every frame in UpdatePiece |
+| `804D6610` | `BillManager_FlutterMaxAccel` | maximum length of the flutter acceleration in UpdatePiece |
+| `804D6614` | `BillManager_AirTurnStep` | s16 step of MoneyPiece_StepRotationToward for a flying bill |
+| `804D6618` | `BillManager_PulledTurnScale` | factor on the turn step in MoneyPiece_StepRotationToward while a bill is pulled |
+| `804D661C` | `BillManager_SettleSpinStep` | step of spin angle +0x4C toward lying flat once a bill has landed |
+| `804D6620` | `BillManager_RestSpeed` | speed argument of MoneyPiece_CollideMap below which a bill comes to rest |
+| `804D6624` | `BillManager_RestTurnStep` | s16 step that turns a landed bill flat in UpdatePiece |
+| `804D6658` | `MoneyGroup_ExpireBlinkPeriod` | MoneyGroup blinks an expiring group by testing the remaining life against this period |
+| `804D6710` | `SaEnTakara1_VisibleAlpha` | divided by the fade frames for alpha step +0xE8 and used as target alpha +0xE7 when the chest appears |
+| `804D6711` | `SaEnTakara1_FadeFrames` | divides the visible alpha for the alpha step; ExecNormal_S02 goes to state 4 after this many frames |
+| `804D6714` | `TreasureDrop_MoneySpawnHeight` | added to y of the chest position for coins and bills |
+| `804D6718` | `TreasureDrop_CoinPushSpeed` | push argument of Money_SpawnGroup for the dropped coins |
+| `804D671C` | `TreasureDrop_CoinLifeFrames` | life argument of Money_SpawnGroup for the dropped coins |
+| `804D671E` | `SaEnTakara1_NotifyDelayFrames` | ExecNotifyPlayerThenGotoSt6 waits this long after the drop before player message 0x23 |
+| `804D6720` | `TreasureDrop_BillPushSpeed` | push argument of Bills_Spawn for the dropped bills |
+| `804D6724` | `TreasureDrop_BillPushFrames` | push frame count argument of Bills_Spawn for the dropped bills |
+| `804D6726` | `TreasureDrop_BillLifeFrames` | life argument of Bills_Spawn for the dropped bills |
+| `804D6728` | `TreasureDrop_ItemSpawnHeight` | added to y of the chest position for the dropped item |
+| `804D672C` | `SaEnTakara1_LookCamHeight` | second argument (y offset) of CamCtrl_StartLookAtPoint when the player enters the room |
+| `804D672E` | `SaEnTakara1_LookCamDist` | third argument (z offset) of CamCtrl_StartLookAtPoint when the player enters the room |
+| `804D6730` | `SaEnTakara1_LookCamFrames` | duration of CamCtrl_StartLookAtPoint and the tick count after which SendTimedMessage clears its flag |
+| `804D6734` | `SaEnTakara1_OpenedBoxSideOffset` | x or z (by wall side) of vector +0xD0, the offset of the collision box used in states 3, 5 and 6 |
+| `804D6738` | `SaEnTakara1_BoxOffsetY` | y of vectors +0xC4 and +0xD0, the offsets of the two collision boxes scaled in UpdateCollisionShape |
+| `804D673C` | `SaEnTakara1_GrowRate` | scale +0xA0 is multiplied by it every frame up to SaEnTakara1_ScaleLimitByColor in UpdateCollisionShape |
+| `804D6740` | `SaEnTakara1_PlayerFacingMaxDot` | IsPlayerFacingChest needs the dot of the player and chest directions to be at most this |
+| `804D67F0` | `SaEnTelesa2_MoveAccel` | acceleration used to steer along the wander direction in ExecNormal and ExecTere |
+| `804D67F4` | `SaEnTelesa2_MaxSpeed` | written to +0x944 every frame in ExecNormal and ExecTere |
+| `804D67F8` | `SaEnTelesa2_TurnFrames` | frames until the next wander direction change, before the random share |
+| `804D67FC` | `SaEnTelesa2_WanderConeAngle` | cone size of the random wander direction |
+| `804D6800` | `SaEnTelesa2_WanderTargetHeight` | added to the player y for the point the wander direction refers to |
+| `804D6804` | `SaEnTelesa2_TurnTimeJitter` | random share of the time until the next direction change |
+| `804D6808` | `SaEnTelesa2_AccelJitter` | random share of the wander acceleration |
+| `804D680C` | `SaEnTelesa2_HeightLimitSteer` | scales the dot of the flight direction with the up or down axis into vertical steer +0x1C0 at the height limits |
+| `804D6810` | `SaEnTelesa2_VacuumReactEnabled` | byte switch: ExecNormal and ExecTere call UpdateSuckedWobble only when it is not 0 |
+| `804D6814` | `SaEnTelesa2_SuckedScale` | scale +0x34 reached while sucked in UpdateSuckedWobble, then the centre of the wobble |
+| `804D6818` | `SaEnTelesa2_SuckedGrowStep` | added to scale +0x34 every frame while sucked in UpdateSuckedWobble |
+| `804D681C` | `SaEnTelesa2_VacuumTestRadius` | times scale +0x34 it is the sphere radius given to Vacuum_GetPullAtPos in UpdateSuckedWobble |
+| `804D6820` | `SaEnTelesa2_SuckedWobbleSize` | amplitude of the sine added to scale +0x34 in UpdateSuckedWobble |
+| `804D6824` | `SaEnTelesa2_SuckedWobblePhaseStep` | added every frame to wobble phase +0x1D2 in UpdateSuckedWobble |
+| `804D6828` | `SaEnTelesa2_ScaleShrinkStep` | subtracted from scale +0x34 every frame while not sucked in UpdateSuckedWobble |
+| `804D682C` | `SaEnTelesa2_SuckedFramesToSpin` | ExecNormal goes to state 5 once full-size sucked counter +0x1D4 reaches it |
+| `804D6830` | `SaEnTelesa2_SpinLaunchScale` | multiplies the current velocity once when the spin state starts |
+| `804D6834` | `SaEnTelesa2_SpinFrames` | length of the spin state; divides the turn angle for the per-frame spin step |
+| `804D6836` | `SaEnTelesa2_WaitAfterSpinFrames` | the wait state after the spin returns to state 2 at this frame count |
+| `804D6838` | `SaEnTelesa2_SpinTurnCount` | multiplied by 360 and divided by the frame count to give the spin step |
+| `804D683C` | `SaEnTelesa2_SpinDecay` | the spin step is multiplied by it every frame in the spin state |
+| `804D6840` | `SaEnTelesa2_SuckedMsgCooldownFrames` | counter +0x203 runs up to it after player message 0xA is sent in UpdateSuckedWobble and blocks a repeat until then |
+| `804D6854` | `SaEnTelesa2_LitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in ExecNormal; a yes switches to state 3 |
+| `804D6870` | `SaEnTelesa2_TereLitQueryMsgId` | message id 0x15 (is timer +0x908 from message 2 running) asked in ExecTere |
+| `804D68B0` | `CoinManager_PieceScale` | scale +0x50 of a new coin in InitPiece and the full scale it regrows to in UpdatePiece |
+| `804D68B4` | `CoinManager_AirDragKeep` | velocity factor of a flying coin every frame in UpdatePiece |
+| `804D68B8` | `CoinManager_Gravity` | subtracted from the y acceleration of a flying coin every frame in UpdatePiece |
+| `804D68BC` | `CoinManager_BounceKeep` | f1 of MoneyPiece_BounceVelocity, the factor on the whole velocity at a bounce |
+| `804D68C0` | `CoinManager_HitRadius` | sphere radius of the map test MapColQuery_CheckSphereSwept in CollideMap |
+| `804D68C4` | `CoinManager_BounceReflectScale` | f2 of MoneyPiece_BounceVelocity, the factor on the normal part added back at a bounce |
+| `804D68C8` | `CoinManager_SpinStepBase` | fixed part of the step added to spin angle +0x4C per frame in UpdatePiece |
+| `804D68CC` | `CoinManager_SpinStepPerSpeed` | multiplied by the speed and added to the spin step of +0x4C in UpdatePiece |
+| `804D68D0` | `CoinManager_SuckedShrinkDist` | nozzle distance argument of MoneyPiece_ScaleByNozzleDist for a pulled coin |
+| `804D68D4` | `CoinManager_PulledVelScale` | multiplies the velocity of a pulled coin every frame in UpdatePiece before the speed limit |
+| `804D68D8` | `CoinManager_PulledMaxSpeed` | velocity limit (Vec_ClampLengthInPlace) of a pulled coin in UpdatePiece |
+| `804D68DC` | `CoinManager_PullCenteringScale` | f1 of Vacuum_PullCoin, the strength of the push toward the suction axis |
+| `804D68E0` | `CoinManager_HitSeMinSpeed` | CollideMap reports a hit for SE 0x1841 only when the speed is above it |
+| `804D68E4` | `CoinManager_TouchDirEpsilon` | added to x of the push direction in CheckPlayerTouch when coin and player are at the same spot |
+| `804D68E8` | `CoinManager_SuctionDelayFrames` | group counter +0xAA must reach it before +0xA8 is set, which lets UpdatePiece call Vacuum_PullCoin |
+| `804D68E9` | `CoinManager_TouchDelayFrames` | group counter +0xAB must reach it before +0xA9 is set, which lets UpdatePiece call CheckPlayerTouch |
+| `804D68EC` | `CoinManager_RegrowRate` | scale +0x50 is multiplied by it every frame until the full scale once a coin is no longer pulled |
+| `804D68F0` | `CoinManager_AirTurnStep` | s16 step of MoneyPiece_StepRotationToward for a flying coin |
+| `804D68F4` | `CoinManager_FreeBounceMinSpeed` | in CollideMap a floor hit above this speed bounces and stays in flight state 0 |
+| `804D68F8` | `CoinManager_RestSpeed` | in CollideMap a floor hit below this speed stops the coin (state 2), above it the coin rolls on in state 1 |
+| `804D68FC` | `CoinManager_SettleSpinStep` | step that brings spin angle +0x4C of a landed coin to 90 or 270 degrees in UpdatePiece |
+| `804D6900` | `CoinManager_SettleDirKeepY` | y of direction +0x2C is multiplied by it every frame in state 1 of UpdatePiece |
+| `804D6904` | `CoinManager_PulledTurnScale` | f1 of MoneyPiece_StepRotationToward, the factor on the turn step while a coin is pulled |
+| `804D6908` | `CoinManager_LandedTurnGrowRate` | turn speed +0x6A of a landed coin is multiplied by it every frame while within the limit in UpdatePiece |
+| `804D690C` | `CoinManager_LandedTurnPerTilt` | CollideMap adds the tilt in degrees times this to start turn speed +0x6A when a coin comes to rest |
+| `804D6910` | `CoinManager_LandedTurnGrowLimit` | turn speed +0x6A of a landed coin stops growing once its size passes this s16 value |
+| `804D6914` | `CoinManager_MapSpinStep` | added every frame (degrees) to the common spin angle +0x4C in UpdateSpin |
+| `804D6918` | `MapCoinMgr_SpawnHeight` | added to y of the map position for a placed coin in MapCoinMgr_CreateForTool |
+| `804D691C` | `CoinManager_LaunchYawSpread` | f1 of MoneyPiece_RandomDirInCone in InitPiece, the random share of the horizontal launch angle |
+| `804D6920` | `CoinManager_LaunchPitchSpread` | f2 of MoneyPiece_RandomDirInCone in InitPiece, the random share of the vertical launch angle |
+| `804D6924` | `CoinManager_SparkleIntervalFrames` | UpdatePiece spawns a ParticlePool_Coin particle each time counter +0x64 reaches it |
+| `804D69E8` | `SaEnRat2_SwerveAngleMax` | ExecNormal_S03 limits the size of the sideways swing added to the running direction to this s16 angle |
+| `804D6AA8` | `SaEnBat_FlyHeightBase` | EnterFly sets +0x1F4, the height above the player to fly to, to this plus a speed part |
+| `804D6AAC` | `SaEnBat_FlyHeightPerSpeed` | EnterFly multiplies speed limit +0x944 by it for the speed part of height +0x1F4 |
+| `804D6C40` | `SaEnAtBodyPress_HoverHeight` | ExecOu and ExecWait stop rising and change state once this far above the player y |
+| `804D6C44` | `SaEnAtBodyPress_PressStartDist` | ExecApproachPlayer goes to state 2 (press) when the horizontal distance to the player is at most this |
+| `804D6C48` | `SaEnAtBodyPress_FloorOffset` | ExecDropBounceRaisingDust counts a floor hit when y minus this is at or below the room floor |
+| `804D6C4C` | `SaEnAtBodyPress_DropStartAccel` | start value of fall acceleration +0x54 in EnterDropBounce |
+| `804D6C50` | `SaEnAtBodyPress_DropAccelStep` | added to fall acceleration +0x54 every frame after the homing time in ExecDropBounceRaisingDust |
+| `804D6C54` | `SaEnAtBodyPress_PressDipSpeed` | subtracted from the y velocity once when ExecApproachPlayer starts the press |
+| `804D6C58` | `SaEnAtBodyPress_DropHopSpeed` | added to the y velocity once when ExecPress goes to state 3 (drop) |
+| `804D6C5C` | `SaEnAtBodyPress_PressFrames` | ExecPress goes to state 3 when the state frame count passes it |
+| `804D6C5E` | `SaEnAtBodyPress_DropHomingFrames` | up to this state frame ExecDropBounceRaisingDust still steers toward the player, after it the x/z speed is damped |
+| `804D6C60` | `SaEnAtBodyPress_BounceKeep` | the reversed y velocity is multiplied by it at a floor hit |
+| `804D6C64` | `SaEnAtBodyPress_BounceGravity` | subtracted from the y velocity instead of +0x54 once the first floor hit (+0x59) has happened |
+| `804D6C68` | `SaEnAtBodyPress_DropFloorHits` | the drop ends when floor hit counter +0x58 reaches it, so it bounces one time less |
+| `804D6C6C` | `SaEnAtBodyPress_HomingMinDist` | ExecPress and the drop steer toward the player only while the horizontal distance is at least this |
+| `804D6C70` | `SaEnAtBodyPress_SideSpeedDamp` | x and z velocity are multiplied by it every frame when not steering in ExecPress and the drop |
+| `804D6C74` | `SaEnAtBodyPress_DustSizePerSpeed` | multiplied by the speed for the size given to DustMgr_SpawnImpactPuff at a bounce |
+| `804D6C78` | `SaEnAtBodyPress_RiseSpeed` | written to speed limit +0x944 and, scaled, to acceleration +0x93C in EnterOu |
+| `804D6C7C` | `SaEnAtBodyPress_DropMaxFrames` | ExecDropBounceRaisingDust gives up and leaves the state when the frame count passes it |
+| `804D6D30` | `PECandle_BurnFieldFlagsOff` | bits cleared in emitter flags +0xCC in UpdateBurning, the point attraction and noise field bits of LPSDynamics_ApplyFieldsToParticle |
+| `804D6D34` | `PECandle_BurnFieldStartAge` | written to emitter +0x1E4 in UpdateBurning, the particle age from which LPSDynamics applies fields |
+| `804D6D38` | `PECandle_SwayFieldFlags` | bits set in emitter flags +0xCC in UpdateSwayNearPlayer to switch on point attraction and the noise field |
+| `804D6D3C` | `PECandle_SwayNoiseCellShift` | written to emitter +0x1C8 in UpdateSwayNearPlayer, the shift for the cell size of the noise field |
+| `804D6D3D` | `PECandle_SwayNoiseSampleStep` | written to emitter +0x1C9 in UpdateSwayNearPlayer, the distance between the two noise samples that are subtracted |
+| `804D6D3E` | `PECandle_SwayNoiseMapIndex` | written to emitter +0x1CA in UpdateSwayNearPlayer, the index into LPSDynamics_NoiseMapPtrs |
+| `804D6D3F` | `PECandle_SwayFieldStartAge` | written to emitter +0x1E4 in UpdateSwayNearPlayer, the particle age from which LPSDynamics applies fields |
+| `804D6D40` | `PECandle_PulledFieldFlags` | bits set in emitter flags +0xCC in UpdatePulledByVacuum to switch on point attraction and the noise field |
+| `804D6D44` | `PECandle_PulledNoiseCellShift` | written to emitter +0x1C8 in UpdatePulledByVacuum, the shift for the cell size of the noise field |
+| `804D6D45` | `PECandle_PulledNoiseSampleStep` | written to emitter +0x1C9 in UpdatePulledByVacuum, the distance between the two noise samples that are subtracted |
+| `804D6D46` | `PECandle_PulledNoiseMapIndex` | written to emitter +0x1CA in UpdatePulledByVacuum, the index into LPSDynamics_NoiseMapPtrs |
+| `804D6D47` | `PECandle_PulledFieldStartAge` | written to emitter +0x1E4 in UpdatePulledByVacuum, the particle age from which LPSDynamics applies fields |
+| `804D6DFC` | `Effect_RiceShrimpCenteringScale` | stored in +4 of PEVacuum_InstanceB, which reaches Vacuum_AddAxisPull as the scale of the push toward the suction axis |
+| `804D6E00` | `Effect_RiceShrimpMinPull` | stored in +8 of PEVacuum_InstanceB, which reaches Vacuum_AddAxisPull as the lower limit of the pull |
+| `804D6E04` | `Effect_RiceShrimpUnusedPullArg` | stored in +0xC of PEVacuum_InstanceB and passed on as the last float, which Vacuum_AddAxisPull overwrites without reading |
+| `804D6E08` | `Effect_RiceEmitRate` | stored in +4 of PEFoodResponse_InstanceA, written to emitter +0xF4 (particles per frame) while the food is in the suction |
+| `804D6E0C` | `Effect_ShrimpEmitRate` | stored in +4 of PEFoodResponse_InstanceB, written to emitter +0xF4 (particles per frame) while the food is in the suction |
+| `804D6E10` | `Effect_SuiWarpSwirlAngle` | written to emitter +0x18C, the rotation per frame in radians of the swirl field around axis +0x180 |
+| `804D6E14` | `Effect_SuiWarpSwirlInwardRate` | written to emitter +0x190, the share of the axis distance a particle moves inward per frame in the swirl field |
+| `804D6E18` | `Effect_SuiWarpSwirlCoreGain` | written to emitter +0x194, the extra strength of the swirl field at its axis |
+| `804D6E1C` | `Effect_SuiWarpSwirlFalloffSq` | written to emitter +0x198, the squared distance scale over which the swirl field gets weaker |
+| `804D6E20` | `Effect_SuiWarpAxisSpeed` | written to emitter +0x1DC for the first warp effect, the particle speed along axis +0x1D0 |
+| `804D6E24` | `Effect_SuiWarpInwardSpeedRate` | written to emitter +0x1E0 for the first warp effect, the speed toward the axis per unit of distance |
+| `804D6E28` | `Effect_SuiWarpSecondAxisSpeed` | written to emitter +0x1DC for the second warp effect, the particle speed along axis +0x1D0 |
+| `804D6E2C` | `Effect_SuiWarpSecondInwardSpeedRate` | written to emitter +0x1E0 for the second warp effect, the speed toward the axis per unit of distance |
+| `804D6E30` | `Effect_CandleHighEmitRate` | written to emitter +0xF4 (particles per frame) after the emit in Effect_EmitCandleHigh |
+| `804D6F20` | `PEFirepMgr_PulledFieldFlags` | bit set in the fire emitter flags +0xCC while the vacuum is active to switch on point attraction |
+| `804D6F24` | `PEFirepMgr_PulledNoiseCellShift` | written to fire emitter +0x1C8 while the vacuum is active, the shift for the cell size of the noise field |
+| `804D6F25` | `PEFirepMgr_PulledNoiseSampleStep` | written to fire emitter +0x1C9 while the vacuum is active, the distance between the two noise samples |
+| `804D6F26` | `PEFirepMgr_PulledNoiseMapIndex` | written to fire emitter +0x1CA while the vacuum is active, the index into LPSDynamics_NoiseMapPtrs |
+| `804D6F27` | `PEFirepMgr_PulledFieldStartAge` | written to fire emitter +0x1E4 while the vacuum is active, the particle age from which fields apply |
+| `804D6F28` | `PEFirepMgr_PulledSparkNoiseCellShift` | written to +0x1C8 of the second emitter (+0x30) while the vacuum is active, the shift for the noise cell size |
+| `804D6F29` | `PEFirepMgr_PulledSparkNoiseSampleStep` | written to +0x1C9 of the second emitter (+0x30) while the vacuum is active, the distance between the two noise samples |
+| `804D6F2A` | `PEFirepMgr_PulledSparkNoiseMapIndex` | written to +0x1CA of the second emitter (+0x30) while the vacuum is active, the noise map index |
+| `804D6F2C` | `PEFirepMgr_IdleFieldFlagsOff` | bit cleared in the fire emitter flags +0xCC while no vacuum is active to switch off point attraction |
+| `804D6F30` | `PEFirepMgr_IdleEmitRate` | written to fire emitter +0xF4 (particles per frame) while no vacuum is active |
+| `804D6F34` | `PEFirepMgr_IdleParticleSize` | written to fire emitter +0x12C (base particle size) while no vacuum is active |
+| `804D6F38` | `PEFirepMgr_IdleNoiseCellShift` | written to fire emitter +0x1C8 while no vacuum is active, the shift for the cell size of the noise field |
+| `804D6F39` | `PEFirepMgr_IdleNoiseSampleStep` | written to fire emitter +0x1C9 while no vacuum is active, the distance between the two noise samples |
+| `804D6F3A` | `PEFirepMgr_IdleNoiseMapIndex` | written to fire emitter +0x1CA while no vacuum is active, the index into LPSDynamics_NoiseMapPtrs |
+| `804D6F3B` | `PEFirepMgr_IdleFieldStartAge` | written to fire emitter +0x1E4 while no vacuum is active, the particle age from which fields apply |
+| `804D6F3C` | `PEFirepMgr_IdleSparkNoiseCellShift` | written to +0x1C8 of the second emitter (+0x30) while no vacuum is active, the shift for the noise cell size |
+| `804D6F3D` | `PEFirepMgr_IdleSparkNoiseSampleStep` | written to +0x1C9 of the second emitter (+0x30) while no vacuum is active, the distance between the two noise samples |
+| `804D6F3E` | `PEFirepMgr_IdleSparkNoiseMapIndex` | written to +0x1CA of the second emitter (+0x30) while no vacuum is active, the noise map index |
+| `804D6F40` | `PEFirepMgr_IdleSparkEmitRate` | written to +0xF4 of the second emitter (+0x30) while no vacuum is active (particles per frame) |
+| `804D6FA0` | `PEFoodResponse_IdleEmitRate` | written to emitter +0xF4 (particles per frame) when the food is not in the suction, so nothing comes out |
+| `804D6FA4` | `PEWashing_StartSwirlInwardRate` | written to emitter +0x190 in the first 50 frames, the inward share per frame of the swirl field |
+| `804D6FA8` | `PEWashing_StartSwirlCoreGain` | written to emitter +0x194 in the first 50 frames, the extra strength of the swirl field at its axis |
+| `804D6FAC` | `PEWashing_StartSwirlFalloffSq` | written to emitter +0x198 in the first 50 frames, the squared distance scale over which the swirl gets weaker |
+| `804D6FB0` | `PEWashing_EndSwirlInwardRate` | written to emitter +0x190 from frame 270 on while the swirl slows down, the inward share per frame |
+| `804D6FB4` | `PEWashing_EndSwirlCoreGain` | written to emitter +0x194 from frame 270 on while the swirl slows down, the extra strength at the axis |
+| `804D6FB8` | `PEWashing_EndSwirlFalloffSq` | written to emitter +0x198 from frame 270 on while the swirl slows down, the squared distance scale |
+| `804D7100` | `MdlDataCobweb_SuckLooseFrames` | pull counter +0x14 at which a cobweb comes loose (flag 0x40); also the upper end of its shaking animation |
+| `804D7104` | `MdlDataCobweb_SuckMaxFacingDot` | the pull counter only runs toward loosening when the dot of the player aim with the cobweb normal is below it |
+| `804D7108` | `MdlDataCobweb_SuckedPosKeep` | a loose cobweb keeps this share of its position each frame and takes the rest from the nozzle position +0x20 |
+| `804D71A8` | `MdlDataKekkai_ParticleLifeFrames` | written to emitter +0x14C (base particle life) after the particle emit in Update |
+| `804D7278` | `MdlEffectMgr_LightColorR` | first byte (red) of the light color built for GXInitLightColor in DrawBuf0 and DrawBuf1 |
+| `804D7279` | `MdlEffectMgr_LightColorG` | second byte (green) of the light color built for GXInitLightColor in DrawBuf0 and DrawBuf1 |
+| `804D727A` | `MdlEffectMgr_LightColorB` | third byte (blue) of the light color built for GXInitLightColor in DrawBuf0 and DrawBuf1 |
+| `804D727C` | `MdlEffectMgr_LightShininess` | half of it is the fourth GXInitLightAttn value and one minus that half the last, for the light set with GXInitSpecularDir |
+| `804D7280` | `khEnStar_TailColor` | color word passed to TailFxEmitter_Init in EnterInit; filled at start-up by StaticInit_ElemObake |
+| `804D7284` | `khEnStar_TailNarrowRate` | goes to tail emitter +8; TailFxSeg_Update moves each pair of strip points together by this share per frame |
+| `804D7288` | `khEnStar_TailSegFrames` | goes to tail emitter +2, the count TailFxSeg_TryStart stores in segment byte +1 (0 means no segment) |
+| `804D728C` | `khGenStar_EffectScale` | x and y scale given to the MdlEffect spawned in EnterInit |
+| `804D7290` | `khEnStar_LaunchSpeedKeep` | the x and z launch velocity +0x200/+0x208 is multiplied by it every frame in ExecLaunched |
+| `804D7294` | `khEnStar_LaunchSpeed` | multiplied by the player direction +0x700 for launch velocity +0x200/+0x208 in ExecWaitThenLaunch |
+| `804D7298` | `khEnDemoTelesa2_CircleRadius` | circle radius +0x1A8 in EnterDemo and the spawn ring radius in khGenDemoTelesa2_ExecSpawnTelesa |
+| `804D729C` | `khEnDemoTelesa2_CircleAngleStep` | start value of the angle step +0x1B8 per frame on the circle, set in EnterDemo |
+| `804D72A0` | `khEnDemoTelesa2_CircleBrakeStep` | subtracted from angle step +0x1B8 every frame once event flag 0xAB is set |
+| `804D72A4` | `khEnDemoTelesa2_StopWaitFrames` | fixed part of wait count +0x1AE before each one turns to the player |
+| `804D72A5` | `khEnDemoTelesa2_StopWaitRandomFrames` | range of the random part of wait +0x1AE; the unused rest goes to +0x1B0 to even out a later wait |
+| `804D72A6` | `khEnDemoTelesa2_FacePlayerWaitFrames` | wait count +0x1AE set in ExecFacePlayerThenWait before the next state |
+| `804D72A8` | `khEnDemoTelesa2_FadeSpinStep` | added to rotation words +0x88/+0x8A every frame while spinning out and in |
+| `804D72AC` | `khEnDemoTelesa2_FadeOutFrames` | divides 255 for the alpha step +0xE8 in EnterFadeOut |
+| `804D72AD` | `khEnDemoTelesa2_HiddenWaitFrames` | wait count +0x1AE set in ExecSpinFadeOutThenWait before appearing around the player |
+| `804D72B0` | `khEnDemoTelesa2_AppearRadius` | circle radius +0x1A8 around the player in EnterAppearAroundPlayer |
+| `804D72B4` | `khEnDemoTelesa2_FadeInFrames` | divides 255 for the alpha step +0xE8 in EnterAppearAroundPlayer |
+| `804D72B5` | `khEnDemoTelesa2_AppearWaitFrames` | wait count after the fade-in, added to the even-out rest +0x1B0 |
+| `804D72B8` | `khEnDemoTelesa2_SpiralMaxAngleStep` | upper limit of angle step +0x1B8 in ExecSpiralAroundPlayerThenRise |
+| `804D72BC` | `khEnDemoTelesa2_SpiralAngleAccel` | added to angle step +0x1B8 every frame below the limit in ExecSpiralAroundPlayerThenRise |
+| `804D72C0` | `khEnDemoTelesa2_RiseStartFrame` | state frame from which the circle rises and shrinks in ExecSpiralAroundPlayerThenRise |
+| `804D72C4` | `khEnDemoTelesa2_SpiralMinRadius` | lower limit of circle radius +0x1A8 in ExecSpiralAroundPlayerThenRise |
+| `804D72C8` | `khEnDemoTelesa2_SpiralRadiusShrink` | circle radius +0x1A8 is multiplied by it every frame above the lower limit |
+| `804D72CC` | `khEnDemoTelesa2_RiseSpeed` | start value of rise speed +0x1B4 set in EnterSpiralAroundPlayer |
+| `804D72D0` | `khEnDemoTelesa2_RiseSpeedGrowth` | rise speed +0x1B4 is multiplied by it every frame after the rise start |
+| `804D72D4` | `khEnDemoTelesa2_RiseRadiusFactor` | circle radius +0x1A8 is multiplied by it every frame after the rise start |
+| `804D72D8` | `khEnDemoTelesa2_RiseScaleShrink` | the character scale is multiplied by it every frame after the rise start (only the first float is read) |
+| `804D72E0` | `ElemBullet_MdlEffectIds` | two words indexed by the bullet element +0x10, passed to MdlEffectMgr_Spawn as the effect id |
+| `804D7308` | `khEnElement_KeepDirChance` | ExecNormal picks a new wander target only when a random number from 0 to 1 is above it |
+| `804D730C` | `khEnElement_WanderAccelPerSpeed` | multiplied by the move speed for the length of wander acceleration +0x200 |
+| `804D7310` | `khEnElement_HeightLimitAccel` | up or down acceleration +0x204 set when the element is below +0x1F0 or above +0x1F4 |
+| `804D7314` | `khEnElement_WanderJitterXZ` | largest random amount added to the x and z wander acceleration |
+| `804D7318` | `khEnElement_WanderJitterY` | largest random amount added to the y wander acceleration |
+| `804D731C` | `khEnElement_PulledAccel` | length of the acceleration toward the nozzle point in ExecPulledTowardNozzle |
+| `804D7320` | `khEnElement_PulledShrinkFrames` | limit of pull counter +0x20C; the scale is the share of it not yet used up |
+| `804D7324` | `khEnElement_PulledSpinStep` | added to rotation words +0x88/+0x8A every frame in ExecPulledTowardNozzle and ExecSuckIn |
+| `804D7328` | `khGenEl_SuctionTestRadius` | sphere radius for the hose reach test (vtable +0x3C) at the fire, ice and water generators |
+| `804D732C` | `khEnElement_NomapcolDespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecNomapcol when the room is not visible |
+| `804D7330` | `khEnElement_FullScale` | scale 1.0 passed by address to khEnElement_SetScaleByElement when ExecNomapcol ends |
+| `804D733C` | `khEnElement_NormalDespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecNormal when the room is not visible |
+| `804D7340` | `khEnElement_SuckInAbortDespawnMsgId` | message id 4 (despawn request) sent in ExecSuckIn when the room is not visible or 300 frames have passed |
+| `804D7344` | `khEnElement_SuckInDespawnMsgId` | message id 4 (despawn request) sent in ExecSuckIn once Vacuum_PullElement returns 2 (captured) |
+| `804D7348` | `khEnElement_SuckInScale` | scale 0 passed by address to khEnElement_SetScaleByElement at the end of every ExecSuckIn frame |
+| `804D734C` | `khEnElement_HitPlayerDespawnMsgId` | message id 4 (despawn request) sent in ExecHitPlayer at frame 10 |
+| `804D73D0` | `khEnElFire_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in VanishOnWaterHit |
+| `804D7434` | `khGenElFire_DespawnMsgId` | message id 4 (despawn request) sent to the freshly generated enemy in ExecGenerate when the element could not be set up |
+| `804D7450` | `khEnElIce_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in VanishOnFireHit |
+| `804D74D4` | `khGenElIce_DespawnMsgId` | message id 4 (despawn request) sent to the freshly generated enemy in ExecGenerate when the element could not be set up |
+| `804D74F0` | `khEnElWater_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in VanishOnIceHit |
+| `804D757C` | `khGenElWater_DespawnMsgId` | message id 4 (despawn request) sent to the freshly generated enemy in ExecGenerate when the element could not be set up |
+| `804D7598` | `khEnElDoorBase_PulledEmitRateGain` | times the pull share (+0x1B4 over 30) it is added to flame emitter +0xF4 (particles per frame) |
+| `804D759C` | `khEnElDoorBase_PulledParticleSizeGain` | times the pull share it is added to flame emitter +0x12C (base particle size) |
+| `804D75A0` | `khEnElDoorBase_PulledParticleLifeCut` | times the pull share it is subtracted from flame emitter +0x14C (base particle life) |
+| `804D75A4` | `khEnElDoorBase_PulledRandomAccelGain` | times the pull share it is added to flame emitter +0x1CC (random acceleration per axis) |
+| `804D75A8` | `khEnElDoorBase_PulledDriftYGain` | times the pull share it is added to the y part of flame emitter drift +0x174 |
+| `804D75B4` | `khEnElDoorBase_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in ExecWaitThenNotify after 150 frames |
+| `804D75D0` | `khEnKekkai_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought at the end of ExecBreakThenEnableDoor |
+| `804D7638` | `khGenStar_SenkoParticleSize` | written to emitter +0x12C (base particle size) after the emit in EnterEmitSenko |
+| `804D763C` | `khGenStar_SenkoParticleLifeFrames` | written to emitter +0x14C (base particle life) after the emit in EnterEmitSenko |
+| `804D76B0` | `khEnDemoTelesa_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought at the end of ExecBurst |
+| `804D7780` | `khEnGoldRat_MoveAccel` | written to acceleration +0x93C in ExecNormal |
+| `804D7784` | `khEnGoldRat_MoveSpeed` | written to speed limit +0x944 and motion rate +0xD8 in EnterNormal |
+| `804D7788` | `khEnGoldRat_PointArriveDist` | stored in +0x230; ExecNormal goes to state 7 when the measured distance to the target point is at most this |
+| `804D778C` | `khEnGoldRat_DespawnMsgId` | message id 4 (despawn request) sent to its own EnThought in OnCaptured |
+| `804D7858` | `Sound_BgmStartUnreadValue` | Sound_StartBgmTrack writes 0 to it and no code reads it; its start value is 0.5 |
+| `804D7890` | `StereoStream_BufferBlockCount` | Open and FrameCallback multiply it by the 0x1400-byte block size and use it minus one as the last block of the stream buffer |
+| `804D78B8` | `AudioSys_SeObjsPerCategory` | LoadSoundInfo allocates and links this many 0x40-byte sound objects for each effect category |
+| `804D78C0` | `AudioSys_TracksPerSeq` | loop bound over the 0x20-stride track records in AudioSeqData_Reset, the BindTrack functions and the sequence updates |
+| `804D78CC` | `AudioSys_StreamSoundObjCount` | number of 0x40-byte sound objects allocated at +0x20C and linked into the stream sound list +0x21C |
+| `804D78D4` | `AudioSys_SeDataCount` | number of 0x444-byte effect data blocks at +0x1D0, each reset with AudioSeData_Reset |
+| `804D78D8` | `AudioSys_StreamDataCount` | number of 0x29C-byte stream data blocks at +0x1DC, each reset with AudioStreamData_Reset |
+| `804D78DC` | `AudioSys_StreamSlotCount` | number of 0x14-byte stream slots at +0x184; loop bound of the stream sound passes |
+| `804D790C` | `AudioDac_BufferSampleCount` | 16-bit samples per DAC buffer: InitBuffers allocates twice as many bytes and MixNextBuffer passes half of it to the stereo mixers |
+| `804D7934` | `AudioRand_PrevState` | first of four bytes AudioRand_Next reads and then refills from AudioRand_State plus shifted OSGetTick bits |
+| `804D7B08` | `J3DMat_DefaultMatColor` | first byte of the white color given to GXSetChanMatColor in J3DSys_InitGXState and copied as material color in the color block constructors |
+| `804D7B0C` | `J3DMat_DefaultAmbColor` | first byte of the grey color J3DColorBlockLightOn_Ctor copies to +0xC and +0x10 after the material colors |
+| `804D7B10` | `J3DSys_DefaultChanCount` | passed to GXSetNumChans in J3DSys_InitGXState |
+| `804D7B14` | `J3DMat_DefaultTevColor` | first of four 16-bit parts given to GXSetTevColorS10 and copied by the tev block constructors |
+| `804D7B18` | `J3DMat_DefaultTevColorSecondHalf` | last two 16-bit parts of the default tev color, loaded as the second word for GXSetTevColorS10 |
+| `804D7B1C` | `J3DMat_DefaultIndTexCoordScale` | two bytes returned by J3DMat3_GetIndTexCoordScale when the entry has none, and copied by J3DIndTexCoordScale_Ctor |
+| `804D7B20` | `J3DMat_DefaultTevKColor` | first byte of the color given to GXSetTevKColor in J3DSys_InitGXState and copied by the tev block constructors |
+| `804D7B24` | `J3DMat_DefaultTevSwapMode` | two swap table selectors packed into the low bits of stage byte +6 in the GetTevStage readers and J3DTevStage_Ctor |
+| `804D7B28` | `J3DMat_DefaultTevSwapModeTable` | four channel numbers packed into one byte by the GetTevSwapModeTable readers when the entry has none |
+| `804D7B2C` | `J3DMat_DefaultBlend` | four bytes returned by the GetBlend readers when the entry has none, and copied by J3DMat_NewPEBlock |
+| `804D7B30` | `J3DMat_DefaultColorChan` | bytes 0 to 5 are the arguments of J3DColorChan_Pack in J3DColorChan_Ctor |
+| `804D7B38` | `J3DTevBlock_DefaultPackedSwapModeTable` | byte written to each element of the array that SetTevSwapModeTable fills (tev block 2, +0x55); equals the default table packed |
+| `804D7B3A` | `J3DPEBlockFull_InitAlphaComp` | written to alpha compare field +8 by J3DMat_NewPEBlock and replaced by 0xFFFF a few instructions later |
+| `804D7B3C` | `J3DPEBlockFull_InitZMode` | written to z mode field +0x10 by J3DMat_NewPEBlock and replaced by 0xFFFF a few instructions later |
+| `804D7E58` | `JUTGamePad_StickClampMode` | mode argument of JUTGamePadStick_Update; 1 scales x and y back to length 1 when the stick is past the edge |
+| `804D7E5C` | `JUTGamePadButton_ResetCombo` | when the buttons equal exactly this mask JUTGamePadButton_Update sets flag +0x28; same bits as in Reset_CheckButtonCombo |
+| `804D7EB8` | `OSInternal_CachedDTVStatus` | halfword 0xFFFF at start, filled once by OSInternal_GetCachedDTVStatus and returned by it |
+| `804D7EC0` | `PSMTXConcat_ZeroOnePair` | the pair 0 and 1 loaded with psq_l for the last matrix row in PSMTXConcat |
+| `804D7EF0` | `PADClamp_Limits` | eight bytes: trigger low and high limit, then the three PADInternal_ClampStick limits for each stick, read only by PADClamp |
+| `804D7EFC` | `PAD_OriginXFixBits` | channel bits for which PADInternal_UpdateOrigin zeroes a stick x origin above 0x40 for one device type |
+| `804D7F28` | `GXInternal_ColorVtxSizes` | byte sizes by descriptor type for bits 13 to 16 of descriptor word gx+0x14 in GXInternal_FlushVtxDesc |
+| `804D7F2C` | `GXInternal_TexCoordVtxSizes` | byte sizes by descriptor type for the eight 2-bit fields of descriptor word gx+0x18 in GXInternal_FlushVtxDesc |
+| `804D7F30` | `GXInternal_PosNrmVtxSizes` | byte sizes by descriptor type for bits 9 to 12 of descriptor word gx+0x14 in GXInternal_FlushVtxDesc |
+| `804D7F38` | `GXInternal_TexObjWord0RegIds` | register number by texture map id for word +0 of the texture object in GXInternal_LoadTexObjToRegion |
+| `804D7F40` | `GXInternal_TexObjWord1RegIds` | register number by texture map id for word +4 of the texture object in GXInternal_LoadTexObjToRegion |
+| `804D7F48` | `GXInternal_TexObjWord2RegIds` | register number by texture map id for word +8 of the texture object in GXInternal_LoadTexObjToRegion |
+| `804D7F50` | `GXInternal_TexRegionWord0RegIds` | register number by texture map id for word +0 of the cache region in GXInternal_LoadTexObjToRegion |
+| `804D7F58` | `GXInternal_TexRegionWord1RegIds` | register number by texture map id for word +4 of the cache region in GXInternal_LoadTexObjToRegion |
+| `804D7F60` | `GXInternal_TexObjWord3RegIds` | register number by texture map id for word +0xC of the texture object in GXInternal_LoadTexObjToRegion |
+| `804D7F68` | `GXInternal_TlutRegIds` | register number by texture map id for word +4 of the record the TLUT callback gx+0x414 returns |
+| `804D7F70` | `GXInitTexObjLOD_MinFilterCodes` | hardware filter code by min_filt argument, packed into word +0 of the texture object |
+| `804D7FD0` | `DBWrite_SendCount` | byte raised by one per DBWrite call; bit 0 picks the buffer half (0 or 0x1000) and it is sent in the mailbox word |
+| `804D7FE0` | `CrashScreen_ButtonSequence_InitGuard` | guard byte of the static in CrashScreen_Callback, tested and set to 1 on the first call |
+| `804D8008` | `MainGame_ResumeBgmId` | low byte passed to Sound_RequestBgm when the list, save screen or map closes; never written, so always 0 |
+| `804D8064` | `Progressive_ResultUnused` | static of Progressive_DrawResult set to 0 once and never read |
+| `804D8068` | `Progressive_ResultUnused_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D80B4` | `Game_FrameUnusedFlag` | set to 0 at the start of every frame in Game_RunScene and never read |
+| `804D80B8` | `Game_ExtraSoundUpdateEnabled` | tested by Game_RunScene before an extra call of the sound code; never written |
+| `804D815C` | `LightEyeTarget_FollowCameraLookAt` | when 1 LightEyeTarget_Update takes the camera look-at instead of the light target; never written |
+| `804D81AC` | `RoomRender_StatUnused` | byte cleared together with RoomRender_DrawCount by RoomRender_ResetDrawStats and never read |
+| `804D81BC` | `Light_LastSlotIndex` | index of the GX light slot chosen by Light_AllocSlot; never read |
+| `804D81C0` | `Light_AddDisabled` | tested at the start of Light_Add, Light_AddWithDir and Light_SetFirstRecord; never written |
+| `804D81D8` | `Light_MansionLastRoom_InitGuard` | guard byte of the static room number in Light_AddSceneLightsMansion |
+| `804D8248` | `PlayerCam_EyeDistZ` | depth distance from look-at to eye used by PlayerCam_CalcEyePos, set by PlayerCam_SelectParamSet |
+| `804D824C` | `PlayerCam_RoomSideMargin` | distance to the room sides kept free by PlayerCam_CalcEyePos and PlayerCam_CalcLookAtPos |
+| `804D8250` | `PlayerCam_LookAtHeight` | height added for the look-at point in PlayerCam_CalcLookAtPos |
+| `804D8254` | `PlayerCam_EyeHeight` | height added for the eye point in PlayerCam_CalcEyePos |
+| `804D827C` | `CamCtrl_TargetViewFlags` | bit 2 makes CamCtrl_UpdatePlayerTargetView snap the camera during the first 30 frames; never written |
+| `804D828C` | `PlayerCam_LastParamSet_InitGuard` | guard byte of the static last parameter set in PlayerCam_SelectParamSet |
+| `804D82B0` | `CamCtrl_LookAtPointFrames` | frame count given to CamCtrl_StartLookAtPoint and tested by CamCtrl_UpdateLookAtPoint |
+| `804D82E0` | `LightEye_Pitch` | angle passed first to Vec_AddPitchYawS16 in LightEye_PlaceForDepthPass |
+| `804D82E2` | `LightEye_Yaw` | angle passed second to Vec_AddPitchYawS16 in LightEye_PlaceForDepthPass |
+| `804D82EC` | `LightEyeCtrl_ActivePreset` | preset pointer set by LightEyeCtrl_Init and read back by LightEyeCtrl_UpdateThunder when the flash ends |
+| `804D82F0` | `LightEyeCtrl_PadControlEnabled` | when 1 the pad turns the light in LightEyeCtrl_UpdateNormal; the only write stores 0 |
+| `804D82F4` | `LightEye_Far` | copied by LightEye_SetupProjection to Camera_Main+0xA8, the far distance of the light camera |
+| `804D82F8` | `LightEye_Near` | copied by LightEye_SetupProjection to Camera_Main+0xA4, the near distance of the light camera |
+| `804D82FC` | `LightEye_FovY` | copied by LightEye_SetupProjection to Camera_Main+0xA0, the view angle of the light camera |
+| `804D8300` | `LightEye_Distance` | distance from target to eye along the pitch and yaw in LightEye_PlaceForDepthPass |
+| `804D8324` | `MapScreen_SingleMapMode` | tested by MapScreen_DrawMapOpa and MapScreen_CalcRoomStates to handle the map as one piece; never written |
+| `804D8334` | `MapScreen_OpenedForDoor` | set in MapScreen_LoadArchive when a door is marked; the camera and door icon code then show that door |
+| `804D8344` | `MapScreen_FramesSinceFloorChange` | counts up each frame in MapScreen_UpdateFloorSelect, back to 0 after a floor change; a new change is accepted only above 0x14 |
+| `804D834C` | `MapScreen_WholeFloorView` | toggled by a button in MapScreen_UpdateCameraInput; the camera shows the whole floor and HudRoomName_DrawOnMap draws the names |
+| `804D8368` | `MapScreen_LuigiIconBobHeight` | absolute sine times amplitude stored while the icon matrix is built; never read |
+| `804D837D` | `EventMgr_TriggersBlocked` | tested by EventMgr_Update before an event may start; never written |
+| `804D83B0` | `Furniture_LitEffect` | effect object from MdlEffect_SpawnAtPos kept while the hand light is on the furniture, released through its vtable |
+| `804D83E0` | `TitleScreen_LogoPane` | pane with the tag logo found in TitleScreen_Load |
+| `804D83E4` | `TitleScreen_StrtPane` | pane with the tag strt found in TitleScreen_Load |
+| `804D83E8` | `TitleScreen_SykiPane` | pane with the tag syki found in TitleScreen_Load |
+| `804D83EC` | `TitleScreen_CopyPane` | pane with the tag copy found in TitleScreen_Load |
+| `804D83F0` | `TitleScreen_Mpc1Pane` | pane with the tag mpc1 found in TitleScreen_Load |
+| `804D83F4` | `TitleScreen_Mpc2Pane` | pane with the tag mpc2 found in TitleScreen_Load |
+| `804D8408` | `GameHud_HiddenMansionRootPane` | root pane that GameHud_Update fades in with MainGame_HiddenMansionFlag |
+| `804D840C` | `GameHud_Sig1Pane` | pane with the tag sig1 found in GameHud_Load |
+| `804D8410` | `GameHud_Sig2Pane` | pane with the tag sig2 found in GameHud_Load, given to PaneBlink_Init |
+| `804D8414` | `GameHud_SquePane` | pane with the tag sque found in GameHud_Load |
+| `804D8418` | `GameHud_SkeyPane` | pane with the tag skey, hidden by GameHud_Load and touched by nothing else |
+| `804D841C` | `GameHud_SterPane` | pane with the tag ster, hidden by GameHud_Load and touched by nothing else |
+| `804D8420` | `GameHud_SmesPane` | pane with the tag smes found in GameHud_Load |
+| `804D8424` | `GameHud_SwinPane` | pane with the tag swin found in GameHud_Load |
+| `804D8428` | `GameHud_StikPane` | pane with the tag stik whose texture GameHud_Update replaces every few frames |
+| `804D8430` | `GameHud_PanePulseRising` | direction of GameHud_PaneAlpha (0 falls to 0x96, 1 rises to 0xFF); only ever written with 0 |
+| `804D843C` | `GameHud_RadarOnScreen` | 1 while the radar has not slid out, the list and map modes wait until it is 0 |
+| `804D8440` | `GameHud_SubViewOverlay` | set by GameHud_SetSubViewOverlay and the radar code, makes GameHud_DrawParts draw the overlay texture once |
+| `804D8458` | `GameHud_TelesaAngle` | s16 angle to the Telesa stored by the two distance functions and read by HudTimer_Update |
+| `804D8464` | `GameHud_ForceHidden` | copy of the player data byte +0x89 that makes GameHud_UpdateSlideOffset and GameHud_UpdateRadar slide the HUD out |
+| `804D8468` | `GameHud_RadarLevelDisabled` | tested by GameHud_CalcRadarLevel; never written |
+| `804D8488` | `FontTest_Enabled` | tested at the start of FontTest_Draw; never written |
+| `804D848A` | `GameHud_RadarRaiseEnabled` | tested in GameHud_UpdateRadar before the radar is moved up; never written |
+| `804D848C` | `GameHud_TelesaDistInt` | integer copy of the Telesa distance stored by GameHud_CalcRadarLevel; never read |
+| `804D8490` | `LifeMeter_DisplayedHp` | moves by 1 per frame toward the HP in player data +0x48 and is drawn as the number and the heart size |
+| `804D8492` | `LifeMeter_DisplayedMaxHp` | moves by 1 per frame toward the maximum HP in player data +0x4A |
+| `804D84A4` | `LifeMeter_GhostHpOffsetX` | 0, added to the x of the heart joint position before it is projected in LifeMeter_DrawGhostHp |
+| `804D84A6` | `LifeMeter_GhostHpOffsetY` | -85, added to the y of the heart joint position before it is projected in LifeMeter_DrawGhostHp |
+| `804D84A8` | `LifeMeter_NumberOffsetX` | 2, added to LifeMeter_PosX for the HP number in LifeMeter_Draw |
+| `804D84AA` | `LifeMeter_NumberOffsetY` | 2, added to LifeMeter_PosY for the HP number in LifeMeter_Draw |
+| `804D84AE` | `LifeMeter_BeatPeriodFrames` | moves toward 0x3C, 0x28, 0x1E or 0x14 by LifeMeter_State; 0x10000 divided by it is the pulse step |
+| `804D84B0` | `LifeMeter_BeatAngle` | angle of the heart pulse advanced each frame in LifeMeter_Draw and looked up in SinTableS16 |
+| `804D84B4` | `LifeMeter_GhostHpDigitBaseR` | red of the enemy HP digits at popup scale 1, blended in LifeMeter_DrawGhostHpSlotNumber |
+| `804D84B5` | `LifeMeter_GhostHpDigitBaseG` | green of the enemy HP digits at popup scale 1 |
+| `804D84B6` | `LifeMeter_GhostHpDigitBaseB` | blue of the enemy HP digits at popup scale 1 |
+| `804D84B7` | `LifeMeter_GhostHpDigitPulseR` | red the enemy HP digits blend to while the popup scale is raised |
+| `804D84B8` | `LifeMeter_GhostHpDigitPulseG` | green the enemy HP digits blend to while the popup scale is raised |
+| `804D84B9` | `LifeMeter_GhostHpDigitPulseB` | blue the enemy HP digits blend to while the popup scale is raised |
+| `804D84BA` | `LifeMeter_GhostHpPicABaseR` | red of the first HudNumber picture at popup scale 1 |
+| `804D84BB` | `LifeMeter_GhostHpPicABaseG` | green of the first HudNumber picture at popup scale 1 |
+| `804D84BC` | `LifeMeter_GhostHpPicABaseB` | blue of the first HudNumber picture at popup scale 1 |
+| `804D84BD` | `LifeMeter_GhostHpPicABaseA` | alpha of the first HudNumber picture at popup scale 1 |
+| `804D84BE` | `LifeMeter_GhostHpPicAPulseR` | red the first HudNumber picture blends to while the popup scale is raised |
+| `804D84BF` | `LifeMeter_GhostHpPicAPulseG` | green the first HudNumber picture blends to while the popup scale is raised |
+| `804D84C0` | `LifeMeter_GhostHpPicAPulseB` | blue the first HudNumber picture blends to while the popup scale is raised |
+| `804D84C1` | `LifeMeter_GhostHpPicAPulseA` | alpha the first HudNumber picture blends to while the popup scale is raised |
+| `804D84C2` | `LifeMeter_GhostHpPicBBaseR` | red of the second HudNumber picture at popup scale 1 |
+| `804D84C3` | `LifeMeter_GhostHpPicBBaseG` | green of the second HudNumber picture at popup scale 1 |
+| `804D84C4` | `LifeMeter_GhostHpPicBBaseB` | blue of the second HudNumber picture at popup scale 1 |
+| `804D84C5` | `LifeMeter_GhostHpPicBBaseA` | alpha of the second HudNumber picture at popup scale 1 |
+| `804D84C6` | `LifeMeter_GhostHpPicBPulseR` | red the second HudNumber picture blends to while the popup scale is raised |
+| `804D84C7` | `LifeMeter_GhostHpPicBPulseG` | green the second HudNumber picture blends to while the popup scale is raised |
+| `804D84C8` | `LifeMeter_GhostHpPicBPulseB` | blue the second HudNumber picture blends to while the popup scale is raised |
+| `804D84C9` | `LifeMeter_GhostHpPicBPulseA` | alpha the second HudNumber picture blends to while the popup scale is raised |
+| `804D84D4` | `MsgWindow_PageStarts` | four s16, one per window, index of the first character MsgWindow_Render copies from the text |
+| `804D84DC` | `MsgWindow_ShownEnds` | four s16, one per window, index behind the last character shown so far, advanced by MsgWindow_SkipToNextChar |
+| `804D84E4` | `MsgWindow_TextWidths` | four s16, one per window, scaled SysText_GetWidth of the text plus the shadow offset |
+| `804D84EC` | `MsgWindow_TextHeights` | four s16, one per window, scaled J2DPrint_PrintfGetHeight of the text |
+| `804D84F4` | `MsgWindow_OpenCloseFrames` | four s16, one per window, frame counter of the opening and closing, used for the window height |
+| `804D8514` | `MsgWindow_ChoiceMaxTextW` | widest choice text found in MsgWindow_Run, copied to MsgWindow_ChoiceBoxW |
+| `804D8518` | `MsgWindow_ChoiceTotalTextH` | sum of the choice text heights in MsgWindow_Run, copied to MsgWindow_ChoiceBoxH |
+| `804D8524` | `MsgWindow_ChoiceWaitFrames` | frames since the choice box is open; the A button is accepted only above the limit at +4 of the window object |
+| `804D8528` | `MsgWindow_ChoiceHandOffsetX` | -16, added to the x of the selected choice for the hand texture |
+| `804D852A` | `MsgWindow_ChoiceHandOffsetY` | -21, added to the y of the selected choice for the hand texture |
+| `804D852C` | `MsgWindow_CursorBlinkFrames` | 10, the wait cursor is hidden and shown for this many frames each |
+| `804D852E` | `MsgWindow_CursorBlinkTimer` | counted up each frame in MsgWindow_Render and wrapped at twice the blink length |
+| `804D8530` | `MsgWindow_LastTextWindow` | window number of the last MsgWindow_SetText, only this window draws the wait cursor |
+| `804D8534` | `MsgWindow_Window2OffsetX` | added to the x of window 2 in MsgWindow_Render |
+| `804D853C` | `MsgWindow_Window2OpenHeight` | 0x78, height that window 2 uncovers while it opens and closes |
+| `804D8540` | `MsgWindow_ScrollY` | four s16, one per window, subtracted from the text y so that earlier lines leave the window |
+| `804D854A` | `MsgWindow_DebugPaletteEnabled` | when set MsgWindow_Render draws all four window colours and the 19 pressed icons; never written |
+| `804D8558` | `GoodNight_ColorR` | 246, set in GoodNight_Create and used as red by GoodNight_Update |
+| `804D8559` | `GoodNight_ColorG` | 182, set in GoodNight_Create and used as green by GoodNight_Update |
+| `804D855A` | `GoodNight_ColorB` | 255, set in GoodNight_Create and used as blue by GoodNight_Update |
+| `804D855B` | `GoodNight_ColorA` | 255, set in GoodNight_Create beside the three colour bytes and never read |
+| `804D856C` | `HudRoomName_VtxColorTop` | colour packed from the four top bytes and passed to HudTexture_DrawVtxColorsScaledBottom |
+| `804D8570` | `HudRoomName_VtxColorBottom` | colour packed from the four bottom bytes and passed to HudTexture_DrawVtxColorsScaledBottom |
+| `804D8574` | `HudRoomName_ShadowColor` | colour with only the alpha byte set, used for the copy drawn 2 pixels right and down |
+| `804D8578` | `HudRoomName_TopColorR` | highest byte of the packed top colour in HudRoomName_DrawOnMap |
+| `804D8579` | `HudRoomName_TopColorG` | second byte of the packed top colour in HudRoomName_DrawOnMap |
+| `804D857A` | `HudRoomName_TopColorB` | third byte of the packed top colour in HudRoomName_DrawOnMap |
+| `804D857B` | `HudRoomName_TopColorA` | lowest byte of the packed top colour in HudRoomName_DrawOnMap |
+| `804D857C` | `HudRoomName_BottomColorR` | highest byte of the packed bottom colour in HudRoomName_DrawOnMap |
+| `804D857D` | `HudRoomName_BottomColorG` | second byte of the packed bottom colour in HudRoomName_DrawOnMap |
+| `804D857E` | `HudRoomName_BottomColorB` | third byte of the packed bottom colour in HudRoomName_DrawOnMap |
+| `804D857F` | `HudRoomName_BottomColorA` | lowest byte of the packed bottom colour in HudRoomName_DrawOnMap, also the alpha of the shadow |
+| `804D8580` | `HudRoomName_DarkRoomGrey` | grey level given to HudTexture_SetColor while the room light is off (255 when it is on) |
+| `804D8581` | `HudRoomName_FullAlpha` | alpha the room name fades to in HudRoomName_Update |
+| `804D8590` | `EMeter_LevelTexOffsetY` | 0, added to the y of the level texture in EMeter_Draw |
+| `804D85B0` | `CoinModel_Model` | J3DModel of coin.bmd created by CoinModel_Ctor; nothing reads the pointer |
+| `804D85B4` | `CoinModel_Color` | three s16 set to 255 by CoinModel_Ctor and again by CoinManager_Init; nothing reads them |
+| `804D85EC` | `DataSelect_MoneyDigits` | number of times the money can be divided by 10 (at most 8), kept in a static of DataSelect_UpdateSlotInfoPanes |
+| `804D85F0` | `DataSelect_MoneyDigits_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D8658` | `SaveScreen_MoneyDigits` | same static in SaveScreen_SetupStatusPanes, set to 0 once; the function keeps the count in a register and never reads it |
+| `804D865C` | `SaveScreen_MoneyDigits_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D86B0` | `ScreenFx_DepthOfFieldEnabled` | tested by MainGame_DrawNormal and the depth pass around ScreenFx_DrawDepthOfField; never written |
+| `804D86C0` | `EvtModelTex_IndirectWarpScale` | static float matrix scale of the indirect texture warp of the event model texture code |
+| `804D86C4` | `EvtModelTex_IndirectWarpScale_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D86E8` | `Event06_EffectAFrame` | frame counter passed to MdlInst_SetFrame of Event06_EffectA, wrapped at the animation length |
+| `804D86EC` | `Event06_EffectAFrame_InitGuard` | guard byte of that static in Event06_UpdateModels |
+| `804D86F0` | `Event06_EffectBFrame` | frame counter of Event06_EffectB, wrapped at the animation length |
+| `804D86F4` | `Event06_EffectBFrame_InitGuard` | guard byte of that static in Event06_UpdateModels |
+| `804D86F8` | `Event06_BlendFrames` | set to 6 at every motion change and counted down to 0 in Event06_UpdateModels |
+| `804D86FC` | `Event06_BlendFrames_InitGuard` | guard byte of that static in Event06_UpdateModels |
+| `804D8700` | `Event06_MotionState` | state 0 to 3 that selects the motion key set in Event06_UpdateModels |
+| `804D8704` | `Event06_MotionState_InitGuard` | guard byte of that static in Event06_UpdateModels |
+| `804D8C00` | `VacLink_EnemyPullFactor` | factor of the enemy pull added to the player in VacLink_AddEnemyPullToPlayer; never written, so 0 and no pull is added |
+| `804D8C08` | `VacLink_DrainOncePerSecond` | when set VacLink_DrainEnemyHp works only on every 30th tick of MainGameMgr_Time; never written |
+| `804D8C10` | `VacLinkMgr_WaitForAllDrainsDone` | when set VacLinkMgr_Update passes 1 to VacLink_Update only if every enemy linked to the same player has no HP left; never written |
+| `804D8C18` | `PlayerVac_HitFlags` | bit flags set in PlayerVac_Ctor; bits 0, 2 and 3 select the hit rules in PlayerVac_HitEnemy and PlayerVac_HitEnemiesInView |
+| `804D8C20` | `KtEnKoopa_ForceState0C` | when set every state end of KtEnKoopa goes to state 0xC; never written |
+| `804D8C38` | `Player_BodyTurnNormalSpeedKeep` | factor +0xC of the parameter block with which BodyTurn_Update multiplies the last turn speed, normal case; never written, so 0 |
+| `804D8C3C` | `Player_BodyTurnScanViewSpeedKeep` | same factor while the view flag +0x1142 of Player_SetScanView is on; never written, so 0 |
+| `804D8C98` | `AEnSimple2_HeatTowardPlayer` | when set AEnSimple2_UpdateHeatMovement starts with the player position as target; never written |
+| `804D8CA0` | `AEnAtUpper_GoalBackoffDist` | distance by which the goal is moved back from the player in AEnAtUpper_EnterSetGoalNearPlayer; never written, so 0 |
+| `804D8CA4` | `AEnAtUpper_ApproachMinDist` | lower limit of the distance to the goal that starts the attack in AEnAtUpper_ExecApproachPlayer; never written, so 0 |
+| `804D8CA8` | `AEnAtUpper_TailFxTexture` | texture byte argument of TailFxEmitter_Init in AEnAtUpper_LoadParams; never written, so 0 |
+| `804D8CB0` | `AEnAtThrow_ChaseMinFrames` | the state counter +0x10 must exceed this before AEnAtThrow_ExecChase tests the throw; never written, so 0 |
+| `804D8CB8` | `AEnAtSkull_BeamHoverHeight` | hover height argument f3 of EnThought_CalcHoverVelY in AEnAtSkull_ExecUnit1ThrowBeam; never written, so 0 |
+| `804D8CC0` | `AEnBuilder_ChaseState0AChance` | percent chance per frame to leave the chase for state 0xA in AEnBuilder_ExecChase; never written, so it never happens |
+| `804D8CC4` | `AEnBuilder_TailFxWidth` | width argument f1 of TailFxEmitter_Init in AEnBuilder_InitTailFx; never written, so 0 |
+| `804D8CC8` | `AEnBuilder_TailFxStartDelay` | last argument of TailFxEmitter_Init, the start delay byte +0; never written, so 0 |
+| `804D8CD0` | `AGeMinigame1_OpenUnpickedGates` | when set AGeMinigame1_ExecPickSpawnPoints opens all gates except the picked one instead of the picked one; never written |
+| `804D8CE9` | `Demo_SkipRequested` | set when event flag 0x56 is seen in Demo_UpdatePlayback, from then on Demo_DrawEnabled is set each frame |
+| `804D8CEA` | `Demo_CutChangePending` | set by Demo_Draw when a cut is over and tested by Demo_UpdatePlayback before Demo_SwitchToNextCut |
+| `804D8CF0` | `Demo_FirstUpdateDone` | set at the end of Demo_UpdatePlayback, Demo_Draw does nothing until then |
+| `804D8CF1` | `Demo_Running` | set by Demo_Play and cleared by Demo_Release, a second Demo_Play is refused while it is set |
+| `804D8D0C` | `Demo_CamAspect` | copy of Camera_Main+0x94 kept while Demo_Draw changes the camera |
+| `804D8D10` | `Demo_CamNear` | copy of Camera_Main+0x98 kept while Demo_Draw changes the camera |
+| `804D8D14` | `Demo_CamFar` | copy of Camera_Main+0x9C kept while Demo_Draw changes the camera |
+| `804D8D28` | `Demo_LoopExitIndex` | index into the jump list of Demo_Table used when a looping cut ends; DemoCue_LoopUntilFlag55ThenJumpCut stores 2 |
+| `804D8D30` | `WaterDrop_BouncePointSizeGrowth` | added per frame to the drop value +0xC (point size in the draw passes) after the drop was reflected at a surface; never written, so 0 |
+| `804D8D34` | `WaterDrop_FlightQuadSizeGrowth` | added per frame to the drop value +8 (quad size in WaterEmitter_CalcDropQuadCorners) in mode 2 while the drop flies; never written, so 0 |
+| `804D8D38` | `WaterDrop_FlightPointSizeGrowth` | added per frame to the drop value +0xC (point size) in mode 2 while the drop flies; never written, so 0 |
+| `804D8D3C` | `WaterDrop_HitNormalPushDist` | factor of the hit normal added to the drop position in WaterDrop_CheckMapHit; never written, so 0 |
+| `804D8D54` | `AEnKiFxCue_SharedEffects` | three effect pointers indexed by AEnKiFxCue_GetSharedEffectSlot so that several cues use one effect |
+| `804D8D68` | `SaEnDust_ColOffsetYFactor` | factor of +0x1F8 for the y of the collision offset in SaEnDust_UpdateCollisionShape; never written, so 0 |
+| `804D8D78` | `LeafManager_NozzlePullBase` | constant part of the pull toward the nozzle in LeafManager_UpdatePiece; never written, so 0 |
+| `804D8D88` | `SaEnBossTelesa_SplitLookAtOffsetY` | added to the y of the boss position given to CamCtrl_StartLookAtPoint in SaEnBossTelesa_EnterSplit; never written, so 0 |
+| `804D8D90` | `SaEnBossMiniTelesa_PlayerThreatMinSpeed` | limit for the value +0x2C of the player record +0x44 in SaEnBossMiniTelesa_IsPlayerThreat; never written, so any value above 0 counts |
+| `804D8DA0` | `ElemShot_UpdateDisabled` | when set the player and enemy shot updates return at once; never written |
+| `804D8DA8` | `BillManager_NozzlePullBase` | constant part of the pull toward the nozzle in BillManager_UpdatePiece; never written, so 0 |
+| `804D8DAC` | `MoneyManager_GroupUpdateDisabled` | when set MoneyManager_UpdateGroups returns at once; never written |
+| `804D8DB8` | `SaEnTakara1_CameraLookMinCount` | lower limit for byte +0xA4 in SaEnTakara1_StartCameraLookWhenPlayerEnters; never written, so always reached |
+| `804D8DC0` | `CoinManager_NozzlePullBase` | base argument of MoneyPiece_ScaleByNozzleDist in CoinManager_UpdatePiece; never written, so 0 |
+| `804D8DC8` | `SaEnRat2_SwayPhaseRandomFactor` | 2, how much a random number changes the sway phase step in SaEnRat2_ExecNormal_S03 |
+| `804D8DCC` | `SaEnRat2_SwayAngleFactor` | factor of the sway angle added to the run direction in SaEnRat2_ExecNormal_S03 |
+| `804D8DD0` | `SaEnRat2_SwayPhaseStepFactor` | factor of speed times distance for the step of the sway phase +0x214 in SaEnRat2_ExecNormal_S03 |
+| `804D8DD8` | `SaEnAtBodyPress_BounceFacesVelocity` | when set the character turns toward its velocity at a bounce; never written |
+| `804D8DE4` | `Rand_SphereDirPolarIndex` | table index of the polar angle drawn in Rand_SphereDirFromTable |
+| `804D8DE8` | `Rand_SphereDirAzimuthIndex` | table index of the azimuth angle drawn in Rand_SphereDirFromTable |
+| `804D8DEC` | `Rand_SphereDirPolarSin` | sine of the polar angle, scales the x and y of the direction in Rand_SphereDirFromTable |
+| `804D8E04` | `ParticleMgr_ShowStats` | when 1 ParticleMgr_Update prints the particle and emitter counts; never written |
+| `804D8E64` | `khEnStar_TailFxStartDelay` | last argument of TailFxEmitter_Init in khEnStar_EnterInit, the start delay byte; never written, so 0 |
+| `804D91A0` | `Sound_Bgm07SuspendSeHandle` | handle slot used by Sound_PlayPlayerSe for sounds of the group 0x2000 that suspend BGM 7 |
+| `804D91B1` | `Sound_BgmRequestsBlocked` | tested by Sound_RequestBgm, Sound_PlayBgm and the pending callback before a tune starts; never written |
+| `804D91B2` | `Sound_VacuumLoopActive` | tested by Sound_RequestVacuumLoop so that Sound_DeferredVacuumLoopUpdate is installed only once |
+| `804D91B3` | `Sound_VacuumLoopRequests` | counted up by Sound_RequestVacuumLoop and set to 0 by each update; the loop fades out when it stays 0 |
+| `804D91B4` | `Sound_VacuumLoopEvents` | bits from Sound_RequestVacuumLoop, 8 plays one sound and stops, 4 and 2 play the sounds 0x84B and 0x84A |
+| `804D91B5` | `Sound_VacuumLoopFadeFrames` | frames of the volume ramp of the vacuum loop, 30 when it ends |
+| `804D91B6` | `Sound_VacuumLoopStarted` | 0 until the volume of a new vacuum loop has been ramped up in Sound_DeferredVacuumLoopUpdate |
+| `804D91B7` | `Sound_VacuumPitchReturnFrames` | set to 20 after an event sound and counted down before the loop pitch goes back |
+| `804D91B9` | `Sound_Bgm07RestoreBlocked` | set while a message window, a demo or the pause mutes BGM 7; Sound_DeferredRestoreBgm07 waits until it is 0 |
+| `804D91CC` | `Sound_Bgm07RestoreDelayFrames` | frames Sound_DeferredRestoreBgm07 waits after the sound ended, set to 45 or 60 |
+| `804D91D8` | `Sound_Bgm07SuspendSeHandlePtr` | pointer to the handle of the sound after which Sound_DeferredRestoreBgm07 restores BGM 7 |
+| `804D91DC` | `Sound_FootstepSpeed` | speed argument stored by Sound_ModulateFootstepSeBySpeed and Sound_ModulatePlayerSe3BBySpeedOrStop; never read |
+| `804D91E8` | `Sound_Bgm07LayerMuted` | set to 1 with layer track 0xFF in all places that mute BGM 7 and applied by Sound_UpdateBgm07LayerMute |
+| `804D91EC` | `Sound_Bgm07StartDelayFrames` | counted down by Sound_DeferredStartBgm07 before the start hold of BGM 7 is released, 30, 60 or 165 frames |
+| `804D91F0` | `Sound_Bgm07RestoreAction` | 1 restarts the track and 2 changes the layer when Sound_DeferredRestoreBgm07 has waited |
+| `804D9221` | `Sound_VacuumBgmTrackMixOn` | static flag set when the vacuum event 8 changed the track mix of the music on stages 0xA and 0xD |
+| `804D9222` | `Sound_VacuumBgmTrackMixOn_InitGuard` | guard byte of that static in Sound_DeferredVacuumLoopUpdate |
+| `804D9229` | `Sound_ThunderSePos_InitGuard` | guard byte of the static position used by Sound_PlayThunderSe |
+| `804D924C` | `Sound_FootstepBeatFrames` | beat length derived from the frames between two footsteps, a change sets a new Sound_MainBgmTempoScale |
+| `804D9254` | `Sound_BgmTempoRampFrames` | ramp length passed to AudioSound_RampTempo, 10 after a beat change and 0 when a track starts |
+| `804D926D` | `AudioSys_FirstSeqLoaded` | static flag so that AudioSys_UpdateOncePerFrame loads the sequence 0x80000021 only once |
+| `804D926E` | `AudioSys_FirstSeqLoaded_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9294` | `StereoStream_WriteBufferIndex` | index of the 0x2800 byte sample buffer that the next decoded block is written to |
+| `804D929C` | `StereoStream_DecodedSampleCount` | cleared by StereoStream_Open and advanced by both decode functions |
+| `804D92A9` | `StereoStream_ForceStopPending` | set with StereoStream_StopRequested and cleared when the frame callback has stopped the two DSP channels |
+| `804D92AA` | `StereoStream_ReopenCount` | counted up when a stream is opened while the value is not 0 and cleared by the frame callback at the end |
+| `804D92B4` | `StereoStream_LoopRestartPending` | set when the file end is reached and the header loop flag is on; the decoder then restarts at the loop position |
+| `804D92BC` | `StereoStream_LoopDisabled` | second argument of StereoStream_Open, when set the loop flag +0x1050 of the header copy is cleared |
+| `804D92C0` | `StereoStream_PlayTimeUnused` | static with the computed play position or -1 at the end; never read |
+| `804D92C4` | `StereoStream_PlayTimeUnused_InitGuard` | guard byte of that static in StereoStream_FrameCallback |
+| `804D92C6` | `StereoStream_AdpcmHistOddL` | left channel sample history for odd samples kept between calls of StereoStream_DecodeAdpcmBuffer |
+| `804D92C8` | `StereoStream_AdpcmHistEvenL` | left channel sample history for even samples kept between calls |
+| `804D92CA` | `StereoStream_AdpcmHistOddR` | right channel sample history for odd samples kept between calls |
+| `804D92CC` | `StereoStream_AdpcmHistEvenR` | right channel sample history for even samples kept between calls |
+| `804D92CE` | `StereoStream_FreeChannelsPending` | set by StereoStream_Open so that the first frame callback frees the old DSP channels |
+| `804D92D0` | `StereoStream_LastDriveStatus` | static copy of the drive status compared in StereoStream_FrameCallback |
+| `804D92D4` | `StereoStream_LastDriveStatus_InitGuard` | guard byte of that static in StereoStream_FrameCallback |
+| `804D92D8` | `StereoStream_LastPlayBlock` | static number of the sample block played last, compared with the DSP position each frame |
+| `804D92DC` | `StereoStream_LastPlayBlock_InitGuard` | guard byte of that static in StereoStream_FrameCallback |
+| `804D92E0` | `AudioSys_SeDefaultFxSend` | effect send that AudioSeSound_UpdateDistanceFxSend uses when the sound has no distance rule; never written, so 0 |
+| `804D92E8` | `AudioSys_AuxBusPreset` | byte read through the callback argument by AudioSys_SetupAuxBuses to pick the bus settings, set by AudioSys_ResetForScene |
+| `804D92EC` | `AudioPcmBuf_StopRequested` | when 1 AudioPcmBuf_MixCallback ends the playback; only the value 0 of AudioPcmBuf_Start and of the callback is stored |
+| `804D9304` | `AudioSeqSound_PortValue` | result buffer whose address AudioSeqSound_ReadPort gives to AudioSeq_ReadPortByPath |
+| `804D9306` | `AudioSeqSound_TrackPortValue` | static result buffer of AudioSeqSound_ReadTrackPort |
+| `804D9308` | `AudioSeqSound_TrackPortValue_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9320` | `AudioDac_MixBlocked` | AudioDac_Update mixes the next buffer only while it is 0; only 0 is ever stored |
+| `804D9324` | `AudioDac_ExtraMixCallback` | function pointer called by AudioDac_Update with the next buffer and its length; never written |
+| `804D9368` | `AudioDac_FirstDma` | static that is 1 until the first AudioDac_DmaCallback, which skips the end of the profile section |
+| `804D936C` | `AudioDac_FirstDma_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9380` | `AudioDsp_WriteBufferIndex` | index of the one of three buffers the DSP frame is rendered into |
+| `804D9381` | `AudioDsp_PlayBufferIndex` | index of the one of three buffers AudioDsp_RunFrame returns for output |
+| `804D9382` | `AudioDsp_FrameQueued` | set to 1 when a new frame is sent to the DSP and 0 when no buffer was free |
+| `804D9384` | `AudioDsp_DacFrameUnused` | static of AudioDsp_RunFrameFromDac set to 0 once and never read |
+| `804D9388` | `AudioDsp_DacFrameUnused_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9390` | `AudioMixRing_WriteIndex` | index of the one of three buffers that is filled next |
+| `804D9391` | `AudioMixRing_PlayIndex` | index of the one of three buffers AudioMixRing_Ctrl returns for output |
+| `804D9392` | `AudioMixRing_FrameQueued` | set to 1 when the write index moved on and 0 when no buffer was free |
+| `804D93A4` | `AudioDvd_PendingStagingArgC` | third argument for AudioDvd_SetStagingBuffers; never written |
+| `804D93A8` | `AudioDvd_PendingStagingArgA` | first argument for AudioDvd_SetStagingBuffers; only cleared |
+| `804D93AC` | `AudioDvd_PendingStagingArgB` | second argument for AudioDvd_SetStagingBuffers and the condition for the call; only cleared, so the call never happens |
+| `804D93C8` | `AudioDvd_StagingBufferPtrs` | pointers to the staging buffers filled by AudioDvd_SetStagingBuffers |
+| `804D93D0` | `AudioDvd_StagingBufferIndex` | index of the next staging buffer in AudioDvd_LoadToAramCmd |
+| `804D93D4` | `AudioDvd_StagingDmasPending` | counted up per ARAM request and down by AudioDvd_OnStagingDmaDone, the loader waits on it |
+| `804D93D8` | `AudioDvd_StagingRequestIndex` | static index 0 to 3 of the ARAM request used next |
+| `804D93DC` | `AudioDvd_StagingRequestIndex_InitGuard` | guard byte of that static in AudioDvd_LoadToAramCmd |
+| `804D93E0` | `AudioThread_DspSampleRate` | argument of AISetDSPSampleRate in AudioThread_Main; never written, so 0 |
+| `804D9408` | `AudioDspCh_LastUpdateTime` | static low word of OSGetTime at the last AudioDspCh_UpdateAll |
+| `804D940C` | `AudioDspCh_LastUpdateTime_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9410` | `AudioBank_AramHeapNeedsInit` | static that is 1 until AudioBank_LoadWaveBank has made its ARAM heap |
+| `804D9414` | `AudioBank_AramHeapNeedsInit_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9418` | `AudioSeqData_PageLimit` | limit tested by AudioSeqData_AllocPages; never written, so 0 |
+| `804D9420` | `AudioCallbackList_OneShot` | list run with AudioCallbackList_RunAndClear, filled by AudioCallbackList_Register |
+| `804D9428` | `AudioCallbackList_Permanent` | list run with AudioCallbackList_RunAll and not cleared; no function adds to it |
+| `804D9434` | `AudioFileReg_LoadAsyncUnused` | static of AudioFileReg_LoadEntryAsync set to 1 once and never read |
+| `804D9438` | `AudioFileReg_LoadAsyncUnused_InitGuard` | guard byte of that static, tested and set to 1 on the first call |
+| `804D9458` | `AudioFileStream_DefaultFrameHook` | function pointer copied to +0x5174 of the stream in AudioFileStream_OpenChannel; never written |
+| `804D9468` | `AudioFileStream_ReadOffset` | file offset of the next read in AudioFileStream_Update, advanced by every block that was read |
+| `804D946C` | `AudioFileStream_LastPlayPosition` | result of AudioFileStream_GetPlayPosition stored by AudioFileStream_PickVideoFrame; nothing reads it |
+| `804D9474` | `AudioFileStream_VideoFrameMissing` | set when AudioFileStream_PickVideoFrame finds no frame for the play position, makes the update decode another chunk |
+| `804D947C` | `AudioFileStream_ReadSize` | size of the read in progress, at most 0x80000, copied to the buffer record when it ends |
+| `804D9484` | `AudioFileStream_ChunkHeader` | 8 byte chunk header with u16 kind (0 audio, 1 video), u16 frame type and u32 size |
+| `804D948C` | `AudioFileStream_ChunkFrameNo` | first word of a video chunk, its frame number inside the block |
+| `804D9490` | `AudioFileStream_BlockFirstFrame` | added to the chunk frame number and raised by the frame count when a block ends |
+| `804D9494` | `AudioFileStream_BlockIndex` | counts the finished blocks, playback ends when it equals the block count of the file header |
+| `804D9498` | `AudioFileStream_VideoReadStep` | step 0, 1 or 2 of reading a video chunk (frame number, data, wait for a free slot) |
+| `804D94A4` | `AudioFileStream_ChunkBuffer` | buffer into which chunk data is read before it is decoded or copied to the audio ring |
+| `804D94A8` | `AudioFileStream_NeedChunkHeader` | 1 when the next chunk header must be read, 0 while the current chunk still waits |
+| `804D94AC` | `AudioFileStream_NewerRefFrame` | last decoded I or P frame, passed to Hvqm4_DecodePFrame and Hvqm4_DecodeBFrame |
+| `804D94B0` | `AudioFileStream_OlderRefFrame` | previous reference frame, passed to Hvqm4_DecodeBFrame |
+| `804D94C4` | `J2DPrint_Truncated` | byte stored by both print functions with the result of the length check; never read |
+| `804D94E0` | `J3D_SinCosTableSize` | size kept by J3D_InitSinCosTable for its sine and cosine tables |
+| `804D9500` | `JKRExpHeap_LastAllocMode` | 1 to 4 for head, aligned head, tail and aligned tail, stored by JKRExpHeap_Alloc; never read |
+| `804D9504` | `JKRExpHeap_AllocPathTrace` | cleared by JKRExpHeap_Alloc, each branch of the head allocators adds its own bit value; nothing uses the result |
+| `804D9508` | `JKRExpHeap_LastFoundSize` | size of the free block chosen by JKRExpHeap_AllocFromHeadAligned; never read |
+| `804D950C` | `JKRExpHeap_LastAlignPadding` | bytes skipped for the alignment in the chosen block; never read |
+| `804D9510` | `JKRExpHeap_LastFoundBlock` | free block chosen by JKRExpHeap_AllocFromHeadAligned; never read |
+| `804D9514` | `JKRExpHeap_LastRestBlock` | free block left behind the new block after the split; never read |
+| `804D9518` | `JKRExpHeap_LastAllocBlock` | new used block after the split; never read |
+| `804D952C` | `JKRAramStream_TransferBuffer` | stored by JKRAramStream_SetTransferBuffer; never read |
+| `804D9530` | `JKRAramStream_TransferBufferSize` | stored by JKRAramStream_SetTransferBuffer; never read |
+| `804D9534` | `JKRAramStream_TransferHeap` | stored by JKRAramStream_SetTransferBuffer; never read |
+| `804D9560` | `JUTGamePad_NoRecalibrateMask` | channel bits taken out of the mask in JUTGamePad_Recalibrate and tested in JUTGamePad_Read; never written |
+| `804D956C` | `JUTGamePad_AnalogMode` | 0 stored by JUTGamePad_Init beside PADSetAnalogMode with 0; never read |
+| `804D95DC` | `OSReset_ButtonHeld` | 1 while the reset switch bit is down in OSGetResetButtonState |
+| `804D95E0` | `OSReset_ButtonResult` | last result of OSGetResetButtonState, returned once more while the button is released |
+| `804D95E8` | `OSReset_ReleaseTimeHi` | high word of the time the button was released, compared with a 40 ms delay |
+| `804D95EC` | `OSReset_ReleaseTimeLo` | low word of the time the button was released |
+| `804D9618` | `DVDLow_LastReadLength` | length stored by DVDLowInternal_IssueRead, DVDLowInternal_BreakPollAlarm compares the drive length register with it |
+| `804D9694` | `DVDInternal_AudioStreamEndRequested` | set when stateBusy asks the drive to end the audio stream and cleared when a new stream starts |
+| `804D96B0` | `DVDInternal_LastError` | error code of the last call of DVDInternal_ClassifyError |
+| `804D96B4` | `DVDInternal_ErrorRetryCount` | retry count of DVDInternal_ClassifyError, cleared by the callbacks that succeed |
+| `804D96C8` | `DVDInternal_FstReadStep` | step 0 to 2 of the boot reads that the callback cb starts one after the other |
+| `804D96F4` | `VI_KeepTvFormat` | set to 1 by VIInit; if it were 0 VIConfigure would replace the TV format at +0x118 by 3 |
+| `804D96F8` | `VI_DisplayOffsetX` | horizontal display shift applied in VIInit and VIConfigure |
+| `804D96FA` | `VI_DisplayOffsetY` | vertical display shift applied in VIInit and VIConfigure |
+| `804D9700` | `VI_DirtyRegsHi` | high word of the bit set of changed shadow registers, VIFlush copies and clears it |
+| `804D9704` | `VI_DirtyRegsLo` | low word of the bit set of changed shadow registers, VIFlush copies and clears it |
+| `804D9724` | `PAD_OwnCommandBits` | channel bits set when a controller gets its own command word instead of the PAD_AnalogMode word; reset, recalibrate and mode change skip them |
+| `804D9728` | `PAD_RecalibrateBits` | channel bits set by PADRecalibrate and by PADReset with spec 4, selects the second of the two origin commands |
+| `804D972C` | `PAD_WaitingOriginBits` | channel bits set after the status command, PADRead returns a cleared state and asks for the type until the bit is gone |
+| `804D9730` | `PAD_TypeRecheckBits` | channel bits set when PADRead has sent the type command and cleared by PADInternal_TypeRecheckCallback |
+| `804D9738` | `PAD_ResetRecalibrateDone` | set when PADInternal_OnReset has started the recalibration for a reset |
+| `804D9740` | `PAD_WirelessIdRestoreBits` | channel bits for which PADInternal_TypeAndStatusCallback sends the ID from SRAM; bits are only cleared, never set |
+| `804D9760` | `AI_SwitchShortPeriodHi` | high word of the first sample period (31524 ns in ticks) that AIInternal_CalibrateSampleRateSwitch compares with |
+| `804D9764` | `AI_SwitchShortPeriodLo` | low word of the first sample period, 31524 ns in ticks |
+| `804D9768` | `AI_SwitchLongPeriodHi` | high word of the second sample period (42024 ns in ticks) |
+| `804D976C` | `AI_SwitchLongPeriodLo` | low word of the second sample period, 42024 ns in ticks |
+| `804D9770` | `AI_SwitchShortWaitHi` | high word of the extra wait (42000 ns) used when the time is below the first period |
+| `804D9774` | `AI_SwitchShortWaitLo` | low word of the extra wait used when the time is below the first period, 42000 ns in ticks |
+| `804D9778` | `AI_SwitchLongWaitHi` | high word of the extra wait (63000 ns) used when the time lies between the two periods |
+| `804D977C` | `AI_SwitchLongWaitLo` | low word of the extra wait used when the time lies between the two periods, 63000 ns in ticks |
+| `804D9780` | `AI_SwitchMarginHi` | high word of the margin (3000 ns) around the two periods |
+| `804D9784` | `AI_SwitchMarginLo` | low word of the margin around the two periods, 3000 ns in ticks |
+| `804D97A0` | `ARQ_HighQueueHead` | first waiting request of the high priority queue of ARQPostRequest |
+| `804D97A4` | `ARQ_HighQueueTail` | last waiting request of the high priority queue |
+| `804D97A8` | `ARQ_LowQueueHead` | first waiting request of the low priority queue, taken by ARQInternal_ServiceQueue |
+| `804D97AC` | `ARQ_LowQueueTail` | last waiting request of the low priority queue |
+| `804D97B0` | `ARQ_HighCurrent` | high priority request whose transfer runs |
+| `804D97B4` | `ARQ_LowCurrent` | low priority request that is transferred in pieces |
+| `804D97B8` | `ARQ_HighCallback` | callback of the running high priority request, called in ARQInternal_DMACallback |
+| `804D97BC` | `ARQ_LowCallback` | callback of the running low priority request, called in ARQInternal_DMACallback |
+| `804D97EC` | `GXInternal_BreakPointCallback` | function pointer called by GXInternal_CPUFifoInterruptHandler on the break point bit; never written |
+| `804D9820` | `Hvqm4_HuffValuesSigned` | when set Hvqm4_ReadHuffTree turns leaf bytes above 0x7F into negative values |
+| `804D9824` | `Hvqm4_HuffValueShift` | shift applied to every leaf value in Hvqm4_ReadHuffTree |
+| `804D9848` | `MSL_Errno` | error number stored by atoi, strtol and strtoul on overflow; never read |
+| `804D9850` | `MSLInternal_ConsoleReady` | set after OSInternal_ConsoleUartInit succeeded in the console read and write functions |
+| `804D9860` | `DB_MailboxValue` | mailbox word taken by DBQueryData, one bit selects the buffer read by DBRead |
+| `804D9864` | `DB_PendingBytes` | low 15 bits of the mailbox word, returned by DBQueryData and cleared by DBRead |
+| `804D9868` | `DB_DataFlagPtr` | address of the data flag given to the caller of DBInitComm |
+| `804D986C` | `DB_DataReceivedFlag` | flag byte set by DB_OnDataReceived and DBQueryData and cleared by DBRead |

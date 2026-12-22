@@ -366,6 +366,49 @@ found".
 - 61 source files carry an unread copy of the same 8 to 14 floats, and 70 class
   base lists are leftover duplicates (see `docs/naming_log.md`).
 
+## Switches and values that never change
+
+Found while naming the game's variables. A search of the raw code found no
+instruction that writes to these by address, so they keep their start value. A
+write through a computed pointer is not ruled out. What each one would do is
+read from the code and was not tested.
+
+**Switches that stay off:**
+
+| Address | Name | If it were on |
+|---|---|---|
+| `804D8324` | `MapScreen_SingleMapMode` | the map screen treats the whole map as one piece |
+| `804D848A` | `GameHud_RadarRaiseEnabled` | the radar on the HUD is moved up |
+| `804D8468` | `GameHud_RadarLevelDisabled` | the radar level is not worked out |
+| `804D837D` | `EventMgr_TriggersBlocked` | no event can start |
+| `804D8C10` | `VacLinkMgr_WaitForAllDrainsDone` | a caught ghost waits until every ghost on the same vacuum is out of HP |
+| `804D8C98` | `AEnSimple2_HeatTowardPlayer` | `AEnSimple2` starts its heated movement toward Luigi |
+| `804D8DD8` | `SaEnAtBodyPress_BounceFacesVelocity` | the body-press enemy turns the way it is moving when it bounces |
+
+**Values that stay 0:**
+
+- `VacLink_EnemyPullFactor` (`804D8C00`): the vacuum adds no extra pull from the enemy to Luigi.
+- `AEnBuilder_TailFxWidth` (`804D8CC4`): the three tail effects of `AEnBuilder` have no width, so they are probably invisible.
+- `AEnBuilder_ChaseState0AChance` (`804D8CC0`): `AEnBuilder` has a 0 percent chance to leave its chase for state 0xA.
+- `AEnAtSkull_BeamHoverHeight` (`804D8CB8`): see below.
+
+**Switches that stay on:** `GameWorld_MirrorEnabled`, `GameWorld_ClothEnabled`,
+`GameWorld_SkyBoxEnabled`, `MainGame_LightDepthPassEnabled`,
+`LineSpark_CollideWithMap` and a few more are 1 from the start and only ever read.
+
+**The rising half of a HUD pulse:** `GameHud_PanePulseRising` (`804D8430`) is only
+ever set to 0, so the code in `GameHud_Update` for a pane that fades up never runs.
+
+**Things that look like mistakes in the game** (the behaviour is read in the code;
+that it was not meant is our guess):
+
+- `AEnAtSkull_BeamHoverHeight` is 0, and `EnThought_CalcHoverVelY` divides the
+  height above the floor by it. The result always picks the branch that pushes
+  down, so the enemy probably sinks during its beam attack.
+- Boolossus's collision cylinder has a height limit of 75, but
+  `SaEnBossTelesa_UpdateCollisionShape` compares it with the radius, which is at
+  most 40. The height is therefore never more than 40.
+
 ## Unreachable game code
 
 - **Two-player views (confirmed at run time).** The view setup

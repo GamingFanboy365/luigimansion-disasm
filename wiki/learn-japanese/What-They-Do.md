@@ -8,7 +8,7 @@ spelling; [the starting page](../Learn-Japanese.md#the-spelling) explains it.
 
 ## The waiter's three verbs
 
-The waiter ghost in the Dining Room has a whole job in three words:
+The [waiter ghosts](../Dinner-with-Mr-Luggs.md) in the Dining Room have a whole job in three words:
 
 | In the files | Japanese | Usual spelling | Meaning |
 |---|---|---|---|

@@ -21,7 +21,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 
 | Ghost | What makes the heart show | For how long |
 |---|---|---|
-| Mr. Luggs | Eat up his food with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses. If a fireball hits you, he starts that round again | 4 seconds, or longer while the light holds him |
+| Mr. Luggs | Eat up his [dinner](Dinner-with-Mr-Luggs.md) with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses. If a fireball hits you, he starts that round again | 4 seconds, or longer while the light holds him |
 | Spooky | He goes for the bone and eats. The bone comes from a small skeleton, which drops it when it is caught or disappears | while he eats, as long as the bone is near him |
 | Biff Atlas | Hit him 3 times with his own swinging equipment, from close by | 4 seconds, then he gets up. From then on, one hit is enough |
 | Miss Petunia | Open the curtain, then hit her with ice | 3 seconds |
@@ -83,7 +83,7 @@ per second.
 | Biff Atlas | short cut: 3 equipment hits | heart for 122 frames (120 in the code), then again after each single hit |
 | Sue Pea | real water | exactly 3 hits, then the heart |
 | Miss Petunia | short cut: curtain open; real ice | the ice brings the heart. We could not time it cleanly |
-| Mr. Luggs | short cut: food eaten, and only 2 rounds asked of him | collapsed; heart for 120 frames when no light held him, as in the code |
+| Mr. Luggs | real vacuum on the food, and Luigi dodging on foot | all five rounds, then collapsed; heart 4 times, for 122 frames each (120 in the code) |
 | Spooky | short cut: bone placed | heart while he ate; then caught with light and vacuum |
 | The Floating Whirlindas | short cut: the dancing ghosts removed | heart 4 times, for 203 frames each (200 in the code) |
 | Clockwork Soldier | short cut: key taken off | the heart appeared while it wobbled |
@@ -95,8 +95,6 @@ per second.
 | Henry and Orville | their real event and boxes; short cut: boxes opened and toys taken directly | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
 | Vincent Van Gore | his real events; short cut: painted ghosts removed | all seven groups came, then his speech, then the heart 4 times in a row, for 555 to 667 frames |
 | Jarvis | his real event; short cut: ice hits | 7 looks, then the fight; heart 4 times, for 36 to 41 frames |
-
-Still only read from the code: the full five rounds of Mr. Luggs.
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.
 

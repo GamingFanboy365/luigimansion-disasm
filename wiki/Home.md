@@ -7,6 +7,7 @@ the numbers are the ones the game uses, not measurements.
 ## Playing the game
 
 - [Rooms](Rooms.md): room numbers, names and which Boo starts where
+- [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
@@ -18,6 +19,7 @@ the numbers are the ones the game uses, not measurements.
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
+- [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them

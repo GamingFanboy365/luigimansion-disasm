@@ -363,7 +363,7 @@ through a base, P would claim it. Only the `SinTableS16` and
   tu_8000965C, tu_80009B80, tu_800405F0, tu_80046614, tu_80058354,
   tu_8005C2D4, tu_8005C7AC, tu_8005CD84, tu_8005E0C0, tu_8005EF84,
   tu_8005F280, tu_80066DB8, tu_80072094, tu_800895A8, tu_80094F94,
-  tu_800AB0C0, tu_800D50AC, tu_80160EA4, tu_8016F3A8, tu_80179A68,
+  tu_800AB0C0, tu_800D50AC, tu_80160EA4, tu_8016F3A8, tu_80179AA8,
   tu_80190E68, tu_80192120.
 - 22 units with a range only in tier medium: tu_8000B8D8, tu_8001461C,
   tu_80030138, tu_8003A430, tu_80044244, tu_80044420, dataselect.cpp,
@@ -430,7 +430,7 @@ through a base, P would claim it. Only the `SinTableS16` and
    nine more boundaries, which renamed nine units, some of them named in
    this document (`tu_80024774` is now `tu_80024874`, `tu_8006C0D8`
    `tu_8006C190`, `tu_80072094` `tu_8007214C`, `tu_800E0B54`
-   `tu_800E0BB8`, `tu_80160EA4` `tu_80160F80`, `tu_8016169C`
+   `tu_800E0BB8`, `tu_80160EA4` `tu_801611CC`, `tu_8016169C`
    `tu_80161618`, `tu_80181084` `tu_801810E8`, `tu_80184034`
    `tu_801840F4`, `tu_8018503C` `tu_801850F4`). The table is in
    `docs/tu_boundaries.md`, "More evidence".

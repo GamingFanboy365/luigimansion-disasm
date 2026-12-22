@@ -182,7 +182,7 @@ JP keeps walking. The old requests 0x1A..0x1F became 0x1B..0x20.
   the grade in the gallery record.
 - The rank and the high-score update moved from `AccountTally_Init` (JP) to
   `AccountTally_BuildLayout` (USA), after the archive has loaded.
-- `fn_8004EE58`: three panes fade in in JP, two in USA (8004F4D0).
+- `AccountTally_UpdateGhostPage`: three panes fade in in JP, two in USA (8004F4D0).
 - `StaffRoll_Run`: after the last picture USA waits for the music cue or at most
   600 frames (8000FB34, 8000F998). JP waits for the cue only.
 

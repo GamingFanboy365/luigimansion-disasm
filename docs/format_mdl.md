@@ -87,7 +87,7 @@ There is one node per joint. The node tree is stored depth-first.
 | 0x0 | s16 | own index (= joint / matrix index) |
 | 0x2 | s16 | first child, **relative** to this node (0 = none; usually 1) |
 | 0x4 | s16 | next sibling, relative to this node (0 = none) |
-| 0x6 | u16 | flags. The low two bits pick the matrix mode in `Mdl_DrawPacket` (`80059468`). Mode 2 calls `fn_80059068` first, likely a billboard. Only one node on the disc has a non-zero value. |
+| 0x6 | u16 | flags. The low two bits pick the matrix mode in `Mdl_DrawPacket` (`80059468`). Mode 2 calls `Mdl_MakeYBillboardMtxs` first, likely a billboard. Only one node on the disc has a non-zero value. |
 | 0x8 | u16 | draw-element count |
 | 0xA | u16 | first draw element |
 | 0xC | u32 | 0 |
@@ -244,8 +244,8 @@ header pointers.
   meaning.
 - What the u8 colour index of the silhouette vertices is meant for (always 0).
 - Layer kind 1 (no occurrences); the exact TEV combine for multi-layer
-  materials (`fn_8005BE90`, `Mdl_AddTevStageFromPreset`, not traced).
-- Node flag modes 1-3 in `fn_80059068`.
+  materials (`Mdl_AddChannelTevStages`, `Mdl_AddTevStageFromPreset`, not traced).
+- Node flag modes 1-3 in `Mdl_MakeYBillboardMtxs`.
 - What `LightDepthMap_IsEnabled` selects (it switches the texture-matrix index
   attributes between TEX0/1 and TEX6/7).
 - The `/key` joint animations (`Key_CalcJointTree` (`8005B660`), which calls the per-joint

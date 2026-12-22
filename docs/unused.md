@@ -238,6 +238,26 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
   type, source and matrix ids of the graphics API). The fill loop holds the
   only references to the table.
 
+## Variables and tables nothing reads
+
+No instruction in the USA program loads these and no pointer to them exists.
+An access through a computed address would not show, so read them as "no use
+found".
+
+- **Written, never read:** `MainGame_CachedPlayer` (`804D8758`, a copy of the
+  player pointer) and `AEnBeam1_SavedJetPos` (`80367160`; the direction saved
+  next to it is read).
+- **Read, never written:** `Door_ExtraBuffer` (`804D820C`), which `Door_FreeAll`
+  frees although nothing fills it, and `AudioDvd_ErrorCallback` (`804D93BC`),
+  a hook for disc errors that is never set.
+- **Allocated and freed, never used:** `Effect_ThirdPool` (`804D8E00`).
+- **A result that is thrown away:** Bowser's walk (`KtEnKoopa_ExecWalk_S18`)
+  looks up the floor's slope at `800A66C4` and never uses it.
+- **Unused tables:** ten digit picture names `degi_0i.bti` to `degi_9i.bti`
+  (`80304DA0`), six treasure icon paths `list_treasure_0*.bti` (`803387D0`), a
+  portrait order table (`80389AD4`) and two collision shapes (`80216888`,
+  `802171A0`).
+
 ## Unreachable game code
 
 - **Two-player views (confirmed at run time).** The view setup

@@ -52,7 +52,7 @@ Several fields of the 0x114-byte 04B4 model instance (constructor
 
 | Offset | Meaning | Written / read by |
 |---|---|---|
-| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `fn_8005C95C`, set from the archive tables (`Character_ApplyAction`, `ObjArc_GetTxp` (`80187974`)), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
+| `+0x2C + 8·i`, `+0x30 + 8·i` (i < 16) | txp pointer, txp frame (f32) | cleared by `Txp_ClearSlots`, set from the archive tables (`Character_ApplyAction`, `ObjArc_GetTxp` (`80187974`)), played by `Txp_Play` (`8005C9E4`) / `Txp_Apply` (`8005CBBC`) |
 | `+0xAC + 0xC·i`, `+0xB0`, `+0xB4` (i < 8) | morph frame, sls pointer, slk pointer | `Morph_SelectForMotion` (`80069CF4`) (slot 0), `Morph_UpdateAll` (`8005C760`) → `Morph_Blend` (`8005C464`) |
 | `+0x10C`, `+0x110` | clk frame, clk pointer | `StaffRoll_LoadResources` (`8000F3F4`), `Character_ApplyAction`; played by `Clk_Play` (`8005C7AC`) |
 
@@ -260,7 +260,7 @@ archive by `Tmb_Load` (`80187FDC`) (`/tmb`, `0x804DD048`) into `lbl_80389B68`
 |---|---|
 | `Tmb_Load` (`80187FDC`) | Load and relocate: if `0 < +0x04 < 0x80000000`, it adds the base. |
 | `Tmb_GetValue` (`800F4184`) | Look up a tmb by motion (through `KeyLink_GetTmbIndex`), find the curve by name (`strcmp`, 0x24-byte stride), and return its value at a frame (`KeyEval_F32` (`800F1C58`), on pool `file + 0x08`). 10 callers (Luigi, ghosts, bosses). |
-| `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `fn_8009813C` and `Character_CheckTmbTiming`. |
+| `Tmb_GetPeak` (`800F4270`) → `KeyEval_PeakInRange` (`800F2124`) | Looks over the keys with times in `[f0, f1)` for the largest key **value**, and returns that value and the value of the key before it. This is how a peak between two frames fires a footstep or effect. Called by `Tmb_CheckPeakPassed` and `Character_CheckTmbTiming`. |
 
 ### Layout
 

@@ -766,10 +766,10 @@ proves them either way. This is marked in the table.
 | `tu_80099F88.cpp` | 80099F88-8009A370 | 5 | new | | class |
 | `tu_800DF040.cpp` | 800DF040-800E0BB8 | 45 | end moved from 800E0B54 | | class; end is a lower bound |
 | `tu_800E0BB8.cpp` | 800E0BB8-800E4008 | 88 | start moved from 800E0B54 | `tu_800E0B54.cpp` | class; start is a lower bound |
-| `tu_8015FA80.cpp` | 8015FA80-80160F80 | 32 | end moved from 80160EA4 | | class; end is a lower bound |
-| `tu_80160F80.cpp` | 80160F80-80161618 | 8 | start moved from 80160EA4, end from 8016169C | `tu_80160EA4.cpp` | class; start is a lower bound |
+| `tu_8015FA80.cpp` | 8015FA80-801611CC | 39 | end moved from 80160EA4 | | class; destructor registered by the static initialiser before it |
+| `tu_801611CC.cpp` | 801611CC-80161618 | 1 | start moved from 80160EA4, end from 8016169C | `tu_80160EA4.cpp`, `tu_80160F80.cpp` | class; own constants |
 | `tu_80161618.cpp` | 80161618-80162FEC | 14 | start moved from 8016169C | `tu_8016169C.cpp` | class |
-| `tu_80178DC4.cpp` | 80178DC4-80179A68 | 9 | new | | class |
+| `tu_80178DC4.cpp` | 80178DC4-80179AA8 | 10 | new | | class |
 | `tu_8017FC98.cpp` | 8017FC98-801810E8 | 27 | end moved from 80181084 | | class; end is a lower bound |
 | `tu_801810E8.cpp` | 801810E8-80182DB4 | 37 | start moved from 80181084 | `tu_80181084.cpp` | class; start is a lower bound |
 | `tu_80182DB4.cpp` | 80182DB4-801840F4 | 29 | end moved from 80184034 | | class; end is a lower bound |
@@ -793,11 +793,20 @@ The moves, with the functions that changed unit:
 | 801D0BD0 | 801D0C30 | `JKRThread_ListDtor`, `JKRThread_Run` (now unsplit, with the code before them) | W |
 | 8016169C | 80161618 | (the other way) `LPSDrawBbm_SetResource` went to the later unit | C: member of `__vt__10LPSDrawBbm` like `LPSDrawBbm_Draw`; the edge was medium with these two candidates |
 
-The start of `tu_80160F80.cpp` is the weakest: its first seven functions
-(`LPSDrawOrm_Dtor` to `ParticleMgr_Dtor`) look like more tail of the unit
-before, and only `LPSDraw_DrawChildren` uses the unit's own constants. No
-kind that passed the self-test proves it, so the start stays at the last
-proven function.
+Two boundaries moved again later, on a rule about static objects. A file with a
+global object that has a destructor ends in a static initialiser that registers
+that destructor, and the compiler puts the destructor (and other small inline
+functions) right behind it. So a destructor that only such an initialiser refers
+to, and that follows it directly, still belongs to the same file:
+
+- `ParticleMgr_Dtor` (80161128) with the six inline functions before it belongs
+  to `tu_8015FA80.cpp`. The next unit starts at `LPSDraw_DrawChildren` and is now
+  `tu_801611CC.cpp`.
+- `GlowSpriteMgr_Dtor` (80179A68) belongs to `tu_80178DC4.cpp`. The next unit is
+  now `tu_80179AA8.cpp`.
+
+The same pattern appears at 801484E0, 8016F3A8, 8017A81C, 80186A34, 801D1640,
+801D19FC and 801D2AF4; those have not been moved.
 
 The data ranges were recomputed with `tools/tu_data_ranges.py --apply`
 (tier high). Its self-test has no miss with the new units. Three ranges

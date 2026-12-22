@@ -47,7 +47,7 @@ version asks for 150,000,000 for rank A; that version has not been checked here.
 
 These drop a fixed set of treasure (table `iyapootable`). There are 15 blue
 ghosts (`iyapoo1` to `15`) and 10 gold mice (`goldrat0` to `9`), and each group
-repeats the same five sets. How to find the mice is explained in
+repeats the same five sets. Blue ghosts can be [missed for good](Ordinary-Ghosts.md#speedy-spirits). How to find the mice is explained in
 [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md#gold-mice).
 
 | Blue ghosts | Coins | Bills | Extra | Worth |

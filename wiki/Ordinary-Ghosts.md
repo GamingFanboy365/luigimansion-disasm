@@ -81,6 +81,11 @@ drops a [fixed treasure](Treasure-and-Rank.md#blue-ghosts-and-gold-mice).
 | 14 | Conservatory | chair (`o_isu1`) | only in the blackout |
 | 15 | Nursery | crib (`bed24`) | only in the blackout |
 
+**There is only one chance.** Once the room is lit, its Speedy Spirit is gone: in Nana's Room, the Dining Room, the Study and the
+Twins' Room we switched the light on in an emulator and found none. The blackout does not bring the first twelve back, because
+its own list of ghosts has only numbers 13 to 15. A missed one means its treasure is lost. All 15 hiding places
+were [tried in an emulator](When-Ghosts-Come-Out.md#what-was-tested).
+
 The game also has settings for more of them (`iyapoo16` and up), but the
 mansion's two tables never place those.
 

@@ -36,6 +36,7 @@ the numbers are the ones the game uses, not measurements.
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
+- [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements

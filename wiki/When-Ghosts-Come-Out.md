@@ -45,8 +45,8 @@ the wall, reacts only to the vacuum. Where the flashlight points plays no part i
 | Washroom (2F) | `bank` | a Temper Terror |
 | Wardrobe Room | one of the two `chest1`; the other hides a Speedy Spirit | a Gold Ghost |
 
-The 15 [Speedy Spirits](Ordinary-Ghosts.md#speedy-spirits) hide the same way. Once the Graveyard is lit, its
-tombstone does nothing: we searched it and the three stayed hidden.
+The 15 [Speedy Spirits](Ordinary-Ghosts.md#speedy-spirits) hide the same way. All of this works only in the dark. Once the
+room is lit, the object still shakes, but the ghosts in it stay hidden.
 
 ## Ghosts that may not be there
 
@@ -66,8 +66,13 @@ game's own.
 
 - We saw ghosts come out by rule 8 31 times. In 27 cases the flashlight pointed away when we read it. In the other 4 it
   had already swung back; we think our reading came a few frames late, but did not prove it.
-- In the Graveyard and at one box of the Telephone Room, Mr. Bones came out right after the search.
-- The rest is from the code and the tables: rules 2 and 6, the ranges, the vacuum and the other furniture.
+- All 35 hiding places were tried: the 20 objects in the table above and the 15 of the Speedy Spirits. Each released exactly the
+  ghosts the tables name.
+- Knocking was enough for 32 of them. For the deer head, the wooden box in the Cellar (`a_wbox_1`) and the chair in the Billiards
+  Room we needed the vacuum. The last two may also react to a knock from a spot we did not try.
+- With the light switched on by our program, Mr. Bones in the Telephone Room stayed hidden although the box shook, and the
+  Speedy Spirits of four rooms were not there any more.
+- The rest is from the code and the tables: rules 2 and 6 and the ranges.
 
 **Where this comes from:** `cond_type`, `access_name` and `appear_percent` in the tables `enemyinfo` and
 `teidenenemyinfo` in `Map/map2.szp`, and `access_name` in `furnitureinfo`. The code is

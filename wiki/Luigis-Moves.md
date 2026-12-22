@@ -57,7 +57,7 @@ in an emulator, it works at once:
 - He can move while crouching, at about a third of his running speed.
 - **He ducks under hits.** The same hit from a Boo cost 10 HP standing and nothing
   crouching. Some attacks are marked to hit him anyway.
-- **He cannot be startled.** The scare that makes a standing Luigi jump does nothing.
+- **He cannot be startled.** The [scare](Lightning-Breath-and-Scares.md#the-fright) that makes a standing Luigi jump does nothing.
 - **He lets go of a ghost.** Crouching during a struggle ends it.
 
 What is missing is the look. The game has names for 14 crouching poses, for turning,

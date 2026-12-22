@@ -39,8 +39,9 @@ eight lights. The game has a table of 78 of them, and 62 have a name:
 | `gb_call01`, `gb_endcall`, `gb_minigame1` | the Game Boy Horror calls and the training game |
 | `gameboy` | the Game Boy Horror itself; no script plays it |
 
-Two of the four scenes for each door are short: the hand tries the door and it
-stays shut. In the other two it opens.
+Which scene you see depends on the key. Without it, a short scene plays: the hand
+rattles the door and it stays shut. With it, a longer one shows the key turning
+and the door opening. Each comes in two mirrored versions.
 
 16 more entries each show a single cut of these, and nothing in the game plays
 them.
@@ -66,7 +67,8 @@ screens run at 60.
 
 **Where this comes from:** the files themselves, `EvtCamera_EvalKeys`
 (`0x80024168`), `Demo_Table` (`0x80373AA4`), `Demo_PlayDoorDemoByVariant`
-(`0x8011496C`), `Video_SetFrameInterval` (`0x80007E60`) and the functions that
+(`0x8011496C`), `PlayerDoor_CheckLockAndStartOpen` (`0x80079E20`),
+`Video_SetFrameInterval` (`0x80007E60`) and the functions that
 call it.
 
 **Details:** [format_scene.md](../docs/format_scene.md),

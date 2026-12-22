@@ -10,9 +10,9 @@ lists them, with what the game checks.
 |---|---|---|---|
 | Nursery | rocking horse (`moku24`) | Hold the vacuum on it for 2.5 seconds without a break | the scene before Chauncey |
 | Master Bedroom | curtain at the window | Pull it open with the vacuum | Lydia feels the draught |
-| Conservatory | 7 instruments | Knock on every one | the scene with Melody Pianissima |
+| Conservatory | 7 instruments | Knock on every one | the scene with Melody Pianissima and [her quiz](Melodys-Quiz.md) |
 | Bathroom (2F) | shower curtain | Pull it open with the vacuum | Miss Petunia appears |
-| Fortune-teller's Room | crystal ball (`o_tama1`) | Keep the light on it for 2 seconds | Madame Clairvoya |
+| Fortune-teller's Room | crystal ball (`o_tama1`) | Keep the light on it for 2 seconds | Madame Clairvoya, 3 seconds later |
 | The Twins' Room | toy aircraft (`heri25`) | Hold the vacuum on it until it has turned to face it | the scene with Henry and Orville |
 | Nana's Room | small table (`o_tuku1`) | Knock on it | the three balls of yarn roll off |
 | Clockwork Room | 3 wind-up toys (`otoke1`, `otoke2`, `otebl2`) | Knock on all three, so that they run at the same time | the Clockwork Soldiers wake up |
@@ -102,5 +102,6 @@ program of ours put Luigi in the room and moved him about):
   each of the three runs in which all three were going. Each toy ran for about 1,200 frames, at
   30 frames per second.
 
-The crystal ball was tested for [Mario's lost things](Marios-Lost-Things.md). The rocking
-horse, the instruments, the toy aircraft and the last table are read from code and data.
+The crystal ball was tested for [Mario's lost things](Marios-Lost-Things.md). The instruments
+were tested for [Melody's quiz](Melodys-Quiz.md). The rocking horse, the toy aircraft and the last table are read
+from code and data.

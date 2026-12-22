@@ -530,6 +530,14 @@ that it was not meant is our guess):
   it sits behind the first test and cannot be reached. Not checked: a store
   to the active flags through a computed pointer from outside the hose code.
 
+- **The pianist's third quiz question (confirmed in both scripts).** `event03`
+  picks a question with `<RAMDOMJMP>"case1""case2"`. A complete `case3`
+  follows (`BGM` 4 = `PianistQuiz03`, message 25, choices 9 to 11, right
+  answer `TRUE3` = "Totakeke's theme"), but no jump names it, and the case
+  before it ends with a jump to `step2`, so the script cannot fall into it.
+  In the Japanese version messages 9 to 11 and 25 are only the word `dummy`;
+  the USA version has them written out.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

@@ -40,6 +40,9 @@ has the same mark.
 Fire, water and ice [elemental ghosts](Fire-Water-and-Ice.md), mice, bats, and the twins' [hide-and-seek](Hide-and-Seek.md) are not
 placed directly. A generator makes them. It follows the same rule: no Luigi near, no generator.
 
+Some generators wait to be switched on by a [scene](Events.md). The one for the skeleton in the Boneyard is like that:
+nothing comes until [Spooky's scene](Spooky-and-the-Bone.md) starts it.
+
 The program has room for 20 generators and 128 characters at a time.
 
 ## What you can notice

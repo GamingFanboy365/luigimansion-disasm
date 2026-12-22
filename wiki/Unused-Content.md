@@ -12,6 +12,8 @@ page is a tour; the evidence for each item is in
 - **Three pictures of Luigi** for the ending: a two-handed V-sign, a dejected
   pose holding a flower, and a smiling one-handed V-sign.
 - **Two room names**: a second "Butler's Room" and "Roof".
+- **A third question in [Melody's quiz](Melodys-Quiz.md#the-question-nobody-hears)**, about the name of her own song,
+  with a piece of music to go with it.
 - **A debug script for the lab** (`event26`) with a complete Japanese draft of
   the conversation.
 

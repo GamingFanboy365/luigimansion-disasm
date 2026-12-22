@@ -27,6 +27,21 @@ mansion: one for normal play and one for the blackout.
 - The table shows where ghosts are placed, not when or how many appear. That is in
   [How each room lights up](Lighting-Rooms.md) and [Ghosts in the blackout](Blackout-Ghosts.md).
 
+## Light first, then the vacuum
+
+Most ordinary ghosts have to be stunned by the [flashlight](Flashlight.md) before the vacuum can hold them. The light only works
+while the ghost is out in the open: floating about, laughing at Luigi or startled. While it
+appears, attacks or vanishes, nothing happens. Mr. Bones must also be visible, at least faintly.
+
+**Ghost Guys wear a mask, and the mask comes first.** As long as it is on, the light does nothing at all,
+no matter how well you aim.
+
+1. Hold the vacuum on the mask. It shakes, and after about 20 frames (0.7 seconds) without a break it comes off.
+2. Now stun the ghost with the light, and catch it as usual.
+
+If the ghost gets away and appears again, it has a new mask. This is also true of the Dancing Ghost Guys in the Ball Room,
+and [the Floating Whirlindas](Catching-Portrait-Ghosts.md#ghosts-who-show-it-by-themselves) only come once all six of those are caught.
+
 ## Fire, water and ice
 
 Three kinds are made of an element, and only one other element works on them:
@@ -67,7 +82,11 @@ drops a [fixed treasure](Treasure-and-Rank.md#blue-ghosts-and-gold-mice).
 The game also has settings for more of them (`iyapoo16` and up), but the
 mansion's two tables never place those.
 
-**Where this comes from:** `mLife` and `mElement` in the parameter files, and the
+**Where this comes from:** the light rules are `EnGhostA_CanStartSubA` (`0x800C8F88`), `EnHeypo_CanStartSubA`
+(`0x800CA378`), `AEnSkull_CanStartSubAWhenVisible` (`0x80109A4C`), `EnHeyMask_ExecShake_S02` (`0x800C5FC4`) with
+`mKiryuCount` = 20 in `enheymask.prm`, and `EnHeypo_AttachMask` (`0x800CA470`). We tried them in an emulator (USA version):
+with the light right on them, masked ghosts did not react once, and they were stunned once the mask was off.
+The rest is from `mLife` and `mElement` in the parameter files, and the
 tables `enemyinfo` and `teidenenemyinfo` ("blackout enemies") in `Map/map2.szp`.
 All of these are the same in the Japanese version. The English names are the
 ones players commonly use; they are not on the disc. Matching them to the internal

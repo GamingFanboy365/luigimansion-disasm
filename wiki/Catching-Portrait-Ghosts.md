@@ -22,7 +22,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Ghost | What makes the heart show | For how long |
 |---|---|---|
 | Mr. Luggs | Eat up his [dinner](Dinner-with-Mr-Luggs.md) with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses. If a fireball hits you, he starts that round again | 4 seconds, or longer while the light holds him |
-| Spooky | He goes for the bone and eats. The bone comes from a small skeleton, which drops it when it is caught or disappears | while he eats, as long as the bone is near him |
+| Spooky | He goes for the bone and eats. The bone comes from a small skeleton, which his attacks call in. See [Spooky and the bone](Spooky-and-the-Bone.md) | while he eats, as long as the bone is near him |
 | Biff Atlas | Hit him 3 times with his own [swinging equipment](Things-That-Wake-a-Ghost.md#biff-atlas-and-his-equipment). Knock on it from the side away from him | 4 seconds, then he gets up. From then on, one hit is enough |
 | Miss Petunia | Open the curtain with the vacuum, then hit her with ice | 3 seconds |
 | Slim Bankshot | Catch his billiard balls with the vacuum and throw them back. 3 hits are needed | 4 seconds. From then on, one hit is enough |
@@ -37,16 +37,16 @@ top speed, and he collapses again after one round.
 
 | Ghost | When | For how long |
 |---|---|---|
-| The Floating Whirlindas | They pause after at most two other dance figures | 6.7 seconds |
+| The Floating Whirlindas | First catch the six [Dancing Ghost Guys](Ordinary-Ghosts.md#light-first-then-the-vacuum); the couple only comes then. They pause after at most two other dance figures | 6.7 seconds |
 | Uncle Grimmly | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | 1 second |
 
 ## Ghosts with helpers
 
 | Ghost | When | For how long |
 |---|---|---|
-| Melody Pianissima | None of her sheets of music is left | about 6.5 seconds, until she sends new ones |
+| Melody Pianissima | First answer [her question](Melodys-Quiz.md). Then: none of her six sheets of music is left | about 6.5 seconds, until she sends new ones |
 | Vincent Van Gore | All seven groups of [painted ghosts](Lighting-Rooms.md#rooms-with-a-portrait-ghost) are beaten, and he has made his speech | about 20 seconds, again and again |
-| Clockwork Soldiers | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the key is off the soldier's back and it is not attacking | while it wobbles |
+| Clockwork Soldiers | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the vacuum has pulled the key off the soldier's back, which only works from behind and while the key turns, and it is not attacking | while it wobbles |
 | Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |
 
 ## Jarvis
@@ -84,16 +84,16 @@ per second.
 | Sue Pea | real water | exactly 3 hits, then the heart |
 | Miss Petunia | real vacuum on the curtain, real ice | open after 80 frames of vacuum; one touch of ice each time; heart 3 times, for 130 to 210 frames |
 | Mr. Luggs | real vacuum on the food, and Luigi dodging on foot | all five rounds, then collapsed; heart 4 times, for 122 frames each (120 in the code) |
-| Spooky | short cut: bone placed | heart while he ate; then caught with light and vacuum |
-| The Floating Whirlindas | short cut: the dancing ghosts removed | heart 4 times, for 203 frames each (200 in the code) |
-| Clockwork Soldier | real knocks on the 3 toys; short cut: key taken off | the heart appeared while it wobbled |
+| Spooky | real, from waking him to catching the skeleton with light and vacuum | the skeleton dropped the bone; heart twice, for 123 and 258 frames |
+| The Floating Whirlindas | real: masks, light and vacuum on all six dancing ghosts | the couple came after the sixth; heart for 202 frames. In an earlier test with a short cut, 4 times for 203 frames each (200 in the code) |
+| Clockwork Soldier | real knocks on the 3 toys, real vacuum on the key | the key came off and the heart appeared, for 236 frames |
 | Sir Weston | real fire, with a tank that never ran empty | both fires lit, and his ice gone 3 times in each of two fights, after 7 to 10 seconds with some misses; heart for 61 or 62 frames (60 in the code), or 199 while the light held him |
 | Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames |
 | Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
-| Melody Pianissima | short cut: fight started and her sheets removed | heart 13 times, for 196 or 197 frames |
-| Madame Clairvoya | short cut: fight started | heart 6 times, for 327 to 381 frames |
+| Melody Pianissima | real: all 7 instruments, her question, and the vacuum on her sheets | heart 3 times, for 188 to 215 frames |
+| Madame Clairvoya | real light on the crystal ball and all five readings; short cut: the five things were given to Luigi | heart for 302 and 850 frames, then for 130 when the test ended |
 | Henry and Orville | their real event and boxes; short cut: boxes opened and toys taken directly | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
-| Vincent Van Gore | his real events; short cut: painted ghosts removed | all seven groups came, then his speech, then the heart 4 times in a row, for 555 to 667 frames |
+| Vincent Van Gore | his real events; short cut: painted ghosts removed (with real play our program caught only one of them in three minutes) | all seven groups came, then his speech, then the heart 4 times in a row, for 555 to 667 frames |
 | Jarvis | his real event and real ice, with Luigi put in front of each jar | two tries: once all 7 looks were hit and the fight began, once not; heart many times, mostly for 25 to 52 frames |
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.

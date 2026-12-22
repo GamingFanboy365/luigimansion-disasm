@@ -39,8 +39,8 @@ A miss costs nothing. The next shooting star comes a moment later.
 ## Calling her
 
 Madame Clairvoya is invisible at first. To make her appear, keep the flashlight on the
-crystal ball on her table for one second. She shows herself two and a half seconds
-later. Then talk to her with A.
+crystal ball on her table for two seconds without a break. After that the light is no longer
+needed, and she shows herself three seconds later. Then talk to her with A.
 
 Without any of Mario's things, she only explains what she does. Luigi can ask who she
 is or ask for a fortune, but she feels nothing.
@@ -102,7 +102,8 @@ sounds like the word for "can be seen".
 **Where this comes from:** the scripts and messages of the events 18 to 21, 36, 37, 41
 and 68; the tables `eventinfo`, `characterinfo`, `treasuretable`, `itemappeartable` and
 `furnitureinfo` in `Map/map2.szp`; `Furniture_UpdateSetFlag58WhenLitByHandLight`
-(`0x8003467C`, the crystal ball: 60 frames of light, then 150 frames of waiting),
+(`0x8003467C`, the crystal ball: more than 60 frames of light, then on
+to 150 frames in all, at 30 frames per second),
 `EnMarioItem_IsPermanent` (`0x800D0BE4`), `khEnStar_ExecLaunched` (`0x80181914`),
 `khGenStar_ExecSenkoSequence` (`0x80182900`), `GameFlag_SetFlag31AndMapCol`
 (`0x800377C4`) and `GameFlag_SetFlag32AndMapCol`.
@@ -112,6 +113,7 @@ and did not search for them):
 
 - She appears when the light is on the crystal ball. She does not when the light is off,
   or when Luigi stands to the side with the light off the ball.
+- We watched the ball's own counter: it goes up by one per frame, and she was called at 150.
 - With all five things, she read one per visit in the order above.
 - The vacuum did nothing after four readings. After the fifth it caught her and took
   her from 100 HP to 0.

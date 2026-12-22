@@ -45,7 +45,9 @@ row for each, in room order.
 - "Starts in" is the room the Boo is first assigned to (`init_room`). All of
   them have the same waiting time before moving to another room
   (`next_room_wait`, 600).
-- A Boo's remaining HP is saved when it gets away, so damage is not lost.
+- When a Boo gets away, the game remembers its remaining HP, so damage is not lost.
+  A [save file](Toad-and-Saving.md) does not keep it: after loading, every free Boo is
+  back at full HP in the room it starts in.
 - **Catch them with the lights on.** In a dark room a Boo loses HP about 12 times
   more slowly. Its top speed is four times as high, or five times when it is
   nearly out of HP. It never drops below 1 HP and cannot be caught.

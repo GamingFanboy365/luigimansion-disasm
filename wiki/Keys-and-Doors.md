@@ -92,8 +92,7 @@ must burn. The [mirror trick](Game-Boy-Horror.md) also gets Luigi out.
   Most of them are in corridors.
 - **Burning doors** are door 10 (Kitchen to Boneyard) and door 47 (to the Tea
   Room). The flames cost 10 HP. The vacuum only fans them. Water puts them out,
-  and they stay out when Luigi leaves and comes back. After loading a save, this was
-  not checked.
+  and they stay out, even after [saving and loading](Toad-and-Saving.md).
 - **The door from the Astral Hall to the Observatory** leads back to the entrance
   of the Astral Hall until all the candles there are lit.
 
@@ -146,7 +145,8 @@ were set directly and not earned in play):
   vacuum.
 - A fake door costs 10 HP and burns away as described. The six extra ones are there in
   the blackout.
-- Both burning doors cost 10 HP and are safe after water.
+- Both burning doors cost 10 HP and are safe after water. Door 10 stayed safe after
+  saving, restarting the game and loading.
 - The door to the Observatory leads back until script flag 83 is set.
 
 The rest is read from code and data.

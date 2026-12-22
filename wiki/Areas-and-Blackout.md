@@ -82,7 +82,7 @@ Professor calls, and then three things happen at once:
 - Hidden Boos cannot be found and the radar is dead, because every room counts as dark.
 - The music stays on its dark layers.
 - There are more [fake doors](Keys-and-Doors.md): 15 instead of nine.
-- The Toads are gone, so Luigi cannot save with them.
+- [The Toads](Toad-and-Saving.md) are gone, so Luigi cannot save with them.
 
 **The way out.** The second set puts [Uncle Grimmly](Portrait-Ghosts.md) in the
 Wardrobe Room. When no ghost is left there, a chest with the Breaker Room key
@@ -99,23 +99,8 @@ attack. The phones stop for good once the power is back.
 
 ## Saving
 
-| Where | When |
-|---|---|
-| Toad in the Foyer, the first-floor Washroom and corridor 37 | not during the blackout |
-| Toad in the Courtyard | not during the blackout |
-| The Professor's call after a Boo is caught | when the call ends |
-| The lab | after the money is counted |
-
-There are three save files. Each keeps:
-
-- the first 85 of the game's 256 script flags. These hold the big story steps;
-- Luigi's HP, treasure, caught ghosts and Boos, and his keys;
-- for each room: seen, lit, treasure found;
-- which doors are still locked, and which furniture has given up its item;
-- the gallery record with the grades, the high score and how often the game was won.
-
-It does **not** keep where Luigi stood. A used file always starts in the lab, a new
-one in the mansion.
+Where to save, and what is kept and lost, is on its own page:
+[Toad and saving](Toad-and-Saving.md).
 
 After King Boo, the save screen starts the file over: flags, keys, doors and treasure
 are reset. Only the gallery record stays, and its win count goes up by one (100 at
@@ -138,6 +123,7 @@ were set directly and not earned in play):
   with no boss beaten. All rooms go dark and the
   Breaker Room door is locked.
 - The lever brings back every room that was lit before.
+- All four Toads are gone during the blackout and back after the lever.
 - With 19 Boos the way to the Balcony ends in the Foyer. With 20 it is free.
 - The telephones: the first call answered as Luigi, the second and the last call, the
   locked doors and the three ghosts. They no longer ring once the power is back.

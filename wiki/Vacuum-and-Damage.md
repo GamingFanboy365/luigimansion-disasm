@@ -16,6 +16,8 @@ starts again as soon as the pull stops pointing the right way. Nothing is
 drained while the ghost plays its shock motion (`BIRIBIRI`), which also resets
 the count.
 
+[Boos](Boos.md) are different: they lose HP at a steady rate that depends on the light.
+
 We measured this in an emulator with [Chauncey](Boss-Fights.md) as the ghost, in both
 mansions, and it matched to within a frame or two.
 

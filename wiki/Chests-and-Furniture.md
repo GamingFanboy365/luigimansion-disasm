@@ -112,7 +112,8 @@ item. In a dark room, the item falls as usual and the Boo stays hidden.
 
 The other three special items come out of ordinary pieces: key 4 in the Washroom (1F),
 Mario's hat in the Laundry Room (`sen`), and Mario's letter in the Courtyard
-(`a_bird_1`). Special items keep coming back until Luigi has them.
+(`a_bird_1`); see [Mario's lost things](Marios-Lost-Things.md). Special items keep
+coming back until Luigi has them.
 
 ### Where the furniture money is
 

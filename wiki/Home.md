@@ -14,6 +14,7 @@ the numbers are the ones the game uses, not measurements.
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [Boos](Boos.md): all 35 mansion Boos with their HP
+- [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
 - [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
 - [The Lab](The-Lab.md): the Professor's menu and what he says when

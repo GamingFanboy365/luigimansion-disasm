@@ -138,9 +138,10 @@ a locked door if Luigi holds its key. The colours of the rooms are described in
 were set directly and not earned in play):
 
 - The Washroom lock goes away at the fifth Boo, not at the fourth.
-- The barrier at door 3 breaks only with both the key and Chauncey beaten. The one at
-  door 59 broke with its key and Boolossus beaten, but not without the key or with no
-  boss beaten. Trying door 3 too early costs 5 HP.
+- The barrier at door 3 breaks only with both the key and Chauncey beaten. The ones
+  at doors 59 and 72 break only with their key and Boolossus beaten last. The one at
+  door 42 breaks only with its key and Bogmire beaten last. Trying door 3, 42 or 72 too
+  early costs 5 HP each time.
 - The running machine drops key 74 when Luigi runs on it, not when he knocks or uses the
   vacuum.
 - A fake door costs 10 HP and burns away as described. The six extra ones are there in

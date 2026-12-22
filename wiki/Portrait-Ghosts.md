@@ -36,6 +36,9 @@ the second set of tables, the one with the prefix `teiden` ("power cut").
 Every one of these ghosts has an `mLife` of 100 in its parameter file, bosses
 included. Boolossus (`btelesa`) is the exception: it has no such value.
 
+Madame Clairvoya can only be caught after she has read all of
+[Mario's lost things](Marios-Lost-Things.md).
+
 ## Pearls
 
 While the vacuum drains a ghost that uses the normal catch routine, it drops a

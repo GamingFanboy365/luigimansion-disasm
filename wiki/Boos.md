@@ -48,9 +48,11 @@ row for each, in room order.
 - When a Boo gets away, the game remembers its remaining HP, so damage is not lost.
   A [save file](Toad-and-Saving.md) does not keep it: after loading, every free Boo is
   back at full HP in the room it starts in.
-- **Catch them with the lights on.** In a dark room a Boo loses HP about 12 times
-  more slowly. Its top speed is four times as high, or five times when it is
-  nearly out of HP. It never drops below 1 HP and cannot be caught.
+- **Catch them with the lights on.** In a lit room a Boo within 300 units loses 1 HP
+  every 2 frames. In a dark room it is 1 HP every 27 frames, about 13 times slower.
+  Farther away, both get slower. In the dark, its top speed is also four times as
+  high, or five times when it is nearly out of HP. It never drops below 1 HP there
+  and cannot be caught.
 - Turning the light on ends all of that at once. A Boo stuck at 1 HP that is still
   being pulled is then caught right away.
 - **The 50th Boo pays out.** The moment it is caught, a special diamond

@@ -15,20 +15,20 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Neville | Turn your back. He appears, reads for two rounds, then yawns. Facing him before that hides him again | one yawn |
 | Lydia | Open the curtain. The draught bothers her | 1.3 seconds, then she goes to close it |
 | Henry and Orville | Suck their toy away. They fall and bounce | 2 seconds |
-| Nana | Hit her with 3 balls of yarn | again and again while she is angry |
+| Nana | Hit her with 3 balls of yarn | until she is stunned. If she gets away, it is back soon after she reappears, without more yarn |
 
 ## Ghosts who must be disturbed
 
 | Ghost | What makes the heart show | For how long |
 |---|---|---|
-| Mr. Luggs | Eat up his food with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses | 4 seconds |
-| Spooky | He goes for the bone and eats | while he eats, as long as the bone is near him |
-| Biff Atlas | Hit him 3 times with his own swinging equipment, from close by | 4 seconds, then he gets up |
+| Mr. Luggs | Eat up his food with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses. If a fireball hits you, he starts that round again | 4 seconds, or longer while the light holds him |
+| Spooky | He goes for the bone and eats. The bone comes from a small skeleton, which drops it when it is caught or disappears | while he eats, as long as the bone is near him |
+| Biff Atlas | Hit him 3 times with his own swinging equipment, from close by | 4 seconds, then he gets up. From then on, one hit is enough |
 | Miss Petunia | Open the curtain, then hit her with ice | 3 seconds |
-| Slim Bankshot | Hit him 3 times with his own billiard balls | 4 seconds |
-| Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is caught |
+| Slim Bankshot | Hit him 3 times with his own billiard balls | 4 seconds. From then on, one hit is enough |
+| Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
 | Shivers | Light 3 [candles](Candles.md) together | part of his fright |
-| Sir Weston | Light both fires, then melt his ice with 100 hits of fire | 2 seconds, then the ice is back in full |
+| Sir Weston | Light both fires, then melt his ice with 100 hits of fire | 2 seconds, then the ice is back in full. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
 top speed, and he collapses again after one round.
@@ -69,10 +69,28 @@ and out of the jars, and his heart shows whenever he is out.
 
 ## What was tested
 
-Only Neville was tried in an emulator for this page, with the USA version. He yawned with
-Luigi's back turned, and the flashlight stunned him during the yawn. Everything else here is
-read from the code, and agrees with what players describe in general. The exact times and
-numbers of hits come from the code alone.
+We tried most of these in an emulator, with the USA version. A small program of ours put Luigi in
+the room. "Real" means that it used the light, fire, water, ice or vacuum as a player would.
+"Short cut" means that it set off the trigger directly in memory. The game runs at 30 frames
+per second.
+
+| Ghost | Trigger | What happened |
+|---|---|---|
+| Neville | real | yawned with Luigi's back turned; stunned during the yawn |
+| Lydia | short cut: curtain open | heart for 44 frames (40 in the code); then caught with light and vacuum |
+| Nana | short cut: 3 yarn hits | heart straight after the third hit, and it stayed |
+| Slim Bankshot | short cut: 3 ball hits | heart for 121 frames (120 in the code) |
+| Biff Atlas | short cut: 3 equipment hits | heart for 122 frames (120 in the code), then again after each single hit |
+| Sue Pea | real water | exactly 3 hits, then the heart |
+| Miss Petunia | short cut: curtain open; real ice | the ice brings the heart. We could not time it cleanly |
+| Mr. Luggs | short cut: food eaten, and only 2 rounds asked of him | collapsed; heart for 120 frames when no light held him, as in the code |
+| Spooky | short cut: bone placed | heart while he ate; then caught with light and vacuum |
+| The Floating Whirlindas | short cut: the dancing ghosts removed | heart 4 times, for 203 frames each (200 in the code) |
+| Clockwork Soldier | short cut: key taken off | the heart appeared while it wobbled |
+| Sir Weston | real fire | both fires lit and his ice began to melt, but we did not get all 100 hits in |
+
+Still only read from the code: Henry and Orville, Shivers, Uncle Grimmly, Melody Pianissima,
+Vincent Van Gore, Madame Clairvoya and Jarvis, and the full five rounds of Mr. Luggs.
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.
 
@@ -82,4 +100,6 @@ numbers of hits come from the code alone.
   (`0x804D4C6C`), `AEnHustler_HitsToDown` (`0x804D472C`), `AEnHustler_ChanceFrames`
   (`0x804D472A`), `SaEnEater_ShotsPerAttack` (`0x804D6235`), `SaEnEater_TaoreFrames`
   (`0x804D6236`), `SaEnDancer_ChankamaFrames` (`0x804D5F25`), `AILamp_LitCount` (`0x804D8768`)
+- Second tries: `SaEnEater_UpdateShot` (`0x8014B208`), `SaEnFood_UpdateSuckedPortions` (`0x8014BFB0`),
+  `AEnESkull_SpawnBone` (`0x8010A368`), `AILamp_ResetOnRoomHidden` (`0x80071FE8`)
 - Jarvis: the event script `event33`, and `KtEnTubone_OnExecSt104` (`0x8009D938`)

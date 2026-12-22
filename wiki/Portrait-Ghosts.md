@@ -31,7 +31,8 @@ King Boo has a name picture (number 24) but no entry in the list.
 "Placed in" is the room in the map's character tables. Uncle Grimmly is only in
 the second set of tables, the one with the prefix `teiden` ("power cut").
 
-How to make each one show its heart is on [a page of its own](Catching-Portrait-Ghosts.md).
+How to make each one show its heart is on [a page of its own](Catching-Portrait-Ghosts.md). The internal
+names are [explained here](Japanese-Names.md).
 
 ## HP
 
@@ -82,4 +83,4 @@ The pictures hang in the [Gallery](Gallery.md), in an order of their own.
 **Where this comes from:** `list_2.blo` inside `main.dol` (names, titles, ages),
 `EnBasicTsuri_SpawnPearl` (`0x800CB708`), `EnBasicTsuri_PearlTypeByGrade`
 (`0x8020C828`), `GalleryRec_RaisePortraitGrade` (`0x800554F0`), and message `0x15` of
-`Player_HandleMessage` (`0x800AFE2C`) for the bosses.
+`Player_HandleMessage` (`0x800AEEA8`) for the bosses.

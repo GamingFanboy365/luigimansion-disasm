@@ -27,7 +27,7 @@ the numbers are the ones the game uses, not measurements.
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
-- [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
+- [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
@@ -41,6 +41,7 @@ the numbers are the ones the game uses, not measurements.
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Events](Events.md): the script language behind the cutscenes and messages
+- [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
 - [Unused content](Unused-Content.md)
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

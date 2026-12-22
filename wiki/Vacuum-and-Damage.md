@@ -3,7 +3,7 @@
 ## Draining a ghost
 
 A ghost only loses HP while the pull is roughly *away* from it. How far off the
-line you may be depends on the ghost.
+line you may be depends on the ghost; see [pulling the right way](#pulling-the-right-way).
 
 | Time spent pulling the right way | Normal mansion | Hidden mansion |
 |---|---|---|
@@ -20,6 +20,45 @@ the count.
 
 We measured this in an emulator with [Chauncey](Boss-Fights.md) as the ghost, in both
 mansions, and it matched to within a frame or two.
+
+## Pulling the right way
+
+Each ghost has an angle in its settings (`mEffectiveDeg`). Imagine a slice of a circle
+that points straight away from the ghost. While the stick is inside the slice, the ghost
+loses HP. Outside it, nothing happens.
+
+| Slice | How far off you may be | Portrait ghosts and bosses | Ordinary ghosts |
+|---|---|---|---|
+| 60° | 30° to either side | Slim Bankshot, Sue Pea, Jarvis | Blue Twirler |
+| 80° | 40° | Mr. Luggs, Nana, Biff Atlas, Clockwork Soldiers, Bogmire | |
+| 90° | 45° | Lydia, Melody Pianissima, Vincent Van Gore | Purple Puncher, Flash, Grabbing Ghosts, Mirror and Cinema Ghosts, Bowling Ghost |
+| 100° | 50° | Sir Weston | Speedy Spirits |
+| 120° | 60° | Neville, Henry and Orville, The Floating Whirlindas, Miss Petunia, Shivers, Spooky, Uncle Grimmly, Chauncey | Gold Ghost, Temper Terror, Blue Blaze, Ghost Guys, Garbage Can Ghost, Mr. Bones |
+| 180° | 90° | Madame Clairvoya | |
+
+The second dancer of The Floating Whirlindas has settings of its own (`dancer2`), with 60°.
+
+So Slim Bankshot and Sue Pea need the most careful aim, and with Madame Clairvoya nearly any pull
+that is not toward her will do.
+
+Push the stick all the way. A half push counts as less, so the slice gets narrower.
+
+## How a ghost gets away
+
+The game counts slips. It is a slip when the ghost drags Luigi toward it while you are
+neither pulling the right way nor walking toward the ghost yourself. **On the tenth slip the
+ghost breaks free.** One long drag is one slip, and pulling well again does not
+take slips off the count. Only a new catch starts from zero.
+
+The first second of a catch does not count. The ghost jerks away then, and that is free.
+
+So a big catch is less about strength than about following the ghost quickly each time it
+turns. The ghost keeps its lost HP when it gets away.
+
+**What was tested:** we held Lydia, Spooky and Slim Bankshot with the vacuum in an emulator (USA version) and
+turned the stick slowly from side to side, reading the game's own numbers in every frame. HP
+only fell inside the slice, and the edges were where the table says: 45°, 60° and 30°, within
+about a degree and a half. In four catches the ghost broke free, each time on the tenth slip.
 
 ## Hearts
 
@@ -43,8 +82,10 @@ Japanese version has no such rule. See [Hidden Mansion](Hidden-Mansion.md).
 Every hit also makes him drop coins: one for every 2 HP lost, rounded down. A hit of
 20 HP costs 10 coins. You can pick them up again.
 
-**Where this comes from:** `VacLink_DrainEnemyHp` (`0x80081BCC`),
+**Where this comes from:** `mEffectiveDeg` in the ghosts' parameter files (the same in both versions),
+`VacLink_OpposedPullsToRelease` (`0x804D203C`), `VacLink_KickFrames` (`0x804D2034`),
+`VacLink_DrainEnemyHp` (`0x80081BCC`),
 `VacLink_UpdateGeometry` (`0x80081834`), `EnHeartItem_SetupAmount`
 (`0x800D1458`), `Player_HasCoinsForDoubleHeart` (`0x800E70BC`),
-`Player_SubtractHp` (`0x800B968C`), `Player_SetHp` (`0x800B9488`, the dropped coins;
+`Player_SubtractHp` (`0x800B9680`), `Player_SetHp` (`0x800B9488`, the dropped coins;
 also measured in an emulator).

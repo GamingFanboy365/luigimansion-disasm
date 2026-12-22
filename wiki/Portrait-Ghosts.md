@@ -31,6 +31,8 @@ King Boo has a name picture (number 24) but no entry in the list.
 "Placed in" is the room in the map's character tables. Uncle Grimmly is only in
 the second set of tables, the one with the prefix `teiden` ("power cut").
 
+How to make each one show its heart is on [a page of its own](Catching-Portrait-Ghosts.md).
+
 ## HP
 
 Every one of these ghosts has an `mLife` of 100 in its parameter file, bosses

@@ -7,7 +7,7 @@ flag, and everything that differs comes from the few places that read it.
 | Effect | Japan | USA |
 |---|---|---|
 | Ghosts lose HP twice as fast at the start of a pull ([details](Vacuum-and-Damage.md)) | yes | yes |
-| Ghosts stay stunned by the flashlight half as long | yes | yes |
+| Ordinary ghosts stay [stunned](Flashlight.md) by the flashlight half as long | yes | yes |
 | Luigi takes double damage | no | yes |
 | More coins needed for the better heart | no (100) | yes (400 instead of 200) |
 | An extra panel on the screen display | yes | yes |
@@ -17,7 +17,8 @@ flag, and everything that differs comes from the few places that read it.
 - **Catching ghosts is easier.** The faster loss lasts for the first 10 frames of a pull.
   In that time a ghost loses 10 HP instead of 5, so one with 10 HP is caught right away.
   After that, both mansions are the same.
-- **Stunning them is harder.** The flashlight leaves half the time to start the vacuum.
+- **Stunning ordinary ghosts is harder.** The flashlight leaves half the time to start the
+  vacuum. Portrait ghosts are not affected.
 - **Mistakes cost more** in the USA version. A hit that takes 10 HP takes 20.
 
 ## What stays the same

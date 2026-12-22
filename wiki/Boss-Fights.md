@@ -77,6 +77,12 @@ The fewer are left at the split, the harder they are:
 | 2 to 4 | 3 seconds | 6 |
 | 1 | 2.7 seconds | 7 |
 
+**The last ones.** With few left, a Boo flies away when you spray ice near it, and a fleeing
+Boo cannot be frozen. The last one may notice from up to 700 units away. It cannot
+flee while it laughs or dashes, and it only laughs behind your back. So **turn your back
+on it**, stay 300 to 700 units away, and when it laughs, spin round and spray ice. Then
+vacuum it.
+
 The dash comes from behind you, after a laugh. An ordinary touch costs 3 HP. A
 frozen Boo does no damage.
 
@@ -138,7 +144,7 @@ fights are. Every catch, throw, hit and pull was the game's own doing.
 |---|---|
 | Chauncey | beaten in three rounds: 100, 65, 30, 0 HP |
 | Bogmire | beaten in four openings |
-| Boolossus | 14 of 15 Boos caught. The last one kept escaping, and stayed apart for over a minute |
+| Boolossus | beaten: all 15 Boos caught, once in 3 tries with the final method. The other two ran out of time with 1 and 4 left |
 | Bowser | King Boo went from 500 to 170 HP in one run. In others we lowered his health first to reach the end |
 
 What we could measure matched the code: the damage of each attack in the tables for
@@ -160,7 +166,9 @@ Bogmire's trap, and what the pillars leave behind.
   (`0x8006D794`), `AIShadow_ExecFuyu` (`0x8006E47C`), `bfire.prm`.
 - **Boolossus:** `SaEnBossTelesa_ExecFly02` (`0x80137E24`),
   `SaEnBossTelesa_AssignMiniRoles` (`0x80138F2C`),
-  `SaEnBossMiniTelesa_OnPlayerContact` (`0x8013D1DC`), `characterinfo` in
+  `SaEnBossMiniTelesa_OnPlayerContact` (`0x8013D1DC`),
+  `SaEnBossMiniTelesa_CalcWanderDirOrStartNigeru` (`0x8013CAD4`),
+  `SaEnBossMiniTelesa_CanLaughBehindPlayer` (`0x8013C15C`), `characterinfo` in
   `Map/map11.szp`.
 - **Bowser and King Boo:** `KtEnKoopa_ChooseNextAction` (`0x800A441C`),
   `KtEnKoopabomb_Execanger_S4D` (`0x800A963C`), `SaEnKoopaTelesa_DrainHp`

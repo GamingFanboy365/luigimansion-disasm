@@ -17,6 +17,7 @@ the numbers are the ones the game uses, not measurements.
 - [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
+- [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
@@ -25,6 +26,7 @@ the numbers are the ones the game uses, not measurements.
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
+- [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them

@@ -46,11 +46,14 @@ row for each, in room order.
   them have the same waiting time before moving to another room
   (`next_room_wait`, 600).
 - A Boo's remaining HP is saved when it gets away, so damage is not lost.
-- **Catch them with the lights on.** In a dark room a Boo loses HP up to 20 times
-  more slowly, moves up to four times as fast, never drops below 1 HP and cannot
-  be caught.
-- **The 50th Boo pays out.** Catching it makes a special diamond (`rdiamond`)
-  appear at once. It is worth 20,000,000 G.
+- **Catch them with the lights on.** In a dark room a Boo loses HP about 12 times
+  more slowly. Its top speed is four times as high, or five times when it is
+  nearly out of HP. It never drops below 1 HP and cannot be caught.
+- Turning the light on ends all of that at once. A Boo stuck at 1 HP that is still
+  being pulled is then caught right away.
+- **The 50th Boo pays out.** The moment it is caught, a special diamond
+  (`rdiamond`) appears next to Luigi. It is worth 20,000,000 G. Unlike the red
+  diamonds that vanish after 30 seconds, this one stays.
 - Each Boo has four things to say. Which one you get depends on a counter that
   stops at the fourth.
 
@@ -60,5 +63,6 @@ Boolossus and the Boos it splits into are separate and are not in this table.
 that picks the message by Boo number); `TelesaRecord_Init` (`0x800C44A8`),
 `TelesaRecord_SaveHpAndDetach` (`0x800C4DDC`),
 `SaEnTelesa_DrainHp`, `SaEnTelesa_UpdateSpeedParams`,
-`SaEnTelesa_IsCatchableByVacuum` and `SaEnTelesa_OnDespawn`. The light rule and
-the 50th Boo are read from the code and were not tested in play.
+`SaEnTelesa_IsCatchableByVacuum` and `SaEnTelesa_OnDespawn`. We tested the
+light rule and the 50th Boo in an emulator with the USA version, by releasing a
+Boo in the Foyer and setting the light and the Boo count ourselves.

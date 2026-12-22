@@ -368,6 +368,12 @@ found".
   (the test drove controller 1 only), and whether a second view exists but
   was not drawn.
 
+- **Two Boolossus states (candidate).** State 2 of `SaEnBossTelesa` (`80137CDC`,
+  `80137D0C`) makes the big Boo appear and fade out after 300 frames, and state 5
+  of the small Boos (`8013BADC`, `8013BCBC`) makes them spin and shrink. No
+  `EnemyStrategy_SetNextState` call in their own code passes either number; calls
+  from elsewhere were not ruled out.
+
 - **Shared furniture archive path (confirmed in the code).** `Furniture_Spawn`
   (`800267B0`) only calls `RoomArc_AddSharedBinToModel` when its first
   argument is non-zero, and both of its callers (in `GameWorld_PostLoadSetup`)

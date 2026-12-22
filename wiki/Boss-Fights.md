@@ -20,7 +20,9 @@ Bosses need no flashlight stun. Each has its own opening instead.
    horses. They also circle for 3.3 seconds instead of 6, and charge faster.
 2. **Balls.** He launches five, one per second. The side balls vanish at the
    wall. Only the third, from the middle, stays for you to pick up. You have
-   about 13 seconds to use it. If a ball hits you, he launches no more.
+   about 13 seconds to use it. If a ball hits you, he launches no more. Instead he
+   floats up high and laughs, and a level throw passes under him. Hold on to the
+   ball until he sinks again.
 
 Hit him with the ball and you can vacuum him for about 10 seconds, and at no
 other time. Once you take 35 HP in one pull, he starts to break free, then
@@ -57,8 +59,9 @@ The big Boo has no health and can never be vacuumed. You win by catching all 15
 small Boos.
 
 **Splitting him.** Each of the two statues has a point that bursts him. It works
-only once he has flown for 4 seconds. Your vacuum can pull him towards it.
-Touching him costs 10 HP.
+only once he has flown for 4 seconds. Your vacuum pulls him to a spot about 390
+units in front of the nozzle and holds him there. So stand with the statue between
+you and him, and aim up at its top. Touching him costs 10 HP.
 
 **Catching them.** The small Boos stay apart for 20 seconds, then gather again.
 An unfrozen one cannot be caught: freeze it with ice, then vacuum it. The last
@@ -94,14 +97,16 @@ Bowser cannot be vacuumed. King Boo, inside him, has the health.
 | Three bombs | you are farther away | 10 in the blast, 5 to touch |
 | Jump | you are very far away | 20 |
 
-**The opening.** Pick up a bomb with the vacuum and fire it at his head. Bombs
+**The opening.** Pick up a bomb with the vacuum and fire it at his head. The
+vacuum does not draw bombs in from afar: the nozzle must be almost touching one. Bombs
 explode 10 seconds after he throws them. A hit knocks the head off and King Boo
 comes out for about 6.5 seconds. If you are pulling him when time runs out, you
 get up to 3 seconds more.
 
 You drain up to 30 HP per second when close, but only about half that from 500 units
-away, and nothing from 900. One opening
-is worth about 284 HP at most, so you need **at least two**.
+away, and nothing from 900. So don't run away from King Boo while you pull: stay near
+him. And don't pick up another bomb first, because you can't vacuum while you hold
+one. One opening is worth about 284 HP at most, so you need **at least two**.
 
 **The loose head** fires ice when you come near King Boo, at most once every 2
 seconds. A hit costs 10 HP and freezes you. You then lose 1 HP every third of a
@@ -125,13 +130,26 @@ you pick up King Boo's crown.
   code that starts either one.
 - Bowser's forced fire breath is covered in [Unused content](Unused-Content.md).
 
-**Tested in an emulator:** all four fights ran, and what we could measure matched the
-code: the damage of each attack in the tables for Chauncey and Bogmire, a touch of
-either kind of Boo, Bowser's bombs, ice and spitting, every opening's length, the
-seven shadows, the freeze times, the dash damage, the point where Chauncey and Bogmire
-break free, how fast King Boo loses HP, the "small mercy" check and the backwards head.
-We forced most openings instead of playing for them. The most we drained from King Boo
-in one opening was 198 HP; 284 is the limit by the sums.
+**Tested in an emulator:** a small program of ours fought all four bosses. It placed
+and aimed Luigi and refilled his health and ice, so it says nothing about how hard the
+fights are. Every catch, throw, hit and pull was the game's own doing.
+
+| Boss | How it went |
+|---|---|
+| Chauncey | beaten in three rounds: 100, 65, 30, 0 HP |
+| Bogmire | beaten in four openings |
+| Boolossus | 14 of 15 Boos caught. The last one kept escaping, and stayed apart for over a minute |
+| Bowser | King Boo went from 500 to 170 HP in one run. In others we lowered his health first to reach the end |
+
+What we could measure matched the code: the damage of each attack in the tables for
+Chauncey and Bogmire, a touch of either kind of Boo, the dashes, Bowser's bombs, ice and
+spitting, the length of the openings, the horses' turns, the seven shadows, the freeze
+times, the 4 and 20 seconds of Boolossus, the 200 HP limit of the backwards head and the
+"small mercy". The most we drained from King Boo in one opening was 198 HP; 284 is the
+limit by the sums.
+
+Only read from the code: how long you can hold a shadow ball, the light that ends
+Bogmire's trap, and what the pillars leave behind.
 
 **Where this comes from.** Read from the code and the parameter files.
 

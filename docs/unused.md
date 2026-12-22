@@ -492,6 +492,17 @@ that it was not meant is our guess):
   `RoomArc_ClearSharedList`. So furniture can never take its model parts from
   a shared archive in the retail game.
 
+- **Control layout 0 (confirmed in the code and in an emulator).**
+  `PlayerInput_FillDefaultConfig` (`80081098`) knows the layouts 0, 1 and 2.
+  Layout 0 is layout 1 with the main stick and the C-stick swapped. Player
+  message `0x24` sets the layout, and its senders (`ControllerScreen_Run`,
+  `PauseMenu_Run`, `GameOptions_SendSettingToPlayer`) only pass 1 or 2.
+  Sent by hand, layout 0 works.
+
+- **Player camera set 9 (code).** `PlayerCam_StaticData+0x38` holds 16
+  parameter sets. No call of `PlayerCam_SelectParamSet` asks for set 9
+  (466, 410, 781, 1335).
+
 - **Luigi's fright levels (confirmed in the code and in an emulator).**
   The object at Player+`0x7E8` (`PlayerTimedMode_*`) has four modes with a
   duration, a factor on the maximum HP and a factor on the walking speed

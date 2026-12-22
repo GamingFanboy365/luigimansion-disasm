@@ -80,7 +80,7 @@ In the USA version Luigi loses twice as much HP in the hidden mansion. The
 Japanese version has no such rule. See [Hidden Mansion](Hidden-Mansion.md).
 
 Every hit also makes him drop coins: one for every 2 HP lost, rounded down. A hit of
-20 HP costs 10 coins. You can pick them up again.
+20 HP costs 10 coins. You can pick them up again, but they vanish after 5 seconds; see [Picking up money](Picking-Up-Money.md).
 
 **Where this comes from:** `mEffectiveDeg` in the ghosts' parameter files (the same in both versions),
 `VacLink_OpposedPullsToRelease` (`0x804D203C`), `VacLink_KickFrames` (`0x804D2034`),

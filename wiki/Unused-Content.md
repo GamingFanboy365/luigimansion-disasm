@@ -59,6 +59,7 @@ page is a tour; the evidence for each item is in
   missing a letter. See [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md#two-that-never-come).
 - **Luigi's fear.** The heart on the screen could beat faster when Luigi was frightened, in four levels. Nothing frightens him any more.
   See [The heart on the screen](The-Heart-on-the-Screen.md#the-fright-that-was-cut).
+- **A third control setting** with the two sticks swapped. It works, but no menu offers it. See [Controls](Controls.md#the-third-setting).
 - **Two-player views.** The program can set up a second player's view, but the
   count of extra players is never raised. Forcing it in an emulator ran without
   crashing.

@@ -3,7 +3,7 @@
 What Luigi can do besides walking and vacuuming, and what he almost could do. The
 developers' own names for his states are still in the game, and this page uses them.
 Doors are on [keys and doors](Keys-and-Doors.md), and the vacuum has
-[its own page](Vacuum-and-Damage.md).
+[its own page](Vacuum-and-Damage.md). The two control settings are under [controls](Controls.md).
 
 ## How fast he is
 

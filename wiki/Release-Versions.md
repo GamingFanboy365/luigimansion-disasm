@@ -35,6 +35,8 @@ here.
 - **After the last picture of the staff roll**, the USA version waits at most ten seconds for the music to
   finish. Japan waits as long as it takes.
 - **The ghost list** says "Years Old" in the USA. Japan has no such words.
+- **Special camera views** end when Luigi changes rooms, in the USA version only; see
+  [The camera](The-Camera.md#special-views).
 - **Bowser's bombs** rumble and thud in the USA version only.
 - **Two spots in the mansion** have a slightly different shape, see
   [Floors and walls](Floors-and-Walls.md).

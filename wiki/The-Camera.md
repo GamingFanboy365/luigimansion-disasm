@@ -1,7 +1,8 @@
 # The camera
 
-The camera in Luigi's Mansion never turns around. It always looks from the front of the house toward the back, as if the front wall
-of each room had been taken off. It only slides along with Luigi, and it moves up and down a little.
+While you play, the camera in Luigi's Mansion never turns around. It always looks from the front of the house toward the back, as if
+the front wall of each room had been taken off. It only slides along with Luigi, and it moves up and down a little. Only
+[cutscenes](Cutscenes.md) and the first seconds of some boss fights show another side.
 
 ## Where it stands
 
@@ -48,18 +49,27 @@ he does. There it drops to about 60 % at once, and from 200 units on it is as fa
 
 Some moments have a view of their own. It ends when Luigi leaves the room, if nothing else ended it before.
 
-| When | What the camera does |
-|---|---|
-| fighting [Chauncey](Boss-Fights.md), Boolossus and Bowser | keeps its eye on the boss |
-| a ghost of Neville's family gets up (`OKIRU`) | looks toward the ghost |
-| Mr. Luggs is disturbed at [dinner](Dinner-with-Mr-Luggs.md) | looks toward him |
-| Biff Atlas is hit by the swinging bag | looks toward him |
-| [the twins](Hide-and-Seek.md) begin to fight, and Sir Weston wakes up | looks down from higher up |
-| something hanging from the ceiling is about to fall | looks down steeply from high above |
-| Bogmire's fight | has a view of its own, which changes with what the shadows do |
-| the money is counted | goes to the character it is waiting for |
+| When | Behind Luigi | Above him | What it does |
+|---|---|---|---|
+| Mr. Luggs is disturbed at [dinner](Dinner-with-Mr-Luggs.md), a ghost of Neville's family gets up (`OKIRU`), or the swinging bag hits Biff Atlas | up to 1,420 | about 1,000 | looks at a point between Luigi and the ghost |
+| Sir Weston wakes up | 1,400 | 1,060 | follows Luigi from high up |
+| [the twins](Hide-and-Seek.md) begin to fight | 1,420 | 960 | the same, a little lower |
+| a hanging piece of furniture is about to fall | 500 | 2,150 | looks down almost straight, like a map |
+| the money is counted | | | goes to the character it is waiting for |
 
-[Cutscenes](Cutscenes.md) have cameras of their own.
+"A point between" is the middle between the two, but never more than 300 units from Luigi. So a ghost at the far end of a
+room does not pull the camera away from him.
+
+### Boss fights
+
+Each of the four [bosses](Boss-Fights.md) has a different camera.
+
+| Boss | How far back | What it does |
+|---|---|---|
+| Chauncey | twice the distance between Luigi and Chauncey, but at least about 1,650 | keeps both in the picture. The farther Luigi runs, the smaller everything gets |
+| Bogmire | 3,000, and 1,650 above | looks down on the graveyard. It follows only about 60 % of Luigi's movement, so he moves toward the edge of the picture |
+| Boolossus | 2,740, and 820 above | keeps its eye on the middle between Luigi and Boolossus, always from the same distance |
+| Bowser | 2,230, and 230 above | the same from low down. Before the fight starts it shows Bowser from the side |
 
 ## What was tested
 
@@ -70,7 +80,15 @@ In an emulator, with the USA version. Our program put Luigi in more than 20 plac
 - Seven of the eleven narrow hallways were tried: 7, 44, 49, 54, 62, 64 and 71. All behaved as described.
 - With the stick down the camera began to rise after 36 frames and was at the top after 114. In hallway 29 it did not rise.
 - The furniture rule was tried by asking the game's own routine about ten distances.
-- The special views are read from the code only.
+- **Mr. Luggs:** we let him be disturbed in the usual way. The camera rose and looked at the exact middle between him and Luigi.
+- **The other special views:** we switched them on with the game's own routine in a hallway, with Luigi standing still. For the
+  views that look at a ghost we chose points 400 and 900 units away. The view for the money count was not tried.
+- **Bosses:** we watched the camera for 30 seconds of each fight while Luigi hardly fought back. Later parts of the fights
+  can look different.
+- A special view did end when Luigi was put in another room.
+
+**Japanese version:** it does not end a special view when Luigi changes rooms. That check was added for the USA version. In
+Japan a view lasts until the ghost, the scene or the boss that started it switches it off.
 
 **Where this comes from:** `PlayerCam_UpdateFollow` (`0x8002134C`), `PlayerCam_CalcEyePos` (`0x80020E8C`),
 `PlayerCam_CalcLookAtPos` (`0x80020FAC`), `PlayerCam_SelectParamSetForPlayer` (`0x80021268`) with the table at `0x802FFC48`,

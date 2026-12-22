@@ -39,6 +39,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [Controls](Controls.md): what Standard and Sidestep really change, and a third setting nobody can choose
 - [The camera](The-Camera.md): where it stands, when it rises, and why narrow hallways look different
 - [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
@@ -48,6 +49,7 @@ the numbers are the ones the game uses, not measurements.
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
+- [Picking up money](Picking-Up-Money.md): how long coins and bills stay, and when touching beats vacuuming
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 

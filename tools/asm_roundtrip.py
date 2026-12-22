@@ -13,10 +13,40 @@ import argparse
 import hashlib
 import os
 import re
+import struct
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+
+def keep_alive(objs) -> list:
+    """One global symbol of every section, for the linker script's FORCEACTIVE.
+
+    decomp-toolkit flags the symbols of its own objects as "force active" in
+    their `.comment` section. GNU as writes no such section, so mwld would
+    leave out a section that nothing live refers to; naming one of its symbols
+    keeps it.
+    """
+    found = []
+    for path in objs:
+        d = Path(path).read_bytes()
+        shoff, = struct.unpack(">I", d[32:36])
+        count, = struct.unpack(">H", d[48:50])
+        heads = [struct.unpack(">10I", d[shoff + 40 * i:shoff + 40 * i + 40]) for i in range(count)]
+        sections = {}
+        for h in heads:
+            if h[1] != 2:                               # SHT_SYMTAB
+                continue
+            strtab = heads[h[6]][4]
+            for off in range(h[4], h[4] + h[5], 16):
+                name, _, _, info, _, shndx = struct.unpack(">IIIBBH", d[off:off + 16])
+                if info >> 4 and name and 0 < shndx < count and shndx not in sections:      # not STB_LOCAL
+                    text = d[strtab + name:d.index(b"\0", strtab + name)].decode("latin-1")
+                    if re.fullmatch(r"\w+", text):      # the script cannot spell names such as a<b>
+                        sections[shndx] = text
+        found += sections.values()
+    return found
 
 
 def main() -> int:
@@ -87,10 +117,15 @@ def main() -> int:
     new_objs = [str(out_dir / f"{unit_path(o)}.o") for o in objs]
     rsp = build / "asm_main.elf.rsp"
     rsp.write_text(" ".join(new_objs))
+    script = (build / "ldscript.lcf").read_text()
+    known = set(script.split())
+    keep = [n for n in dict.fromkeys(keep_alive(new_objs)) if n not in known]
+    lcf = build / "asm_ldscript.lcf"
+    lcf.write_text(re.sub(r"(FORCEACTIVE\s*\{\n)", lambda m: m[1] + "".join(f"    {n}\n" for n in keep), script, count=1))
     link = [
         "build/tools/wibo", "build/compilers/GC/1.3.2/mwldeppc.exe",
         "-fp", "hardware", "-nodefaults",
-        "-lcf", str(build / "ldscript.lcf"),
+        "-lcf", str(lcf),
         "-o", str(elf), f"@{rsp}",
     ]
     r = subprocess.run(link, capture_output=True, text=True)

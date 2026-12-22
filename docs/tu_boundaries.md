@@ -9,7 +9,8 @@ The 180 high- and 35 medium-confidence `.text` TUs are applied in
 `config/GLME01/splits.txt`, each with its `.sdata2` range. Units are named
 `auto/tu_<start>.cpp`, or `auto/<file>` where a `__FILE__` string names the
 file. Both the normal build and `tools/asm_roundtrip.py` still produce
-the retail `main.dol`. Low TUs remain proposals.
+the retail `main.dol`. Low TUs remain proposals, but the certain middle part of
+159 of them is applied as `auto/core_<start>.cpp` (see "Cores" at the end).
 
 Data-section ranges for these units (`.rodata`, `.data`, `.bss`, `.sdata`,
 `.sbss`) are worked out separately by `tools/tu_data_ranges.py`; see
@@ -845,3 +846,42 @@ longer the code directly before it).
   `GXInit` (801F1A8C) and `GXSetClipMode` (801FA540); that is evidence for
   the library, not for its edges or its files, and no code-derived boundary
   confirms an edge, so nothing was applied from it.
+
+## Cores: the certain part of undecided files
+
+`tools/tu_cores.py` adds a unit for files whose ends are not known exactly. The
+evidence often proves that a boundary lies somewhere in a short stretch of
+functions without saying where. The code between two such stretches is certain
+all the same: it lies between the two boundaries wherever they are.
+
+- There are 159 cores with 712,872 bytes of code. They are named
+  `auto/core_<start>.cpp`; `auto/tu_<start>.cpp` still means that both ends are
+  placed.
+- **A core is a lower bound.** The real file also holds some of the functions
+  beside it.
+- **A core can hold more than one file**, because small files may leave no trace
+  of their boundary. For 83 of the 159, links between the functions prove that
+  they are one file. The other units have the same limit.
+- `.text` is 90% assigned with them. The functions in the undecided stretches,
+  210,552 bytes, stay out. Nothing in the binary found so far says which
+  neighbour they belong to.
+
+Self-test: each boundary that is known for sure was hidden, and the method run
+again.
+
+| Result | Boundaries |
+|---|---|
+| a stretch was found that holds the hidden boundary | 146 |
+| only another boundary next to it was found, so a core ran across the hidden one | 4 |
+| nothing was found, so a core ran across it | 14 |
+| the hidden boundary was ruled out, which would make a core's edge wrong | 0 |
+
+So the edges of a core can be trusted, but about one boundary in nine goes
+unnoticed inside a core.
+
+`__destroy_global_chain` is cut out of the core around it. It is listed in
+`.dtors` after an entry of `__init_cpp_exceptions.cpp`, although its code comes
+first, and decomp-toolkit can only order that when it is a piece of its own.
+
+Run `tu_cores.py --apply` on a build made from a list without cores. The tool
+stops if a file known to be one would be cut in two.

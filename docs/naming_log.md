@@ -17944,3 +17944,9 @@ steps the USA build keeps inside one function are functions of their own.
 
 18 tables of file names and handlers also had their Japanese name on the text string
 just before them. The names now sit on the tables.
+
+### Added later
+
+| Address (GLMJ01) | Name | Evidence |
+|---|---|---|
+| `8048E028` | `AudioSeq_TrackRecords` | 256 records of 0x40 bytes that had no symbol in the Japanese list. `AudioSeqTrack_InitPool` hands one to each track (`AudioSeqTrack_Pool` + 0x40440 + i*0x40), with the same code as in the USA build |

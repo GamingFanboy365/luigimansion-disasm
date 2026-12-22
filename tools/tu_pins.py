@@ -141,7 +141,8 @@ class Ctx:
         self.text_end = self.addrs[-1] + self.prog.sizes[-1]
         # applied units
         self.units = [(u["secs"][".text"][0][0], u["secs"][".text"][0][1], u["name"]) for u in m.units
-                      if u["secs"][".text"][0][0] >= TB.TEXT_START]
+                      if u["secs"][".text"][0][0] >= TB.TEXT_START
+                      and not u["name"].startswith("auto/core_")]  # their ends are not file boundaries
         self.unit_edges: Dict[int, str] = {}
         for s, e, name in self.units:
             for a in (s, e):

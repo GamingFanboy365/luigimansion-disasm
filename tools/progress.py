@@ -12,7 +12,10 @@ without the game disc. Three metrics, all measured in bytes:
            exception-table entries (@etb_/@eti_), and the number constants
            of .sdata2 (a literal such as 0.5 in the source has no name).
   Splits   bytes of all sections that sit inside a named translation unit
-           in splits.txt (dtk's own `auto_*` splits do not count).
+           in splits.txt (dtk's own `auto_*` splits do not count). Units
+           named `auto/core_*` are the certain middle part of a file whose
+           exact ends are unknown (tools/tu_cores.py); they count too, and
+           the README states their share.
 
 Overall = 50% Code + 30% Data + 20% Splits.
 
@@ -32,6 +35,7 @@ from typing import Dict, List, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 
 CODE_SECTIONS = {".init", ".text"}
+CORE_PREFIX = "auto/core_"
 WEIGHTS = {"code": 0.5, "data": 0.3, "splits": 0.2}
 OTHER_VERSIONS = ("GLMJ01",)  # listed under the main version in README.md
 
@@ -118,18 +122,21 @@ def calculate(version: str) -> Dict:
     fn_total = fn_done = 0
     data_total = data_done = 0
     obj_total = obj_done = 0
-    all_total = split_done = 0
+    all_total = split_done = core_done = 0
 
-    def in_split(addr: int) -> bool:
-        return any(start <= addr < end for _, start, end in splits)
+    def split_of(addr: int):
+        return next((name for name, start, end in splits if start <= addr < end), None)
 
     for sym in symbols:
         size = sym["size"]
         if size == 0 or sym["type"] == "label" or sym["name"].startswith("gap_"):
             continue
         all_total += size
-        if splits and in_split(sym["addr"]):
+        unit = split_of(sym["addr"])
+        if unit is not None:
             split_done += size
+            if unit.startswith(CORE_PREFIX):
+                core_done += size
         if sym["section"] in CODE_SECTIONS:
             if sym["type"] != "function":
                 continue
@@ -155,6 +162,7 @@ def calculate(version: str) -> Dict:
         "data": {"done": data_done, "total": data_total, "objects_done": obj_done,
                  "objects_total": obj_total, "percent": pct(data_done, data_total)},
         "splits": {"done": split_done, "total": all_total, "units": len({u for u, _, _ in splits}),
+                   "cores": len({u for u, _, _ in splits if u.startswith(CORE_PREFIX)}), "core_percent": pct(core_done, all_total),
                    "percent": pct(split_done, all_total)},
     }
     result["overall"] = sum(result[k]["percent"] * w for k, w in WEIGHTS.items())
@@ -204,6 +212,13 @@ def render_markdown(r: Dict) -> str:
         "done, because they have no name to find. Number constants count since December",
         "2026; before that, Data for `GLME01` stood at 99.46%. Most names are our own",
         "descriptions, not the original ones.",
+        "",
+        f"Of the {s['units']} units, {s['units'] - s['cores']} have both ends placed; they make up "
+        f"{s['percent'] - s['core_percent']:.2f} points of Splits. The other",
+        f"{s['cores']} are \"cores\" ({s['core_percent']:.2f} points), counted since December 2026: the certain middle "
+        "part of a file",
+        "whose exact ends are unknown. A unit can still hold more than one source file. See",
+        "[docs/tu_boundaries.md](docs/tu_boundaries.md).",
     ]
     return "\n".join(lines)
 

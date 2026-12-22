@@ -19982,6 +19982,7 @@ AudioSeqTrackReg_Table = .bss:0x8044DAC8; // type:object size:0x100 data:4byte
 AudioSeq_CmdArgs = .bss:0x8044DBC8; // type:object size:0x20 data:4byte
 AudioSeqTrack_Pool = .bss:0x8044DBE8; // type:object size:0x40400
 AudioSeq_RootTracks = .bss:0x8048DFE8; // type:object size:0x40 data:4byte
+AudioSeq_TrackRecords = .bss:0x8048E028; // type:object size:0x4000
 J2DPrint_Mutex = .bss:0x80492028; // type:object size:0x18
 J3DSys_Instance = .bss:0x80492040; // type:object size:0x120
 J3DMtxCalc_CurrentMtx = .bss:0x80492160; // type:object size:0x30 align:4 data:float

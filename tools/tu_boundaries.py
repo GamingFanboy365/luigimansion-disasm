@@ -89,7 +89,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dol import Dol  # noqa: E402
-from symtab import SymbolTable, asm_symbol_addr  # noqa: E402
+from symtab import SymbolTable, asm_symbol_addr, switch_tables  # noqa: E402
 from xrefs import XRefs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -126,6 +126,7 @@ class Program:
                       key=lambda s: s.addr)
         self.obj_addrs = [s.addr for s in objs]
         self.objs = objs
+        self.switch_tables = switch_tables(st, dol)
         labels = sorted((s.addr, s.section) for s in st.symbols if s.section in DATA_SECTIONS)
         self.label_addrs = [a for a, _ in labels]
         self.label_secs = [sec for _, sec in labels]
@@ -215,7 +216,7 @@ def classify(prog: Program, addr: int) -> Optional[Literal]:
         return Literal(addr, sec, "local", None, o.size)
     if sec not in LITERAL_SECTIONS or o is None:
         return None
-    if o.name.startswith("jumptable_"):
+    if o.addr in prog.switch_tables:
         return Literal(addr, sec, "jumptable", None, o.size)
     if "data:string" in o.attrs:
         s = prog.dol.cstring(addr)

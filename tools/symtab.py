@@ -1,5 +1,6 @@
 """Read and edit decomp-toolkit symbols.txt files while preserving layout."""
 
+import bisect
 import re
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -112,3 +113,20 @@ def asm_symbol_addr(name: str, sym_addr: Dict[str, int]) -> Optional[int]:
         except ValueError:
             return None
     return None
+
+
+def switch_tables(table: "SymbolTable", dol) -> set:
+    """Addresses of the switch tables: objects whose words all point inside one
+    function, past its first instruction. Told by content, because dtk's
+    placeholder name `jumptable_<address>` goes away when a table is named."""
+    funcs = sorted((s.addr, s.addr + s.size) for s in table.symbols if s.type == "function" and s.size)
+    starts = [a for a, _ in funcs]
+    out = set()
+    for s in table.symbols:
+        if s.type != "object" or s.section not in (".data", ".rodata", ".sdata") or s.size < 8 or s.size % 4:
+            continue
+        words = [dol.u32(a) or 0 for a in range(s.addr, s.addr + s.size, 4)]
+        i = bisect.bisect_right(starts, words[0]) - 1
+        if i >= 0 and all(funcs[i][0] < w < funcs[i][1] for w in words):
+            out.add(s.addr)
+    return out

@@ -398,9 +398,15 @@ def port_splits(A: Build, B: Build, pairs, data):
     ctor = {A.dol.u32(a): a for a in ctor_slots(A)}
     ctor_b = {B.dol.u32(b): b for b in ctor_slots(B)}
     slot = {a: ctor_b[where[f]] for f, a in ctor.items() if where.get(f) in ctor_b}
+    # the short .dtors list names one function twice, so its entries pair up by position
+    da, db = ctor_slots(A, "_dtors"), ctor_slots(B, "_dtors")
+    same = len(da) == len(db) and all(where.get(A.dol.u32(a)) == B.dol.u32(b) for a, b in zip(da, db))
+    dtor = dict(zip(da, db)) if same else {}
 
     def edge(sec, start, end):
-        if sec in (".ctors", ".dtors"):
+        if sec == ".dtors":
+            return (dtor[start], dtor[start] + 4) if start in dtor and end == start + 4 else None
+        if sec == ".ctors":
             return (slot[start], slot[start] + 4) if start in slot and end == start + 4 else None
         b0 = where.get(start)
         b1 = where.get(end, ends.get(end))
@@ -443,8 +449,8 @@ def port_splits(A: Build, B: Build, pairs, data):
     return dict(done)
 
 
-def ctor_slots(build: Build):
-    a = build.addr_of.get("_ctors")
+def ctor_slots(build: Build, table="_ctors"):
+    a = build.addr_of.get(table)
     out = []
     while a is not None and build.dol.u32(a):
         out.append(a)

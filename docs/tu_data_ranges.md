@@ -1,25 +1,60 @@
 # Data-section ranges for the applied translation units
 
-Scope: the 215 units already applied in `config/GLME01/splits.txt` (GLME01,
-USA). For each unit the tool proposes ranges in `.rodata`, `.data`, `.bss`,
+Scope: the units applied in `config/GLME01/splits.txt` (GLME01, USA; 215 of
+them in the first pass). For each unit the tool proposes ranges in `.rodata`, `.data`, `.bss`,
 `.sdata` and `.sbss`. Inputs were only `orig/GLME01/sys/main.dol`, the dtk
 assembly in `build/GLME01/asm`, `config/GLME01/symbols.txt`, `splits.txt`
 and the project's own tools and docs.
 
-## Update: the window rule and the second build
+## Update: cores, the window rule and the second build
 
 This section describes the current state of `splits.txt`. The numbers in the
-sections below it are from the first pass, before the window rule.
+sections below it are from the first pass.
+
+The list now has 378 units: 219 with both ends placed, and 159
+**cores**, the certain middle part of a file whose exact ends are not known
+([tu_boundaries.md](tu_boundaries.md), "Cores").
 
 | Section | Units with a range | Bytes | Share of section |
 |---|---|---|---|
-| `.rodata` | 54 | 3,512 | 7.0% |
-| `.data` | 145 | 121,940 | 7.8% |
-| `.bss` | 61 | 272,048 | 21.2% |
-| `.sdata` | 137 | 13,112 | 39.9% |
-| `.sbss` | 37 | 864 | 13.7% |
+| `.text` | 378 | 1,909,552 | 90.2% |
+| `.rodata` | 99 | 8,340 | 16.7% |
+| `.data` | 225 | 1,092,772 | 69.8% |
+| `.bss` | 108 | 1,129,148 | 88.0% |
+| `.sdata` | 200 | 16,112 | 49.0% |
+| `.sbss` | 87 | 2,420 | 38.5% |
 
-180 of the 219 units have at least one data range.
+299 of the 378 units have at least one data range. Most of the gain is a few
+very large objects: `StaticDataArc` alone is 18% of the Splits score.
+
+What changed in the tool:
+
+- **Addresses are followed along the control flow.** A register counts as known
+  at a label only when every way to reach the label agrees on it. Before, a
+  value set in one `case` of a `switch` leaked into the next one, and
+  `JAAMain_SeqCallback` seemed to use `StereoStream_Work`. That buffer now goes
+  to `auto/tu_80193A38.cpp`, the only unit that uses it.
+- **Offsets over 32 KB** (`addis`) and **loop indexes that start at 0** are
+  followed too. The first ties `StaticDataArc` to the boot scene, whose code
+  reaches a table behind it from the file's own pool base (`8021DFC0` +
+  `0xE1074`). The second gives `AudioSeq_TrackRecords` its owner.
+- **Switch tables are recognised by content**: words that all point inside one
+  function. They used to be recognised by their placeholder name, so naming
+  them hid them from the tool.
+- **Functions after the last possible start of a unit count as proven**, also in
+  units whose exact start is open.
+- **The near rule (kind N).** An object used only by one core and the undecided
+  stretches next to it goes to that core, when link order allows it. So does
+  everything between a pool base and what the pool reaches, when one of them is
+  such an object. Scored on objects whose owner is known: 17 right, 0 wrong.
+
+Nineteen older ranges became smaller. In `auto/tu_80020920.cpp`, `.data` and
+`.sdata` had taken in objects that belong to files before it. In
+`auto/tu_80161618.cpp`, `.sbss` lost one pointer so that the single byte behind it
+is not left in a piece too small to build. The other sixteen end in objects that
+nothing ties to one file, mostly unused header constants and class names. Many
+of those used to be hidden inside an oversized symbol, which has since been cut
+to its true size.
 
 **The window rule (kind W).** Being the only unit whose code uses a variable
 does not prove that the unit defines it (control U in the self-test misses
@@ -29,14 +64,13 @@ counting its own anchors.
 
 | Test on objects whose unit is known from a static initialiser or a link | Count |
 |---|---|
-| Rule claims the object, and is right | 197 |
+| Rule claims the object, and is right | 214 |
 | Rule claims the object, and is wrong | 0 |
-| Sole user is the wrong unit, and the rule refuses it | 5 |
+| Sole user is the wrong unit, and the rule refuses it | 6 |
 
-This is strong evidence, not proof. The rule made 1,797 claims, and a few of
-them contradicted each other: eight had to go to put the rest in order. Every
-claim that is out of order with any other claim is therefore dropped (103),
-because nothing says which side is wrong. A small number of wrong claims with
+This is strong evidence, not proof. The rule makes 1,895 claims after
+every claim that is out of order with another one is dropped (121), because
+nothing says which side is wrong. A small number of wrong claims with
 no contradiction may remain. They would show up as `W` in the `kinds` column
 of the `--tsv` table.
 
@@ -56,16 +90,19 @@ It finds so few because most files are the same in both builds, and the
 padding between two files only changes when the sizes before it change by
 something other than a multiple of the alignment.
 
-**Large objects still without a unit.** These make up most of what the Splits
-score is missing.
+**Large objects still without a unit.** What the Splits score still misses is
+9.3 points of `.data`, 4.2 of `.text`, 3.0 of `.bss` and 1.2 of everything else.
 
 | Object | Why it is not assigned |
 |---|---|
-| `StaticDataArc` (`.data`, 0xDD380 bytes plus padding) | It lies between data used by the boot scene, so it belongs to that file. The end of that file's code is not known: nothing separates it from the title scene. |
-| `StereoStream_Work` (`.bss`) | The evidence points to two different runs of code. |
-| `AudioSeqTrack_Pool`, `AudioFileStream_Slots`, `AudioChMgr_GlobalChannels` and other audio buffers | They belong to the sound engine (`80195248`-`801ADEE4`), which is several files that could not be told apart. |
-| `SystemFontData` (`.data`) | Only used by a unit that link order rules out, so it is probably a file of its own. |
-| `MemCard_State` (`.bss`) | Only used by the first functions of `auto/tu_801858E4.cpp`, and those are not proven to belong to that unit. |
+| `SystemFontData` (`.data`, 186 KB, 3.7 points) | Only used by a unit that link order rules out, so it is probably a file of its own, with no code. |
+| `MemCard_State` (`.bss`, 1.0) | Only used by functions beside `auto/tu_801858E4.cpp` that are not proven to belong to it. |
+| `AudioDsp_ChannelBlocks`, `AudioThread_Work` (`.bss`, 0.8) | Used by functions in an undecided stretch of the sound engine. |
+| `ObjArc_SlotTable`, `ObjType_Table`, `NoiseBytes_Buffer` | The same: every user lies in, or next to, an undecided stretch. |
+| `CosTableS16`, `CharArc_Table` | Used from many files, so the users do not show the owner. |
+
+Giving each of these a "file" of its own would raise the score without adding
+knowledge, so they stay out.
 
 ## Files
 
@@ -211,6 +248,11 @@ reference to the vtable is in R, there is at least one of each, and all of
 those functions are proven. It claims 59 of 429 vtables.
 
 ### Fitting the ranges to dtk and to the round-trip
+
+The second point below is history. `tools/asm_roundtrip.py` now tells the linker
+to keep one symbol of every section (`FORCEACTIVE`), as decomp-toolkit does for
+its own objects. No range is shortened for its sake any more, and class
+`Liveness` is gone.
 
 - Ranges start and end where a symbol starts. One range was trimmed by 3
   bytes because it began at an odd-addressed byte object
@@ -441,9 +483,8 @@ through a base, P would claim it. Only the `SinTableS16` and
    one `.data` base and 6 more than one `.bss` base. This could give finer
    `.text` boundaries later; it was not used here.
 3. **RTTI records without a vtable** exist (`EnChase` is one) and nothing
-   refers to them. Any future split
-   that isolates them in their own piece breaks `asm_roundtrip.py` while
-   the normal build still passes.
+   refers to them. A split that isolates them in their own piece used to break
+   `asm_roundtrip.py`; it now keeps such pieces.
 4. `symbols.txt` joins some neighbouring objects into one symbol
    (`lbl_8035BFC4`, 0xA4 bytes, holds pointer lists, a run of zeros and a
    class-name string). Ranges follow the symbols as they are; none was
@@ -478,6 +519,10 @@ python3 tools/tu_data_ranges.py --selftest --findings
 python3 tools/tu_data_ranges.py --tsv build/GLME01/tu_data_ranges.tsv
 python3 tools/tu_data_ranges.py --apply             # tier high into splits.txt
 python3 tools/tu_data_ranges.py --apply --tier medium
+# the Japanese build: port the units, then add what its own code shows
+python3 tools/port_symbols.py --from GLME01 --to GLMJ01 --splits
+python3 tools/tu_data_ranges.py --splits config/GLMJ01/splits.txt --symbols config/GLMJ01/symbols.txt \
+    --dol orig/GLMJ01/sys/main.dol --asm build/GLMJ01/asm --extend --apply
 python3 configure.py && ninja && python3 tools/asm_roundtrip.py
 ```
 

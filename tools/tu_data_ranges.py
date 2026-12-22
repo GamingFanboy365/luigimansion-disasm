@@ -43,6 +43,10 @@ Anchor kinds:
       the variable, and that region also lies strictly between the regions
       of the nearest S/J/F/P/G/I/L anchors on both sides (the region's own
       anchors are not counted). See add_window_rule()
+  N   used only by one core (tools/tu_cores.py) and the undecided stretches
+      of code next to it, inside the link-order window; and every object
+      between a pool base and its targets when one of them is such an
+      object. See add_near_rule()
   V   vtable rule (tier medium only), see add_vtable_rule()
 
   GA, IA (address in r3 at a call inside a guarded block or a static
@@ -60,7 +64,7 @@ cannot be shown to belong to it. Anchors claimed by those functions get a
 
 Tiers:
 
-  high    kinds S J F P G I W from proven functions, plus L
+  high    kinds S J F P G I W N from proven functions, plus L
   medium  also the `?` kinds and V. These are right if the unit's .text
           start is the true start of its translation unit.
 
@@ -75,9 +79,7 @@ Rules:
     the table say when a boundary is known to be exact: `adjacent` (the
     neighbouring symbol is an anchor of another region) or `pool-base`
     (the range starts at the unit's pool base; see pool_report()).
-  * Ranges are cut to symbol boundaries on 4-byte alignment, and shrunk
-    where a leftover piece would be dropped by the round-trip link
-    (class Liveness).
+  * Ranges are cut to symbol boundaries on 4-byte alignment.
 
 Self-test (`--selftest`): each anchor kind is hidden in turn, the spans are
 rebuilt from the other kinds, and the hidden anchors are scored: `also`
@@ -95,6 +97,7 @@ Usage:
     python3 tools/tu_data_ranges.py --tsv ranges.tsv        # per-unit table, both tiers
     python3 tools/tu_data_ranges.py --apply [--tier medium] # rewrite splits.txt
     python3 tools/tu_data_ranges.py --write-splits FILE     # write new splits to FILE
+    --splits/--symbols/--dol/--asm name another build; --extend keeps its ported ranges
 
 Existing .text/.ctors/.sdata2 lines of splits.txt are kept as they are; data
 ranges written by an earlier run are replaced.
@@ -111,7 +114,7 @@ from typing import Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asmparse import current_asm_files, iter_functions  # noqa: E402
 from dol import Dol  # noqa: E402
-from symtab import ASM_REF_RE, SymbolTable, asm_symbol_addr  # noqa: E402
+from symtab import ASM_REF_RE, SymbolTable, asm_symbol_addr, switch_tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOL_PATH = ROOT / "orig/GLME01/sys/main.dol"
@@ -120,17 +123,17 @@ SPLITS = ROOT / "config/GLME01/splits.txt"
 ASM_DIR = ROOT / "build/GLME01/asm"
 
 TEXT_START = 0x80005760
-CTORS_START, CTORS_END = 0x8020BAC0, 0x8020BDE0
 OUT_SECTIONS = (".rodata", ".data", ".bss", ".sdata", ".sbss")
 DATA_SECTIONS = OUT_SECTIONS + (".sdata2",)
 POOL_SECTIONS = (".rodata", ".data", ".bss")
 BASE_KINDS = ("S", "J", "F", "P", "G", "I")
-HIGH_KINDS = BASE_KINDS + ("W",)
+HIGH_KINDS = BASE_KINDS + ("W", "N")
 MEDIUM_KINDS = HIGH_KINDS + ("S?", "J?", "F?", "P?", "G?", "V")
 DEFAULT_KINDS = HIGH_KINDS
 TEST_ONLY_KINDS = ("GA", "IA", "U")
 
 SYM_RE = ASM_REF_RE  # also matches the quoted names dtk writes
+LABEL_RE = re.compile(r"L_([0-9A-Fa-f]{8})$")
 OFF_RE = re.compile(r"^(?P<off>-?(?:0x[0-9a-fA-F]+|\d+))\((?P<reg>r\d+)\)$")
 NUM_RE = re.compile(r"^-?(0x[0-9a-fA-F]+|\d+)$")
 LOADS = {"lwz", "lbz", "lhz", "lha", "lfs", "lfd", "lwzu", "lbzu", "lhzu", "lhau", "lfsu", "lfdu", "lmw"}
@@ -153,7 +156,44 @@ class Access:
 
 
 def scan_function(f, sym_addr) -> List[Access]:
-    """Track `lis/addi` address formation and constant offsets from it."""
+    """Track `lis/addi` address formation and constant offsets from it, along the
+    control flow: a register is known at a label only when every way to reach
+    that label agrees on it."""
+    index = {ins.addr: i for i, ins in enumerate(f.insns)}
+    entry: Dict[int, Optional[dict]] = {}       # instruction index -> state on entry (labels only)
+    succ: Dict[int, List[int]] = {}
+    tables = [i for i, ins in enumerate(f.insns) if ins.mn == "bctr"]
+    targeted = set()
+    for i, ins in enumerate(f.insns):
+        if ins.mn.startswith("b") and ins.mn not in ("bl", "bctrl", "blrl", "blr", "bctr") and ins.ops:
+            m = LABEL_RE.search(ins.ops[-1])
+            t = index.get(int(m.group(1), 16)) if m else None
+            if t is not None:
+                succ[i] = [t]
+                targeted.add(t)
+    if tables:
+        # the entries of a jump table are the labels after dead ends that nothing else reaches
+        dead = {i + 1 for i, ins in enumerate(f.insns) if ins.mn in ("b", "blr", "bctr")}
+        cases = sorted(i for i in range(len(f.insns)) if i in dead and i not in targeted)
+        cases += sorted(i for i in targeted if i not in dead)
+        for b in tables:
+            succ[b] = cases
+            targeted.update(cases)
+    for t in targeted:
+        entry[t] = None         # not reached yet
+    while True:
+        before = dict(entry)
+        acc = _scan(f, sym_addr, entry, succ, targeted)
+        if entry == before:
+            return acc
+
+
+def _meet(entry: Dict[int, Optional[dict]], i: int, val: dict):
+    old = entry.get(i)
+    entry[i] = dict(val) if old is None else {r: v for r, v in old.items() if val.get(r) == v}
+
+
+def _scan(f, sym_addr, entry, succ, targeted) -> List[Access]:
     def res(op):
         m = SYM_RE.match(op)
         if not m:
@@ -163,17 +203,51 @@ def scan_function(f, sym_addr) -> List[Access]:
 
     acc: List[Access] = []
     val: Dict[str, Tuple[int, int]] = {}  # reg -> (address, base address)
-    for ins in f.insns:
+    live = True
+    for i, ins in enumerate(f.insns):
+        if i in targeted:
+            if live:
+                _meet(entry, i, val)
+            val = dict(entry[i] or {})
+            live = True
+        elif not live:
+            val, live = {}, True
         ops, mn = ins.ops, ins.mn
+        if i in succ:
+            for t in succ[i]:
+                _meet(entry, t, val)
+        if mn in ("b", "blr", "bctr"):
+            live = False
+            continue
         if mn in ("bl", "bctrl", "blrl"):
             acc.append(Access(ins.addr, "call", mn, regs={r: val[r] for r in ("r3", "r4", "r5") if r in val},
                               callee=ops[0] if ops else None))
             for r in VOLATILE:
                 val.pop(r, None)
+                val.pop("#" + r, None)
             continue
         if not ops:
             continue
         dst = ops[0]
+        # Loop indexes: "#rN" is in the state while rN started at 0 and only grew.
+        # The first pass then uses the address itself, so base + index counts as base.
+        index = "#" + ops[1] in val if len(ops) == 3 else False
+        if mn == "li" and len(ops) == 2 and NUM_RE.match(ops[1]) and int(ops[1], 0) == 0:
+            grows = True
+        else:
+            grows = mn == "addi" and index and bool(NUM_RE.match(ops[2])) and int(ops[2], 0) >= 0
+        if mn == "add" and len(ops) == 3:
+            known = [x for x, y in ((ops[1], ops[2]), (ops[2], ops[1])) if x in val and "#" + y in val]
+            if len(known) == 1:
+                at = val[known[0]]
+                val.pop("#" + dst, None)
+                val[dst] = at
+                continue
+        if grows:
+            val["#" + dst] = (0, 0)
+        elif mn not in LOADS and mn not in STORES and not mn.startswith(("cmp", "b", "st", "mt")) \
+                or mn in LOADS and not dst.startswith("f"):
+            val.pop("#" + dst, None)
         if mn == "lis":
             val.pop(dst, None)
             continue
@@ -198,6 +272,13 @@ def scan_function(f, sym_addr) -> List[Access]:
                 acc.append(Access(ins.addr, "addr", mn, a, b))
                 continue
             val.pop(dst, None)
+            continue
+        if mn in ("addis", "subis") and len(ops) == 3 and ops[1] in val and NUM_RE.match(ops[2]):
+            # the high half of an offset over 32 KB; the access follows with the low half
+            a, b = val[ops[1]]
+            step = int(ops[2], 0)
+            step = (step - 0x10000 if step >= 0x8000 else step) << 16
+            val[dst] = (a + (step if mn == "addis" else -step), b)
             continue
         if mn == "mr" and len(ops) == 2:
             if ops[1] in val:
@@ -266,6 +347,8 @@ class Model:
         self.funcs = sorted(by_addr.values(), key=lambda f: f.addr)
         self.func_addrs = [f.addr for f in self.funcs]
         self.func_by_name = {f.name: f for f in self.funcs}
+        self.asm_dir = asm_dir
+        self.switch_tables = switch_tables(self.st, self.dol)
         self.units = self._read_units()
         self.regions = self._regions()
         self.region_starts = [r.start for r in self.regions]
@@ -339,7 +422,8 @@ class Model:
     def _sinits(self) -> set:
         out = set()
         fa = set(self.func_addrs)
-        for a in range(CTORS_START, CTORS_END, 4):
+        first = next(x.addr for x in self.st.symbols if x.name == "_ctors")
+        for a in range(first, next(x.addr for x in self.st.symbols if x.name == "_dtors"), 4):
             v = self.dol.u32(a)
             if v and v in fa:
                 f = self.funcs[bisect.bisect_left(self.func_addrs, v)]
@@ -360,12 +444,35 @@ class Model:
     # -- which functions surely belong to their region --------------------
     def is_literal(self, o) -> bool:
         """Objects the compiler pools per unit: .sdata2 constants, jump tables, string literals."""
-        if o.section == ".sdata2" or o.name.startswith("jumptable_"):
+        if o.section == ".sdata2" or o.addr in self.switch_tables:
             return True
         if "data:string" in o.attrs and o.section in OUT_SECTIONS:
             s = self.dol.cstring(o.addr)
             return s is not None and not self.padded_array(o, len(s) + 1)
         return False
+
+    def _after_last_candidate(self) -> Dict[int, int]:
+        """region -> address from which its code surely lies after the region's start."""
+        out: Dict[int, int] = {}
+        for i, r in enumerate(self.regions[1:], 1):
+            if (r.name or "").startswith("auto/core_") and not self.regions[i - 1].applied:
+                out[i] = r.start
+        if self.asm_dir != ASM_DIR:
+            return out                      # tu_boundaries.py holds the addresses of this build only
+        import tu_boundaries as TB          # here, because tu_boundaries.py does not need this module
+        from xrefs import XRefs
+        an = TB.Analysis(TB.Program(self.dol, self.st, XRefs(dict(zip(self.func_addrs, self.funcs)), self.sym_addr)), TB.TEXT_START, TB.TEXT_END)
+        addrs = an.prog.addrs
+        starts = {r.start: i for i, r in enumerate(self.regions) if r.applied}
+        for k, b in an.boundaries.items():
+            i = starts.get(addrs[k]) if k < len(addrs) else None
+            if i is None or b["conf"] == "low" or not b["why"][0].startswith("dup ") \
+                    or any("sinit" in w or "ctors" in w for w in b["why"]):
+                continue
+            last = b["cands"][-1]
+            if last < len(addrs):
+                out.setdefault(i, addrs[last])
+        return out
 
     def _unproven_heads(self) -> Dict[int, int]:
         """function address -> region, for functions at the start of a region that
@@ -387,7 +494,12 @@ class Model:
           b. it is R's `__sinit` or last function, or shares a pooled literal
              or pool base with a proven function, or uses a pooled literal at
              a higher address than one a proven function uses (the pools of
-             the earlier unit lie below R's in every section)."""
+             the earlier unit lie below R's in every section);
+          c. it lies after the last place where R's start can be: anything in
+             a core that follows an undecided stretch, and, where the start
+             comes from two copies of one constant and not from a `__sinit`,
+             everything from the last candidate on."""
+        surely_after = self._after_last_candidate()
         keys: Dict[int, set] = {}
         vals: Dict[int, set] = {}
         fp_ok: Dict[int, bool] = {}
@@ -429,8 +541,11 @@ class Model:
         for r, fl in sorted(by_region.items()):
             if r == 0:
                 continue  # nothing precedes the first region
-            # b. from the end of the region backwards
+            # c. after the last possible start
             s = len(fl) - 1
+            if r in surely_after:
+                s = min(s, bisect.bisect_left(fl, surely_after[r]))
+            # b. from the end of the region backwards
             if self.head_cap is not None:
                 s = min(s, self.head_cap)
             for i, fa in enumerate(fl):
@@ -541,11 +656,12 @@ class Model:
             o = self.objs[self.obj_index[oa]]
             if o.section not in OUT_SECTIONS:
                 continue
-            if len({r for r, _ in rs}) == 1 and not o.name.startswith(("jumptable_", "__vt__")) \
+            if len({r for r, _ in rs}) == 1 and oa not in self.switch_tables \
+                    and not o.name.startswith("__vt__") \
                     and "data:string" not in o.attrs:
                 # control only, never used for ranges: "only one region's code refers to this variable"
                 raw[(oa, "U")].append((next(iter(rs))[0], "sole user"))
-            if "data:string" in o.attrs and not o.name.startswith("jumptable_"):
+            if "data:string" in o.attrs and oa not in self.switch_tables:
                 s = self.dol.cstring(o.addr)
                 if s is not None and not self.padded_array(o, len(s) + 1):
                     for r, q in rs:
@@ -557,7 +673,7 @@ class Model:
                         raw[(oa, "F" + q)].append((r, "fp constant"))
         # J: jump tables by the code their entries point into
         for o in self.objs:
-            if not o.name.startswith("jumptable_") or o.section not in OUT_SECTIONS:
+            if o.addr not in self.switch_tables or o.section not in OUT_SECTIONS:
                 continue
             rs = set()
             for a in range(o.addr, o.addr + o.size, 4):
@@ -803,7 +919,7 @@ class Links:
         for o in m.objs:
             if o.section not in (".data", ".sdata", ".rodata") or "noreloc" in o.attrs:
                 continue
-            if o.name.startswith("jumptable_") or "data:string" in o.attrs:
+            if o.addr in m.switch_tables or "data:string" in o.attrs:
                 continue
             for a in range((o.addr + 3) & ~3, o.addr + o.size - 3, 4):
                 t = self.string_at(m.dol.u32(a))
@@ -1025,6 +1141,125 @@ def in_window(lay: Layout, oa: int, sec: str, region: int) -> bool:
     return (below is None or below < region) and (above is None or above > region)
 
 
+def beside(model: Model, core: int) -> set:
+    """The undecided stretches of code next to a core (see tools/tu_cores.py).
+    Their functions belong to the core's file, to the next one, or to a file between."""
+    rs = model.regions
+    if not (rs[core].name or "").startswith("auto/core_"):
+        return set()
+    return {i for i in (core - 1, core + 1) if 0 <= i < len(rs) and not rs[i].applied}
+
+
+def near_user(model: Model, oa: int, skip_sinits: bool = False) -> Optional[int]:
+    """The core whose proven functions use the object, when all other users sit in the
+    undecided stretches next to it."""
+    us = model.users_no_sinit.get(oa, set()) if skip_sinits else model.users.get(oa, set())
+    applied = {(r, q) for r, q in us if model.regions[r].applied}
+    if len(applied) != 1:
+        return None
+    (r, q), = applied
+    others = {x for x, _ in us} - {r}
+    return r if not q and others and others <= beside(model, r) else None
+
+
+def near_window(model: Model, lay: Layout, oa: int, sec: str, region: int) -> bool:
+    """in_window(), not counting anchors that belong to the stretches next to the core."""
+    skip = beside(model, region) | {region}
+    lst = lay.by_sec[sec]
+    i = bisect.bisect_left([a.obj.addr for a in lst], oa)
+    below = next((a.region for a in reversed(lst[:i]) if a.region not in skip), None)
+    above = next((a.region for a in lst[i:] if a.obj.addr != oa and a.region not in skip), None)
+    return (below is None or below < region) and (above is None or above > region)
+
+
+def near_test(model: Model, links: Links) -> List[str]:
+    """Kind N scored on objects whose owner other evidence gives."""
+    lay, _ = solve(model, BASE_KINDS, links)
+    vt = set(links.vtables)
+    c, bad = Counter(), []
+    for a in lay.anchors.values():
+        o = a.obj
+        if o.addr in vt or "data:string" in o.attrs or o.addr in model.switch_tables:
+            continue
+        r = near_user(model, o.addr)
+        if r is None:
+            continue
+        if not near_window(model, lay, o.addr, o.section, r):
+            c["refused"] += 1
+        elif a.region == r:
+            c["right"] += 1
+        elif a.region in beside(model, r):
+            c["stretch"] += 1
+        else:
+            c["WRONG"] += 1
+            bad.append(f"  wrong: {o.section} {hx(o.addr)} {o.name}: {model.regions[r].label()}, "
+                       f"known {model.regions[a.region].label()}")
+    return [f"right {c['right']}, WRONG {c['WRONG']}, owned by a function in the stretch itself (either is possible) "
+            f"{c['stretch']}, refused {c['refused']}"] + bad
+
+
+def pool_groups(model: Model) -> List[Tuple[int, List[int]]]:
+    """(region, objects from the pool base to its farthest target) for bases used from one
+    undecided stretch. The compiler knows the distance, so all of it is one file's."""
+    out = []
+    for b, info in model.pool_bases.items():
+        (r,) = info["regions"]
+        if model.regions[r].applied:
+            continue
+        lo, hi = min([b] + info["targets"]), max([b] + info["targets"])
+        i, j = model.obj_index[lo], model.obj_index[hi]
+        out.append((r, [o.addr for o in model.objs[i:j + 1]]))
+    return out
+
+
+def add_near_rule(model: Model, links: Links) -> Dict[str, int]:
+    """Kind N: near_user() inside near_window(), then whole pool groups that hold such an
+    object. Claims out of order with each other are dropped, as for kind W."""
+    lay, _ = solve(model, HIGH_KINDS, links)
+    stats = Counter()
+    vt = set(links.vtables)
+    claims: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
+    for o in model.objs:
+        if o.section not in OUT_SECTIONS or o.addr in lay.anchors or o.addr in vt or o.addr in model.multi \
+                or "data:string" in o.attrs or o.addr in model.switch_tables or o.name.startswith("gap_"):
+            continue
+        r = near_user(model, o.addr)
+        if r is None:
+            continue
+        if near_window(model, lay, o.addr, o.section, r):
+            claims[o.section].append((o.addr, r))
+        else:
+            stats["outside the window"] += 1
+    good: Dict[int, int] = {}
+    for sec, lst in claims.items():
+        for i, (oa, r) in enumerate(lst):
+            if any(x > r for _, x in lst[:i]) or any(x < r for _, x in lst[i + 1:]):
+                stats["contradicted by another claim"] += 1
+                continue
+            good[oa] = r
+    for s, mem in pool_groups(model):
+        owners = {good[a] for a in mem if a in good}
+        owners |= {lay.anchors[a].region for a in mem if a in lay.anchors and lay.anchors[a].region != s}
+        if len(owners) != 1:
+            stats["pool groups without one owner"] += 1
+            continue
+        (r,) = owners
+        if s not in beside(model, r):
+            stats["pool groups away from their owner"] += 1
+            continue
+        stats["pool groups"] += 1
+        for a in mem:
+            good[a] = r
+            for kind in MEDIUM_KINDS:       # the stretch's own claim gives way to the core's
+                model.raw[(a, kind)] = [x for x in model.raw.get((a, kind), []) if x[0] != s]
+                if not model.raw[(a, kind)]:
+                    del model.raw[(a, kind)]
+    for oa, r in good.items():
+        model.raw[(oa, "N")].append((r, "used by this core and the undecided code next to it only"))
+        stats["claimed"] += 1
+    return dict(stats)
+
+
 def add_window_rule(model: Model, links: Links) -> Dict[str, int]:
     """Kind W. A variable can be used by one unit only and still be defined in
     another, so being the sole user proves nothing alone (control U). But the
@@ -1036,7 +1271,7 @@ def add_window_rule(model: Model, links: Links) -> Dict[str, int]:
     vt = set(links.vtables)
     for o in model.objs:
         if o.section not in OUT_SECTIONS or o.addr in lay.anchors or o.addr in vt or o.addr in model.multi \
-                or "data:string" in o.attrs or o.name.startswith(("jumptable_", "gap_")):
+                or "data:string" in o.attrs or o.addr in model.switch_tables or o.name.startswith("gap_"):
             continue
         r = sole_user(model, o.addr)
         if r is None:
@@ -1200,112 +1435,30 @@ def write_splits(model: Model, ranges: List[Range], src: Path, dst: Path):
     dst.write_text("\n".join(out))
 
 
-# -- keeping the asm round-trip link intact -------------------------------------
-class Liveness:
-    """What the linker keeps when the objects are rebuilt from the assembly.
-
-    tools/asm_roundtrip.py links objects assembled from the .s files. Those
-    objects carry no per-symbol information, and the linker then drops a
-    whole section of an object when nothing live refers to any symbol in it.
-    Splitting a data section into more pieces can leave a piece that holds
-    only unreferenced objects (RTTI records of classes whose vtable was
-    stripped), and dropping it shifts everything behind it. This models that
-    rule: code is live, a data piece is live when a live piece refers to one
-    of its symbols."""
-
-    TOKEN = re.compile(r"[A-Za-z_@$][A-Za-z0-9_@$.<>,]*")
-
-    def __init__(self, model: Model, asm_dir: Path = ASM_DIR):
-        self.m = model
-        names = {s.name: s.addr for s in model.objs}
-        self.code_refs: set = set()
-        self.data_refs: Dict[int, set] = defaultdict(set)
-        for path in current_asm_files(Path(asm_dir)):
-            cur = None
-            in_fn = False
-            for line in path.read_text().splitlines():
-                if line.startswith(".fn "):
-                    in_fn = True
-                    continue
-                if line.startswith(".endfn"):
-                    in_fn = False
-                    continue
-                if line.startswith(".obj "):
-                    cur = names.get(line[5:].split(",")[0].strip())
-                    continue
-                if line.startswith(".endobj"):
-                    cur = None
-                    continue
-                if in_fn:
-                    if "@" not in line and "lbl_" not in line:
-                        continue
-                    body = line.split("*/", 1)[-1]
-                    for t in self.TOKEN.findall(body):
-                        t = t.split("@")[0]
-                        if t in names:
-                            self.code_refs.add(names[t])
-                elif cur is not None and line.startswith("\t.4byte") or (cur is not None and ".rel" in line):
-                    for t in self.TOKEN.findall(line.split(None, 1)[-1]):
-                        if t in names and names[t] != cur:
-                            self.data_refs[cur].add(names[t])
-
-    def pieces(self, ranges: List[Range], fixed: Dict[str, List[Tuple[int, int]]]):
-        """Per section: sorted (start, end, is_gap) covering the whole section."""
-        out: Dict[str, List[Tuple[int, int, bool]]] = {}
-        for sec in DATA_SECTIONS:
-            if sec not in self.m.sec_range:
+def extend_ranges(model: Model, ranges: List[Range]) -> List[str]:
+    """--extend: join the ranges found here with the ones the splits file already has
+    (ported from the other build, where more evidence is known). A join that would
+    run into another unit's range is not made, and the file's range stays."""
+    have = {(u["name"], sec): lst[0] for u in model.units for sec, lst in u["secs"].items() if sec in OUT_SECTIONS}
+    regions = {r.name: i for i, r in enumerate(model.regions) if r.applied}
+    found = {(model.regions[rg.region].name, rg.section): rg for rg in ranges}
+    hull = {k: (rg.start, rg.end) for k, rg in found.items()}
+    for k, (s, e) in have.items():
+        a, b = hull.get(k, (s, e))
+        hull[k] = (min(a, s), max(b, e))
+    notes, out = [], {}
+    for (name, sec), (s, e) in hull.items():
+        if any(k != (name, sec) and k[1] == sec and a < e and s < b for k, (a, b) in hull.items()):
+            notes.append(f"{name} {sec} {hx(s)}-{hx(e)}: not joined, another unit's range is in the way")
+            if (name, sec) not in have:
                 continue
-            lo, hi = self.m.sec_range[sec]
-            cuts = sorted([(r.start, r.end) for r in ranges if r.section == sec] + fixed.get(sec, []))
-            lst, pos = [], lo
-            for s, e in cuts:
-                if s > pos:
-                    lst.append((pos, s, True))
-                lst.append((s, e, False))
-                pos = e
-            if pos < hi:
-                lst.append((pos, hi, True))
-            out[sec] = lst
-        return out
-
-    def dead(self, ranges: List[Range], fixed: Dict[str, List[Tuple[int, int]]]):
-        m = self.m
-        pieces = self.pieces(ranges, fixed)
-        starts = {sec: [p[0] for p in lst] for sec, lst in pieces.items()}
-
-        def piece_of(addr):
-            o = m.obj_at(addr)
-            if o is None or o.section not in pieces:
-                return None
-            i = bisect.bisect_right(starts[o.section], addr) - 1
-            return (o.section, i)
-
-        live = set()
-        todo = []
-        for a in self.code_refs:
-            p = piece_of(a)
-            if p is not None and p not in live:
-                live.add(p)
-                todo.append(p)
-        members: Dict[tuple, List[int]] = defaultdict(list)
-        for o in m.objs:
-            p = piece_of(o.addr)
-            if p is not None:
-                members[p].append(o.addr)
-        while todo:
-            p = todo.pop()
-            for oa in members[p]:
-                for t in self.data_refs.get(oa, ()):
-                    q = piece_of(t)
-                    if q is not None and q not in live:
-                        live.add(q)
-                        todo.append(q)
-        out = []
-        for sec, lst in pieces.items():
-            for i, (s, e, gap) in enumerate(lst):
-                if (sec, i) not in live and members.get((sec, i)):
-                    out.append((sec, s, e, gap))
-        return out
+            s, e = have[name, sec]
+        rg = found.get((name, sec)) or Range(regions[name], sec, s, e)
+        rg.start, rg.end = s, e
+        rg.align = 4 if s % 8 else 0
+        out[name, sec] = rg
+    ranges[:] = out.values()
+    return notes
 
 
 def existing_ranges(model: Model) -> Dict[str, List[Tuple[int, int]]]:
@@ -1317,15 +1470,18 @@ def existing_ranges(model: Model) -> Dict[str, List[Tuple[int, int]]]:
     return out
 
 
-def repair_for_roundtrip(model: Model, live: Liveness, ranges: List[Range]) -> List[str]:
-    """Shrink ranges until no piece would be dropped by the round-trip link."""
+def close_slivers(model: Model, ranges: List[Range]) -> List[str]:
+    """dtk emits no unit for a leftover of a few bytes that ends in padding, so an
+    object in there would be lost: give it a neighbour to share a piece with."""
     notes = []
     fixed = existing_ranges(model)
-    for sec, lst in live.pieces(ranges, fixed).items():
-        # dtk emits no unit for a leftover of a few bytes that ends in padding, so
-        # an object in there would be lost: give it a neighbour to share a piece with
-        for s, e, gap in lst:
-            objs = [o for o in model.objs if o.section == sec and s <= o.addr < e] if gap and e - s < 8 else []
+    for sec in DATA_SECTIONS:
+        if sec not in model.sec_range:
+            continue
+        cuts = sorted([(r.start, r.end) for r in ranges if r.section == sec] + fixed.get(sec, []))
+        edges = [e for _, e in cuts], [s for s, _ in cuts[1:]] + [model.sec_range[sec][1]]
+        for s, e in zip(*edges):
+            objs = [o for o in model.objs if o.section == sec and s <= o.addr < e] if 0 < e - s < 8 else []
             below = next((r for r in ranges if r.section == sec and r.end == s), None)
             if objs and below is not None and objs[-1].addr + objs[-1].size < e:
                 below.end = model.obj_at(below.end - 1).addr
@@ -1334,42 +1490,6 @@ def repair_for_roundtrip(model: Model, live: Liveness, ranges: List[Range]) -> L
                              f"{objs[-1].name} is not left in a piece too small to be emitted")
                 if below.end <= below.start:
                     ranges.remove(below)
-    for _ in range(2000):
-        dead = live.dead(ranges, fixed)
-        if not dead:
-            break
-        sec, s, e, gap = dead[0]
-        if not gap:
-            rg = next((r for r in ranges if r.section == sec and r.start == s), None)
-            if rg is None:
-                notes.append(f"{sec} {hx(s)}-{hx(e)}: existing range would be dropped by the round-trip link")
-                break
-            ranges.remove(rg)
-            notes.append(f"{model.regions[rg.region].name} {sec} {hx(s)}-{hx(e)}: removed, nothing live refers to it "
-                         f"in the round-trip link")
-            continue
-        below = next((r for r in ranges if r.section == sec and r.end == s), None)
-        above = next((r for r in ranges if r.section == sec and r.start == e), None)
-        if below is not None:
-            last = model.obj_at(below.end - 1)
-            # pull back over trailing symbols until one that is referenced joins the gap
-            below.end = last.addr
-            below.end_pin = "-"
-            notes.append(f"{model.regions[below.region].name} {sec}: end moved back to {hx(below.end)} so that "
-                         f"the unreferenced objects at {hx(s)}-{hx(e)} stay in a piece the round-trip link keeps")
-            if below.end <= below.start:
-                ranges.remove(below)
-        elif above is not None:
-            first = model.obj_at(above.start)
-            above.start = model.obj_end(first)
-            above.start_pin = "-"
-            notes.append(f"{model.regions[above.region].name} {sec}: start moved up to {hx(above.start)} so that "
-                         f"the unreferenced objects at {hx(s)}-{hx(e)} stay in a piece the round-trip link keeps")
-            if above.end <= above.start:
-                ranges.remove(above)
-        else:
-            notes.append(f"{sec} {hx(s)}-{hx(e)}: unreferenced gap with no applied neighbour (left as is)")
-            break
     return notes
 
 
@@ -1529,11 +1649,11 @@ def write_tsv(model: Model, rows: List[Tuple[Range, str, str]], path: Path):
     path.write_text("\n".join(lines) + "\n")
 
 
-def tier_ranges(model: Model, links: Links, live: Liveness, kinds):
+def tier_ranges(model: Model, links: Links, kinds):
     lay, conflicts = solve(model, kinds, links)
     ranges = build_ranges(model, lay)
     fit, notes = fit_ranges(model, ranges)
-    notes += repair_for_roundtrip(model, live, fit)
+    notes += close_slivers(model, fit)
     return lay, conflicts, fit, notes
 
 
@@ -1564,19 +1684,21 @@ def main():
     ap.add_argument("--tsv", type=Path, help="write the per-unit table (both tiers) here")
     ap.add_argument("--write-splits", type=Path, help="write splits.txt with the ranges of --tier here")
     ap.add_argument("--apply", action="store_true", help="rewrite the splits file that was read")
+    ap.add_argument("--extend", action="store_true", help="keep the data ranges the splits file has and only add to them")
     args = ap.parse_args()
 
     model = Model(args.dol, args.symbols, args.splits, args.asm)
     links = Links(model)
     wstats = add_window_rule(model, links)
+    near = near_test(model, links) if args.selftest else []
+    nstats = add_near_rule(model, links)
     vstats = add_vtable_rule(model, links)
-    live = Liveness(model, args.asm)
     out: List[str] = []
     out.append(f"regions: {len(model.regions)} ({sum(1 for r in model.regions if r.applied)} applied units, "
                f"{sum(1 for r in model.regions if not r.applied)} runs of unsplit code)")
     res = {}
     for tier, kinds in (("high", HIGH_KINDS), ("medium", MEDIUM_KINDS)):
-        lay, conflicts, fit, notes = tier_ranges(model, links, live, kinds)
+        lay, conflicts, fit, notes = tier_ranges(model, links, kinds)
         res[tier] = (lay, fit)
         ak = Counter(k for a in lay.anchors.values() for k in a.kinds)
         out.append("")
@@ -1598,6 +1720,7 @@ def main():
         out += ["  note: " + n for n in notes]
     out.append("")
     out.append(f"window rule: {wstats}")
+    out.append(f"near rule: {nstats}")
     out.append(f"vtable rule: {vstats}")
 
     if args.selftest:
@@ -1610,6 +1733,8 @@ def main():
         out += link_test(model, links, HIGH_KINDS)
         out += ["", "== window rule on objects placed only by a static initialiser or a link =="]
         out += window_test(model, links)
+        out += ["", "== near rule (kind N) on objects placed by other evidence =="]
+        out += near
         out += ["", "== vtable rule against vtables placed by the other evidence (tier medium without V) =="]
         out += vtable_test(model, MEDIUM_KINDS, links)
         out += ["", "== pooled addressing =="]
@@ -1632,6 +1757,8 @@ def main():
                 rows.append((rg, "medium", "splits_medium.txt"))
         write_tsv(model, rows, args.tsv)
     fit = res[args.tier][1]
+    if args.extend:
+        out += [""] + extend_ranges(model, fit) + close_slivers(model, fit)
     if args.write_splits:
         write_splits(model, fit, args.splits, args.write_splits)
     if args.apply:

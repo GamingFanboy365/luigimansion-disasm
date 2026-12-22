@@ -41,7 +41,8 @@ The light, fire, water and ice do nothing to a ghost while it is holding Luigi. 
 ## Before and after
 
 1. **It waits for [its moment](When-Ghosts-Come-Out.md),** appears, and floats toward him. This is the moment to use the [flashlight](Flashlight.md).
-2. **It attacks.** The light does not work now.
+2. **It attacks.** The light does not work now. Only the two [ghosts on the ceiling](Ghosts-on-the-Ceiling.md) can be stunned
+   while they attack.
 3. **If it hit, it laughs. If it missed, it looks around, startled.** The light works again in both cases.
 4. **Then it attacks again or vanishes,** depending on the ghost:
 

@@ -21,13 +21,14 @@ mansion: one for normal play and one for the blackout.
 | Mr. Bones | `skul` | 30 | Graveyard, Telephone Room | - |
 | Bowling Ghost | `putcher1` | 0 | 5 unnamed places | 6 unnamed places |
 | Purple Bomber | `tenjyo` | 0 | Courtyard, Sealed Room, The Artist's Studio, 3 unnamed places | 8 unnamed places |
-| Ceiling Surprise | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places |
+| Ceiling Surprise | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places, but [in one it never comes](Ghosts-on-the-Ceiling.md#two-that-never-come) |
 
 - "Unnamed places" are mostly hallways; they have a [room number](Rooms.md) but no name.
 - The table shows where ghosts are placed, not when or how many appear. That is in
   [How each room lights up](Lighting-Rooms.md) and [Ghosts in the blackout](Blackout-Ghosts.md).
 
-What each of them does to Luigi is in [How ghosts attack](How-Ghosts-Attack.md).
+What each of them does to Luigi is in [How ghosts attack](How-Ghosts-Attack.md), and what falls to the floor when he catches one in
+[What ghosts leave behind](What-Ghosts-Leave-Behind.md).
 
 ## Light first, then the vacuum
 
@@ -54,7 +55,7 @@ Three kinds are made of an element, and only one other element works on them:
 | Blue Blaze | water | ice |
 | Flash | ice | fire |
 
-Guides do not agree on this, so it was read from the code: a ghost's `mElement` is
+This was read from the code: a ghost's `mElement` is
 1 for fire, 2 for water and 3 for ice, and `EnGhostA_TryStartSubB` accepts water
 against 1, ice against 2 and fire against 3.
 

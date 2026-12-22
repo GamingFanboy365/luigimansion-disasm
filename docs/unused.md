@@ -436,6 +436,13 @@ that it was not meant is our guess):
 - **An old copy of the lever scene** follows the end of `event45`, where the blackout
   ends. The developers marked it 旧 ("old"). Nothing jumps to it. In the old copy the
   power comes back before the last wait and not after it.
+- **Two Ceiling Surprises (`tenjyo2`) in hallway 54** (`teidenenemyinfo`, at
+  -1780, 1580, -2560 and -1780, 1580, -2060) never appear in the blackout. Their
+  `create_name` is `54_1`; the other 142 named rows of that table end in `t`. No
+  `teidenobserverinfo` row names `54_1` or `54_1t`, so `EnManager_CreateByCreateName`
+  is never called for them and they stay in the pending table (`EnManager` +0x804).
+  Calling it by hand with `54_1` in an emulator made both appear. The Japanese disc
+  has the same two rows.
 
 ## Unreachable game code
 

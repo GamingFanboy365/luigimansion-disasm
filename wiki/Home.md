@@ -21,6 +21,8 @@ the numbers are the ones the game uses, not measurements.
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
+- [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md): how to catch the two kinds, how far to stand from the bomb, and two that never come
+- [What ghosts leave behind](What-Ghosts-Leave-Behind.md): hearts, bananas and mushrooms, and why 30 HP matters
 - [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames

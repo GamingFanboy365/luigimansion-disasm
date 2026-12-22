@@ -22,7 +22,7 @@ The mansion's hallways and stairs have [room numbers](Rooms.md) but no names in 
 | 15 | 3F | Safari Room, hallway 32 | fake door | fake door |
 | 49 | 3F | Armory, Telephone Room, hallway 54 | - | Bowling Ghost |
 | 51 | 3F | Safari Room, hallway 58 | fake door | fake door |
-| 54 | 3F | Balcony, hallway 49 | Bowling Ghost (33 %), 2 fake doors | 2 Ceiling Surprises, 2 fake doors |
+| 54 | 3F | Balcony, hallway 49 | Bowling Ghost (33 %), 2 fake doors | 2 Ceiling Surprises ([they never come](Ghosts-on-the-Ceiling.md#two-that-never-come)), 2 fake doors |
 | 58 | 3F | Balcony, The Artist's Studio, hallway 51 | fake door | Bowling Ghost, fake door |
 | 65 | 1F to basement | Breaker Room, Cellar, hallway 6 | - | - |
 | 62 | basement | Cellar, Cold Storage, hallway 71 | Ceiling Surprise (33 %), Purple Bomber (33 %) | - |
@@ -66,7 +66,8 @@ again.
 - The four hallways together gave 53 %.
 - With a stop close by instead of far away, the four stayed empty 175 times in a row. That is how we noticed that the roll belongs to the
   loading.
-- The other ghosts in the table were not counted. We did ask the game which room each place belongs to, because the table's own
+- The Purple Bombers and Ceiling Surprises were counted too. The numbers are on [their page](Ghosts-on-the-Ceiling.md#what-was-tested).
+- We asked the game which room each place belongs to, because the table's own
   room number is wrong for two of the fake doors.
 
 **Where this comes from:** the list of doors at `0x80302F80`; `enemyinfo` and `teidenenemyinfo` in `Map/map2.szp`;

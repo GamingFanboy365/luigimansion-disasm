@@ -35,13 +35,11 @@ At the end the game multiplies twelve counters by fixed values:
 | G | 5,000,000 |
 | H | anything above 0 |
 
-Reaching the number exactly is enough. Some guides are off by 1 G here (they start
-rank C at 60,000,001, for example), but the code only asks whether the money is
+Reaching the number exactly is enough: the code only asks whether the money is
 *less than* the limit.
 
 The code works with numbers 1 to 8. The letters are matched to them from the
-guides and the eight rank pictures on the disc. Guides also say the European
-version asks for 150,000,000 for rank A; that version has not been checked here.
+eight rank pictures on the disc. The European version has not been checked here.
 
 ## Blue ghosts and gold mice
 

@@ -60,6 +60,7 @@ hallway is loaded, so only after Luigi has been [far enough away](Hallways.md#wh
 
 We walked into two hallways 273 times. The Bowling Ghost was there 79 times, which is 29 %. In the
 blackout he was there in 203 of 384 entries, or 53 %, and always in corridors 49 and 58.
+The two [ghosts on the ceiling](Ghosts-on-the-Ceiling.md#what-was-tested) fit their numbers as well.
 
 ## What was tested
 

@@ -55,6 +55,8 @@ page is a tour; the evidence for each item is in
   something on and off, but nothing checks them any more, so we don't know what.
 - **Scenes by the clock.** An event could be limited to a part of the play time, but no
   event on the disc uses it. See [What starts a scene](What-Starts-a-Scene.md#never-used-scenes-by-the-clock).
+- **Two ghosts nobody calls.** The blackout list has two Ceiling Surprises for hallway 54, but the name of their group is
+  missing a letter. See [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md#two-that-never-come).
 - **Two-player views.** The program can set up a second player's view, but the
   count of extra players is never raised. Forcing it in an emulator ran without
   crashing.

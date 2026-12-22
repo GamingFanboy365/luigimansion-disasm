@@ -15,6 +15,11 @@ page is a tour; the evidence for each item is in
 - **A debug script for the lab** (`event26`) with a complete Japanese draft of
   the conversation.
 
+## Whole maps
+
+- **A test house and three other Gallery halls.** They are complete, and they
+  still load when forced in an emulator. See [Maps](Maps.md#maps-the-game-never-loads).
+
 ## Models
 
 - **An `Effect` folder** with early copies of files that ship elsewhere,

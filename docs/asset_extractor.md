@@ -39,6 +39,7 @@ writes about 660 MB in 20,700 files.
 | Category | Input | Output |
 |----------|-------|--------|
 | models   | 04B4 `.mdl` (`mdl.py`), J3D `.bmd` (`j3d.py`), room/scene `.bin` (`room.py`) | folder `NAME_EXT/` with `NAME.obj`, `NAME.mtl` and the model's textures as PNG |
+|          | collision `col.mp` (`mp.py`) | folder `col_mp/` with `col.obj` and `col.mtl`: floors, walls and ceilings as separate materials, one object per group mask |
 | textures | `.bti` (`bti.py`) | `NAME.png` (top mip level) |
 | audio    | `.afc` streams (`afc.py`) | `NAME.wav` |
 |          | `.aw` wave banks (`aw.py`, needs the `.aaf` file one folder up) | folder `NAME/` with one `NNNN.wav` per wave (`NNNN` = wave id, mono 16-bit, the wave's own sample rate) and `waves.json` (format, root key, rate, offset, size, loop points, and the `bank id:program` pairs that use each wave) |
@@ -50,7 +51,7 @@ writes about 660 MB in 20,700 files.
 |          | parameter files (`.prm`, `prm.py`) | `NAME.prm.tsv`: one name and value per line |
 |          | JMP tables (`jmp/*`, `path/*` in the map archives, `jmp.py`) | `NAME.json` (field list and rows) and `NAME.tsv` |
 | anims    | `.key` (`mdl.py`), `.anm` `.tmb` `.clk` (`lmanim.py`), `.txp` (`txp.py`), `.sls` `.slk` (`sls.py`), `.bck` `.btk` `.bpk` `.brk` (`j3d_anim.py`) | `NAME.EXT.json`: the parsed keys or values and the module's text summary |
-| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn`, collision | copied unchanged |
+| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn` | copied unchanged |
 
 Models are exported in their bind pose. Each material's main texture is the
 `map_Kd` in the MTL. If that texture has transparency, it is also the `map_d`.

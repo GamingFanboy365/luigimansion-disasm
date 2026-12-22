@@ -8,6 +8,7 @@ at once.
 |---|---|---|
 | `.szp`, `.arc` | compressed archive, archive | folder |
 | `.mdl`, room `.bin`, `.bmd` | models | OBJ with PNG textures |
+| `.mp` | [invisible floors and walls](Floors-and-Walls.md) | OBJ |
 | `.bti` | picture | PNG |
 | `.key`, `.anm`, `.bck` and others | animation | JSON |
 | `.aw`, `.aaf` | samples and the audio setup | WAV, JSON |
@@ -18,8 +19,7 @@ at once.
 | tables in `jmp/` | placements, treasure, Boos, rooms | TSV and JSON |
 | `eventNN.txt`, `messageNN.csv` | [event scripts](Events.md) and their messages | text |
 
-Not decoded yet: collision (`.mp`), animation sounds (`.bas`) and some cutscene
-files.
+Not decoded yet: `.bas` files (their purpose is not certain) and some cutscene files.
 
 You need your own copy of the game; nothing from the disc is in this repository.
 

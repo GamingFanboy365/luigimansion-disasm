@@ -79,6 +79,30 @@ paths may never have had a file behind them. Not checked in Dolphin yet: our
 play sessions did not reach the load calls for these sets (for example
 `AEnDog_Ctor`, which loads `AEnDog`, never ran).
 
+### Four maps the game never loads (confirmed loadable)
+
+`Map/map0.szp`, `map5.szp`, `map7.szp` and `map8.szp` are complete maps: each has
+collision, room models, a descriptor in `MapData_DescTable` (`802FF218`) with
+four rooms, and its tables. Nothing asks for them. The map number is only ever
+set by code to 1, 2, 3 or 12 or by the script command `<WARP>(n)`, and all 99
+scripts of both versions warp only to 1, 2, 3, 4, 6, 9, 10, 11, 12 and 13.
+
+| Map | Contents | Size | Model dates (CVS) |
+|---|---|---|---|
+| 0 | small test house (`test_00` to `test_03`). `characterinfo` lists `luige`, `dancer`, `situji`, `candle`, `dltelesa` (two), `marioe` and `mphand` | 746 triangles | February 21, 2001 |
+| 5 | stone hall like the Gallery (map 6), shorter | 743 triangles, 3,810 units long | April 18, 2001 |
+| 7 | the same hall, longer | 871 triangles, 5,810 units | April 18, 2001 |
+| 8 | the longest hall, in wood with lamps, with the Professor (`lohakase`) in it | 792 triangles, 7,810 units | April 2, 2001 |
+
+The Gallery the game uses is 4,810 units long. `map8.szp` was last changed on
+June 26, 2001, before all other map archives, and its collision file still has a
+search tree that no code reads (see `docs/format_mp.md`).
+
+**Tested:** with the map number changed in an emulator, a new game started in each
+of the four. All of them loaded and drew, and Luigi could walk around. In map 0 a
+fire hurt him. In maps 7 and 8 the emulator also logged 165 reads from invalid
+addresses in `J3DModel_Setup`; their cause was not traced.
+
 ## Leftovers inside animation data
 
 Found while decoding the animation formats (`docs/format_lm_anim.md`).

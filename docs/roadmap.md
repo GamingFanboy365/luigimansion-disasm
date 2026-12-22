@@ -89,7 +89,8 @@ disassembly is complete.
   the music and sound-effect sequences (`docs/format_audio_seq.md`). Still
   open there: two small tables in the init file, and playing a sequence with
   the game's own instruments (the MIDI export has no instruments).
-- `.bas`, collision `.mp`, and remaining J3D chunks.
+- Collision `.mp` is done (`docs/format_mp.md`).
+- `.bas`, the cutscene files, and remaining J3D chunks.
 - More JMP field names (evidence only; see docs/formats.md).
 
 ### Asset extractor (first version done)

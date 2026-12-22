@@ -80,8 +80,12 @@ notice:
   `railinfo`. The paths `escape_12` and `escape_18` have one and two more
   points. Three rows of `roominfo` differ (`sound_room_code` twice, `Lv`
   once), one row of `groupinfo` (`VRbox`), one object is moved by 50 units,
-  and 147 floor polygons have another `sound_material`. The collision file
-  differs too.
+  and 147 floor polygons have another `sound_material`.
+- **Collision of map 2.** 101 of 11,829 triangles differ, in two places. In the
+  Safari Room (52) the far wall stands at x 4,120 in Japan and 4,100 in the USA
+  (91 triangles). At the Bottom of the Well (69) a small block is 350 units tall
+  at x 710 to 790 in the USA, but 10 units tall at x 680 to 710 in Japan. The
+  other 13 collision files are identical.
 - **Rooms.** `room_70`'s model is larger (285,088 against 209,376 bytes) and
   one furniture model of `room_08` (`reizo.bin`) differs.
 - **Event scripts.** 33 of the script texts differ, mostly in sound-effect

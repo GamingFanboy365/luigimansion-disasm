@@ -9,6 +9,7 @@ Every file is classified by content (magic) and extension, decoded with the
 modules in tools/formats/, and written below OUT_DIR at the same relative path:
 
   models    04B4 .mdl, J3D .bmd, room/scene .bin  -> OBJ + MTL + PNG textures
+            .mp collision                         -> OBJ + MTL (floors, walls, ceilings)
   textures  .bti                                  -> PNG
   audio     .afc streams                          -> WAV
             .aw wave banks (with JaiInit.aaf)     -> one WAV per wave + waves.json
@@ -59,6 +60,7 @@ import jaiseq  # noqa: E402
 import jmp  # noqa: E402
 import lmanim  # noqa: E402
 import mdl  # noqa: E402
+import mp  # noqa: E402
 import prm  # noqa: E402
 import rarc  # noqa: E402
 import room  # noqa: E402
@@ -168,6 +170,8 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "text", "jmp"
     if ext == ".prm":
         return "text", "prm"
+    if ext == ".mp":
+        return "models", "mp"
     if ext == ".key":
         return "anims", "key"
     if ext in LMANIM_EXTS:
@@ -238,6 +242,12 @@ def conv_room(data: bytes, base: Path, ctx: dict) -> List[Path]:
     room.write_obj(r, outdir, base.stem)
     ctx["missing"] = check_mtl(outdir / f"{base.stem}.mtl")
     return sorted(outdir.iterdir())
+
+
+def conv_mp(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    c = mp.Collision(data)
+    ctx["note"] = f"{len(c.polygons)} collision polygons"
+    return mp.write_obj(c, model_dir(base) / f"{base.stem}.obj")
 
 
 def conv_bti(data: bytes, base: Path, ctx: dict) -> List[Path]:
@@ -456,7 +466,7 @@ def conv_anim(kind: str):
     return conv
 
 
-CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "bti": conv_bti, "afc": conv_afc,
+CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "mp": conv_mp, "bti": conv_bti, "afc": conv_afc,
               "aw": conv_aw, "aaf": conv_aaf, "jaiseq": conv_jaiseq, "h4m": conv_h4m,
               "text": conv_text, "jmp": conv_jmp, "prm": conv_prm}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})

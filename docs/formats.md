@@ -233,7 +233,7 @@ disc's `files/` folder) and extracts them under `main.dol/`.
 | Texture pattern (`.txp`) | 143 | **Done** | `txp.py info/dump/stats` | Per-frame sampler swaps (eye blinks, mouths). All 143 parse. See `docs/format_lm_anim.md`. |
 | Vertex morph (`.sls` + `.slk`) | 70 pairs | **Done** | `sls.py info/dump/stats` | Facial blend shapes: weighted absolute vertex positions per group. See `docs/format_lm_anim.md`. |
 | Material colour animation (`.clk`) | 18 | **Done** | `lmanim.py info/dump/plot` | RGBA Hermite tracks per material. See `docs/format_lm_anim.md`. |
-| Collision (`.mp`, `col.mp`) | 14 | *todo* | | |
+| Collision (`.mp`, `col.mp`) | 14 | **Done** | `mp.py info/obj/floor/check` | Triangles with edge normals, group masks and a search grid. All 14 parse and every stored vector checks out. See `docs/format_mp.md`. |
 
 ## Game data
 

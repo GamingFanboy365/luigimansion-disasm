@@ -1,0 +1,74 @@
+# Ordinary ghosts
+
+The ghosts without a portrait. The game places them with two tables for the
+mansion: one for normal play and one for the blackout.
+
+| Ghost | Internal name | HP | Normal play | Blackout |
+|---|---|---|---|---|
+| Gold Ghost | `yapoo1` | 10 | Sitting Room, Parlor, Sealed Room, Wardrobe Room, Anteroom, Astral Hall, Armory, The Artist's Studio | Butler's Room, Kitchen, Dining Room, Billiards Room, Conservatory, Nursery, Master Bedroom, Parlor, Anteroom, Telephone Room, Safari Room, Balcony, 1 unnamed place |
+| Temper Terror (fire) | `yapoo2` | 10 | Sitting Room, Washroom (42) | Boneyard, Bathroom (20), Sitting Room, Guest Room, Washroom (42) |
+| Purple Puncher | `mapoo1` | 20 | Laundry Room, Storage Room, Sealed Room, Anteroom, Armory, The Artist's Studio, Cellar | Fortune-teller's Room, Kitchen, Storage Room, Conservatory, Nursery, Anteroom, Nana's Room, Telephone Room, Balcony |
+| Flash (ice) | `mapoo2` | 20 | Hidden Room, Kitchen, 1 unnamed place | Butler's Room |
+| Blue Twirler | `mopoo1` | 30 | Sealed Room, Armory, The Artist's Studio | Hidden Room, Fortune-teller's Room, Rec Room, Nursery, Bathroom (45), Telephone Room, Balcony |
+| Blue Blaze (water) | `mopoo2` | 30 | Safari Room | Tea Room |
+| Grabbing Ghost | `topoo1` | 20 | Laundry Room, Storage Room, Armory, The Artist's Studio, Pipe Room | Washroom (17), Master Bedroom, Study |
+| Grabbing Ghost, white | `topoo4` | 10 | Laundry Room, Bathroom (20), Astral Hall, Tea Room, Pipe Room | Hidden Room, Billiards Room, Storage Room, Rec Room, The Twins' Room, Safari Room |
+| Mirror Ghost | `topoo2` | 20 | Mirror Room | Mirror Room |
+| Cinema Ghost | `topoo3` | 20 | Projection Room | Projection Room |
+| Ghost Guy | `heypo1`, `heypo2` | 20 | Astral Hall, The Artist's Studio | Ball Room, The Twins' Room, Astral Hall |
+| Dancing Ghost Guy | `heypo3` to `heypo8` | 20 | Ball Room, 1 unnamed place | - |
+| Garbage Can Ghost | `banaoba` | 40 | Wardrobe Room, Armory, Safari Room, The Artist's Studio | Laundry Room, Dining Room, Guest Room |
+| Mr. Bones | `skul` | 30 | Graveyard, Telephone Room | - |
+| Bowling Ghost | `putcher1` | 0 | 5 unnamed places | 6 unnamed places |
+| Ceiling Surprise | `tenjyo` | 0 | Courtyard, Sealed Room, The Artist's Studio, 3 unnamed places | 8 unnamed places |
+| Purple Bomber | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places |
+
+- "Unnamed places" are mostly hallways; they have a [room number](Rooms.md) but no name.
+- The table shows where ghosts are placed, not when or how many appear.
+
+## Fire, water and ice
+
+Three kinds are made of an element, and only one other element works on them:
+
+| Ghost | Element | Weak against |
+|---|---|---|
+| Temper Terror | fire | water |
+| Blue Blaze | water | ice |
+| Flash | ice | fire |
+
+Guides do not agree on this, so it was read from the code: a ghost's `mElement` is
+1 for fire, 2 for water and 3 for ice, and `EnGhostA_TryStartSubB` accepts water
+against 1, ice against 2 and fire against 3.
+
+## Speedy Spirits
+
+Fifteen blue ghosts (`iyapoo1` to `iyapoo15`) hide in furniture. Each has 10 HP and
+drops a [fixed treasure](Treasure-and-Rank.md#blue-ghosts-and-gold-mice).
+
+| Number | Room | |
+|---|---|---|
+| 1 | Storage Room |  |
+| 2 | Billiards Room |  |
+| 3 | Dining Room |  |
+| 4 | Study |  |
+| 5 | The Twins' Room |  |
+| 6 | Nana's Room |  |
+| 7 | Kitchen |  |
+| 8 | Sealed Room |  |
+| 9 | Rec Room |  |
+| 10 | Wardrobe Room |  |
+| 11 | Cellar |  |
+| 12 | Breaker Room |  |
+| 13 | Hidden Room | only in the blackout |
+| 14 | Conservatory | only in the blackout |
+| 15 | Nursery | only in the blackout |
+
+The game also has settings for more of them (`iyapoo16` and up), but the
+mansion's two tables never place those.
+
+**Where this comes from:** `mLife` and `mElement` in the parameter files, and the
+tables `enemyinfo` and `teidenenemyinfo` ("blackout enemies") in `Map/map2.szp`.
+All of these are the same in the Japanese version. The English names are from the
+[Super Mario Wiki](https://www.mariowiki.com/Ghost_(Luigi%27s_Mansion_series)) and
+[StrategyWiki](https://strategywiki.org/wiki/Luigi's_Mansion/Ghosts). Matching them
+to the internal names is our work, by HP, element and room.

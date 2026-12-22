@@ -96,7 +96,8 @@ alongside them in `Ending/` (see `unused.md`). Our translations:
 
 The object-type table (`docs/object_table.md`) uses romanised Japanese for
 many names. These are our readings of the recognisable ones. Prefixes and
-abbreviations are often guesses.
+abbreviations are often guesses. The names of movements and code classes are explained in
+[the wiki](../wiki/Learn-Japanese.md).
 
 | Name(s) | Reading | Meaning |
 |---|---|---|

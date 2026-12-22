@@ -42,6 +42,7 @@ the numbers are the ones the game uses, not measurements.
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Events](Events.md): the script language behind the cutscenes and messages
 - [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
+- [Learn Japanese from the ghosts](Learn-Japanese.md): the game's own words as a small phrase book
 - [Unused content](Unused-Content.md)
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

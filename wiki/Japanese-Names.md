@@ -55,10 +55,13 @@ The names of movements and settings mix both languages too:
 | `Karakuri` | からくり (karakuri), a mechanism or mechanical doll | the Clockwork Soldiers |
 | `teiden` | 停電 (teiden), power cut | everything in the [blackout](Blackout-Ghosts.md) |
 
+There are many more of these. [Learn Japanese from the ghosts](Learn-Japanese.md) turns them into
+a small phrase book.
+
 ## How sure is this?
 
-The working names are on the disc; the readings are ours. We checked the word meanings of all but
-`tabemono` and the two characters' names in a Japanese dictionary for this page. The
+The working names are on the disc; the readings are ours. We checked the word meanings in a Japanese
+dictionary, and the two characters' names in an encyclopedia. The
 spelling on the disc differs a little from the usual one: `situji` for *shitsuji*, `sinpaku` for
 *shinpaku*. That is a common way to type Japanese on a keyboard.
 

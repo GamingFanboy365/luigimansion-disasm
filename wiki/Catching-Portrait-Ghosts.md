@@ -27,7 +27,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Miss Petunia | Open the curtain, then hit her with ice | 3 seconds |
 | Slim Bankshot | Hit him 3 times with his own billiard balls | 4 seconds. From then on, one hit is enough |
 | Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
-| Shivers | Light 3 [candles](Candles.md) together | part of his fright |
+| Shivers | Touch any of the 3 candles he carries with fire. One touch lights all three | about 3.6 seconds, in the middle of his fright |
 | Sir Weston | Light both fires, then melt his ice with 100 hits of fire | 2 seconds, then the ice is back in full. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
@@ -38,16 +38,16 @@ top speed, and he collapses again after one round.
 | Ghost | When | For how long |
 |---|---|---|
 | The Floating Whirlindas | They pause after at most two other dance figures | 6.7 seconds |
-| Uncle Grimmly | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | one movement |
+| Uncle Grimmly | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | 1 second |
 
 ## Ghosts with helpers
 
 | Ghost | When | For how long |
 |---|---|---|
-| Melody Pianissima | None of her sheets of music is left | until she sends new ones |
+| Melody Pianissima | None of her sheets of music is left | about 6.5 seconds, until she sends new ones |
 | Vincent Van Gore | All seven groups of [painted ghosts](Lighting-Rooms.md#rooms-with-a-portrait-ghost) are beaten | again and again |
 | Clockwork Soldiers | The key is off the soldier's back and it is not attacking | while it wobbles |
-| Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | again and again |
+| Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |
 
 ## Jarvis
 
@@ -65,7 +65,7 @@ and you must hit him with ice every time.
 | 7 | 2 seconds |
 
 Miss a single one and he throws you out of the room. Hit all 7 and the fight begins. Now he pops in
-and out of the jars, and his heart shows whenever he is out.
+and out of the jars, and his heart shows for a little over a second each time he is out.
 
 ## What was tested
 
@@ -88,9 +88,14 @@ per second.
 | The Floating Whirlindas | short cut: the dancing ghosts removed | heart 4 times, for 203 frames each (200 in the code) |
 | Clockwork Soldier | short cut: key taken off | the heart appeared while it wobbled |
 | Sir Weston | real fire | both fires lit and his ice began to melt, but we did not get all 100 hits in |
+| Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames |
+| Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
+| Melody Pianissima | short cut: fight started and her sheets removed | heart 13 times, for 196 or 197 frames |
+| Madame Clairvoya | short cut: fight started | heart 6 times, for 327 to 381 frames |
+| Jarvis | his real event; short cut: ice hits | 7 looks, then the fight; heart 4 times, for 36 to 41 frames |
 
-Still only read from the code: Henry and Orville, Shivers, Uncle Grimmly, Melody Pianissima,
-Vincent Van Gore, Madame Clairvoya and Jarvis, and the full five rounds of Mr. Luggs.
+Still only read from the code: Henry and Orville, how Vincent Van Gore's painted ghosts lead to his
+heart, and the full five rounds of Mr. Luggs.
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.
 
@@ -102,4 +107,6 @@ Vincent Van Gore, Madame Clairvoya and Jarvis, and the full five rounds of Mr. L
   (`0x804D6236`), `SaEnDancer_ChankamaFrames` (`0x804D5F25`), `AILamp_LitCount` (`0x804D8768`)
 - Second tries: `SaEnEater_UpdateShot` (`0x8014B208`), `SaEnFood_UpdateSuckedPortions` (`0x8014BFB0`),
   `AEnESkull_SpawnBone` (`0x8010A368`), `AILamp_ResetOnRoomHidden` (`0x80071FE8`)
+- Shivers and Uncle Grimmly: `SaEnSituji_TryLightCandles` (`0x80146D64`),
+  `SaEnSituji_ExecHetaru` (`0x801466F8`)
 - Jarvis: the event script `event33`, and `KtEnTubone_OnExecSt104` (`0x8009D938`)

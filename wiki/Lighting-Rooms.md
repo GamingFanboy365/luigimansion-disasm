@@ -3,7 +3,7 @@
 A dark room is dangerous, a lit one is safe. What turns the light on is written in a
 table on the disc, one short rule after another: "when this group is gone, bring the
 next one", "when the last group is gone, turn on the light". This page lists those
-rules for normal play. The [blackout](Areas-and-Blackout.md) uses other ghosts.
+rules for normal play. The [blackout](Blackout-Ghosts.md) uses other ghosts.
 
 What a lit room changes is explained in [Areas and the blackout](Areas-and-Blackout.md),
 and what is in the chests in [Chests and furniture](Chests-and-Furniture.md).
@@ -20,14 +20,14 @@ the group before is gone. The light comes on after the final group.
 | Laundry Room | Purple Puncher; Grabbing Ghost; Purple Puncher and white Grabbing Ghost | |
 | Kitchen | 1 Flash | |
 | Ball Room | 6 Dancing Ghost Guys; the Floating Whirlindas | |
-| Projection Room | 1 Cinema Ghost; 1; 2; 3. The first one waits until the projector runs | |
+| Projection Room | 1 Cinema Ghost; 1; 2; 3. The first one waits until Luigi turns on the projector with A | |
 | Storage Room | Purple Puncher; Grabbing Ghost; one of each | |
 | Bathroom (1F) | 2 white Grabbing Ghosts | |
 | Courtyard | Purple Bomber and Ceiling Surprise; 2 Ceiling Surprises | |
 | Sitting Room | 5 Gold Ghosts, once the [candles](Candles.md) burn; 2 Temper Terrors | locked as soon as Luigi enters |
 | Parlor | 1 Gold Ghost; 1; 1, after the [candles](Candles.md) are out | locked during the fight |
 | Sealed Room | Gold Ghost, Purple Puncher, Blue Twirler and Ceiling Surprise at once | |
-| Wardrobe Room | Gold Ghost; Garbage Can Ghost and Gold Ghost; the same again | |
+| Wardrobe Room | Gold Ghost; Gold Ghost; Garbage Can Ghost and Gold Ghost; the same again | |
 | Anteroom | Gold Ghost; Purple Puncher; 2 Gold Ghosts; Purple Puncher and Gold Ghost | locked during the fight |
 | Astral Hall | three groups, see [Candles](Candles.md) | locked during the fight |
 | Washroom (2F) | 1 Temper Terror | |
@@ -50,7 +50,10 @@ Fortune-teller's Room, Dining Room, Boneyard, Billiards Room, Conservatory, Rec 
 The Twins' Room, Guest Room, Master Bedroom, Study, Bathroom (2F), Nana's Room,
 Clockwork Room and Cold Storage.
 
-**The Artist's Studio** works the same way, but first has seven groups of three: Gold
+In the Dining Room this includes Mr. Luggs's two waiters.
+
+**The Artist's Studio** works the same way, but first has seven groups of three. They start
+once Luigi has talked to Vincent, and each painting wakes up when the group before is gone: Gold
 Ghosts, Purple Punchers, Blue Twirlers, Grabbing Ghosts, Ghost Guys, Garbage Can Ghosts
 and Ceiling Surprises. Its doors stay locked until the light is on.
 
@@ -69,10 +72,21 @@ and Ceiling Surprises. Its doors stay locked until the light is on.
 
 ## What was tested
 
-In an emulator, with the USA version, we removed the ghosts of the Mirror Room, Sitting
-Room, Parlor and Astral Hall directly instead of catching them. The groups came in the
-order given here, and the light came on after the last one. The locked doors opened with
-the light, or with the candles in the Mirror Room. The other rooms are read from the table.
+We went through the rooms on this page in an emulator, with the USA version. The three
+rooms with Toad were left out, and the Bottom of the Well was not finished.
+
+- **Groups:** we put Luigi in each room and removed the ghosts directly instead of catching
+  them. The groups came in the order given here, and the light came on after the last one.
+- **Doors:** they opened with the light, or with the candles in the Mirror Room.
+- **Projection Room:** no ghost came while Luigi waited. After pressing A at the projector,
+  the first one appeared. Pressing A from its front did nothing; from either side it worked.
+- **The Artist's Studio:** all seven groups came in order, then Vincent.
+- **Set by us:** we switched on the story flags that The Twins' Room, the Nursery, the Master
+  Bedroom, the Graveyard, the Butler's Room, the Balcony, the Ceramics Studio and the Breaker
+  Room wait for, instead of playing up to them. With the flag the light came on. Without it,
+  the Nursery and the last four of these rooms stayed dark. The other three were not tried
+  without it.
+- **Bottom of the Well:** its Purple Bomber appeared, but we did not get as far as the light.
 
 Japan has the same table, row for row.
 

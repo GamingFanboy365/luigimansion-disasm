@@ -24,7 +24,8 @@ mansion: one for normal play and one for the blackout.
 | Purple Bomber | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places |
 
 - "Unnamed places" are mostly hallways; they have a [room number](Rooms.md) but no name.
-- The table shows where ghosts are placed, not when or how many appear.
+- The table shows where ghosts are placed, not when or how many appear. That is in
+  [How each room lights up](Lighting-Rooms.md) and [Ghosts in the blackout](Blackout-Ghosts.md).
 
 ## Fire, water and ice
 

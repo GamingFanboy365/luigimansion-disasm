@@ -79,7 +79,8 @@ Professor calls, and then three things happen at once:
 
 - No room can be lit. The game still remembers which rooms were lit before.
 - Ghosts are placed in 47 rooms and corridors, even in rooms that were safe. In 40 of
-  them, a group appears when Luigi is in the room.
+  them, a group appears when Luigi is in the room. [Who waits where](Blackout-Ghosts.md)
+  is on its own page.
 - Hidden Boos cannot be found and the radar is dead, because every room counts as dark.
 - The music stays on its dark layers.
 - There are more [fake doors](Keys-and-Doors.md): 15 instead of nine.

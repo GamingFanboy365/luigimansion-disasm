@@ -14,6 +14,8 @@ the numbers are the ones the game uses, not measurements.
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
+- [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
+- [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them

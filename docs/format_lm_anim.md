@@ -87,8 +87,8 @@ staff-roll archives (`Kawano/res_stf*.szp`, 4 files) and the
 | `Mat_SetLayerSampler` (`8005C9BC`) | Helper that sets material *m*, layer *l*, sampler *v* (`+0x22 + 0x20·l` in the 0x120-byte material). |
 | `DemoMorphRes_Relocate` → `DemoTxp_Relocate` (`800F32BC`) | Demo player: relocates only header+0x08 (the value pool). Type 2 files use `fn_800F32E0` instead. |
 | `DemoMorphInst_UpdateTxp` → `DemoTxp_Play` (`800F3304`) | **Demo player (demo layout)**: index = `clamp(int(frame), 0, frames-1)`, sets each entry's sampler, then `frame += step` and applies the wrap mode. |
-| `DemoMorphInst_UpdateTxp` → `DemoTxpColor_Play` (`800F347C`) | Demo player for **type 2** files (material colour, see below). There are none on the disc. |
-| `Demo_FindTxp` (`800F31C4`) | Demo resource lookup by extension `.txp` (`0x804D4090`) inside the cutscene archive. |
+| `DemoMorphInst_UpdateTxp` → `DemoTxpColor_Play` (`800F347C`) | Demo player for **type 2** files (material colour, see below): the 15 `.clr` files. |
+| `Demo_FindTxp` (`800F31C4`) | Demo resource lookup by extension `.txp` (`0x804D4090`) or `.clr` inside the cutscene archive. |
 
 The value is written to the material layer's sampler index
 (`Mat_SetLayerSampler` (`8005C9BC`), `Txp_Play` (`8005C9E4`): `mulli 0x120` + `0x20·layer` + `0x22`). That
@@ -128,7 +128,8 @@ Demo layout entry (8 bytes):
 | 0x2 | u16 | layer index |
 | 0x4 | u32 | index of the entry's first value in the `s16` pool at header+0x08. The entry has `frame count` values. |
 
-Type 2 (colour; demo player `DemoTxpColor_Play` (`800F347C`), no files on the disc): the
+Type 2 (colour; demo player `DemoTxpColor_Play` (`800F347C`); the `.clr` files, decoded by
+`tools/formats/misc.py`, see [format_misc.md](format_misc.md)): the
 entries are 0x1C bytes. +0x2 is the material and +0x4 holds four 6-byte
 `s16` tracks (R, G, B, A, the same as `.clk`) with the pool at header+0x08.
 The result is written to the material colour.

@@ -40,7 +40,9 @@ writes about 660 MB in 20,700 files.
 |----------|-------|--------|
 | models   | 04B4 `.mdl` (`mdl.py`), J3D `.bmd` (`j3d.py`), room/scene `.bin` (`room.py`) | folder `NAME_EXT/` with `NAME.obj`, `NAME.mtl` and the model's textures as PNG |
 |          | collision `col.mp` (`mp.py`) | folder `col_mp/` with `col.obj` and `col.mtl`: floors, walls and ceilings as separate materials, one object per group mask |
-| textures | `.bti` (`bti.py`) | `NAME.png` (top mip level) |
+|          | old collision `.col` (`misc.py`) | `NAME.col.obj` |
+| textures | `.bti` `.tim` (`bti.py`) | `NAME.png` (top mip level) |
+|          | fonts `.bfn` (`bfn.py`) | one PNG per glyph sheet |
 | audio    | `.afc` streams (`afc.py`) | `NAME.wav` |
 |          | `.aw` wave banks (`aw.py`, needs the `.aaf` file one folder up) | folder `NAME/` with one `NNNN.wav` per wave (`NNNN` = wave id, mono 16-bit, the wave's own sample rate) and `waves.json` (format, root key, rate, offset, size, loop points, and the `bank id:program` pairs that use each wave) |
 |          | `.aaf` audio init file (`aaf.py`) | `NAME.aaf.json`: command list, wave systems and instrument banks |
@@ -49,12 +51,14 @@ writes about 660 MB in 20,700 files.
 | text     | `.txt` event scripts, `.csv` messages, `.lio`, `CVS/*` | the same name, re-encoded from Shift-JIS to UTF-8 |
 |          | event scripts (`text/*.txt` in `Event/eventNN.szp`) | also `NAME.commands.txt`: the commands as `event_script.py list` shows them |
 |          | parameter files (`.prm`, `prm.py`) | `NAME.prm.tsv`: one name and value per line |
+|          | screen layouts `.blo` (`blo.py`) | `NAME.blo.json`: the tree of pictures, windows and texts |
 |          | JMP tables (`jmp/*`, `path/*` in the map archives, `jmp.py`) | `NAME.json` (field list and rows) and `NAME.tsv` |
 | anims    | `.key` (`mdl.py`), `.anm` `.tmb` `.clk` (`lmanim.py`), `.txp` (`txp.py`), `.sls` `.slk` (`sls.py`), `.bck` `.btk` `.bpk` `.brk` (`j3d_anim.py`) | `NAME.EXT.json`: the parsed keys or values and the module's text summary |
 |          | cutscene files `.cmn` `.pth` `.lig` `.scd` `.sco` (`scene.py`) | `NAME.EXT.json`: settings and keys |
 |          | particle effects `.pcr` (`pcr.py`) | `NAME.pcr.json`: every field |
 |          | animation sounds `.bas` (`bas.py`) | `NAME.bas.tsv`: one sound per line |
-| raw      | everything else, e.g. `.blo`, `.tim`, `.bfn` | copied unchanged |
+|          | ghost glow `.geb`, cutscene colours `.clr`, gallery places `.pos` (`misc.py`) | `NAME.EXT.json` |
+| raw      | everything else, e.g. `opening.bnr` | copied unchanged |
 
 Models are exported in their bind pose. Each material's main texture is the
 `map_Kd` in the MTL. If that texture has transparency, it is also the `map_d`.

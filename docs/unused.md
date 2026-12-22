@@ -41,7 +41,7 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Effect/` (whole folder) | confirmed unreferenced | No string contains `Effect/`. It holds early copies of assets that ship elsewhere in other forms: `door.mdl` (100,468 bytes; the shipped `model/door.szp:door/model/door.mdl` is 16,852), `door.key` (642 vs 226 bytes), `door.bmd`/`door.bck`, `effect.bmd`/`effect.btk` (CVS r1.1, Feb 2001), and `hakko.bti`. The loose `hakko.bti` is a smooth radial glow; the shipped `Game/game*.szp:data/hakko.bti` is the same size but noise-textured. |
 | `Iwamoto/map1/h_01.bin` | confirmed unreferenced | The Professor's lab, matching the `room.bin` loaded from `map1/hakase.arc` (all 26 textures, 44 batches and node transforms byte-identical) except that the archive copy has one extra node: a small floor prop with its own 32x32 texture. Looks like an export from before that prop was added. Rendered with `room.py`. |
 | `Iwamoto/map1/h_02.bin` | confirmed unreferenced | An alternate version of the `h_02.bin` that map4 and map12 load (those two are identical): same 6-node layout, but 59 parts / 63 batches against 65 / 69, the outer shell reaching 48 units further along +z, about a dozen props and wall pieces different, and textures unique to each side (8 vs 12). See `docs/format_room.md`. |
-| `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The fonts the game does use come from other archives (`Kawano/res_slct.szp`, `res_save.szp`, ...). |
+| `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The font the game does use is `SystemFontData` inside `main.dol`. See [format_bfn.md](format_bfn.md). |
 | `Game/game_usa.szp`: `kawano/roomname/e_kyukei.bti`, `e_roof.bti` | confirmed unreferenced in USA | Room-name pictures "Butler's Room" and "Roof". No string in `main.dol` names them; the names shown come from `e_wait` and `e_r1`. |
 | `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `EventMgr_Update` (`8002B7BC`) (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`EventMgr_AddEvent`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
 | `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
@@ -136,6 +136,25 @@ a format the final game cannot read; see [format_bas.md](format_bas.md).
 `Kawano/res_stf1.szp` to `res_stf4.szp` hold the four staff-roll scenes
 (`srcut1` to `srcut4`). The program names only `res_aaa1` to `res_aaa4`, in
 `Kawano/ENGLISH/` in the USA version and in `Kawano/` in the Japanese one.
+
+### Leftovers of the screens and small formats
+
+- **Seven backdrops that are not on the disc (confirmed).** Screen layouts name
+  the full-screen pictures `test_sgb_back`, `bg_gbframe`, `bg_luigi_1`,
+  `bg_ad_light`, `bg_house_picture_1`, `bg_gallery` and `bg_profile`. The game
+  draws nothing for a missing picture. The artists probably used them to place
+  the other parts. See [format_blo.md](format_blo.md).
+- **A missing font (confirmed).** Every text box asks for `newfont.bfn`, which is
+  on neither disc. The code sets the system font instead.
+- **An old collision file (confirmed).** `model/kibako01.szp` holds
+  `kibako01.col`, the mesh of a crate in an earlier form of the collision format.
+  No code reads it. See [format_misc.md](format_misc.md).
+- **A crash report (confirmed).** `Map/map2.szp:path/jmpconvert.exe.core` is the
+  text report of a crash of the developers' own table tool, left in the folder that was packed.
+- **`cgbk_v.tim` (candidate).** A dark green grid of 120 x 96 pixels among the Game
+  Boy Horror pictures. Nothing names it.
+- **`bone.arc` (candidate).** It holds the glow file `bone.geb`, but the game uses
+  `model/bone.szp`.
 
 ### Particle effects nothing names (candidate)
 

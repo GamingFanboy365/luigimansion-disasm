@@ -65,7 +65,7 @@ def decode(data: bytes, base: int = 0, level: int = 0):
     """Return (header, rgba bytes, width, height) for one mip level."""
     h = BtiHeader.parse(data, base)
     w, ht = h.width, h.height
-    off = base + h.image_offset
+    off = base + (h.image_offset or 0x20)  # 0: right after the header (JUTTexture_StoreTIMG, 0x801D5804)
     for _ in range(level):
         off += gxtexture.data_size(h.format, w, ht)
         w, ht = max(1, w // 2), max(1, ht // 2)

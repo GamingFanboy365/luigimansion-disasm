@@ -249,7 +249,10 @@ disc's `files/` folder) and extracts them under `main.dol/`.
 | Cutscene (`.scd`, `.sco`, `.cmn`, `.pth`, `.lig`) | 383 | **Done** | `scene.py info/json/csv/check` | Cameras, lights, fog and character paths as Hermite curves. See `docs/format_scene.md`. |
 | Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `EvtScr_Interpret` (`8006385C`); 131 tags. See `docs/event_scripts.md`. |
 | Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
-| 2D layout (`.blo`, `SCRN`), font (`.bfn`, `FONT`) | 29 | *todo* | | JSystem J2D. |
+| Screen layout (`.blo`, `SCRN`) | 28 | **Done** | `blo.py info/tree/json/check` | Pictures, windows and texts of a screen. Four more are in `main.dol`. See `docs/format_blo.md`. |
+| Font (`.bfn`, `FONT`) | 1 | **Done** | `bfn.py info/png/text/check` | Glyph sheets, widths and character maps; the font in use is in `main.dol`. See `docs/format_bfn.md`. |
+| Ghost glow (`.geb`), cutscene colours (`.clr`), gallery places (`.pos`), old collision (`.col`) | 62 | **Done** | `misc.py info/json/sample/obj/check` | See `docs/format_misc.md`. |
+| Texture (`.tim`) | 10 | **Done** | `bti.py` | A BTI whose image offset is 0. |
 
 ### JMP field names
 

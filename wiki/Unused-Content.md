@@ -20,6 +20,11 @@ page is a tour; the evidence for each item is in
 - **A test house and three other Gallery halls.** They are complete, and they
   still load when forced in an emulator. See [Maps](Maps.md#maps-the-game-never-loads).
 
+- **Seven backdrops** that the screen layouts ask for but that are not on the disc.
+  Two of them are called `bg_luigi_1` and `bg_gallery`.
+- **A spare font** with plain letters, 12 pixels wide.
+- **A crash report** of the developers' own table tool.
+
 ## Models and animations
 
 - **A crouching Luigi.** An older copy of Luigi, dated 16 June 2001, is still on the

@@ -21,6 +21,9 @@ at once.
 | `.cmn`, `.scd`, `.lig`, `.pth` and others | [cutscene](Cutscenes.md) cameras, lights and paths | JSON |
 | `.bas` | the sounds that go with an animation | table (TSV) |
 | `.pcr` | particle effects | JSON |
+| `.blo` | screens: the HUD, menus and result pages | JSON |
+| `.bfn` | font | PNG |
+| `.geb`, `.clr`, `.pos` | the glow of ghosts, colours in cutscenes, places in the gallery | JSON |
 
 You need your own copy of the game; nothing from the disc is in this repository.
 

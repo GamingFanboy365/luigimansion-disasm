@@ -10,7 +10,7 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
 
   models    04B4 .mdl, J3D .bmd, room/scene .bin  -> OBJ + MTL + PNG textures
             .mp collision                         -> OBJ + MTL (floors, walls, ceilings)
-  textures  .bti                                  -> PNG
+  textures  .bti .tim, .bfn font sheets           -> PNG
   audio     .afc streams                          -> WAV
             .aw wave banks (with JaiInit.aaf)     -> one WAV per wave + waves.json
             .aaf audio init file                  -> JSON dump
@@ -20,7 +20,7 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
             JMP tables -> JSON + TSV; .prm parameters -> TSV
   anims     .key .anm .tmb .clk .txp .sls .slk .bck .btk .bpk .brk -> JSON dumps
             .cmn .pth .lig .scd .sco cutscene files, .pcr particle effects -> JSON;
-            .bas sounds of an animation -> TSV
+            .geb ghost glow, .clr colours, .pos gallery places -> JSON; .bas sounds of an animation -> TSV
 
 Yay0 (.szp) and RARC (.arc, archive .mdl, gallery.bin) archives are unpacked
 recursively: an archive becomes a directory of the same name holding its own
@@ -56,6 +56,8 @@ import aaf  # noqa: E402
 import afc  # noqa: E402
 import aw  # noqa: E402
 import bas  # noqa: E402
+import bfn  # noqa: E402
+import blo  # noqa: E402
 import bti  # noqa: E402
 import event_script  # noqa: E402
 import gxtexture  # noqa: E402
@@ -63,6 +65,7 @@ import jaiseq  # noqa: E402
 import jmp  # noqa: E402
 import lmanim  # noqa: E402
 import mdl  # noqa: E402
+import misc  # noqa: E402
 import mp  # noqa: E402
 import pcr  # noqa: E402
 import prm  # noqa: E402
@@ -159,8 +162,12 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "anims", "j3danim"
     if data[:5] == b"HVQM4":
         return "movie", "h4m"
-    if ext == ".bti":
+    if ext in (".bti", ".tim"):
         return "textures", "bti"
+    if ext == ".bfn":
+        return "textures", "bfn"
+    if ext == ".blo":
+        return "text", "blo"
     if ext == ".afc":
         return "audio", "afc"
     if ext == ".aw":
@@ -177,6 +184,10 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "text", "prm"
     if ext == ".mp":
         return "models", "mp"
+    if ext == ".col":
+        return "models", "col"
+    if ext in (".geb", ".clr", ".pos"):
+        return "anims", "misc"
     if ext == ".key":
         return "anims", "key"
     if ext in LMANIM_EXTS:
@@ -259,6 +270,29 @@ def conv_mp(data: bytes, base: Path, ctx: dict) -> List[Path]:
     c = mp.Collision(data)
     ctx["note"] = f"{len(c.polygons)} collision polygons"
     return mp.write_obj(c, model_dir(base) / f"{base.stem}.obj")
+
+
+def conv_col(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    out = base.with_name(base.name + ".obj")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    misc.OldCollision(data).write_obj(out)
+    return [out]
+
+
+def conv_blo(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    s = blo.Layout(data)
+    ctx["note"] = f"{s.width}x{s.height} screen, {sum(1 for _ in s.walk())} panes"
+    return [write_json(base.with_name(base.name + ".json"), s.as_dict())]
+
+
+def conv_bfn(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    font, out = bfn.Font(data), []
+    base.parent.mkdir(parents=True, exist_ok=True)
+    for i, s in enumerate(font.sheets):
+        for n in range(s.count):
+            out.append(base.with_name(f"{base.stem}_{i}_{n}.png"))
+            gxtexture.write_png(out[-1], s.rgba(n), s.width, s.height)
+    return out
 
 
 def conv_bti(data: bytes, base: Path, ctx: dict) -> List[Path]:
@@ -425,6 +459,10 @@ def dump_scene(data: bytes, name: str) -> dict:
     return scene.to_json(scene.parse(name, data))
 
 
+def dump_misc(data: bytes, name: str) -> dict:
+    return misc.KINDS[name.lower().rsplit(".", 1)[-1]](data).as_dict()
+
+
 def dump_pcr(data: bytes, name: str) -> dict:
     return pcr.parse(data)
 
@@ -484,7 +522,7 @@ def dump_j3danim(data: bytes, name: str) -> dict:
 
 
 DUMPERS = {"key": dump_key, "lmanim": dump_lmanim, "txp": dump_txp, "sls": dump_sls, "j3danim": dump_j3danim,
-           "scene": dump_scene, "pcr": dump_pcr}
+           "scene": dump_scene, "pcr": dump_pcr, "misc": dump_misc}
 
 
 def conv_anim(kind: str):
@@ -495,7 +533,8 @@ def conv_anim(kind: str):
 
 CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "mp": conv_mp, "bti": conv_bti, "afc": conv_afc,
               "aw": conv_aw, "aaf": conv_aaf, "jaiseq": conv_jaiseq, "h4m": conv_h4m,
-              "text": conv_text, "jmp": conv_jmp, "prm": conv_prm, "bas": conv_bas}
+              "text": conv_text, "jmp": conv_jmp, "prm": conv_prm, "bas": conv_bas,
+              "blo": conv_blo, "bfn": conv_bfn, "col": conv_col}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})
 
 

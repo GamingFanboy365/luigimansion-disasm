@@ -91,8 +91,10 @@ disassembly is complete.
   the game's own instruments (the MIDI export has no instruments).
 - Collision `.mp` is done (`docs/format_mp.md`).
 - Animation sounds `.bas` (`docs/format_bas.md`), cutscene files
-  (`docs/format_scene.md`) and particle effects `.pcr` (`docs/format_pcr.md`)
-  are done.
+  (`docs/format_scene.md`), particle effects `.pcr` (`docs/format_pcr.md`),
+  screen layouts `.blo` (`docs/format_blo.md`), fonts `.bfn`
+  (`docs/format_bfn.md`) and the small formats `.geb`, `.clr`, `.pos` and `.col`
+  (`docs/format_misc.md`) are done.
 - Remaining J3D chunks.
 - More JMP field names (evidence only; see docs/formats.md).
 

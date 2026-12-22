@@ -45,7 +45,7 @@ and vanishes when it touches you.
   seconds, the only time he can be vacuumed.
 - **Do not light him up while he is trapped.** The light ends the trap early.
 - Below 75 HP he breaks free after about 7 seconds of pulling. Five lightning
-  strikes follow, and each leaves a shadow.
+  strikes follow, and each leaves a shadow. The lightning itself does no damage.
 
 In the USA version, a shadow cannot turn into a ball while your vacuum is locked
 on to a ghost. In the Japanese version it can.
@@ -89,7 +89,7 @@ Bowser cannot be vacuumed. King Boo, inside him, has the health.
 | Tail | you are close behind him | 20 |
 | Feet and landing | you are under them | 20 |
 | Fire breath | you are in front, fairly close | 10 |
-| Inhaling | same, chosen half the time | swallows you, then spits you out |
+| Inhaling | same, chosen half the time | swallows you, then spits you out: 15 when you land |
 | Three bombs | you are farther away | 10 in the blast, 5 to touch |
 | Jump | you are very far away | 20 |
 
@@ -123,9 +123,14 @@ you pick up King Boo's crown.
   code that starts either one.
 - Bowser's forced fire breath is covered in [Unused content](Unused-Content.md).
 
-**Where this comes from.** Read from the code and the parameter files, not timed in
-play. Two things are not settled: whether Bogmire's lightning itself hurts Luigi,
-and how much damage he takes when Bowser spits him out.
+**Tested in an emulator:** all four fights ran, and what we could measure matched the
+code: the damage of each attack in the tables for Chauncey and Bogmire, a touch of
+either kind of Boo, Bowser's bombs, ice and spitting, every opening's length, the
+seven shadows, the freeze times and the backwards head. We forced most openings
+instead of playing for them. Not tested: how fast King Boo loses HP, the dash damage
+of the small Boos, and the "small mercy".
+
+**Where this comes from.** Read from the code and the parameter files.
 
 - **Chauncey:** `KtEnBaby_ExecGarawait_S02` (`0x8009EC34`),
   `KtEnBaby_ExecGarafire_S08` (`0x8009F1DC`), `KtEnBaby_ExecRunSubStrategy_S0D`
@@ -138,7 +143,8 @@ and how much damage he takes when Bowser spits him out.
   `Map/map11.szp`.
 - **Bowser and King Boo:** `KtEnKoopa_ChooseNextAction` (`0x800A441C`),
   `KtEnKoopabomb_Execanger_S4D` (`0x800A963C`), `SaEnKoopaTelesa_DrainHp`
-  (`0x80126E08`), `KtEnPillar_DropRandomItem` (`0x800A9DE0`).
+  (`0x80126E08`), `KtEnPillar_DropRandomItem` (`0x800A9DE0`),
+  `Player_UpdateCrashAndSpitLanding` (`0x800B5110`).
 
 **Details:** [version_code_changes.md](../docs/version_code_changes.md) (what differs
 in the Japanese version).

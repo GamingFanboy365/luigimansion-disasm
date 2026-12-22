@@ -46,8 +46,8 @@ and the door opening. Each comes in two mirrored versions.
 16 more entries each show a single cut of these, and nothing in the game plays
 them.
 
-The scripts start scenes 32 times by name: `gb_call01` 22 times, `gb_minigame1` eight
-times and `gb_endcall` twice.
+The scripts start scenes 16 times by name: `gb_call01` 11 times, `gb_minigame1` four
+times and `gb_endcall` once. See [Game Boy Horror](Game-Boy-Horror.md) for the calls.
 
 ## Sounds that belong to a movement
 

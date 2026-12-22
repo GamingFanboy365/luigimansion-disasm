@@ -374,6 +374,15 @@ found".
   `EnemyStrategy_SetNextState` call in their own code passes either number; calls
   from elsewhere were not ruled out.
 
+- **Training Room leftovers.** Map 3 has three generators, `mg_gene1` to
+  `mg_gene3` (1, 2 and 3 ghosts at once), on a path with 15 gates: five in the
+  floor and ten in the walls. No event script names them; the training scripts
+  use only `step1_1` to `step1_3`, on the five floor gates. Nine wall gates are
+  still placed: number 11 is missing and number 14 is called `gate114`.
+- **Two scan-view pictures.** The panes `ster` (a Boo) and `skey` (a key) of
+  `gbf_1.blo` are hidden by `GameHud_Load`, and no other code refers to the two
+  variables that hold them.
+
 - **Shared furniture archive path (confirmed in the code).** `Furniture_Spawn`
   (`800267B0`) only calls `RoomArc_AddSharedBinToModel` when its first
   argument is non-zero, and both of its callers (in `GameWorld_PostLoadSetup`)

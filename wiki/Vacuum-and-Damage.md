@@ -37,7 +37,11 @@ This is what the code says; the timing has not been measured in play.
 In the USA version Luigi loses twice as much HP in the hidden mansion. The
 Japanese version has no such rule. See [Hidden Mansion](Hidden-Mansion.md).
 
+Every hit also makes him drop coins: one for every 2 HP lost, rounded down. A hit of
+20 HP costs 10 coins. You can pick them up again.
+
 **Where this comes from:** `VacLink_DrainEnemyHp` (`0x80081BCC`),
 `VacLink_UpdateGeometry` (`0x80081834`), `EnHeartItem_SetupAmount`
 (`0x800D1458`), `Player_HasCoinsForDoubleHeart` (`0x800E70BC`),
-`Player_SubtractHp` (`0x800B968C`).
+`Player_SubtractHp` (`0x800B968C`), `Player_SetHp` (`0x800B9488`, the dropped coins;
+also measured in an emulator).

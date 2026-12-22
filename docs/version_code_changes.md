@@ -43,7 +43,7 @@ Both builds write the flag at the same places. They differ in who reads it.
 
 `Player_SubtractHp` exists only in the USA build. It is used by
 `Player_ApplyHitDamage`, `Player_UpdateVacLinks`, `Player_UpdateStatusTimers`,
-`Player_UpdateHpDrainStatus` and `fn_800B5110`. JP calls `Player_SetHp` with
+`Player_UpdateHpDrainStatus` and `Player_UpdateCrashAndSpitLanding`. JP calls `Player_SetHp` with
 the plain difference.
 
 ## Player

@@ -23,13 +23,13 @@ generated locally from your own copy of the game.
 ## Progress
 
 <!-- progress:start -->
-![Overall](https://img.shields.io/badge/Overall-85.32%25-green) ![Code](https://img.shields.io/badge/Code-99.72%25-brightgreen) ![Data](https://img.shields.io/badge/Data-96.94%25-brightgreen) ![Splits](https://img.shields.io/badge/Splits-31.91%25-yellow)
+![Overall](https://img.shields.io/badge/Overall-85.34%25-green) ![Code](https://img.shields.io/badge/Code-99.74%25-brightgreen) ![Data](https://img.shields.io/badge/Data-96.94%25-brightgreen) ![Splits](https://img.shields.io/badge/Splits-31.91%25-yellow)
 
-**Overall: 85.32%** `██████████████████████████░░░░`
+**Overall: 85.34%** `██████████████████████████░░░░`
 
 | Metric | Progress | Detail |
 |---|---|---|
-| Code (functions named) | 99.72% | 10,783 / 10,988 functions, 2,111,348 / 2,117,360 bytes |
+| Code (functions named) | 99.74% | 10,784 / 10,988 functions, 2,111,880 / 2,117,360 bytes |
 | Data (objects named or typed) | 96.94% | 10,657 / 18,667 objects, 2,852,798 / 2,942,709 bytes |
 | Splits (in a named source file) | 31.91% | 219 units, 1,614,900 / 5,060,225 bytes |
 
@@ -39,7 +39,7 @@ Other versions:
 
 | Version | Overall | Code | Data | Splits |
 |---|---|---|---|---|
-| `GLMJ01` | 85.35% | 99.62% | 96.24% | 33.34% |
+| `GLMJ01` | 85.36% | 99.65% | 96.24% | 33.34% |
 <!-- progress:end -->
 
 Update this block with `python3 tools/progress.py --readme`.

@@ -77,5 +77,7 @@ page. Hearts and the coin rule are under
 (`0x80110304`), `EnBanana_OnTouchPlayer` (`0x800DF628`),
 `Player_ApplyHitDamage` (`0x800B9124`), `Player_GetMoveSpeed`,
 `Player_UpdateVacuumMode` (`0x800B36B8`) and messages `0x13`, `0x2E`, `0x2F` and
-`0x38` of `Player_HandleMessage` (`0x800AEEA8`). Read from the code, not timed in
-play.
+`0x38` of `Player_HandleMessage` (`0x800AEEA8`). Read from the code. We
+timed the hearts, pearls, red diamonds, mushroom and both bombs in an emulator, and
+tried out everything listed for the mushroom except the vacuum, the elements and
+the sounds; it all matched.

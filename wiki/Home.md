@@ -12,6 +12,8 @@ the numbers are the ones the game uses, not measurements.
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
+- [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
+- [Training Room](Training-Room.md): the waves, the score, and the other minigame
 - [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs

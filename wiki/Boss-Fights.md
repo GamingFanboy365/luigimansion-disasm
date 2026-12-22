@@ -45,7 +45,8 @@ and vanishes when it touches you.
   seconds, the only time he can be vacuumed.
 - **Do not light him up while he is trapped.** The light ends the trap early.
 - Below 75 HP he breaks free after about 7 seconds of pulling. Five lightning
-  strikes follow, and each leaves a shadow. The lightning itself does no damage.
+  strikes follow, also when he slips away earlier, and each leaves a shadow. The
+  lightning itself does no damage.
 
 In the USA version, a shadow cannot turn into a ball while your vacuum is locked
 on to a ghost. In the Japanese version it can.
@@ -98,7 +99,8 @@ explode 10 seconds after he throws them. A hit knocks the head off and King Boo
 comes out for about 6.5 seconds. If you are pulling him when time runs out, you
 get up to 3 seconds more.
 
-You drain up to 30 HP per second when close, less from farther away. One opening
+You drain up to 30 HP per second when close, but only about half that from 500 units
+away, and nothing from 900. One opening
 is worth about 284 HP at most, so you need **at least two**.
 
 **The loose head** fires ice when you come near King Boo, at most once every 2
@@ -126,9 +128,10 @@ you pick up King Boo's crown.
 **Tested in an emulator:** all four fights ran, and what we could measure matched the
 code: the damage of each attack in the tables for Chauncey and Bogmire, a touch of
 either kind of Boo, Bowser's bombs, ice and spitting, every opening's length, the
-seven shadows, the freeze times and the backwards head. We forced most openings
-instead of playing for them. Not tested: how fast King Boo loses HP, the dash damage
-of the small Boos, and the "small mercy".
+seven shadows, the freeze times, the dash damage, the point where Chauncey and Bogmire
+break free, how fast King Boo loses HP, the "small mercy" check and the backwards head.
+We forced most openings instead of playing for them. The most we drained from King Boo
+in one opening was 198 HP; 284 is the limit by the sums.
 
 **Where this comes from.** Read from the code and the parameter files.
 

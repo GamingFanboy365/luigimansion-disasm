@@ -12989,7 +12989,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D00D0` | `LightEye_DepthPassEnabled` | word 1/0 set by LightEyeCtrl_Update and compared with 1 in LightEye_PlaceForDepthPass |
 | `804D00DC` | `MapScreen_MarkedDoorNo` | word (-1 when none) stored by MapScreen_LoadArchive; MapScreen_SetupMansionMap compares each door number with it to set MapScreen_MarkedDoor |
 | `804D0418` | `PauseMenu_GhostTexPaths` | two path pointers "/timg/ptx_ghost_1.bti" and "/timg/ptx_ghost_2.bti" indexed by PauseMenu_Run |
-| `804D04EC` | `GameHud_RadarBlinkPeriod` | word 5/0xA/0x14 chosen by GameHud_CalcRadarLevel; GameHud_UpdateRadar compares the radar frame with twice its value |
+| `804D04EC` | `GameHud_RadarBlinkPeriod` | word 5/0xA/0x14 chosen by GameHud_CalcRadarLevel; GameHud_UpdateRadar compares the radar frame with twice its value. On level 1 it is 2 + (distance - 400)/20, capped at 20 but not at the bottom, so it is 0 or negative below 380 units and the beep is then requested every frame (counted in an emulator) |
 | `804D0510` | `HudNumber_TexPaths` | two path pointers "/kawano/2dsub/ghost_life_a.bti" and "/kawano/2dsub/ghost_life_b.bti" used by HudNumber_Load to load HudNumber_Textures |
 | `804D0520` | `GameHud_TelesaScanAngle` | halfword angle stepped and wrapped at 0x168 by GameHud_GetTelesaDistInCone |
 | `804D05C8` | `DataSelectMenu_OnOffTexPathsA` | path pointers "/timg/e_op_2_off_a.bti" and "/timg/e_op_2_on_a.bti"; DataSelectMenu_Load stores the table address into the menu (+0x28) |

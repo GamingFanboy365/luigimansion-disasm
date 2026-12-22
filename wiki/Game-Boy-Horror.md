@@ -70,7 +70,13 @@ off too.
 
 - "In front" means up to 50 degrees to either side.
 - On yellow, the distance alone sets the speed, in any direction. The closer the Boo,
-  the faster the lamp blinks and beeps. From 760 units on, it stays at its slowest.
+  the faster the lamp blinks and beeps. From 760 units on, it stays at its slowest,
+  one beep every 1.3 seconds.
+- On red it beeps about 15 times a second, whatever the distance.
+- **A quirk:** when a Boo is closer than 380 units but *not* in front, the sum behind
+  the speed drops to zero or below. The lamp stays yellow, and the game asks for the
+  beep on every single frame, twice as often as on red. So a nonstop beep on yellow
+  means: turn around.
 - On entering a lit room with a Boo, the radar works normally for 2 seconds.
   Then it blinks yellow at a fixed speed for 4 seconds.
 - While Boolossus is split into small Boos, the lamp is always red.
@@ -99,7 +105,9 @@ lines is picked at random. It also saves the game.
 The scan screen has a picture of a Boo and one of a key, placed at its centre. The game
 hides both when the screen loads, and no code shows them again.
 
-The mirror trip was also tried in an emulator. The rest is read from the code. The
+The mirror trip and the radar were also tried in an emulator: the colours, the 400
+units, the 50 degrees and the beep rates. For the radar we moved a stand-in Boo around
+Luigi and counted beeps, but did not listen to them. The rest is read from the code. The
 reasons for two calls, "The Boos escape" and "Ghosts that grab", come from their
 texts; we did not find the code that starts them.
 

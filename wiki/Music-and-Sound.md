@@ -9,8 +9,7 @@ recorded instrument samples. Only two pieces are recorded audio.
 | Samples | `AudioRes/Banks/*.aw` | 1,030 |
 | Recorded music | `AudioRes/Stream/TMOpen.afc`, `TMansion.afc` | 2, stereo, 44.1 kHz |
 
-Composers: Kazumi Totaka and Shinobu Tanaka
-([Wikipedia](https://en.wikipedia.org/wiki/Luigi's_Mansion)).
+Composers: Kazumi Totaka and Shinobu Tanaka.
 
 ## How it reacts to the game
 

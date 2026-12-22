@@ -32,7 +32,7 @@ the numbers are the ones the game uses, not measurements.
 - Unless a page says otherwise, everything is true of both the USA (`GLME01`)
   and the Japanese (`GLMJ01`) version. The European version has not been studied.
 - Most of it comes from reading code and data, not from playing. Where a
-  statement comes from somewhere else, the page links to the source.
+  statement comes from somewhere else, the page says so.
 - Function names such as `Rank_CalcFromMoney` are our own descriptions; the
   original names are not on the disc. Names in `code style` such as `bfire` or
   `mLife` are the game's own.
@@ -47,4 +47,4 @@ the numbers are the ones the game uses, not measurements.
 | Producers | Shigeru Miyamoto, Takashi Tezuka |
 | Released | Japan: September 14, 2001; North America: November 18, 2001 (some sites say November 17) |
 
-Source for this table: [Wikipedia](https://en.wikipedia.org/wiki/Luigi's_Mansion).
+This table is public knowledge about the game, not something read from the disc.

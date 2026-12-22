@@ -58,10 +58,8 @@ Picking up a pearl reports a grade: 1 for small, 2 for medium, 3 for large. The
 game keeps the best grade for each ghost, and it never goes down.
 
 That matches what players have found: 90 HP in one pull for a gold frame, 50 for
-silver, less for bronze
-([Luigi's Mansion Wiki](https://luigi-mansion.fandom.com/wiki/Portrait_Ghost)).
-The same page says boss ghosts are graded by the health Luigi has left. We have
-not traced that part of the code yet.
+silver, less for bronze. Players also say boss ghosts are graded by the health
+Luigi has left. We have not traced that part of the code yet.
 
 **Where this comes from:** `list_2.blo` inside `main.dol` (names, titles, ages),
 `EnBasicTsuri_SpawnPearl` (`0x800CB708`), `EnBasicTsuri_PearlTypeByGrade`

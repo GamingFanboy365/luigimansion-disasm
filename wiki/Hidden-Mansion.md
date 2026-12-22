@@ -12,8 +12,7 @@ flag, and everything that differs comes from the few places that read it.
 | More coins needed for the better heart | no (100) | yes (400 instead of 200) |
 | An extra panel on the screen display | yes | yes |
 
-Some fan pages say the double damage is in the Japanese version too
-([Super Mario Wiki on Fandom](https://mario.fandom.com/wiki/Hidden_Mansion)).
+Some fan pages say the double damage is in the Japanese version too.
 The Japanese code we read (revision 0) subtracts the plain damage: the function
 that doubles it exists only in the USA version.
 

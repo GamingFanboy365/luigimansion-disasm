@@ -68,7 +68,6 @@ mansion's two tables never place those.
 
 **Where this comes from:** `mLife` and `mElement` in the parameter files, and the
 tables `enemyinfo` and `teidenenemyinfo` ("blackout enemies") in `Map/map2.szp`.
-All of these are the same in the Japanese version. The English names are from the
-[Super Mario Wiki](https://www.mariowiki.com/Ghost_(Luigi%27s_Mansion_series)) and
-[StrategyWiki](https://strategywiki.org/wiki/Luigi's_Mansion/Ghosts). Matching them
-to the internal names is our work, by HP, element and room.
+All of these are the same in the Japanese version. The English names are the
+ones players commonly use; they are not on the disc. Matching them to the internal
+names is our work, by HP, element and room.

@@ -32,8 +32,7 @@ At the end the game multiplies twelve counters by fixed values:
 | G | 5,000,000 |
 | H | anything above 0 |
 
-Reaching the number exactly is enough. Guides disagree by 1 G here
-([StrategyWiki](https://strategywiki.org/wiki/Luigi's_Mansion/Secrets) starts
+Reaching the number exactly is enough. Some guides are off by 1 G here (they start
 rank C at 60,000,001, for example), but the code only asks whether the money is
 *less than* the limit.
 

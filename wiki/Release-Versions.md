@@ -7,9 +7,9 @@
 | Released | September 14, 2001 | November 18, 2001 |
 | Files on the disc | 820 | 847 |
 
-The build dates are stored in the program. The release dates are from
-[Wikipedia](https://en.wikipedia.org/wiki/Luigi's_Mansion). The European version
-has not been studied here.
+The build dates are stored in the program. The release dates are
+public knowledge and not on the disc. The European version has not been studied
+here.
 
 ## What a player could notice
 

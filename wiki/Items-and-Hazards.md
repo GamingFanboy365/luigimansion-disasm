@@ -48,8 +48,7 @@ Slipping on one costs 5 HP. A banana that was thrown is harmless for its first
 
 ## Fire, water and ice
 
-The three [elemental ghosts](https://www.mariowiki.com/Elemental_Ghost) hurt when
-they touch you:
+The three elemental ghosts hurt when they touch you:
 
 | Element | Damage |
 |---|---|

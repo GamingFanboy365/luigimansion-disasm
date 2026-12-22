@@ -7,6 +7,7 @@ the numbers are the ones the game uses, not measurements.
 ## Playing the game
 
 - [Rooms](Rooms.md): room numbers, names and which Boo starts where
+- [What starts a scene](What-Starts-a-Scene.md): the seven ways an event can begin, and a clock that is never used
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut

@@ -664,6 +664,17 @@ from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
 `fn_80205338`, `strtol`). These are mostly debug draw paths.
 
+### Play-time windows for events (confirmed never used)
+
+An `eventinfo` row can limit its event to a part of the play time.
+`Event_ApplyInfo` (`0x8002B534`) copies the window into the event (`+0x30`
+start, `+0x34` end, in minutes) and sets flag `0x80` when either is non-zero,
+and `EventMgr_Update` (`0x8002B7BC`) asks `Event_CheckPlayTimeWindow`
+(`0x8002BBC4`), which compares it with `PlayTime_Hours * 60 +
+PlayTime_Minutes`, before it starts any event. The columns `EventTime` to
+`EventTime4` are 0 in every row of every map on the USA disc, so the check
+always passes.
+
 ### Event script commands no script uses
 
 The event interpreter knows 131 tags (`docs/event_scripts.md`). These are

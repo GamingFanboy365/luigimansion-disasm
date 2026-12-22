@@ -51,6 +51,8 @@ page is a tour; the evidence for each item is in
 - **Three button codes.** The game sets up three secret codes when it starts:
   L R L R, Up Up Down Down, and Left Left Right Right. Each was meant to switch
   something on and off, but nothing checks them any more, so we don't know what.
+- **Scenes by the clock.** An event could be limited to a part of the play time, but no
+  event on the disc uses it. See [What starts a scene](What-Starts-a-Scene.md#never-used-scenes-by-the-clock).
 - **Two-player views.** The program can set up a second player's view, but the
   count of extra players is never raised. Forcing it in an emulator ran without
   crashing.

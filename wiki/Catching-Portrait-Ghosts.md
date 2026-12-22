@@ -28,7 +28,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Slim Bankshot | Hit him 3 times with his own billiard balls | 4 seconds. From then on, one hit is enough |
 | Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
 | Shivers | Touch any of the 3 candles he carries with fire. One touch lights all three | about 3.6 seconds, in the middle of his fright |
-| Sir Weston | Light both fires, then melt his ice with 100 hits of fire | 2 seconds, then the ice is back in full. Leaving the room puts the fires out |
+| Sir Weston | Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
 top speed, and he collapses again after one round.
@@ -87,7 +87,7 @@ per second.
 | Spooky | short cut: bone placed | heart while he ate; then caught with light and vacuum |
 | The Floating Whirlindas | short cut: the dancing ghosts removed | heart 4 times, for 203 frames each (200 in the code) |
 | Clockwork Soldier | short cut: key taken off | the heart appeared while it wobbled |
-| Sir Weston | real fire | both fires lit and his ice began to melt, but we did not get all 100 hits in |
+| Sir Weston | real fire, with a tank that never ran empty | both fires lit, and his ice gone 3 times in each of two fights, after 7 to 10 seconds with some misses; heart for 61 or 62 frames (60 in the code), or 199 while the light held him |
 | Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames |
 | Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
 | Melody Pianissima | short cut: fight started and her sheets removed | heart 13 times, for 196 or 197 frames |

@@ -53,6 +53,9 @@ different ones, the Gallery three and the Lab one. An entry can have:
 - **a flag that must be on:** this is how one event leads to the next;
 - **a flag that turns it off** once it is done.
 
+There are seven kinds of start, from pressing A to simply walking in:
+[What starts a scene](What-Starts-a-Scene.md) has them all.
+
 There are 256 script flags. The [Astral Hall](Candles.md) shows how they work together:
 
 1. When all candles burn, the game turns flag 198 on.

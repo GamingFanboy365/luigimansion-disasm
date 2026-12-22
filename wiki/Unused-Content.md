@@ -57,6 +57,8 @@ page is a tour; the evidence for each item is in
   event on the disc uses it. See [What starts a scene](What-Starts-a-Scene.md#never-used-scenes-by-the-clock).
 - **Two ghosts nobody calls.** The blackout list has two Ceiling Surprises for hallway 54, but the name of their group is
   missing a letter. See [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md#two-that-never-come).
+- **Luigi's fear.** The heart on the screen could beat faster when Luigi was frightened, in four levels. Nothing frightens him any more.
+  See [The heart on the screen](The-Heart-on-the-Screen.md#the-fright-that-was-cut).
 - **Two-player views.** The program can set up a second player's view, but the
   count of extra players is never raised. Forcing it in an emulator ran without
   crashing.

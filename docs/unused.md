@@ -492,6 +492,20 @@ that it was not meant is our guess):
   `RoomArc_ClearSharedList`. So furniture can never take its model parts from
   a shared archive in the retail game.
 
+- **Luigi's fright levels (confirmed in the code and in an emulator).**
+  The object at Player+`0x7E8` (`PlayerTimedMode_*`) has four modes with a
+  duration, a factor on the maximum HP and a factor on the walking speed
+  (`PlayerTimedModeTable_PlayerTypeRecords`, `80354B9C`). `LifeMeter_Update`
+  turns the mode into the beat of the heart on the screen, with periods of
+  60, 40, 30 and 20 frames. The mode only rises through
+  `PlayerTimedMode_HandleEvent` (`8007CE04`) with event 0. Its only two
+  callers, `Player_ApplyHitDamage` and `Player_HandleMessage`, both pass
+  event 1, which resets it, and no data points to the function. The same is
+  true of the Japanese version. So the heart always beats at the slowest speed.
+  Called by hand, mode 2 works for its 300 frames. Modes 3 and 4 multiply the
+  maximum HP by 0.7 and 0.5 on every frame (`Player_UpdateTimedMode`,
+  `800B61C8`), which brings it to 0 and kills Luigi. No event leads to mode 3.
+
 - **Frighten effect that is never created (confirmed in the code).** When a
   ghost starts its frighten action, `EnFrighten_StartFrighten` (`800D4AD0`)
   looks up a joint matrix, passes it to `Effect_EmitFrightenStub`

@@ -39,6 +39,8 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [The camera](The-Camera.md): where it stands, when it rises, and why narrow hallways look different
+- [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters

@@ -1,0 +1,78 @@
+# The camera
+
+The camera in Luigi's Mansion never turns around. It always looks from the front of the house toward the back, as if the front wall
+of each room had been taken off. It only slides along with Luigi, and it moves up and down a little.
+
+## Where it stands
+
+| | |
+|---|---|
+| Distance behind Luigi | 1,420 units |
+| Height above the floor of the room | 480 units |
+| It looks at | Luigi's place, 200 units above the floor |
+| Field of view | 26° up and down, so it is a long lens |
+
+Three things hold it back:
+
+- **The front wall.** When Luigi is less than 300 units from the front wall, the camera stops following him forward. He then
+  comes closer to it.
+- **The side walls.** The camera stays 410 units away from them, so near a wall Luigi moves toward the edge of the picture.
+- **The floor of the room.** The height is counted from the floor. Only when Luigi stands more than 300 units above it does the camera
+  look higher.
+
+## Aiming up and down
+
+The camera helps when you aim with the C-stick.
+
+| Aim | Camera | Reacts after |
+|---|---|---|
+| nearly all the way up | goes down to about 240 units above the floor | 0 frames |
+| in between | 480 units | 20 frames |
+| nearly all the way down | rises to 1,030 units and looks down | 30 frames |
+
+It stays there while Luigi goes on aiming that way. The view from above is switched off in the narrow hallways and in eight other
+places: hallways 6, 15, 18, 19, 29, 31, 32 and 43.
+
+## Narrow hallways
+
+Eleven hallways run from the back of the house to the front: 7, 26, 44, 49, 51, 53, 54, 58, 62, 64 and 71. There the camera does
+something else. It stays exactly in the middle of the hallway and does not follow Luigi to the side. It is also much lower, only 200
+units above the floor, and a little farther back (1,528 units).
+
+## Furniture in the way
+
+A piece of furniture between Luigi and the camera turns see-through. This starts when it stands 140 units closer to the camera than
+he does. There it drops to about 60 % at once, and from 200 units on it is as faint as it gets, about 40 %.
+
+## Special views
+
+Some moments have a view of their own. It ends when Luigi leaves the room, if nothing else ended it before.
+
+| When | What the camera does |
+|---|---|
+| fighting [Chauncey](Boss-Fights.md), Boolossus and Bowser | keeps its eye on the boss |
+| a ghost of Neville's family gets up (`OKIRU`) | looks toward the ghost |
+| Mr. Luggs is disturbed at [dinner](Dinner-with-Mr-Luggs.md) | looks toward him |
+| Biff Atlas is hit by the swinging bag | looks toward him |
+| [the twins](Hide-and-Seek.md) begin to fight, and Sir Weston wakes up | looks down from higher up |
+| something hanging from the ceiling is about to fall | looks down steeply from high above |
+| Bogmire's fight | has a view of its own, which changes with what the shadows do |
+| the money is counted | goes to the character it is waiting for |
+
+[Cutscenes](Cutscenes.md) have cameras of their own.
+
+## What was tested
+
+In an emulator, with the USA version. Our program put Luigi in more than 20 places and read where the camera was once it had stopped.
+
+- The distance was 1,420 units (1,405 to 1,435 while still settling) wherever the front wall was far enough away. Close to a front wall
+  it was between 1,215 and 1,315, as the rule says.
+- Seven of the eleven narrow hallways were tried: 7, 44, 49, 54, 62, 64 and 71. All behaved as described.
+- With the stick down the camera began to rise after 36 frames and was at the top after 114. In hallway 29 it did not rise.
+- The furniture rule was tried by asking the game's own routine about ten distances.
+- The special views are read from the code only.
+
+**Where this comes from:** `PlayerCam_UpdateFollow` (`0x8002134C`), `PlayerCam_CalcEyePos` (`0x80020E8C`),
+`PlayerCam_CalcLookAtPos` (`0x80020FAC`), `PlayerCam_SelectParamSetForPlayer` (`0x80021268`) with the table at `0x802FFC48`,
+`PlayerCam_UpdateRoomCentredView` (`0x800210E4`), `PlayerCam_UpdateBySpecialMode` (`0x80021738`) and
+`Furniture_CalcAlphaInFrontOfPlayer` (`0x8003217C`). Which hallways are narrow is a mark on each room, read from the running game.

@@ -20,7 +20,7 @@ So the game quietly helps a Luigi in trouble, and the border is exactly 30 HP. G
 meet.
 
 **Two at once.** If two or more ghosts hang on the vacuum when one is caught, the first row does not count. That ghost always
-leaves a small heart, whatever Luigi's HP.
+leaves a small heart, whatever Luigi's HP. This works only for the ghosts of the first row, so not for Garbage Can Ghosts.
 
 Speedy Spirits have [their own treasure](Treasure-and-Rank.md#blue-ghosts-and-gold-mice). What a heart is worth is under
 [vacuum and damage](Vacuum-and-Damage.md#hearts).
@@ -28,11 +28,12 @@ Speedy Spirits have [their own treasure](Treasure-and-Rank.md#blue-ghosts-and-go
 ## While the ghost is still on the vacuum
 
 A second table says what falls out during the pull. It has 60 cells, and the game moves on one cell every 30 frames, so once a
-second. After the last cell it goes back to the middle, to cell 30.
+second. After the last cell it goes back to the middle, to cell 30. The clock starts when the ghost's first shock is over, and it starts
+again from zero with every new catch.
 
 | Ghost | What falls, and when |
 |---|---|
-| Garbage Can Ghost | a banana every 2 seconds, starting at once |
+| Garbage Can Ghost | a banana every 2 seconds, the first one after 2 seconds |
 | most portrait ghosts | see below |
 
 | Seconds into the pull | A portrait ghost drops |
@@ -65,8 +66,17 @@ In an emulator, with the USA version, we asked the game's own routine to pick fr
 | Garbage Can Ghost | 31 | 69 of 400 | 15 % |
 | Garbage Can Ghost | 30 | 400 of 400 | always |
 
-We also caught three Ceiling Surprises with the light and the vacuum, and each left a small heart. The rule for two ghosts at once and
-the drops during the pull are read from the code and the tables.
+We also caught three Ceiling Surprises with the light and the vacuum, and each left a small heart.
+
+**Two at once:** in a hallway with two Gold Ghosts our program hung them on the vacuum with the game's own routine, took all HP from
+one and let the game catch it, with Luigi at 100 HP. With both on the vacuum 24 of 25 catches left a small heart. The one without came before
+we recorded whether the second ghost was still held; with that recorded it was 16 of 16. With only one ghost on the vacuum it was 3 of 8.
+
+**During the pull:** we held Lydia and Spooky with the vacuum and gave them their HP back, so that they stayed. Mushrooms fell after 9, 19, 29, 39
+and 49 seconds and hearts after 14 and 34, just as in the table. When Spooky broke free and was caught again, the clock began
+from zero. A Garbage Can Ghost dropped its bananas every 2 seconds. The others there threw some of their own in between.
+
+What lies after 50 seconds is read from the table.
 
 **Where this comes from:** `itemappeartable` and `itemfishingtable` in `Map/map2.szp`; `mNormalItemTblId` and `mTsuriItemTblId` in each
 ghost's parameter file; `EnThought_DropItem` (`0x800E83A0`, with the rule for two), `ItemAppearTable_PickItem` (`0x800E84CC`),

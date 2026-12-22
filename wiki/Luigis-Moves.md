@@ -5,6 +5,20 @@ developers' own names for his states are still in the game, and this page uses t
 Doors are on [keys and doors](Keys-and-Doors.md), and the vacuum has
 [its own page](Vacuum-and-Damage.md).
 
+## How fast he is
+
+| Situation | Speed |
+|---|---|
+| Running | 18, up to 20 when he is far from the camera |
+| With the vacuum on | 17 |
+| Crouching ([cut](#the-missing-crouch)) | 6 |
+| Shrunk by a mushroom | 80% of the above |
+| On fire, or held by something | half |
+
+The numbers are units per frame, 30 frames a second. There is hardly any walking: a stick
+pushed a little more than a quarter of the way is already enough for full speed. The
+vacuum costs him almost nothing.
+
 ## Ladders
 
 The mansion has four ladders. Luigi climbs all of them the same way.
@@ -68,7 +82,7 @@ has no animation.
 - **A ride:** `Ride` has a start, a loop and an end (`CART_ST`, `CART`, `CART_ED`), so
   Luigi once sat in some kind of cart. The switch for it is never set.
 
-**Where this comes from:** `PlayerState_Request` (`0x80073D40`),
+**Where this comes from:** `Player_GetMoveSpeed` (`0x800B9848`), `PlayerState_Request` (`0x80073D40`),
 `PlayerRail_Update`, `PlayerInput_FillDefaultConfig` (`0x80081098`),
 `Player_UpdateSquatTimer` (`0x800B4CA8`), `Player_UpdateLookAroundTimer`
 (`0x800B4DE8`), `Player_ApplyHitDamage` (`0x800B9124`), `VacLink_DrainEnemyHp`
@@ -76,7 +90,8 @@ has no animation.
 `spline12`, `hasigo01`, `hasigo0` and `hasigo1` in `Map/map2.szp` (*hashigo* is Japanese
 for ladder).
 
-**What was tested** (USA version, in an emulator): climbing up all four ladders, and
+**What was tested** (USA version, in an emulator): running (17.9) and running with the
+vacuum (16.8) in hallway 6, and how far the stick must go; climbing up all four ladders, and
 down all but the second one on the Roof; and the crouch, its effects, the roll and the
 look-around as described. The button entries were written directly into memory. The
 button table and the crouch code are the same in the Japanese version. The four leftover

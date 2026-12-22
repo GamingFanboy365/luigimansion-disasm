@@ -78,6 +78,8 @@ Professor calls, and then three things happen at once:
 **While it lasts:**
 
 - No room can be lit. The game still remembers which rooms were lit before.
+- A room that has been cleared can fill up again after Luigi has been
+  [far away](Blackout-Ghosts.md#how-it-differs-from-normal-play).
 - Ghosts are placed in 47 rooms and corridors, even in rooms that were safe. In 40 of
   them, a group appears when Luigi is in the room. [Who waits where](Blackout-Ghosts.md)
   is on its own page.
@@ -94,7 +96,7 @@ Room lights up too, and its chest holds the key to the next door. The Balcony, w
 it all began, is also lit from then on.
 
 **The telephones.** There are three in the Telephone Room, and answering them is not
-needed. On the first, Toad asks who is there. If Luigi gives his own name, the last
+needed. The first rings once Luigi has been at the left end of the hallway outside. On it, Toad asks who is there. If Luigi gives his own name, the last
 telephone rings next. If he says he is Bowser, Toad hangs up and tries the second one
 first. The last call is from the Professor. After it, the doors lock and three ghosts
 attack. The phones stop for good once the power is back.

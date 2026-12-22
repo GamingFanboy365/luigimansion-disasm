@@ -88,6 +88,9 @@ rooms with Toad were left out, and the Bottom of the Well was not finished.
   without it.
 - **Bottom of the Well:** its Purple Bomber appeared, but we did not get as far as the light.
 
+- **Leaving halfway:** in the Storage Room and the Anteroom we cleared the first group, saw
+  the second, and then took Luigi far away. When he came back, the first group was there again.
+
 Japan has the same table, row for row.
 
 **Where this comes from:** the tables `observerinfo`, `enemyinfo` and `characterinfo` in

@@ -8,7 +8,10 @@ mansion's ghosts for a second set. This page lists it. For the ghosts of normal 
 
 - **One group per room.** Normally one group follows another. In the blackout a room
   brings its whole group at once, as soon as Luigi is inside.
-- **No light at the end.** Clearing a group does not turn on the light.
+- **No light at the end.** Clearing a group does not turn on the light, and no second group
+  follows.
+- **They can come back.** A cleared room stays empty while Luigi is in it or right next
+  door. After he has been farther away, the whole group can be there again.
 - **Open doors.** Only one room locks its doors for a fight, the Telephone Room.
 - **Safe rooms are not safe.** Rooms that were lit before have ghosts again.
 - **Quiet rooms.** Rooms that are not in the table below bring no group. Among them are the
@@ -25,7 +28,7 @@ mansion's ghosts for a second set. This page lists it. For the ghosts of normal 
 | Mirror Room | 4 Mirror Ghosts |
 | Laundry Room | 3 Garbage Can Ghosts |
 | hallway 6 | 2 Ceiling Surprises, 1 Purple Bomber |
-| Kitchen | 2 Gold Ghosts, 2 Purple Punchers; flying pans and pots |
+| Kitchen | 1 Gold Ghost, 2 Purple Punchers; flying pans and pots |
 | Dining Room | 1 Garbage Can Ghost, 1 Gold Ghost |
 | Ball Room | 5 Ghost Guys |
 | Boneyard | 3 Temper Terrors |
@@ -61,6 +64,10 @@ mansion's ghosts for a second set. This page lists it. For the ghosts of normal 
 | Balcony | 2 Gold Ghosts, 2 Purple Punchers, 2 Blue Twirlers |
 | hallway 64 | 1 Ceiling Surprise, 1 Purple Bomber |
 
+The table lists a second Gold Ghost for the Kitchen, but at height 801 where the others
+have 80 or 90. That is far above the ceiling, probably a slip, and it never appears.
+Japan has the same row.
+
 Hallways have a [room number](Rooms.md) but no name.
 
 - **Telephone Room:** these three come only after the
@@ -74,7 +81,27 @@ Hallways have a [room number](Rooms.md) but no name.
 - **More trouble in the hallways:** six Bowling Ghosts and 15
   [fake doors](Keys-and-Doors.md) are placed as well.
 
+## What was tested
+
+In an emulator, with the USA version. We played the scene that starts the blackout, put
+Luigi in each room and removed the ghosts directly.
+
+- **All 41 places** in the table brought the ghosts listed. In hallways 6 and 29 we never saw
+  all three at the same moment, but both kinds and the full number of each over several
+  visits.
+- **No light and no locked doors** in any of them after the group was gone, apart from the
+  Telephone Room.
+- **Telephone Room:** Luigi answered as himself. The first call was Toad, the next was the last
+  one. Then the doors locked, the three ghosts came, and the doors opened when they were gone.
+  The first phone only starts to ring once Luigi has passed the far left end of the hallway
+  outside (room number 49).
+- **Wardrobe Room:** Uncle Grimmly was alone, and the chest appeared when he was gone.
+- **Coming back:** in 26 places the group returned after Luigi had been far away. It did not
+  happen on every trip, and we do not know why. We moved him by jumps, which may matter.
+- **After the lever:** the Hidden Room had its normal ghosts again.
+
+The Speedy Spirits, Bowling Ghosts and fake doors on this page are read from the tables.
+
 **Where this comes from:** the tables `teidenobserverinfo` and `teidenenemyinfo` in
-`Map/map2.szp` (*teiden* is Japanese for blackout). The list is read from these tables, not
-played through. The ghosts have the same HP as in normal play, see
+`Map/map2.szp` (*teiden* is Japanese for blackout). The ghosts have the same HP as in normal play, see
 [Ordinary ghosts](Ordinary-Ghosts.md).

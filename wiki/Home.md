@@ -27,6 +27,7 @@ the numbers are the ones the game uses, not measurements.
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
 - [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
+- [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
@@ -48,6 +49,8 @@ the numbers are the ones the game uses, not measurements.
   and the Japanese (`GLMJ01`) version. The European version has not been studied.
 - Most of it comes from reading code and data, not from playing. Where a
   statement comes from somewhere else, the page says so.
+- [How these pages were tested](How-These-Pages-Were-Tested.md) explains how the game was
+  tried out in an emulator, and what that cannot show.
 - Function names such as `Rank_CalcFromMoney` are our own descriptions; the
   original names are not on the disc. Names in `code style` such as `bfire` or
   `mLife` are the game's own.

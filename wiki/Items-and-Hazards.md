@@ -66,6 +66,7 @@ one kind at a time; a new one replaces the old.
 
 A lightly pressed trigger uses less: the cost follows how far it is pressed.
 
+Where to find these ghosts, and how to call them, is on [its own page](Fire-Water-and-Ice.md).
 What each element does to ghosts is on the [ordinary ghosts](Ordinary-Ghosts.md)
 page. Hearts and the coin rule are under
 [vacuum and damage](Vacuum-and-Damage.md).

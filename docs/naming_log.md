@@ -17920,3 +17920,27 @@ only ever read, and `tools/progress.py` counts them as needing no name.
 | `804DB940` | `EnAppear_AltEffectTypes` | character types {0x0D, 0xAF} searched by EnAppear_IsAltEffectType |
 | `804DB998` | `EnLight_FadeAttachedTypes` | character types {0xA5, 0xA6}: EnLight_ExecFadeOut gives attached characters of these types the alpha of their parent |
 | `804DBB08` | `ObjType_TelesaTypes` | character types {0xDE, 0xDD} searched by ObjType_IsTelesa |
+
+## Names only the Japanese build has
+
+Addresses are for `GLMJ01`. Everything else there carries the name of its USA twin.
+The Japanese code that talks to the debugger over EXI channel 2 is not inlined, so
+steps the USA build keeps inside one function are functions of their own.
+
+| Address | Name | What it does |
+|---|---|---|
+| `8004D370` | `AccountTally_SkipEmptyGroups` | called by AccountTally_Init: raises the group number +0x7A0 while AccountTally_CountFlaggedInGroup returns 0, and stops at 3 |
+| `802000BC` | `DBExi_ClearSiExiLock` | stores 0 in 0xCC00643C, the serial interface's EXI clock lock |
+| `802000D0` | `DBExi_Init` | called by DBInitComm: masks the two debugger interrupts, clears the EXI clock lock and EXI channel 2's status register |
+| `8020010C` | `DBExi_Select` | selects the device on EXI channel 2 with the clock setting in r3 (always 4) |
+| `80200138` | `DBExi_Deselect` | clears the select and clock bits of EXI channel 2 |
+| `80200158` | `DBExi_WaitDone` | waits until bit 0 of 0xCC006834 is clear (transfer done) |
+| `802004A4` | `DBExi_WriteMailbox` | called by DBWrite: sends the command 0xC0000000 with a 29-bit mailbox word |
+| `802009DC` | `DB_PollMailbox` | called by DBQueryData: reads the status and, when data waits, the mailbox word; keeps it if its top bits are 0x1F000000 |
+| `8049F150` | `BillManager_PieceAlpha` | halfword 180, copied by BillManager_UpdatePiece to the fourth value of BillManager_PieceColor |
+| `804A1914` | `BillManager_PieceColor` | four halfwords: 255, 255, 255 from the three CreateModels functions and BillManager_PieceAlpha; never read |
+| `804A1D8C` | `Sound_Bgm07ZoneUpdateFrame` | frame number of the last Sound_UpdateBgm07TracksForZone call; never read |
+| `804A1D90` | `Sound_Bgm07ZoneFadeFrames` | fade length given to that call; never read |
+
+18 tables of file names and handlers also had their Japanese name on the text string
+just before them. The names now sit on the tables.

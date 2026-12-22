@@ -44,7 +44,7 @@ Other versions:
 
 | Version | Overall | Code | Data | Splits |
 |---|---|---|---|---|
-| `GLMJ01` | 86.46% | 99.90% | 99.48% | 33.34% |
+| `GLMJ01` | 86.67% | 100.00% | 100.00% | 33.35% |
 <!-- progress:end -->
 
 Update this block with `python3 tools/progress.py --readme`.

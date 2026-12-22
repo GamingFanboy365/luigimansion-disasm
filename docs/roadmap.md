@@ -45,6 +45,8 @@ disassembly is complete.
 - **USA names are finished.** Every function and every data object that is not a
   plain constant has a name. Text strings and the number constants in `.sdata2`
   count as done because they have no name to find.
+- **Japanese names are finished too**, by the same rules. Most come from the USA
+  build; the names only Japan has are at the end of `docs/naming_log.md`.
 - **More splits.** 219 `.text` TUs are applied: the 215 high/medium ones
   from `tools/tu_boundaries.py` and 4 that `tools/tu_pins.py` pinned with
   further evidence (order of literals, pool bases, function alignment,

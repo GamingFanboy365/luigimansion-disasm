@@ -415,10 +415,11 @@ did not change).
 
 - Japan: `BillManager_CreateModels`, `Bill2Manager_CreateModels` and
   `Bill3Manager_CreateModels` store the colour 255, 255, 255 and
-  `BillManager_UpdatePiece` stores the alpha 180 in a record at JP 804A1914.
-  Nothing reads it. The USA version removed it.
-- Japan: `Sound_UpdateBgm07TracksForZone` stores two debug values (JP 804A1D8C,
-  804A1D90) that nothing reads.
+  `BillManager_UpdatePiece` stores the alpha 180 in a record at JP 804A1914
+  (`BillManager_PieceColor`). Nothing reads it. The USA version removed it.
+- Japan: `Sound_UpdateBgm07TracksForZone` stores two debug values,
+  `Sound_Bgm07ZoneUpdateFrame` and `Sound_Bgm07ZoneFadeFrames` (JP 804A1D8C,
+  804A1D90), that nothing reads.
 - Both: `AudioSys_AllocateSeVoices` (80190E68) has a shorter cut-off distance for
   sounds with flag 0x20, and the formula changed (Japan: distance squared / 10 /
   1024; USA: distance squared). No sound entry on either disc has that flag.

@@ -14,7 +14,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 |---|---|---|
 | Neville | Turn your back. He appears, reads for two rounds, then yawns. Facing him before that hides him again | one yawn |
 | Lydia | Open the curtain. The draught bothers her | 1.3 seconds, then she goes to close it |
-| Henry and Orville | Suck their toy away. They fall and bounce | 2 seconds |
+| Henry and Orville | Win their [hide-and-seek](Hide-and-Seek.md), then suck their toy away. They fall and bounce | 2 seconds |
 | Nana | Hit her with 3 balls of yarn | until she is stunned. If she gets away, it is back soon after she reappears, without more yarn |
 
 ## Ghosts who must be disturbed
@@ -45,7 +45,7 @@ top speed, and he collapses again after one round.
 | Ghost | When | For how long |
 |---|---|---|
 | Melody Pianissima | None of her sheets of music is left | about 6.5 seconds, until she sends new ones |
-| Vincent Van Gore | All seven groups of [painted ghosts](Lighting-Rooms.md#rooms-with-a-portrait-ghost) are beaten | again and again |
+| Vincent Van Gore | All seven groups of [painted ghosts](Lighting-Rooms.md#rooms-with-a-portrait-ghost) are beaten, and he has made his speech | about 20 seconds, again and again |
 | Clockwork Soldiers | The key is off the soldier's back and it is not attacking | while it wobbles |
 | Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |
 
@@ -92,10 +92,11 @@ per second.
 | Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
 | Melody Pianissima | short cut: fight started and her sheets removed | heart 13 times, for 196 or 197 frames |
 | Madame Clairvoya | short cut: fight started | heart 6 times, for 327 to 381 frames |
+| Henry and Orville | their real event and boxes; short cut: boxes opened and toys taken directly | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
+| Vincent Van Gore | his real events; short cut: painted ghosts removed | all seven groups came, then his speech, then the heart 4 times in a row, for 555 to 667 frames |
 | Jarvis | his real event; short cut: ice hits | 7 looks, then the fight; heart 4 times, for 36 to 41 frames |
 
-Still only read from the code: Henry and Orville, how Vincent Van Gore's painted ghosts lead to his
-heart, and the full five rounds of Mr. Luggs.
+Still only read from the code: the full five rounds of Mr. Luggs.
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.
 

@@ -14,7 +14,7 @@ files.
 | Madame Clairvoya | `uranai` | 占い (uranai), fortune-telling |
 | Vincent Van Gore | `gaka` | 画家 (gaka), painter |
 | Uncle Grimmly | `denwa` | 電話 (denwa), telephone |
-| Jarvis | `htubone`, `tubone` | probably from 壺 (tsubo), jar |
+| Jarvis | `htubone`, `tubone` | his Japanese name, ツボーン (Tsuboon), from 壺 (tsubo), jar |
 
 The rest have plain English names: `father`, `mother`, `eater`, `dancer`, `pianist`,
 `builder`, `hustler`, `girl`, `fat`, `snowman`, `boy`, `doll1` and `dog01`.
@@ -56,7 +56,7 @@ The names of movements and settings mix both languages too:
 | `teiden` | 停電 (teiden), power cut | everything in the [blackout](Blackout-Ghosts.md) |
 
 There are many more of these. [Learn Japanese from the ghosts](Learn-Japanese.md) turns them into
-a small phrase book.
+a small phrase book, and lists [what the ghosts are called in Japan](learn-japanese/Ghost-Names.md).
 
 ## How sure is this?
 

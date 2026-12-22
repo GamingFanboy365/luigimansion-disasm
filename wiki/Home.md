@@ -18,6 +18,7 @@ the numbers are the ones the game uses, not measurements.
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
+- [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
@@ -42,7 +43,7 @@ the numbers are the ones the game uses, not measurements.
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Events](Events.md): the script language behind the cutscenes and messages
 - [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
-- [Learn Japanese from the ghosts](Learn-Japanese.md): the game's own words as a small phrase book
+- [Learn Japanese from the ghosts](Learn-Japanese.md): four small lessons, with the ghosts' Japanese names and what they say
 - [Unused content](Unused-Content.md)
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

@@ -3,7 +3,8 @@
 The mansion is map 2 (`Map/map2.szp`) and has 72 numbered rooms, 0 to 71. 48 of
 them have a name: the game loads one picture per name from a table with one
 entry for each room number. The other 24 (numbers 6, 7, 15, 18, 19, 26, 29 to 32,
-37, 43, 44, 49, 51, 53, 54, 58, 60, 62, 64, 65, 68 and 71) share an empty path.
+37, 43, 44, 49, 51, 53, 54, 58, 60, 62, 64, 65, 68 and 71) share an empty path. [Hallways](Hallways.md) lists them all
+except 60.
 
 The texture names are short Japanese or English working names, for example
 `nando` (storage room) or `haikan` (pipes).

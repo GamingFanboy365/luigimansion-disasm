@@ -50,14 +50,16 @@ room is lit, the object still shakes, but the ghosts in it stay hidden.
 
 ## Ghosts that may not be there
 
-In the hallways, chance decides whether a ghost is there at all. The game rolls again each time Luigi walks in.
+In the hallways, chance decides whether a ghost is there at all. The game rolls when the
+hallway is loaded, so only after Luigi has been [far enough away](Hallways.md#when-the-game-rolls-the-dice).
 
 | | Normal | Blackout |
 |---|---|---|
 | Bowling Ghost | 33 % | 50 %, but always there in corridors 49 and 58 |
 | Purple Bomber, Ceiling Surprise | 33 % in the hallways, always in the rooms | 50 % or always |
 
-We walked into two hallways 273 times. The Bowling Ghost was there 79 times, which is 29 %.
+We walked into two hallways 273 times. The Bowling Ghost was there 79 times, which is 29 %. In the
+blackout he was there in 203 of 384 entries, or 53 %, and always in corridors 49 and 58.
 
 ## What was tested
 

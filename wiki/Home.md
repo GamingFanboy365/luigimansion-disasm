@@ -7,12 +7,14 @@ the numbers are the ones the game uses, not measurements.
 ## Playing the game
 
 - [Rooms](Rooms.md): room numbers, names and which Boo starts where
+- [Hallways](Hallways.md): what each number means, where it leads and what waits there
 - [What starts a scene](What-Starts-a-Scene.md): the seven ways an event can begin, and a clock that is never used
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
+- [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step

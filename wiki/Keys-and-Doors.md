@@ -84,7 +84,7 @@ must burn. The [mirror trick](Game-Boy-Horror.md) also gets Luigi out.
 
 ## Fake and burning doors
 
-- **Fake doors** look real but hit Luigi for 10 HP when he tries to open them.
+- **[Fake doors](Fake-Doors.md)** look real but hit Luigi for 10 HP when he tries to open them.
   Fire destroys them: they have 5 HP and lose 0.1 HP per frame. After 50 frames they
   have none left, and about 65 frames later they are gone. A burned door comes back
   once Luigi has been far enough away; the room next door is not enough. Nine stand
@@ -145,8 +145,8 @@ were set directly and not earned in play):
   early costs 5 HP each time.
 - The running machine drops key 74 when Luigi runs on it, not when he knocks or uses the
   vacuum.
-- A fake door costs 10 HP and burns away as described. The six extra ones are there in
-  the blackout.
+- All nine fake doors and the six extra ones of the blackout cost 10 HP each. The one in corridor 6 burns away as
+  described.
 - Both burning doors cost 10 HP and are safe after water. Door 10 stayed safe after
   saving, restarting the game and loading.
 - The door to the Observatory leads back until script flag 83 is set.

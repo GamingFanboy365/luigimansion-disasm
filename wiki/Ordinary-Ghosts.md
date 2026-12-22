@@ -58,6 +58,8 @@ Guides do not agree on this, so it was read from the code: a ghost's `mElement` 
 1 for fire, 2 for water and 3 for ice, and `EnGhostA_TryStartSubB` accepts water
 against 1, ice against 2 and fire against 3.
 
+The unnamed places are nearly all [hallways](Hallways.md), where each one is listed by number.
+
 ## Speedy Spirits
 
 Fifteen blue ghosts (`iyapoo1` to `iyapoo15`) hide in furniture and come out when Luigi [shakes them loose](When-Ghosts-Come-Out.md#ghosts-in-furniture). Each has 10 HP and

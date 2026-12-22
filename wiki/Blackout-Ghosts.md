@@ -100,8 +100,8 @@ Luigi in each room and removed the ghosts directly.
   happen on every trip, and we do not know why. We moved him by jumps, which may matter.
 - **After the lever:** the Hidden Room had its normal ghosts again.
 
-The three Speedy Spirits came out of their hiding places there too. The Bowling Ghosts and fake doors on this page are read
-from the tables.
+The three Speedy Spirits came out of their hiding places there too. The six
+[Bowling Ghosts](Hallways.md#what-was-tested) and all 15 [fake doors](Fake-Doors.md) were tried as well.
 
 **Where this comes from:** the tables `teidenobserverinfo` and `teidenenemyinfo` in
 `Map/map2.szp` (*teiden* is Japanese for blackout). The ghosts have the same HP as in normal play, see

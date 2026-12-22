@@ -47,9 +47,10 @@ writes about 660 MB in 20,700 files.
 | movie    | `Movie/*.h4m` (`h4m.py`) | `NAME.wav`, plus `NAME.y4m` (YUV4MPEG2) with `--video` |
 | text     | `.txt` event scripts, `.csv` messages, `.lio`, `CVS/*` | the same name, re-encoded from Shift-JIS to UTF-8 |
 |          | event scripts (`text/*.txt` in `Event/eventNN.szp`) | also `NAME.commands.txt`: the commands as `event_script.py list` shows them |
+|          | parameter files (`.prm`, `prm.py`) | `NAME.prm.tsv`: one name and value per line |
 |          | JMP tables (`jmp/*`, `path/*` in the map archives, `jmp.py`) | `NAME.json` (field list and rows) and `NAME.tsv` |
 | anims    | `.key` (`mdl.py`), `.anm` `.tmb` `.clk` (`lmanim.py`), `.txp` (`txp.py`), `.sls` `.slk` (`sls.py`), `.bck` `.btk` `.bpk` `.brk` (`j3d_anim.py`) | `NAME.EXT.json`: the parsed keys or values and the module's text summary |
-| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.prm`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn`, collision | copied unchanged |
+| raw      | everything else, e.g. `Seqs/JaiArcS.arc`, `.bas`, `.pcr`, `.pth`, `.blo`, `.tim`, `.bfn`, collision | copied unchanged |
 
 Models are exported in their bind pose. Each material's main texture is the
 `map_Kd` in the MTL. If that texture has transparency, it is also the `map_d`.

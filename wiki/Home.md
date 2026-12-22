@@ -1,0 +1,45 @@
+# Luigi's Mansion: how the game works
+
+These articles describe the GameCube game **Luigi's Mansion** as its own code and
+data describe it. They were written from the disassembly in this repository, so
+the numbers are the ones the game uses, not measurements.
+
+## Playing the game
+
+- [Rooms](Rooms.md): room numbers, names and which Boo starts where
+- [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
+- [Boos](Boos.md): all 35 mansion Boos with their HP
+- [Vacuum and damage](Vacuum-and-Damage.md): how fast ghosts lose HP, hearts and coins
+- [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
+- [Hidden Mansion](Hidden-Mansion.md): what really changes
+
+## Behind the scenes
+
+- [Release versions](Release-Versions.md): Japan and USA compared
+- [Music and sound](Music-and-Sound.md)
+- [Events](Events.md): the script language behind the cutscenes and messages
+- [Unused content](Unused-Content.md)
+- [Debug features](Debug-Features.md): the hidden crash screen and more
+- [File formats](File-Formats.md): and the tools that read them
+
+## About these pages
+
+- Unless a page says otherwise, everything is true of both the USA (`GLME01`)
+  and the Japanese (`GLMJ01`) version. The European version has not been studied.
+- Most of it comes from reading code and data, not from playing. Where a
+  statement comes from somewhere else, the page links to the source.
+- Function names such as `Rank_CalcFromMoney` are our own descriptions; the
+  original names are not on the disc. Names in `code style` such as `bfire` or
+  `mLife` are the game's own.
+
+## The game in short
+
+| | |
+|---|---|
+| Developer | Nintendo EAD |
+| Publisher | Nintendo |
+| Director | Hideki Konno |
+| Producers | Shigeru Miyamoto, Takashi Tezuka |
+| Released | Japan: September 14, 2001; North America: November 18, 2001 (some sites say November 17) |
+
+Source for this table: [Wikipedia](https://en.wikipedia.org/wiki/Luigi's_Mansion).

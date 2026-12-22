@@ -30,7 +30,7 @@ Both builds write the flag at the same places. They differ in who reads it.
 
 | Effect of the flag | Function | JP | USA |
 |---|---|---|---|
-| Ghost HP drain after the first 10 frames: 1 HP per frame, not per 2 | `VacLink_DrainEnemyHp` | yes | yes |
+| Ghost HP drain in the first 10 frames of a pull: 1 HP per frame, not per 2 (after that 1 HP per 10 frames in both mansions) | `VacLink_DrainEnemyHp` | yes | yes |
 | Light bind time x0.5 | `EnLight_CalcBindFrames` | yes | yes |
 | Extra HUD pane fades in | `GameHud_Update` | yes | yes |
 | Damage to the player x2 | `Player_SubtractHp` (800B968C) | no | yes |

@@ -1,0 +1,41 @@
+# Unused content
+
+Things that are on the disc or in the program but never appear in the game. This
+page is a tour; the evidence for each item is in
+[unused.md](../docs/unused.md).
+
+## Pictures and text
+
+- **Japanese ending pictures on the USA disc**, with two captions that were never
+  translated: roughly "Hmm... reality was harsh." and "And then... a present
+  from the Professor!"
+- **Three pictures of Luigi** for the ending: a two-handed V-sign, a dejected
+  pose holding a flower, and a smiling one-handed V-sign.
+- **Two room names**: a second "Butler's Room" and "Roof".
+- **A debug script for the lab** (`event26`) with a complete Japanese draft of
+  the conversation.
+
+## Models
+
+- **An `Effect` folder** with early copies of files that ship elsewhere,
+  including a door file about six times as large as the final one.
+- **An alternate version of one room** used by two of the smaller maps.
+
+## Music
+
+- See [Music and sound](Music-and-Sound.md#music-you-never-hear).
+
+## Code that can never run
+
+- **Two-player views.** The program can set up a second player's view, but the
+  count of extra players is never raised. Forcing it in an emulator ran without
+  crashing.
+- **Depth of field.** A blur pass is called every frame and always leaves at once.
+- **Hose bulge.** The vacuum hose can bulge, but every caller asks for it in a way
+  the function refuses.
+- **Draining without pulling.** A switch would make a caught ghost lose 1 HP
+  every 30 frames even if you don't pull. Nothing sets it.
+- **Forced fire breath** for Bowser, **a hand-moved shadow light** and **opening
+  every gate** in a minigame: all have switches that are never set.
+
+See also [Debug features](Debug-Features.md).

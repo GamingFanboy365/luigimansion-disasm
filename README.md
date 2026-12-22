@@ -44,6 +44,12 @@ Other versions:
 
 Update this block with `python3 tools/progress.py --readme`.
 
+## Wiki
+
+[**wiki/Home.md**](wiki/Home.md) explains how the game works in plain language:
+rooms, ghosts, Boos, treasure and ranks, the hidden mansion, unused content and
+more, all taken from the game's own code and data.
+
 ## Clean-room policy
 
 All names and splits here come from the game binary itself (RTTI strings,

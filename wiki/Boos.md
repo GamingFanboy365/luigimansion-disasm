@@ -1,0 +1,56 @@
+# Boos
+
+35 Boos are loose in the mansion. The table `telesa` in the mansion map has one
+row for each, in room order.
+
+| No. | Boo | HP | Starts in | Room no. |
+|---|---|---|---|---|
+| 1 | PeekaBoo | 40 | Butler's Room | 0 |
+| 2 | GumBoo | 40 | Hidden Room | 1 |
+| 3 | Booigi | 40 | Fortune-teller's Room | 3 |
+| 4 | Kung Boo | 40 | Mirror Room | 4 |
+| 5 | Boogie | 40 | Laundry Room | 5 |
+| 6 | Booligan | 80 | Kitchen | 8 |
+| 7 | Boodacious | 80 | Dining Room | 9 |
+| 8 | Boo La La | 60 | Ball Room | 10 |
+| 9 | Boohoo | 50 | Billiards Room | 12 |
+| 10 | ShamBoo | 50 | Projection Room | 13 |
+| 11 | GameBoo | 50 | Storage Room | 14 |
+| 12 | Boomeo | 40 | Conservatory | 21 |
+| 13 | Booregard | 100 | Rec Room | 22 |
+| 14 | TurBoo | 50 | Nursery | 24 |
+| 15 | Booris | 100 | The Twins' Room | 25 |
+| 16 | Boolivia | 100 | Sitting Room | 27 |
+| 17 | Boonita | 100 | Guest Room | 28 |
+| 18 | Boolicious | 30 | Master Bedroom | 33 |
+| 19 | TaBoo | 50 | Study | 34 |
+| 20 | BamBoo | 30 | Parlor | 35 |
+| 21 | GameBoo Advance | 30 | Wardrobe Room | 38 |
+| 22 | Bootha | 50 | Anteroom | 39 |
+| 23 | Boonswoggle | 100 | Astral Hall | 40 |
+| 24 | LimBooger | 100 | Nana's Room | 46 |
+| 25 | Mr. Boojangles | 50 | Tea Room | 47 |
+| 26 | UnderBoo | 150 | Armory | 48 |
+| 27 | Boomerang | 300 | Telephone Room | 50 |
+| 28 | Little Boo Peep | 100 | Safari Room | 52 |
+| 29 | TamBoorine | 200 | Ceramics Studio | 55 |
+| 30 | Booscaster | 300 | Clockwork Room | 56 |
+| 31 | Bootique | 300 | The Artist's Studio | 57 |
+| 32 | Boolderdash | 150 | Cold Storage | 61 |
+| 33 | Booripedes | 100 | Cellar | 63 |
+| 34 | Booffant | 300 | Pipe Room | 66 |
+| 35 | Boo B. Hatch | 200 | Breaker Room | 67 |
+
+- Together they have 3,600 HP.
+- "Starts in" is the room the Boo is first assigned to (`init_room`). All of
+  them have the same waiting time before moving to another room
+  (`next_room_wait`, 600).
+- A Boo's remaining HP is saved when it gets away, so damage is not lost.
+- Each Boo has four things to say. Which one you get depends on a counter that
+  stops at the fourth.
+
+Boolossus and the Boos it splits into are separate and are not in this table.
+
+**Where this comes from:** `telesa` in `Map/map2.szp`; `event53` (the script
+that picks the message by Boo number); `TelesaRecord_Init` (`0x800C44A8`),
+`TelesaRecord_SaveHpAndDetach` (`0x800C4DDC`).

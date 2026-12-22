@@ -239,12 +239,12 @@ disc's `files/` folder) and extracts them under `main.dol/`.
 
 | Format | Files | Status | Tool | Notes |
 |---|---|---|---|---|
-| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `Jmp_HashName` (`800BCD5C`) computes it. 133 of 226 field hashes named. |
+| JMP tables (`map*/jmp/*`, `map*/path/*`) | ~640 | **Done** (field names partial) | `jmp.py dump/names` | Name hash `h = (((h << 8) + byte) mod 2^32) mod 33554393`, as `Jmp_HashName` (`800BCD5C`) computes it. 209 of 226 field hashes named. |
 | Skeletal animation (`.key`) | 2015 | **Done** | `mdl.py anims`, `render/obj --anim NAME --frame N` | All 2015 parse; cubic Hermite keys per joint channel. See `docs/format_mdl_anim.md`. |
 | Room object animation (`.anm`) | 165 | **Done** | `lmanim.py info/dump/plot/stats` | Furniture, drawers and doors; per-node SRT Hermite tracks matching the room `.bin` nodes. See `docs/format_lm_anim.md`. |
 | Timing curves (`.tmb`) | 335 | **Done** | `lmanim.py info/dump/plot` | Named curves (footsteps, breathing, effects) looked up beside character motions. See `docs/format_lm_anim.md`. |
 | `.bas` | 785 | *todo* | | Purpose not yet known. |
-| Parameters (`.prm`) | 378 | *todo* | | |
+| Parameters (`.prm`) | 378 | **Done** | `prm.py`, `prm.py --check DIR`, `prm.py --table DIR NAME...` | Count, then hash, name, size and value per entry, as `Param_ParseEntries` (`800BA5F0`) reads them. All 7,660 entries parse and every stored hash matches its name. The file does not store value types. |
 | Cutscene (`.scd`, `.sco`, `.pcr`, `.cmn`) | ~760 | *todo* | | |
 | Event scripts (`Event/eventNN.szp`: `text/*.txt` + `message/*.csv`) | 99 | **Done** | `event_script.py list/stats/check` | Tag language run by `EvtScr_Interpret` (`8006385C`); 131 tags. See `docs/event_scripts.md`. |
 | Other text (`.txt`, `.csv`) | rest of the 188 | Plain text | | Shift-JIS / ASCII. |
@@ -275,11 +275,18 @@ most names longer than four characters. With the exact arithmetic, every
 NUL-delimited string in `main.dol`'s data sections was hashed against all
 226 field hashes on the disc: 121 match, none ambiguously, and 88 of them
 were new names (for example `EventNo`, `CodeName`, `appear_flag`,
-`next_room`). 93 fields remain unnamed; their names are not stored in the
-executable as whole strings.
+`next_room`).
+
+76 more names followed later, which leaves 17 fields unnamed:
+
+- 7 are strings in `main.dol` that follow bytes which look like text, so the
+  first search missed where they start (`init_room`, `accel`, `parent`, ...).
+- 68 belong to families whose other members are known: `item0` to `item59`,
+  `scale_y/z`, `pnt1_x/y/z` and `pnt2_x/y/z`. All members match.
+- `num_pnt` was a guess confirmed by the data: it equals the number of rows of
+  the path table that the row names in 178 of 179 rails.
 
 `eventinfo` (read by `EventInfo_Load` (`8002DA34`)) is now named except for two fields
-whose hashes are `scale_x`'s plus 1 and 2 (almost certainly `scale_y` and
-`scale_z`, which the code never asks for by name). `EventNo` is the event archive number
+that the code never asks for by name (`scale_y` and `scale_z`, see above). `EventNo` is the event archive number
 (`/Event/event%02d.szp`, opened by `EventMgr_Update` (`8002B7BC`)), and the event-entry array
 at `EventMgr_Events` is written only by `EventMgr_AddEvent` from those records.

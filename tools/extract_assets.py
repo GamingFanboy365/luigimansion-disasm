@@ -16,7 +16,7 @@ modules in tools/formats/, and written below OUT_DIR at the same relative path:
             JaiArcS.arc sequences (with the .aaf) -> each sequence, approximate MIDI, sequences.json
   movie     .h4m                                  -> WAV (+ .y4m video with --video)
   text      event scripts, message CSVs, .lio, CVS files -> UTF-8 (from Shift-JIS);
-            JMP parameter tables                  -> JSON + TSV
+            JMP tables -> JSON + TSV; .prm parameters -> TSV
   anims     .key .anm .tmb .clk .txp .sls .slk .bck .btk .bpk .brk -> JSON dumps
 
 Yay0 (.szp) and RARC (.arc, archive .mdl, gallery.bin) archives are unpacked
@@ -59,6 +59,7 @@ import jaiseq  # noqa: E402
 import jmp  # noqa: E402
 import lmanim  # noqa: E402
 import mdl  # noqa: E402
+import prm  # noqa: E402
 import rarc  # noqa: E402
 import room  # noqa: E402
 import sls  # noqa: E402
@@ -165,6 +166,8 @@ def classify(name: str, data: bytes) -> Tuple[str, Optional[str]]:
         return "text", "text"
     if not ext and jmp.is_jmp(data):
         return "text", "jmp"
+    if ext == ".prm":
+        return "text", "prm"
     if ext == ".key":
         return "anims", "key"
     if ext in LMANIM_EXTS:
@@ -383,6 +386,13 @@ def conv_jmp(data: bytes, base: Path, ctx: dict) -> List[Path]:
     return [js, tsv]
 
 
+def conv_prm(data: bytes, base: Path, ctx: dict) -> List[Path]:
+    entries = prm.parse(data)
+    ctx["note"] = f"{len(entries)} parameters"
+    text = "".join(f"{e.name}\t{e.value}\n" for e in entries)
+    return [write_bytes(base.with_name(base.name + ".tsv"), text.encode("utf-8"))]
+
+
 def dump_key(data: bytes, name: str) -> dict:
     k = mdl.KeyAnim(data, name)
     joints = []
@@ -448,7 +458,7 @@ def conv_anim(kind: str):
 
 CONVERTERS = {"mdl": conv_mdl, "bmd": conv_bmd, "room": conv_room, "bti": conv_bti, "afc": conv_afc,
               "aw": conv_aw, "aaf": conv_aaf, "jaiseq": conv_jaiseq, "h4m": conv_h4m,
-              "text": conv_text, "jmp": conv_jmp}
+              "text": conv_text, "jmp": conv_jmp, "prm": conv_prm}
 CONVERTERS.update({k: conv_anim(k) for k in DUMPERS})
 
 

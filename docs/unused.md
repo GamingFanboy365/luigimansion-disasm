@@ -42,6 +42,7 @@ strings (`/Event/event%02d.szp`, `/Nakamura/up%s`, ...).
 | `Iwamoto/map1/h_01.bin` | confirmed unreferenced | The Professor's lab, matching the `room.bin` loaded from `map1/hakase.arc` (all 26 textures, 44 batches and node transforms byte-identical) except that the archive copy has one extra node: a small floor prop with its own 32x32 texture. Looks like an export from before that prop was added. Rendered with `room.py`. |
 | `Iwamoto/map1/h_02.bin` | confirmed unreferenced | An alternate version of the `h_02.bin` that map4 and map12 load (those two are identical): same 6-node layout, but 59 parts / 63 batches against 65 / 69, the outer shell reaching 48 units further along +z, about a dozen props and wall pieces different, and textures unique to each side (8 vs 12). See `docs/format_room.md`. |
 | `system/system.arc` | candidate | RARC with one file, `tmp/font_12.bfn`. Nothing names `system.arc` or `font_12`. The fonts the game does use come from other archives (`Kawano/res_slct.szp`, `res_save.szp`, ...). |
+| `Game/game_usa.szp`: `kawano/roomname/e_kyukei.bti`, `e_roof.bti` | confirmed unreferenced in USA | Room-name pictures "Butler's Room" and "Roof". No string in `main.dol` names them; the names shown come from `e_wait` and `e_r1`. |
 | `Event/event26.szp` | confirmed unreferenced in USA | A debug script for the Professor's lab: it opens with `デバグ用` ("for debugging"), and `message26.csv` is the disc's only Japanese message file, a full draft of the lab dialogue. Event archives are opened only by `EventMgr_Update` (`8002B7BC`) (`/Event/event%02d.szp`), using the `EventNo` field of a map's `eventinfo` table; the event-entry array is filled only from those tables (`EventMgr_AddEvent`). No map's `eventinfo` has `EventNo` 26. Text and translation: `docs/japanese_text_disc.md`. |
 | `Kawano/res_slct.szp`, `Kawano/res_save.szp` | confirmed unreferenced in USA | Japanese file-select and save layouts. `main.dol` names only the `Kawano/ENGLISH/` copies. |
 
@@ -298,6 +299,11 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
   could not tell whether that is how it behaved on hardware or a
   difference in how the emulator copies depth.
 
+- **Drain without pulling (confirmed in the code).** When the player does not
+  pull away from the ghost, `VacLink_DrainEnemyHp` (`80081BCC`) tests the byte at
+  `0x804D8C08`. If it were set, the ghost would lose 1 HP every 30 frames
+  anyway. The byte is in `.sbss`, so it starts at 0, and that test is the only
+  reference to it in the program.
 - **Vacuum hose bulge that can never start (confirmed in the code).** The
   hose object keeps four bulge records (active flag, position, speed, size)
   that `KtKuda_UpdateBulges` moves along the hose. `KtKuda_StartBulge`

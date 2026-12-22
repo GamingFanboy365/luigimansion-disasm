@@ -53,7 +53,7 @@ The other names are the ones in [Rooms](Rooms.md).
   when he runs on the running machine for a little over three seconds. The painting bursts
   once the fight with Vincent Van Gore (`gaka`) is over. If Luigi already has the key, it does not appear again.
 - **Five keys** appear in a room by themselves. The one in the Fortune-teller's
-  Room comes when all its candles burn, the one in the Bathroom when its ghost is
+  Room comes when all its [candles](Candles.md) burn, the one in the Bathroom when its ghost is
   caught, and those in the Well and the Wardrobe Room when the light is on.
 
 ## Doors without a key
@@ -94,7 +94,8 @@ must burn. The [mirror trick](Game-Boy-Horror.md) also gets Luigi out.
   Room). The flames cost 10 HP. The vacuum only fans them. Water puts them out,
   and they stay out, even after [saving and loading](Toad-and-Saving.md).
 - **The door from the Astral Hall to the Observatory** leads back to the entrance
-  of the Astral Hall until all the candles there are lit.
+  of the Astral Hall until all 15 [candles](Candles.md) there are lit and Luigi has stood
+  in the middle of them.
 
 ## Ways that are not doors
 

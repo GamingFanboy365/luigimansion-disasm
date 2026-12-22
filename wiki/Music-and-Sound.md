@@ -11,12 +11,43 @@ recorded instrument samples. Only two pieces are recorded audio.
 
 Composers: Kazumi Totaka and Shinobu Tanaka.
 
-## How it reacts to the game
+## The mansion music
+
+Most of the mansion shares one piece of music, number 7. Its file is called
+`LuigiSings.com`, and the staff notes in the scripts call it "humming" (鼻歌). While it
+plays, the game switches one part of it between four tracks:
+
+| When | Track |
+|---|---|
+| Dark room, more than 70 HP | 4 |
+| Dark room, 41 to 70 HP | 5 |
+| Dark room, 40 HP or less | 6 |
+| Lit room | 7, whatever Luigi's HP |
+
+So the tune changes as Luigi gets weaker and as soon as a room is lit.
+
+The tempo can follow Luigi's steps. In Japan it always does. In the USA version it does
+so only in lit rooms.
+
+## Other reactions
 
 - In the USA version, catching a ghost with the vacuum starts one tune, then a
   second one, and afterwards the music that played before returns.
 - The drain sound climbs one step in pitch with every HP a ghost loses, up to
   twelve steps, and starts over after a short pause.
+
+## What the file names tell
+
+The sequences have names. A few examples:
+
+| Name | Played |
+|---|---|
+| `PianistQuiz01` to `03` | the three pieces of the pianist's quiz |
+| `Fishing_Zako`, `Fishing_Event` | while a ghost is on the vacuum ("zako" means small fry) |
+| `Telescope.com` | by the scripts |
+| `Change_Kabe`, `Change_Water`, `Change_Mayoi` | in scenes where a room changes; the last one in the [Astral Hall](Candles.md) |
+| `Demo_Star.com` | when the path to [the star](Marios-Lost-Things.md) appears, only in the USA version |
+| `GoodNight.com` | when Luigi has no HP left |
 
 ## Music you never hear
 
@@ -33,6 +64,11 @@ Nothing in the game starts these:
 `tools/extract_assets.py` saves the samples and recorded music as WAV and 80
 sequences as MIDI. The MIDI files have the right notes and timing but not the
 game's instruments.
+
+**What was tested** (USA version, in an emulator): the four versions of the mansion music,
+with Luigi's HP set directly. The switch happened between 71 and 70 and between 41 and
+40 HP in a dark corridor. In a lit room, it stayed on track 7 or was silent for a moment.
+We read which track the game had chosen and did not judge it by ear.
 
 **Details:** [format_audio_seq.md](../docs/format_audio_seq.md),
 [format_audio_bank.md](../docs/format_audio_bank.md).

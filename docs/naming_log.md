@@ -9270,7 +9270,7 @@ Descriptive names (ours, not the original ones) for dust, money pieces and vacuu
 | `8014C1A4` | `SaEnFood_EmitRiceShrimpEffects` | Emits the two Effect_EmitRiceShrimp effects (types 0 and 1) into +0x1EC/+0x1F0 at the given position if they are not already present. |
 | `8014C210` | `SaEnFood_ReleaseEffects` | Releases the rice/shrimp effects +0x1EC and +0x1F0 through their vtable +0x28 and clears the pointers; also called from SaEnFood_Dtor. |
 | `8014C280` | `SaEnFood_UpdateVisibility` | Before activation sets target alpha +0xE7 by Player_IsPosBehind and message 0x15 acceptance, releasing the rice/shrimp effects while hidden and emitting them at the food when visible; afterwards keeps it visible. |
-| `8014C46C` | `SaEnFood_TriggerEaterAppearByCandles` | Until active (+0x1E8), calls PECandleMgr_CountInGroup for the food's room and when the returned count is 0 sets +0x1E8 and event flag 0x63, the flag SaEnEater_UpdateTargetAlpha waits for to appear. |
+| `8014C46C` | `SaEnFood_TriggerEaterAppearByCandles` | Until active (+0x1E8), calls PECandleMgr_CountInGroup for the food's room and when all counted candles there burn (the two counts are equal) sets +0x1E8 and event flag 0x63, the flag SaEnEater_UpdateTargetAlpha waits for to appear. |
 | `8014C4EC` | `SaEnFood_IsEaterPresent` | Returns 1 if any occupied EnSlot holds a character spawned from object-table row 44 (eater). |
 | `8014C688` | `SaEnFood_OnRoomHiddenNopThunk` | Observer sub-vtable entry for msg 0xA that forwards to SaEnFood_OnRoomHiddenNop. |
 | `8014C9BC` | `SaEnBatBase_EnterFlyToRandomPoint` | SaEnBatBase state 4 enter: picks a target +0x1B8 with SaEnBatBase_RandomPointNearHome and stores the distance +0x1EC and normalised direction +0x1D0 from the bat to it. |

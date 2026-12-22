@@ -12,13 +12,27 @@ flag, and everything that differs comes from the few places that read it.
 | More coins needed for the better heart | no (100) | yes (400 instead of 200) |
 | An extra panel on the screen display | yes | yes |
 
+## What it means in play
+
+- **Catching ghosts is easier.** The faster loss lasts for the first 10 frames of a pull.
+  In that time a ghost loses 10 HP instead of 5, so one with 10 HP is caught right away.
+  After that, both mansions are the same.
+- **Stunning them is harder.** The flashlight leaves half the time to start the vacuum.
+- **Mistakes cost more** in the USA version. A hit that takes 10 HP takes 20.
+
+## What stays the same
+
 Some fan pages say the double damage is in the Japanese version too.
 The Japanese code we read (revision 0) subtracts the plain damage: the function
 that doubles it exists only in the USA version.
 
 The hidden mansion uses the same map file, so rooms, treasure and
-[Boos](Boos.md) come from the same tables. The European version is known to
-differ more than this and has not been studied here.
+[Boos](Boos.md) come from the same tables.
+
+## The European version
+
+It has not been studied here. It is public knowledge that its hidden mansion goes much
+further: the building is mirrored, other ghosts appear and the boss fights are harder.
 
 **Where this comes from:** `MainGame_HiddenMansionFlag` (`0x804D80C0`), set by the
 script command `URALUIGI`; every reader is listed in

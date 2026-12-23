@@ -6,6 +6,8 @@ of them the heart shows only for a short time.
 
 Once it shows, shine the [flashlight](Flashlight.md) on the ghost and start the vacuum.
 
+For a hint, [read the ghost's thoughts](Reading-a-Ghosts-Heart.md) with the Game Boy Horror.
+
 The four [bosses](Boss-Fights.md) work differently and are not on this page.
 
 ## The family

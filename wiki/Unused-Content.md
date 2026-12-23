@@ -19,6 +19,8 @@ page is a tour; the evidence for each item is in
   with a piece of music to go with it.
 - **A debug script for the lab** (`event26`) with a complete Japanese draft of
   the conversation.
+- **Three search lines.** Luigi has three finished lines about furniture that no piece uses.
+  See [Searching things](Searching-Things.md#lines-nobody-can-hear).
 
 ## Whole maps
 

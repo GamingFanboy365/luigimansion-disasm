@@ -15,12 +15,12 @@ The map and the list stop the game. The scan view does not. See [the pause menu]
 
 In the scan view, A searches whatever Luigi is looking at. He then says one line.
 
-- **Furniture.** Each of the mansion's 730 pieces of furniture has a line number. There
-  are 135 entries with 125 different lines. The most common one, used by 73 pieces, is
-  "Looks ordinary... A little TOO ordinary."
+- **Furniture.** Each of the mansion's 730 pieces of furniture has a line number. The most
+  common line is "Looks ordinary... A little TOO ordinary." See
+  [searching things](Searching-Things.md).
 - **Portrait ghosts.** Search the ghost's heart, not the ghost. Luigi reads its
   thoughts, which hint at how to surprise it. There are 28 entries for this, and a few
-  change during the game.
+  change during the game. See [reading a ghost's heart](Reading-a-Ghosts-Heart.md).
 - **Furniture hiding a Boo.** The words "WHAT'S THIS?" and a frame blink for
   4 seconds.
 

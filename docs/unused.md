@@ -791,6 +791,16 @@ misspelling the interpreter does not know) sit after the script's first
 across the scripts were disabled by deleting their `<`. `event53` asks for
 message lines 140-143, past the end of its 140-line message file.
 
+### Three search lines no furniture uses (confirmed)
+
+`event77` shows a line of `message77.csv` for the furniture Luigi searches; the
+number comes from `counter` in `furnitureinfo`. Counted over the four maps with
+furniture, no piece reaches message lines 29, 51 and 112 (from 0): something that
+looks recently used, something that stands motionless, and doors that are meant
+to open. Line 51 cannot be shown at all, since label 51 ends the event at once.
+Labels 18, 19, 29, 48, 112, 122, 125 and 126 are not used by any piece, but
+all of them except 29 and 112 show a line that another label also shows.
+
 ## Unused data tables in `main.dol`
 
 - **Two character collision definitions that no character uses.** A

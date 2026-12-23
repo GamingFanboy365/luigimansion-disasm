@@ -15,9 +15,11 @@ Bosses need no flashlight stun. Each has its own opening instead.
 
 ## Chauncey
 
+More about this fight: [Chauncey](Chauncey.md).
+
 1. **Rocking horses.** With 50 HP or more he sends one horse twice, from
    alternating sides. Below 50 HP there are three turns, the last with both
-   horses. They also circle for 3.3 seconds instead of 6, and charge faster.
+   horses. They also charge sooner and faster.
 2. **Balls.** He launches five, one per second. The side balls vanish at the
    wall. Only the third, from the middle, stays for you to pick up. You have
    about 13 seconds to use it. If a ball hits you, he launches no more. Instead he
@@ -35,6 +37,8 @@ bounces around the arena. By our sums that makes about three rounds.
 | Ball | 2 |
 
 ## Bogmire
+
+More about this fight: [Bogmire](Bogmire.md).
 
 Bogmire appears, leaves a shadow and stays visible for about 7 seconds. Then he
 fades and moves. At most seven shadows exist at once. A shadow does 10 damage
@@ -54,6 +58,8 @@ In the USA version, a shadow cannot turn into a ball while your vacuum is locked
 on to a ghost. In the Japanese version it can.
 
 ## Boolossus
+
+More about this fight: [Boolossus](Boolossus.md).
 
 The big Boo has no health and can never be vacuumed. You win by catching all 15
 small Boos.
@@ -91,6 +97,8 @@ flight, when they do not work. In the Japanese version he avoids them exactly
 when they do.
 
 ## Bowser and King Boo
+
+More about this fight: [the last fight](The-Last-Fight.md).
 
 Bowser cannot be vacuumed. King Boo, inside him, has the health.
 

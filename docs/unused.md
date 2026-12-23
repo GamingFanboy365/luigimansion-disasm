@@ -1150,6 +1150,23 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 - **`mNumAtkOrooro` = 2 of `skul.prm` has no effect (confirmed in the code).** `EnGhostA_EnterOroro` passes it as the number of rounds, but the motion `kuyasi` (64 frames) does
   not loop, and `EnThought_UpdateActionDone` ends a non-looping motion after one pass. Mr. Bones is startled once, not twice.
 
+## Found while writing about the bosses and two ghosts
+
+- **Boolossus was once started by his opening scene (confirmed in the data).** `Event/event72.szp` has nine lines about the big Boo (`dm_telesa`), among them
+  `GENOFF`, `SHADOWOFF`, a path `t2a_demo`, `ACTIVE`, the actions `RAKKA` (fall) and `WARAU` (laugh), and `GENON>"dm_telesa"`. All nine have lost their first
+  character `<`, so the script reader skips them. `GENON` sends state 0x104 (`EnManager_SendStartStop`, `800E5098`), which leads to state 9 of `SaEnBossTelesa` (`80137C70`) and then to the
+  flight. No other start of 0x104 or 9 was found.
+- **A second clock in Bowser's bombs (confirmed in the code).** `KtEnKoopabomb` `+0x1D4` counts down next to the fuse and would replace the colour frame, but it is only ever set to 0.
+- **Seven of King Boo's motions in the last fight.** `SaEnKoopaTelesa` plays only `NORMAL`, `NIGERU`, `IN_KOPA` and `OUT_KOPA` of the 11 entries of `MotionTbl_kptelesa` (`8034A4C4`).
+- **Bowser's throw was probably longer (inferred).** `kopabody/tmb/bom_thrw.tmb` is 122 frames long, the animation 94, and its curve `bom_set_timing` was not seen to be read.
+- **Chauncey's motions `KT_ARUKU` (walk), `DM_SYUTUGEN2` (950 frames) and `KT_GARAWAIT2` (candidate).** They are in `MotionTbl_baby` (`8034204C`); no event script and no constant in his code asks for them.
+- **State 8 of Bogmire's shadows (candidate).** `AIShadow_EnterKill` (`8006EF94`) and `AIShadow_ExecKill` (`8006EFC4`) play `KILL`; no constant call sets this state.
+- **A sixteenth hiding place for a Speedy Spirit (data confirmed, meaning inferred).** `furnitureinfo` row `a_dog_1` in the Boneyard has `access_name` `11_99t`. The other 15 names of this form each belong to
+  one `iyapoo` row. No row uses this one.
+- **Settings without effect.** `mNumAtkKarakai` 4 in `heypo1` to `heypo8` (their motion table has no `TYAKASU`), `mDisappearFrame` 120 in `heypo1`, `heypo2` and the `iyapoo` files (their attack classes never call
+  `EnAttackBase_CheckDisappear`), and `mHitDamage` 5 in the `iyapoo` files.
+- **Blue and light blue Ghost Guys.** `model/heypo.szp` has textures 12 and 13 with `heypo9.txp` and `heypo10.txp`, which match the leftover files `heypo9.prm` and `heypo10.prm`.
+
 ## Game modes (not unused; recorded for reference)
 
 `main.dol` has a table of 8 game modes at `0x8021DB20`. Each entry is a

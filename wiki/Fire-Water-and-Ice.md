@@ -50,6 +50,7 @@ Vacuuming also makes a fire [flare up](Fireplaces-and-Flames.md), with or withou
 | Water | Sitting Room | by a shelf | yes |
 | Water | Washroom (2F) | water tank | yes |
 | Ice | Kitchen | fridge, once it is open | yes |
+| Ice | [Boolossus's](Boolossus.md#ice) arena | one in front of each statue | yes |
 | Ice | Tea Room | ice on a table | yes |
 | Ice | Ceramics Studio | block of ice | yes |
 | Ice | Pipe Room | barrel | yes |

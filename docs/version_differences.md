@@ -64,7 +64,7 @@ notice:
 | Hidden mansion: damage to the player | normal | doubled |
 | Coins needed before a heart (`sheart`) heals 20 instead of 10 | 100 | 200 (400 in the hidden mansion) |
 | Boss Boo | swerves around the points where it can be split, just when it can be split | swerves only before that; its lanes always span the arena |
-| Bowser's walk, lower z limit | -2134 | -1700 |
+| Bowser's run with the head on backwards (`KtEnKoopa_ExecWalk_S18`), lower z limit | -2134 | -1700 |
 | Being pushed while walking on a rail | keeps walking | the walk is cancelled |
 | Item touched by the vacuum after its time ran out | can be collected | cannot |
 | Music while the vacuum holds a ghost | one tune, then the mansion music | two tunes, then whatever played before |

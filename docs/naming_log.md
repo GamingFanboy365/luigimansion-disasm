@@ -6269,7 +6269,7 @@ Enemy thought helpers, item pickups, attack classes, element effects, the enemy 
 | `800D7B70` | `EnTree_OnWaterBallHitThunk` | this-adjusting thunk (subi r3, 0x14) to EnTree_OnWaterBallHit in the CharEventObserver sub-vtable |
 | `800D7B78` | `EnTree_OnWaterHitThunk` | this-adjusting thunk (subi r3, 0x14) to EnTree_OnWaterHit in the CharEventObserver sub-vtable |
 | `800D7C5C` | `EnAtkEscape_EnterResetMoveParams` | enter of EnAtkEscape state 0: copies the EnThought movement values +0x944 -> +0x93C and +0x948 -> +0x940 (the pair EnRandomMove/EnChase pass to the hover and accelerate helpers) |
-| `800D8130` | `EnAtkEscape_ExecFlee` | exec of EnAtkEscape state 2: takes the direction away from the player found by EnThought_FindPlayerInEyesight, adds it (times speed +0x93C) to the velocity with damping, hovers, faces the move direction and returns to state 1 when fn_800BA488 accepts the playe |
+| `800D8130` | `EnAtkEscape_ExecFlee` | exec of EnAtkEscape state 2: takes the direction away from the player found by EnThought_FindPlayerInEyesight, adds it (times speed +0x93C) to the velocity with damping, hovers, faces the move direction and returns to state 1 when the flashlight direction is within 90 degrees of the ghost (fn_800BA488 accepts the playe |
 | `800D8360` | `EnAtkEscape_ExecEvade` | exec of EnAtkEscape state 3: moves along the direction from EnAtkEscape_CalcEvadeDir with damping and hover, faces it, and switches to state 2 after 300 frames |
 | `800D84E0` | `EnAtkEscape_CalcEvadeDir` | builds a normalised escape direction from the Character's offset to its home point (+0x30), the player's side and random factors (Rand_Float01), minus the component toward the eyesight-detected player; only caller EnAtkEscape_ExecEvade |
 | `800D92B4` | `EnAppear_EmitAppearEffects` | called by EnAppear_Enterppear2: emits effects 0x16/0x17 at the Character position when EnAppear_IsAltEffectType, else effects 0x18/0x19 |
@@ -8858,7 +8858,7 @@ Luigi's status step, examine action, mirror warp, health and blink helpers and i
 | `8008FF20` | `KtNuno_IntegratePositions` | Cloth step: adds each active free particle's velocity (+0x38) to its position (+0x2C). |
 | `800912B0` | `KtNuno_UpdateRustleSe` | Post-step of KtNuno_Update: measures particle velocity magnitudes (PSVECMag) and plays SE 0x18BA via Sound_PlaySeAtPosOrListener scaled by the movement. |
 | `80092164` | `KtNuno_PullParticleTowardPoint` | Computes target = base + dir*len, then moves a particle's position (+0x2C) and velocity (+0x38) toward it by the parameter weights +0x10/+0x14; used by the two cloth constraint steps 8008F9D4/8008FB50. |
-| `800A138C` | `KtEnMoku_EnterSwoop` | KtEnMoku state 6 enter: clears the timer +0x1B0 and sets +0x1B9 when the owner strategy +0x1AC's +0xFC equals 0x32 (selects the 100- instead of 180-frame swoop in the exec). |
+| `800A138C` | `KtEnMoku_EnterSwoop` | KtEnMoku state 6 enter: clears the timer +0x1B0 and sets +0x1B9 when the HP (+0xFC) of Chauncey's Character (+0x1AC) is below 0x32 (selects the 100- instead of 180-frame swoop in the exec). |
 | `800A13C0` | `KtEnMoku_ExecSwoop` | KtEnMoku state 6 exec: advances +0x1B0 over 100 or 180 frames and places the character on a sine-shaped arc across the room bounds (Character_SetPos, wobble rotation, SE 0x4051); once it passes the player's x (or the half-room limit) it goes to state 7 and put |
 | `800A16C0` | `KtEnMoku_EnterCharge` | KtEnMoku state 8 enter: sets the velocity from the lbl_8020C570 direction scaled to 250/150, initialises and restarts the two TailFxEmitters at +0x1BC and plays SE 0x4857 or 0x4853. |
 | `800A184C` | `KtEnMoku_ExecCharge` | KtEnMoku state 8 exec: keeps the height with a clamped vertical velocity, updates the two tail emitters, tests ColShape_TestOverlap against the target player and calls its own OnPlayerContact (vtable +0x74) with message 0xC on a hit; goes to state 9 when past  |
@@ -10060,7 +10060,7 @@ Descriptive names (ours, not the original ones) for the default event handlers o
 | `800D4534` | `EnFrighten_AcceptsHandLightHit` | EnFrighten/EnFrightenBase handler behind observer slot 12 (event 2, sent by HandLight_HitEnemiesInView): returns 0 while the state +0xE is 0 or 1 and 1 otherwise. |
 | `800D4DFC` | `EnFrighten_AcceptsHandLightHitThunk` | this-0x14 thunk in observer slot 12 (event 2) of EnFrighten and EnFrightenBase to EnFrighten_AcceptsHandLightHit. |
 | `800D4ED0` | `EnReplace_CanBeVacuumedAlwaysFalse` | EnReplace EnemyStrategy slot 5 (vacuum-hit query of message 0x1A): returns 0. |
-| `800D54D4` | `EnItemObake_GiveToPlayerAndDespawnOnSubAEnd101` | EnItemObake override of EnGhostA slot 43 (EnGhostA_OnSubAEnd101): calls EnItemObake_SendTypeToPlayer and sends event 4 (despawn) to its own thought. |
+| `800D54D4` | `EnItemObake_GiveToPlayerAndDespawnOnSubAEnd101` | EnItemObake override of EnGhostA slot 43 (EnGhostA_OnSubAEnd101): calls EnItemObake_SendTypeToPlayer (which only marks this type as done; no treasure is given) and sends event 4 (despawn) to its own thought. |
 | `800D7B60` | `SaEnTakara1_TryOpenWhenPlayerFacingThunk` | this-0x14 thunk in observer slot 26 (event 0x13, sent by Player_KnockChestAhead) of SaEnTakara1 and the tree classes to SaEnTakara1_TryOpenWhenPlayerFacing. |
 | `800D84AC` | `EnAtkEscape_UpdateRoomWall` | Calls RoomWall_Update on the sub-object at +0x14 with the strategy's character (thought +0x808), flag 0 and a float constant; called by EnAtkEscape_ExecState. |
 | `800D9188` | `EnAppear_IgnoreHandLightHit` | EnAppear/EnAppearInPair handler behind observer slot 12 (event 2, sent by HandLight_HitEnemiesInView): returns 0. |
@@ -13560,7 +13560,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D8BF0` | `MainGameMgr_Instance` | object pointer stored by MainGameMgr_Create and zeroed by MainGameMgr_Destroy; read by 73 functions |
 | `804D8BF8` | `MainGameMgr_Time` | float zeroed by MainGameMgr_Ctor and advanced by MainGameMgr_Update; read by Player_UpdateStatusTimers, VacLink_DrainEnemyHp and five more |
 | `804D8C04` | `VacLink_SpringParam` | float 350 stored by StaticInit_VacLink and passed to VacLink_ApplySpring by VacLink_DrainEnemyHp |
-| `804D8C24` | `KtEnKoopa_JumpParam` | float computed by StaticInit_KtEnKoopaStateTable and read by KtEnKoopa_ExecJumpLp_S06 |
+| `804D8C24` | `KtEnKoopa_JumpParam` | float computed by StaticInit_KtEnKoopaStateTable and read by KtEnKoopa_ExecJumpLp_S06: z of the jump target (about -1300, the middle line of the roof) when +0x1EC is set |
 | `804D8C28` | `Player_Global` | player object pointer zeroed by Player_ClearGlobal, returned by Player_Get, passed to Player_UpdateLate by MainGameMgr_UpdateGlobalPlayerLate |
 | `804D8C30` | `SimpleModeler_InstanceCount` | counter decremented in __dt__Q24Koga13SimpleModelerFv and incremented by SimpleModeler_IncInstanceCount; tested by SimpleModeler_CreateSingleton/DestroySingleton |
 | `804D8C40` | `Player_MirrorWarpFrames` | word computed by StaticInit_PlayerMirrorWarpFrames (sum + 0x2D) and converted to float in Player_UpdateExamine/Player_UpdateMirrorWarp |

@@ -42,7 +42,8 @@ second. For a Gold Ghost that means:
 | 400 or more | 1 frame |
 
 The beam itself reaches much farther, up to 1000 units. A ghost at that distance is hit by
-the light, but it is free again at once.
+the light, but it is free again as soon as the light moves on. If the light stays on it, it fades away after two frames. For
+a [Speedy Spirit](Speedy-Spirits.md#get-close-before-you-light-him) that means it is lost for good.
 
 **Portrait ghosts are the exception.** They always get their full time, near or far.
 

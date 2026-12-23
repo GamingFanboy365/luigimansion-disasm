@@ -9,9 +9,9 @@ A hit does more than cost HP. The game knows eight kinds, from a hit he hardly n
 | 0 | loses HP, with no reaction of its own | no | [fake doors](Fake-Doors.md) |
 | 1 | a cry of pain | no | [fire, water and ice](Burning-Soaked-Frozen.md), bombs, a ghost that jumps on his back |
 | 2 | a cry, and he flinches | hardly | **nothing** |
-| 3 | **a step back** | 1.3 seconds | bumping into a ghost, Chauncey's balls, small Boos of Boolossus |
+| 3 | **a step back** | 1.3 seconds | bumping into a ghost, Chauncey's balls, Bogmire's shadows, small Boos of Boolossus |
 | 4 | he jumps with a scream | 1.8 seconds | **nothing** |
-| 5 | **one flip** | 3 seconds | the punch of a Gold Ghost, the shockwave of a Blue Twirler, Chauncey and Bogmire themselves, Bowser, his bombs |
+| 5 | **one flip** | 3 seconds | the punch of a Gold Ghost, the shockwave of a Blue Twirler, Chauncey and his rocking horses, Bowser, his bombs |
 | 6 | **two flips** | 3 seconds | the uppercut of a Purple Puncher, spears, Clockwork Soldiers, Biff Atlas, Boolossus, [furniture](Furniture-That-Hits-Back.md) |
 | 7 | **he slips** | 3 seconds | banana peels |
 

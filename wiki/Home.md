@@ -28,6 +28,8 @@ the numbers are the ones the game uses, not measurements.
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
+- [Speedy Spirits](Speedy-Spirits.md): fifteen ghosts with one chance each, and how the light can lose them
+- [Ghost Guys](Ghost-Guys.md): masks, spears, and a dance that one touch ends
 - [Bananas and bowling balls](Bananas-and-Bowling-Balls.md): a peel you can slip on but not vacuum, and a ball that used to be a tomato
 - [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md): how to catch the two kinds, how far to stand from the bomb, and two that never come
 - [Mr. Bones](Mr-Bones.md): his fixed round, and why he can be caught in the middle of an attack
@@ -62,6 +64,10 @@ the numbers are the ones the game uses, not measurements.
 - [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
+  - [Chauncey](Chauncey.md): when his horses charge, and the one safe spot
+  - [Bogmire](Bogmire.md): why only his shadows hurt, and when a ball counts
+  - [Boolossus](Boolossus.md): you choose where he grows back, and most small Boos can't reach you
+  - [The last fight](The-Last-Fight.md): how Bowser picks his next move, and how to order bombs
 - [Swallowed by Bowser](Swallowed-by-Bowser.md): why running away from his breath fails, and why it sometimes costs 35 HP
 - [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
 - [Mirrors](Mirrors.md): which ones take you home, two that do not, and ghosts only a mirror shows

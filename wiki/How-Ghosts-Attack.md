@@ -10,7 +10,7 @@ Portrait ghosts follow their own rules; see [Catching portrait ghosts](Catching-
 | Gold Ghost, Temper Terror | a punch, from up to 225 units away | 10 |
 | Purple Puncher, Flash | an uppercut | 10 |
 | Blue Twirler, Blue Blaze | a shockwave that spreads 400 units along the floor in 20 frames | 10 |
-| Ghost Guy, Dancing Ghost Guy | a stab with the spear | 10 |
+| [Ghost Guy](Ghost-Guys.md), Dancing Ghost Guy | a stab with the spear (red), or a swing all around (green and the dancers) | 10 |
 | Grabbing Ghost, Mirror Ghost, Cinema Ghost | jumps on Luigi's back and holds him | 1 every 10 frames |
 | Grabbing Ghost, white | the same | none |
 | Garbage Can Ghost | throws [banana peels](Bananas-and-Bowling-Balls.md) | 5 for slipping on one |
@@ -18,12 +18,13 @@ Portrait ghosts follow their own rules; see [Catching portrait ghosts](Catching-
 | Ceiling Surprise | only drops down and mocks him | - |
 | Mr. Bones | flies around and throws a bone while he is on screen | 5 |
 | Bowling Ghost | circles Luigi and [throws a ball](Bananas-and-Bowling-Balls.md#the-bowling-ball) | 5 |
-| Speedy Spirits | none, they run away | - |
+| [Speedy Spirits](Speedy-Spirits.md) | none, they run away | - |
 
 **Mr. Bones never tires.** In the dark he threw 21 bones in 88 seconds at a Luigi who stood still, and every one
 hit. The Bowling Ghost throws once, vanishes and comes back, so his balls are about 9 seconds apart.
 
 Bumping into a ghost is separate from its attack. It costs 5 HP, and the ghost is knocked back for one second.
+Only the Speedy Spirits do nothing when Luigi touches them.
 What a hit does to Luigi, and how long he is safe afterwards, is on [When Luigi is hit](When-Luigi-Is-Hit.md).
 How bad a crowd is, is on [Several ghosts at once](Several-Ghosts-at-Once.md).
 
@@ -48,6 +49,7 @@ The light, fire, water and ice do nothing to a ghost while it is holding Luigi. 
 2. **It attacks.** The light does not work now. Only the two [ghosts on the ceiling](Ghosts-on-the-Ceiling.md) and
    [Mr. Bones](Mr-Bones.md) can be stunned while they attack.
 3. **If it hit, it laughs. If it missed, it looks around, startled.** The light works again in both cases.
+   Ghost Guys never laugh.
 4. **Then it attacks again or vanishes,** depending on the ghost:
 
 | Ghost | After a hit | After a miss |
@@ -58,9 +60,9 @@ The light, fire, water and ice do nothing to a ghost while it is holding Luigi. 
 
 So it pays to dodge a Gold Ghost: it stays in the open, and you can stun it while it looks around.
 
-**Some give up.** If 120 frames (4 seconds) pass without an attack, a ghost has a 1 in 100 chance on every
-frame to vanish and start over. The Dancing Ghost Guys, Garbage Can Ghost, Mr. Bones, Bowling Ghost and Ceiling
-Surprise never do this.
+**Some give up.** If 120 frames (4 seconds) pass without an attack, the Gold Ghost, Purple Puncher, Blue Twirler and
+their fire, ice and water kinds have a 1 in 100 chance on every frame to vanish and start over. We found this in the code
+of no other ordinary ghost.
 
 ## What was tested
 

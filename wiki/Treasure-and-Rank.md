@@ -38,6 +38,8 @@ At the end the game multiplies twelve counters by fixed values:
 Reaching the number exactly is enough: the code only asks whether the money is
 *less than* the limit.
 
+What each rank looks like is on [the ending](The-Ending.md).
+
 The code works with numbers 1 to 8. The letters are matched to them from the
 eight rank pictures on the disc. The European version has not been checked here.
 

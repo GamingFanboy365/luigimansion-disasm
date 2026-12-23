@@ -53,6 +53,7 @@ the numbers are the ones the game uses, not measurements.
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [Picking up money](Picking-Up-Money.md): how long coins and bills stay, and when touching beats vacuuming
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
+- [The ending](The-Ending.md): the staff roll, Luigi's new house, and a signature made of money
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 
 ## Behind the scenes

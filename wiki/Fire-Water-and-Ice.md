@@ -28,6 +28,8 @@ Without the right medal the flame is just a flame. Each medal lies in a
 - **A lit room makes no difference.** Ordinary ghosts stay away from the light, but these
   still come.
 
+Vacuuming also makes a fire [flare up](Fireplaces-and-Flames.md), with or without the medal.
+
 ## Where they are
 
 | Element | Room | Source | Comes when Luigi is close |

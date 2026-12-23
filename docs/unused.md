@@ -873,6 +873,12 @@ Translations and addresses are in `docs/japanese_text.md`.
   unreferenced):** a PC file-dialog filter left in the data after
   `__vt__6Player`.
 
+## Fireplaces placed by a map row (read in code)
+
+`PEFirepMgr_CreateForTool` (`8016DDA4`) starts a fireplace fire for every map
+row named `burn`. No table on the disc has such a row. All big fires come from
+`elfire` rows in `generatorinfo` instead (`khGenElFire_ExecSetupFire`).
+
 ## Pull-in kinds nothing asks for (read in code)
 
 `SuctionWarp_Start` (`8013DCD8`) takes a kind number. Its callers pass only

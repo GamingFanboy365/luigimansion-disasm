@@ -55,6 +55,7 @@ row for each, in room order.
   and cannot be caught.
 - Turning the light on ends all of that at once. A Boo stuck at 1 HP that is still
   being pulled is then caught right away.
+- **Each Boo brings a fake,** and moves to another piece every 30 seconds in a lit room. See [how Boos hide](How-Boos-Hide.md).
 - **Look under the tablecloths.** A Boo under a cloth ignores knocking. Pull the cloth off and it comes out by itself; see
   [Tablecloths and sheets](Tablecloths-and-Sheets.md).
 - **The 50th Boo pays out.** The moment it is caught, a gold diamond

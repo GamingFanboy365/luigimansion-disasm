@@ -65,7 +65,7 @@ a ghost and A opens its text. Ghosts you have not caught cannot be opened. More 
 ## Boo radar
 
 The lamp appears after the Professor explains it in the lab. It reacts to the nearest
-[Boo](Boos.md) in the same room, hidden or not. Fake Boos (the balls and bombs) set it
+[Boo](Boos.md) in the same room, hidden or not. [Fake Boos](How-Boos-Hide.md) (the balls and bombs) set it
 off too.
 
 | Lamp | Meaning |

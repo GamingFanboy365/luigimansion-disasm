@@ -42,6 +42,7 @@ the numbers are the ones the game uses, not measurements.
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
 - [Boos](Boos.md): all 35 mansion Boos with their HP
+- [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
 - [Swallowed by Bowser](Swallowed-by-Bowser.md): why running away from his breath fails, and why it sometimes costs 35 HP
@@ -81,6 +82,7 @@ the numbers are the ones the game uses, not measurements.
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
+- [Fireplaces and flames](Fireplaces-and-Flames.md): why a fire flares up in front of the vacuum
 - [The Pipe Room stream](The-Pipe-Room-Stream.md): how much ice it takes, and why fire doesn't melt it
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [The plant in the Boneyard](The-Boneyard-Plant.md): when to water it, and what happens if you miss a part

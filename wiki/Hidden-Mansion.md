@@ -23,7 +23,7 @@ flag, and everything that differs comes from the few places that read it.
 
 ## What stays the same
 
-Some fan pages say the double damage is in the Japanese version too.
+The double damage is not in the Japanese version.
 The Japanese code we read (revision 0) subtracts the plain damage: the function
 that doubles it exists only in the USA version.
 

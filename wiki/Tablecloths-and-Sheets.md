@@ -1,7 +1,7 @@
 # Tablecloths and sheets
 
-28 pieces of furniture are covered with a cloth. The vacuum gets stuck on it, a Boo can sit safely under it, and two of them would
-not come off however hard we pulled.
+28 pieces of furniture are covered with a cloth. The vacuum gets stuck on it, and a Boo can sit safely under it. We went to every one of
+them: 23 came off, two would not come off however hard we pulled, and three could not be reached.
 
 ## Taking one off
 
@@ -11,7 +11,8 @@ not come off however hard we pulled.
 
 - Pull from a **side**, and the cloth slides off to that side. Pull from the **middle**, and it shrinks away.
 - If you stop pulling, the 1.5 seconds start again.
-- A cloth that is gone stays gone for that visit. We did not check whether it comes back later.
+- Most cloths came off two to three seconds after the vacuum had caught them. It took up to ten when Luigi first had to find the right way to pull.
+- **The cloth comes back.** We took off four cloths, left the room and returned at once. All four were back in place.
 
 ## Why it is worth doing
 
@@ -19,7 +20,7 @@ not come off however hard we pulled.
 where it was. The same table without its cloth let the Boo out.
 
 **Taking the cloth off lets the Boo out by itself.** It appeared about one second after the cloth was gone, without any knocking. The light in
-the room has to be on.
+the room has to be on. It went the same way at all five tables below.
 
 A Boo can choose five covered pieces:
 
@@ -53,12 +54,12 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Laundry Room | 2 |
 | Kitchen, Dining Room | 1 table each |
 | Projection Room | the screen |
-| Storage Room | 2 on the walls |
+| Storage Room | 2 on the walls, in the list only ([see below](#three-that-luigi-cannot-reach)) |
 | Washroom, downstairs | 1 |
 | Conservatory, Courtyard | 1 each |
 | The Twins' Room | 1 |
 | Sitting Room, Parlor | 1 table each |
-| Guest Room | 1 the size of a bed, once on the ceiling and once on the floor |
+| Guest Room | 1 the size of a bed: on the ceiling while the room is upside down, on the floor afterwards |
 | Master Bedroom | 1 the size of a bed |
 | Sealed Room | the mirror |
 | Washroom, upstairs | 2 |
@@ -67,15 +68,25 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Telephone Room | 1 table and 1 on the wall |
 | Breaker Room | 1 table |
 
+## Three that Luigi cannot reach
+
+- **The Guest Room cover on the ceiling.** It is far too high up. Its twin on the floor came off normally.
+- **Two wall sheets of the Storage Room.** One is placed inside the Projection Room next door. The other hangs where there
+  is no floor for Luigi to stand on. Neither ever turned up as a cloth he could pull. They look like leftovers.
+
 The curtains that wake a ghost are something else. They are on [Things that wake a ghost](Things-That-Wake-a-Ghost.md#curtains).
 
 ## What was tested
 
-In an emulator, with the USA version. We pulled off the cloths of the kitchen table, a table in the Tea Room and the Foyer mirror, and
-pulled at both stretchy sheets. Our program placed Luigi, moved the sticks, switched the lights on and chose where the Boo hid.
+In an emulator, with the USA version. Our program placed Luigi in front of each piece, moved the sticks and held the vacuum, switched the
+lights on and chose where the Boo hid.
 
-Only read from the code and the furniture table: the other cloths, the four other hiding places, and the difference between pulling
-from a side and from the middle.
+- All 28 pieces were visited, with the results above.
+- We put a Boo under each of the five tables. It stayed there for the second and a half we waited, and came out about 30 frames (one
+  second) after the cloth was gone. We only knocked on the kitchen table.
+- Four cloths were checked for coming back: Courtyard, Butler's Room, downstairs Washroom and Dining Room.
+
+Only read from the code: the difference between pulling from a side and from the middle.
 
 **Where this comes from:** the furniture table's `sheet`, `sheet_gum` and `telesa_hide` columns, `FurnCtrl_SetupRoomCloths`
 (`0x8007BE48`), `KtNuno_UpdatePlayerHold` (`0x80090E18`), `KtNuno_StartRemoval` (`0x80091618`), `Player_ApplyTetherPull`

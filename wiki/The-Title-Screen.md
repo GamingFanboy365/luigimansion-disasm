@@ -38,7 +38,7 @@ scan, the title screen asks which picture mode to use.
 
 ## Options
 
-The options menu in the file select has these rows:
+The options menu on [the file screen](The-File-Screen.md) has these rows:
 
 - vibration, on or off (see [rumble](Rumble.md));
 - sound: mono, stereo or surround;

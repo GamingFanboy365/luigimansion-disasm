@@ -12,6 +12,7 @@ the numbers are the ones the game uses, not measurements.
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
+- [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
@@ -28,6 +29,7 @@ the numbers are the ones the game uses, not measurements.
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
 - [Things that wake a ghost](Things-That-Wake-a-Ghost.md): curtains, toys, instruments, yarn and what else to knock on
+- [Leaves in the wind](Leaves-in-the-Wind.md): what blows in through Lydia's window
 - [Melody's quiz](Melodys-Quiz.md): the right answers, and a third question she never asks
 - [Spooky and the bone](Spooky-and-the-Bone.md): how to get the guard dog his snack
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs

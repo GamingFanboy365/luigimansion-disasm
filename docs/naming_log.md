@@ -13333,7 +13333,7 @@ Descriptive names (ours, not the original names) for variables. Archive pointer 
 | `804D85A8` | `CoinModel_Instance` | object pointer stored by CoinModel_Create and tested by CoinModel_Destroy |
 | `804D85AC` | `CoinModel_Heap` | JKRSolidHeap_Create result stored by CoinModel_Ctor, adjusted with JKRSolidHeap_AdjustSize, destroyed by CoinModel_Destroy |
 | `804D85E0` | `DataSelect_Archive` | DvdLoad_SzpSync result stored by DataSelectMenu_Load, zeroed by DataSelectMenu_Dtor; used by seven DataSelect functions |
-| `804D85E4` | `DataSelect_Ready` | word 0/1 set by DataSelect_Run (initialised in DataSelectMenu_Load); DataSelect_Update/DataSelect_Draw test it |
+| `804D85E4` | `DataSelect_ControllerPageOpen` | word 0/1 set to 1 by DataSelect_Run when A is pressed on the controller row of the options and back to 0 on leaving; while it is 1 DataSelect_Update runs ControllerScreen_Update and DataSelect_Draw runs ControllerScreen_Draw. It stays 0 on the file screen in an emulator (earlier name: DataSelect_Ready, which was wrong) |
 | `804D85E8` | `DataSelect_Instance` | object pointer stored by DataSelect_Create; passed to DataSelect_LoadSceneEnv and used by DataSelect_Update/Draw/Destroy |
 | `804D85F8` | `SaveData_WasResetFlag` | byte stored by SaveData_SetWasReset and returned by SaveData_WasReset |
 | `804D85F9` | `DataSelect_Slot` | byte slot index stored by DataSelect_SetSlot and returned by DataSelect_GetSlot; SaveScreen_SaveToSlot reads it |

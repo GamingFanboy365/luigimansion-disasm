@@ -28,7 +28,7 @@ There are 11 cloths in the mansion, but only two of them wake a ghost.
   three tenths as wide as before.
 - **You can let go early.** Below seven tenths, the cloth slides the rest of the way by itself.
 - Once open, it counts at once. It took us 2 to 3 seconds of vacuum from close in front.
-- Lydia closes hers again, and then you have to start over.
+- Lydia closes hers again, and then you have to start over. While it is open, [leaves](Leaves-in-the-Wind.md) blow in.
 
 ## Instruments and toys
 

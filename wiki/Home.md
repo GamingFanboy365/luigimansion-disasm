@@ -40,6 +40,8 @@ the numbers are the ones the game uses, not measurements.
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
 - [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
+- [The item and ghost lists](The-Item-and-Ghost-Lists.md): what each panel holds, and a hidden switch that shows everything
+- [The pause menu](The-Pause-Menu.md): what Quit does, and which screens stop the game
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame

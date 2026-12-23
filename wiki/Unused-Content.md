@@ -87,3 +87,9 @@ page is a tour; the evidence for each item is in
   every gate** in a minigame: all have switches that are never set.
 
 See also [Debug features](Debug-Features.md).
+
+## A list that shows everything
+
+The Game Boy Horror's ghost list has a switch that shows all 22 ghosts at once. Nothing turns it on. See
+[the item and ghost lists](The-Item-and-Ghost-Lists.md#a-switch-for-everything).
+

@@ -701,6 +701,16 @@ chosen. The byte is in `.sbss`, all nine accesses are reads, and no code
 stores to it or takes its address, so the switch is never on in the retail
 game. It looks like a developer switch for testing the fire attack.
 
+### "Show everything" switch in the lists (confirmed never set)
+
+Byte 0 of the list screen object. When it is not 0, `ListScreen_Run` shows all
+22 portrait ghosts and the three element medals, and lets every ghost card be
+opened. `ListScreen_LoadArchive` clears it whenever the list opens. No other
+function reaches the object: `ListScreen_Instance` is only used by
+`ListScreen_Create`, `ListScreen_Update`, `ListScreen_Draw` and
+`ListScreen_Destroy`. Setting the byte in an emulator with a local memory patch
+showed that it still works.
+
 ### Manual shadow-light control (confirmed never enabled)
 
 The object that aims the light for the shadow pass (`LightEyeCtrl_UpdateNormal`,

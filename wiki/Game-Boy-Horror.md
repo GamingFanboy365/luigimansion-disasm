@@ -9,6 +9,8 @@ Luigi's handheld: a scanner, a map, a list and a Boo detector in one.
 | Z | opens and closes the list |
 | B | closes any of the three |
 
+The map and the list stop the game. The scan view does not. See [the pause menu](The-Pause-Menu.md).
+
 ## Scan view
 
 In the scan view, A searches whatever Luigi is looking at. He then says one line.
@@ -56,7 +58,8 @@ Secret Altar. The Mirror Room has none.
 
 The list has two pages, changed with the Control Stick: treasure and money on one,
 [portrait ghosts](Portrait-Ghosts.md) on the other. On the ghost page the C Stick picks
-a ghost and A opens its text. Ghosts you have not caught cannot be opened.
+a ghost and A opens its text. Ghosts you have not caught cannot be opened. More on
+[the item and ghost lists](The-Item-and-Ghost-Lists.md).
 
 ## Boo radar
 

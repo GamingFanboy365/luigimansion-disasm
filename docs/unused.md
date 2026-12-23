@@ -474,7 +474,10 @@ that it was not meant is our guess):
   walked to Luigi, hit him, copied the controller and sucked him in. Type 179 did the same with memory raised to 32 MB; its archive
   (1.7 MB unpacked plus 1 MB while loading) does not fit otherwise. Attached to an enemy slot, type 1 was not caught by the vacuum
   (`EnSlot_HasKind` is 0 for both types, so `PlayerVac_HitEnemiesInView` and `HandLight_HitEnemiesInView` skip them) and lost no HP to the
-  three elements (its strategy is `EnNoMove`). At 0 HP it plays `death_01` and stays down; the scene goes on. See [the wiki page](../wiki/The-Ringleader.md).
+  three elements (its strategy is `EnNoMove`).
+  Touch attacks miss it too: its vtable slot 8 is `KtOyadama_OnCharacterCollisionNop`, where `Player` has
+  `Player_SendContactToCollidedCharacter`, so no enemy gets message 0xC with its number. Held against `rat1` mice for 79 contact frames, it
+  lost no HP. At 0 HP it plays `death_01` and stays down; the scene goes on. See [the wiki page](../wiki/The-Ringleader.md).
 
 - **Two-player views (confirmed at run time).** The view setup
   in `GameWorld_UpdateViews` reads a count of extra players at `0x804D80B0`

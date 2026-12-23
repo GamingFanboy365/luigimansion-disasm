@@ -44,6 +44,8 @@ He has 100 HP, like Luigi, and he can die. But we found nothing of Luigi's that 
   is on it.
 - **The flashlight** skips him for the same reason.
 - **Fire, water and ice** do nothing to him.
+- **Other ghosts** can't hurt him by touch. When Luigi bumps into a ghost, his part of the program tells the ghost whom it has hit, and the
+  ghost then takes the HP. In the ringleader's version, that step is empty, so the ghost never hears of him.
 
 When we took his HP away ourselves, he switched his vacuum off, fell over with the same movement as Luigi (`death_01`) and stayed on the floor.
 The game did not end: no "Good night !", and Luigi could go on.
@@ -72,7 +74,10 @@ vacuum and put him into the empty slot. Everything after that was the game's own
 - In a third we kept him at behaviour 6 and moved Luigi's control stick. He walked the same way at the same moment.
 - To find out what hurts `waluige`, we also put him on the game's list of enemies. Then Luigi vacuumed him from 230 units away for 300 frames, and
   sprayed him with each element for as long. For fire and ice the game itself reported that the shot touched him. He kept all 100 HP. The
-  flashlight's rule is only read from the code. We didn't try whether other ghosts can hurt him.
+  flashlight's rule is only read from the code.
+- To find out whether ghosts hurt `waluige`, we held him right against the mice in hallway 43. In 79 frames the game pushed him and a mouse apart,
+  so they really touched. He kept all 100 HP, while the same mice cost Luigi 5 HP at a time. Other ghosts were not tried, but the empty step is the same for all of them.
+- These two tests were made with `waluige` only. `bmario` runs on the same code, so the result should be the same.
 - `bmario` needed more memory than the console has, so the emulator was set to 32 MB. He behaved the same, but he sank through the floor
   until our program held him up. That may be the fault of our setup.
 

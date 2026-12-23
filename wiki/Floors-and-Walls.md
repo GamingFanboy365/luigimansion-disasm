@@ -26,7 +26,7 @@ Some triangles belong to groups that the game can switch on and off:
 | Guest Room | the shape of the room before and after its event |
 | Storage Room | the shape of the room before and after its event |
 | Observatory | three shapes: a closed room, then a ledge with a railing after the [telescope](Marios-Lost-Things.md), then the path to the star |
-| Pipe Room | a barrier by the water, and one by the falling water nearby |
+| Pipe Room | a barrier by the [stream](The-Pipe-Room-Stream.md), and one by the waterfall |
 
 ## Special floors
 

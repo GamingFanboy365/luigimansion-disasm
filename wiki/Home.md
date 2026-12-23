@@ -14,6 +14,7 @@ the numbers are the ones the game uses, not measurements.
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
 - [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
 - [The options menu](The-Options-Menu.md): what each row does, and when it is really saved
+- [The three telephones](The-Telephones.md): who calls during the blackout, and what happens if you say you are Bowser
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
 - [Starting over](Starting-Over.md): back to the title screen with three buttons
 - [The memory card](The-Memory-Card.md): why there are always two saves, and what every message means
@@ -78,6 +79,7 @@ the numbers are the ones the game uses, not measurements.
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
+- [The Pipe Room stream](The-Pipe-Room-Stream.md): how much ice it takes, and why fire doesn't melt it
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [The plant in the Boneyard](The-Boneyard-Plant.md): when to water it, and what happens if you miss a part
 - [Tablecloths and sheets](Tablecloths-and-Sheets.md): why a Boo under a cloth ignores knocking, and a screen that would not come off

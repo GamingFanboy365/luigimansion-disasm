@@ -62,7 +62,8 @@ Without the right medal the flame is just a flame. Each medal lies in a
 By the code, the elements also work on the sources:
 
 - **Water puts a flame out.** It burns again after 5 seconds, or at once if you use fire.
-- **Ice freezes running water.** It stays frozen until you use fire on it.
+- **Ice freezes running water.** It stays frozen until you use fire on it. The [stream in the Pipe Room](The-Pipe-Room-Stream.md) is different:
+  it stays frozen for good.
 
 No ghost comes while the source is off.
 

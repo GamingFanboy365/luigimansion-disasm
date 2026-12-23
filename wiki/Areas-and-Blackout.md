@@ -99,7 +99,7 @@ it all began, is also lit from then on.
 needed. The first rings once Luigi has been at the left end of the hallway outside. On it, Toad asks who is there. If Luigi gives his own name, the last
 telephone rings next. If he says he is Bowser, Toad hangs up and tries the second one
 first. The last call is from the Professor. After it, the doors lock and three ghosts
-attack. The phones stop for good once the power is back.
+attack. The phones stop for good once the power is back. More on [their own page](The-Telephones.md).
 
 ## Saving
 

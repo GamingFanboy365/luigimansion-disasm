@@ -55,6 +55,8 @@ The first second of a catch does not count. The ghost jerks away then, and that 
 So a big catch is less about strength than about following the ghost quickly each time it
 turns. The ghost keeps its lost HP when it gets away.
 
+A hit from another ghost also frees it: see [several ghosts at once](Several-Ghosts-at-Once.md).
+
 **What was tested:** we held Lydia, Spooky and Slim Bankshot with the vacuum in an emulator (USA version) and
 turned the stick slowly from side to side, reading the game's own numbers in every frame. HP
 only fell inside the slice, and the edges were where the table says: 45°, 60° and 30°, within

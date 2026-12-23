@@ -30,6 +30,11 @@ After a hit, nothing can hurt Luigi for a time:
 
 **The clock waits until he can act again.** So after a flip you have the full four seconds on your feet: use them to get away.
 
+What this protects him from, and the one ghost it does not stop, is on [When nothing can hurt Luigi](When-Nothing-Can-Hurt-Luigi.md).
+
+**A hit also empties the vacuum.** From a flinch upwards, every ghost on it comes free: see
+[several ghosts at once](Several-Ghosts-at-Once.md#one-hit-frees-them-all).
+
 ## How far he flies
 
 He is thrown away from whatever hit him. In the open that is about 100 units for a step back, 270 for one flip and 520 for two. A wall in

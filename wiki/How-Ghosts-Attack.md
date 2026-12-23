@@ -25,6 +25,7 @@ hit. The Bowling Ghost throws once, vanishes and comes back, so his balls are ab
 
 Bumping into a ghost is separate from its attack. It costs 5 HP, and the ghost is knocked back for one second.
 What a hit does to Luigi, and how long he is safe afterwards, is on [When Luigi is hit](When-Luigi-Is-Hit.md).
+How bad a crowd is, is on [Several ghosts at once](Several-Ghosts-at-Once.md).
 
 ## Being grabbed
 

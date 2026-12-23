@@ -60,6 +60,8 @@ page is a tour; the evidence for each item is in
   something on and off, but nothing checks them any more, so we don't know what.
 - **Scenes by the clock.** An event could be limited to a part of the play time, but no
   event on the disc uses it. See [What starts a scene](What-Starts-a-Scene.md#never-used-scenes-by-the-clock).
+- **Ghosts that wait for each other.** A switch would keep a beaten ghost on the vacuum until all the others there are beaten too.
+  Nothing turns it on; see [several ghosts at once](Several-Ghosts-at-Once.md).
 - **Two ghosts nobody calls.** The blackout list has two Ceiling Surprises for hallway 54, but the name of their group is
   missing a letter. See [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md#two-that-never-come).
 - **Luigi's fear.** The heart on the screen could beat faster when Luigi was frightened, in four levels. Nothing frightens him any more.

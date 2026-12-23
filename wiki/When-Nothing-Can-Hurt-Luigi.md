@@ -30,7 +30,7 @@ again for more than two and a half minutes and never got hold of him. The white 
 
 | When | How we know |
 |---|---|
-| While a caught ghost is sucked in, about 1.4 seconds | tested |
+| While a caught ghost is [sucked in](Into-the-Vacuum.md), about 1.4 seconds | tested |
 | While he looks at something through the Game Boy Horror | read in the code |
 | On the [trip through a mirror](Game-Boy-Horror.md#going-home-through-a-mirror) (in Japan it does cost HP) | read in the code |
 | While he goes through a door. A [fake door](Fake-Doors.md) hits him anyway | the fake door is tested, the rest read |

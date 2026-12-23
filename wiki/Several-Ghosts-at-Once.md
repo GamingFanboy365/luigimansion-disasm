@@ -52,7 +52,7 @@ This is the real danger of a big catch. We hit Luigi once while two ghosts hung 
 Bumping into a ghost is a hit of kind 3, and punches, shockwaves and spears are stronger still. So one ghost that is *not* on the vacuum
 can undo the whole catch. The freed ghosts keep the HP they have lost.
 
-Holding ghosts does not protect Luigi. Only the last moment does: while a caught ghost is being sucked in, for about 1.4 seconds, nothing can
+Holding ghosts does not protect Luigi. Only the last moment does: while a caught ghost is being [sucked in](Into-the-Vacuum.md), for about 1.4 seconds, nothing can
 hurt him.
 
 ## What was tested

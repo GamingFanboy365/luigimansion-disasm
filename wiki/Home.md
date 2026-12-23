@@ -61,10 +61,12 @@ the numbers are the ones the game uses, not measurements.
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [Dust](Dust.md): the eight heaps that block the way in the Cellar
+- [Cobwebs](Cobwebs.md): how to pull them down, and why they come back
 - [Upside-down tiles](Upside-Down-Tiles.md): how Luigi gets onto the ceiling, and how he comes down again
 - [When Luigi is hit](When-Luigi-Is-Hit.md): steps, slips and flips, and how long he is safe afterwards
 - [When nothing can hurt Luigi](When-Nothing-Can-Hurt-Luigi.md): what the blinking tells you, and the one ghost that does not care
 - [Several ghosts at once](Several-Ghosts-at-Once.md): why a crowd is no worse than one, and why one hit frees them all
+- [Into the vacuum](Into-the-Vacuum.md): the wave, the twist, and how Luigi can be sucked in himself
 - [Burning, soaked, frozen](Burning-Soaked-Frozen.md): what the elements do to Luigi, and how to break the ice
 - [Things that spin and swing](Things-That-Spin-and-Swing.md): lamps, fans, vases, and the turning floor in the Ballroom
 - [Furniture that hits back](Furniture-That-Hits-Back.md): ten pieces that can hurt you, and where to stand

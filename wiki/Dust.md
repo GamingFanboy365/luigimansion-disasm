@@ -7,6 +7,8 @@ The mansion is dusty in two ways: every room has a dust level, and the Cellar ha
 When the vacuum runs, it stirs up dust. How much depends on the room. The levels are listed under
 [lightning, breath and scares](Lightning-Breath-and-Scares.md#dust).
 
+The vacuum also pulls down [cobwebs](Cobwebs.md).
+
 ## The heaps in the Cellar
 
 All eight heaps of the game are in the [Cellar](Rooms.md). The game calls them `kdust`.

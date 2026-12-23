@@ -849,6 +849,16 @@ Translations and addresses are in `docs/japanese_text.md`.
   unreferenced):** a PC file-dialog filter left in the data after
   `__vt__6Player`.
 
+## Pull-in kinds nothing asks for (read in code)
+
+`SuctionWarp_Start` (`8013DCD8`) takes a kind number. Its callers pass only
+0 and 1 (`EnThought_UpdateVacLink`: random, always 1 for Boos), 2 (Luigi,
+`Player_HandleMessage` message 0x2B) and 120 and 123 (cue type 16 in
+`AEnKi_FxCueTableKisentak` / `AEnKi_FxCueTableEdsentak`, passed on by
+`EvtActors_StartGhostSpawns`). Kinds 3 to 10, 121 and 122 have code or
+parameters but no caller. Kinds 5 and 9 start with length 0 and grow; kind 6
+is turned into 5 at the start.
+
 ## Game modes (not unused; recorded for reference)
 
 `main.dol` has a table of 8 game modes at `0x8021DB20`. Each entry is a

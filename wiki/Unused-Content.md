@@ -80,6 +80,8 @@ page is a tour; the evidence for each item is in
 - **Names for everything Luigi can do.** Lists of plain words such as `Tiptoe`,
   `WaitVeryAfraid` and `Bitten` label his poses and states, probably for a debug
   display that is gone.
+- **More ways to be sucked in.** The program can draw ten more ways of pulling a ghost
+  [into the vacuum](Into-the-Vacuum.md#never-used) than it uses. Two of them run backwards.
 - **Two kinds of hits.** Luigi has a [flinch and a jump](When-Luigi-Is-Hit.md) that no attack asks for.
 - **A crouch.** Luigi can still crouch, duck under hits and stay calm when
   something jumps at him, but no button does it and he has no animation for it. A

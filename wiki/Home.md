@@ -51,6 +51,8 @@ the numbers are the ones the game uses, not measurements.
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [When Luigi is hit](When-Luigi-Is-Hit.md): steps, slips and flips, and how long he is safe afterwards
+- [Burning, soaked, frozen](Burning-Soaked-Frozen.md): what the elements do to Luigi, and how to break the ice
+- [Furniture that hits back](Furniture-That-Hits-Back.md): ten pieces that can hurt you, and where to stand
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements

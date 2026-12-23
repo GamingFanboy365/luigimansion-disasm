@@ -74,8 +74,9 @@ also moves the equipment, but that never counts as a hit.
 |---|---|---|
 | 6 books (`book34_1` to `book34_6`) | Study | each remembers that it was knocked on, with its own flag |
 | 1 book (`o_hon1`) | Nana's Room | the same |
-| Suits of armor (`yoroi3`) | Armory | 4 of the 9 hurt Luigi when he knocks on them |
-| 8 cupboards, shelves and a refrigerator | Dining Room, Parlor, Kitchen, Courtyard, Mirror Room, Nana's Room | hurt Luigi when he disturbs them |
+| Suits of armor (`yoroi3`) | Armory | 4 of the 9 [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |
+| Refrigerator, shed | Kitchen, Courtyard | [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |
+| 6 cupboards and boxes | Dining Room, Parlor, Mirror Room, Nana's Room | push Luigi aside when he knocks on them |
 | Chandelier (`syan`) | Foyer | falls when the vacuum makes it swing far enough |
 | 2 ceiling fans | Billiards Room, Master Bedroom | spin faster under the vacuum; see [chests and furniture](Chests-and-Furniture.md) |
 

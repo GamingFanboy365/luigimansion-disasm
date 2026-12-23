@@ -587,6 +587,16 @@ that it was not meant is our guess):
   In the Japanese version messages 9 to 11 and 25 are only the word `dummy`;
   the USA version has them written out.
 
+## Kinds of hits nothing asks for
+
+`Player_ApplyHitDamage` (`800B9124`) reads a kind 0 to 7 at message +0x20 and turns
+2 to 7 into a pose. Kinds 2 (short flinch) and 4 (`TURI06_3`) have no sender: every
+caller of `Player_SendMessage` / `Player_HandleMessage` with id 3 stores 3, 5 or 6 or
+keeps the default 3; `EnAttackBase_HitKindMap` holds 6, 7, 5, 0; messages 0x28 and
+0x2A, the status timer and `Player_UpdateDamageTiming` use 0, 1 or 3. The last entry
+of the map (`mAttackType` 3, kind 0) is not used by any `.prm` file either. Sent by
+hand in an emulator, both kinds work.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

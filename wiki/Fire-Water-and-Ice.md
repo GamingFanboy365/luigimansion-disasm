@@ -4,7 +4,8 @@ The three elemental ghosts are small spirits that live in flames, taps and ice. 
 they turn the vacuum into a flamethrower, a hose or a freezer. This page says where they
 are and how to call them. What they do to other ghosts is on the
 [ordinary ghosts](Ordinary-Ghosts.md#fire-water-and-ice) page, and the cost of using them
-is on [items and hazards](Items-and-Hazards.md#fire-water-and-ice).
+is on [items and hazards](Items-and-Hazards.md#fire-water-and-ice). What they do to Luigi himself is on
+[Burning, soaked, frozen](Burning-Soaked-Frozen.md).
 
 ## First the medal
 

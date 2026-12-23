@@ -6,16 +6,19 @@ A hit does more than cost HP. The game knows eight kinds, from a hit he hardly n
 
 | Kind | What happens | Out of action | Who does it |
 |---|---|---|---|
-| 0 | loses HP, nothing to see or hear | no | |
-| 1 | a cry of pain | no | |
-| 2 | a cry, and he flinches | hardly | |
+| 0 | loses HP, with no reaction of its own | no | [fake doors](Fake-Doors.md) |
+| 1 | a cry of pain | no | [fire, water and ice](Burning-Soaked-Frozen.md), bombs, a ghost that jumps on his back |
+| 2 | a cry, and he flinches | hardly | **nothing** |
 | 3 | **a step back** | 1.3 seconds | bumping into a ghost, Chauncey's balls, small Boos of Boolossus |
-| 4 | he jumps with a scream | 1.8 seconds | |
+| 4 | he jumps with a scream | 1.8 seconds | **nothing** |
 | 5 | **one flip** | 3 seconds | the punch of a Gold Ghost, the shockwave of a Blue Twirler, Chauncey and Bogmire themselves, Bowser, his bombs |
-| 6 | **two flips** | 3 seconds | the uppercut of a Purple Puncher, spears, Clockwork Soldiers, Boolossus, furniture that swings or falls |
+| 6 | **two flips** | 3 seconds | the uppercut of a Purple Puncher, spears, Clockwork Soldiers, Biff Atlas, Boolossus, [furniture](Furniture-That-Hits-Back.md) |
 | 7 | **he slips** | 3 seconds | banana peels |
 
-Where the last column is empty, we did not find out who uses the kind. "Out of action" includes the 12 frames in which he takes the
+**Kinds 2 and 4 seem to be left over.** We looked at every place in the code that hits Luigi, and none asks for them. They still work when
+our program sends them. With kinds 0 and 1, whatever caused the hit adds a movement of its own: he burns, freezes or struggles.
+
+"Out of action" includes the 12 frames in which he takes the
 vacuum out again. The damage does not depend on the kind: see [how ghosts attack](How-Ghosts-Attack.md).
 
 ## Safe for a while
@@ -41,7 +44,7 @@ while he carried the vacuum. We noted his HP, the movements, the distance and th
 
 - From the front, a wall stopped him after 90 units, so the distances come from the hits from behind.
 - For kinds 4 to 7 the safe time was still running when we stopped after 5 seconds. Its length is the value the game set.
-- Who uses which kind is read from the code and the attack files, not played.
+- Who uses which kind is read from the code and the attack files. Only the elements, the furniture and a fake door were also played.
 
 **Where this comes from:** `Player_ApplyHitDamage` (`0x800B9124`), `Player_InvincibleFrames` (120), `Player_StrongHitInvincibleFrames`
 (75), `EnAttackBase_GetHitKind` with `EnAttackBase_HitKindMap`, `mAttackType` in the attack files such as `enatkpunch.prm`, and

@@ -62,9 +62,9 @@ one kind at a time; a new one replaces the old.
 | Use | Costs | A full tank lasts |
 |---|---|---|
 | Steady spray, trigger fully pressed | 5 a second | 20 seconds |
-| One big shot | 10 | 10 shots |
+| One big shot (press L until it clicks) | 10 | 9 or 10 shots |
 
-A lightly pressed trigger uses less: the cost follows how far it is pressed.
+A lightly pressed trigger uses less: the cost follows how far it is pressed. More on [the element meter](The-Element-Meter.md).
 
 Where to find these ghosts, and how to call them, is on [its own page](Fire-Water-and-Ice.md).
 What each element does to ghosts is on the [ordinary ghosts](Ordinary-Ghosts.md)
@@ -82,4 +82,4 @@ page. Hearts and the coin rule are under
 timed the hearts, pearls, gold diamonds, bananas, mushroom and both bombs in an
 emulator, and
 tried out everything listed for the mushroom except the vacuum, the elements and
-the sounds; it all matched.
+the sounds; it all matched. The cost of the elements was measured later, for the element meter's page.

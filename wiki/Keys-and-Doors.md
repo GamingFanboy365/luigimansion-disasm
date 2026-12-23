@@ -68,6 +68,8 @@ The other names are the ones in [Rooms](Rooms.md).
 
 ## At a locked door
 
+How Luigi opens a door, and from how far, is on [Opening doors](Opening-Doors.md).
+
 Touch a locked door without the key and a short scene shows that it stays shut.
 With the key, the lock goes away for good and the door opens. Luigi keeps the key,
 but it has no further use.

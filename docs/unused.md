@@ -1137,6 +1137,22 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 - **Spooky's `sPercentHowl` (candidate).** 0 in `aendog.prm`; `AEnDog_ExecAruku2_S0F` rolls against it, so state 5 is never entered by this roll.
 - **`NoiseBytes_Fill` (candidate).** `SceneBoot_Init` fills 0x2000 bytes with random 4-bit values; we found no reader.
 
+## Half-open doors, a tiring vacuum and a pet
+
+- **Half-open doors (confirmed, works when given buttons).** `PlayerDoor_StartApproach` (`80079C30`) picks door action 3 ("OpenHalfway") only when input
+  byte `+0x34` of the door helper is 0. That byte comes from the button code `+0x30` of the table `PlayerInput_FillDefaultConfig` (`80081098`) writes, which is A
+  like the code that starts the approach, so action 1 is always taken. The codes `+0x34` ("OpenHalfwayOpen", `PlayerDoor_EnterFromHalfOpen` `8007A044`) and
+  `+0x38` ("OpenHalfwayClose", `PlayerDoor_BackOutFromHalfOpen` `8007A090`) are 0 in all three layouts. With code `+0x30` cleared and buttons in the other two,
+  Luigi opens a door ajar (step 4), waits (step 5) and leaves by step 6 or 7. In both cases he ends on the side he came from and the door closes.
+  The pose names `PushDoorOpenHalfway*` and `PullDoorOpenHalfway*` belong to it.
+- **The vacuum's own gauge (confirmed unused).** `Player+0x1004` is set to `Player_VacuumGaugeMax` (300) at the end of every `Player_UpdateVacuum`; nothing
+  lowers it. The function still adds `Player_VacuumGaugeRecover` (3) a frame at rest, and a tenth of the maximum while input byte `+0x25` is held, whose code (`+0x64`) is 0.
+  The delay `+0x1008` (compared with `Player_VacuumStoppedDelay`, 30) is never started, but still blocks the vacuum in `Player_UpdateVacuumMode` when written by hand.
+  With no element, `Player_RefreshPlayerData` turns the gauge into a level of 0 to 10 for the element meter (10 while the delay runs), and
+  `EMeter_ElementColors` has a grey entry for it, but `EMeter_Update` fades the meter out whenever the element is "none".
+- **`EnPet` (confirmed that nothing uses it).** Strategy 0x13 of `StrategyFactory_CreateTable`: goes behind the nearest player's back, follows and hovers
+  (`800C525C`, `800C5618`, `800C580C`). No entry of `ObjType_CallbackTable` returns 0x13 and no code passes it to the factory. Same in the Japanese build.
+
 ## Leftovers around Mr. Bones
 
 - **Paths for more Mr. Bones (candidate).** `Map/map2.szp:path/` has ten `skul_*` paths. Only five are named by a `skul` row of `enemyinfo`

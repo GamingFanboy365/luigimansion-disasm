@@ -19,6 +19,7 @@ the numbers are the ones the game uses, not measurements.
 - [Starting over](Starting-Over.md): back to the title screen with three buttons
 - [The memory card](The-Memory-Card.md): why there are always two saves, and what every message means
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
+- [Opening doors](Opening-Doors.md): how close Luigi has to be, and the door he could once peek through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
@@ -105,6 +106,7 @@ the numbers are the ones the game uses, not measurements.
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
+- [The element meter](The-Element-Meter.md): what a spray and a shot cost, and what the tube was made for as well
 - [Fireplaces and flames](Fireplaces-and-Flames.md): why a fire flares up in front of the vacuum
 - [The Pipe Room stream](The-Pipe-Room-Stream.md): how much ice it takes, and why fire doesn't melt it
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop

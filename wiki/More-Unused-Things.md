@@ -80,6 +80,24 @@ Ghosts and other things move along invisible lines drawn into the mansion. There
 
 The names of these movements are Japanese; we read what they mean and looked at pictures of most of them.
 
+## A follower for Luigi
+
+The program has a complete behaviour with the class name `EnPet`. It does one thing: **stay behind Luigi's back**.
+
+- If Luigi can see it, it slips sideways around him until it is behind him again.
+- Then it follows, fast when he is more than 250 units away and slowly when he is near.
+- Within 150 units it stops, hovers and looks at him.
+
+It never attacks. It has the number 19 in the game's list of behaviours, but none of the 381 kinds of objects uses this number, and no other part of the program
+asks for it. What the pet should have looked like, nothing tells. The Japanese version has it too, just as unused.
+
+## A door to peek through, and a vacuum that gets tired
+
+Two more ideas are nearly finished in the program, and both have pages of their own:
+
+- Luigi could open a door [only a bit and wait](Opening-Doors.md#the-door-you-can-peek-through). It has no button.
+- The vacuum had [a tank of its own](The-Element-Meter.md#the-tube-was-made-for-the-vacuum-too) that is always kept full.
+
 ## Settings that do nothing
 
 - **Spooky's bite.** The dog has a file with his settings, but the game looks for it in the wrong folder. It uses the numbers built into the program

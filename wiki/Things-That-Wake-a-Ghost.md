@@ -47,8 +47,8 @@ A knock on the table sends the three balls rolling around the room. After that, 
 3. Let go of the vacuum button. The ball flies the way the nozzle points.
 
 A hit uses the ball up, and she needs three. **There is no ball to spare:** if one misses and
-hits a wall, she laughs, the other balls vanish and she is gone. In our test nothing came back
-while Luigi stayed in the room.
+hits a wall, she laughs, the other balls vanish and she is gone. Nothing comes back while Luigi stays in the
+room. Leave and come back, and the table is full again. More about the fight: [Nana's knitting](Nanas-Knitting.md).
 
 [Slim Bankshot's billiard balls](Slim-Bankshots-Billiards.md) are caught and thrown the same way. He
 shoots about every 18 seconds, so stay in the room and wait. A ball that misses

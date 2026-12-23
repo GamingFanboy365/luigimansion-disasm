@@ -17,7 +17,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Neville | Turn your back. He appears, reads for two rounds, then yawns. Facing him before that hides him again | one yawn |
 | Lydia | Open the [curtain](Things-That-Wake-a-Ghost.md#curtains) with the vacuum. The draught bothers her | 1.3 seconds, then she goes to close it |
 | Henry and Orville | Win their [hide-and-seek](Hide-and-Seek.md), then suck their toy away. They fall and bounce | 2 seconds |
-| Nana | Knock on her table, then hit her with the [3 balls of yarn](Things-That-Wake-a-Ghost.md#nanas-yarn) | just under 2 seconds. If she gets away, it is back soon after she reappears, without more yarn |
+| [Nana](Nanas-Knitting.md) | Knock on her table, then hit her with the [3 balls of yarn](Things-That-Wake-a-Ghost.md#nanas-yarn) | just under 2 seconds. If she gets away, it is back soon after she reappears, without more yarn |
 
 ## Ghosts who must be disturbed
 
@@ -53,7 +53,7 @@ top speed, and he collapses again after one round.
 
 ## Jarvis
 
-Jarvis first wants to play. He looks out of his jars 7 times, for 2 seconds each time,
+[Jarvis](Jarviss-Jars.md) first wants to play. He looks out of his jars 7 times, for 2 seconds each time,
 and you must hit him with ice every time.
 
 | Look | Pause before it |
@@ -80,7 +80,7 @@ per second.
 |---|---|---|
 | Neville | real | yawned with Luigi's back turned; stunned during the yawn |
 | Lydia | real vacuum on the curtain | open after 50 frames of vacuum; heart for 44 frames (40 in the code). She closed it, we opened it again, and it worked again. Caught with light and vacuum in an earlier test |
-| Nana | real: table knocked, yarn caught and thrown | three fights, 3 hits out of 3 throws in each; heart straight after the third hit, for 52 to 54 frames |
+| Nana | real: table knocked, yarn caught and thrown | three fights, 3 hits out of 3 throws in each; heart straight after the third hit, for 52 to 54 frames. Later caught twice with light and vacuum |
 | Slim Bankshot | real: his balls caught and thrown back | heart after the third hit. In an earlier test with a short cut it lasted 121 frames (120 in the code) |
 | Biff Atlas | real knocks on his equipment | heart after the third hit, for 238 frames; after he got up, one more hit brought it back for 123 frames (120 in the code). Caught in [two complete fights](Biff-Atlas-Workout.md#two-complete-fights) |
 | Sue Pea | real water | exactly 3 hits, then the heart |
@@ -90,13 +90,13 @@ per second.
 | The Floating Whirlindas | real: masks, light and vacuum on all six dancing ghosts | the couple came after the sixth; heart for 202 frames. [Caught](The-Floating-Whirlindas.md#catching-them) in another test, with two hearts. In an earlier test with a short cut, 4 times for 203 frames each (200 in the code) |
 | Clockwork Soldier | real knocks on the 3 toys, real vacuum on the key | the key came off and the heart appeared, for 236 frames |
 | Sir Weston | real fire, with a tank that never ran empty | both fires lit, and his ice gone 3 times in each of two fights, after 7 to 10 seconds with some misses; heart for 61 or 62 frames (60 in the code), or 199 while the light held him |
-| Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames |
+| Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames. Later caught in three runs out of three with light and vacuum |
 | Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
 | Melody Pianissima | real: all 7 instruments, her question, and the vacuum on her sheets | heart 3 times, for 188 to 215 frames |
 | Madame Clairvoya | real light on the crystal ball and all five readings; short cut: the five things were given to Luigi | heart for 302 and 850 frames, then for 130 when the test ended |
 | Henry and Orville | their real game and fight: boxes opened with A, toys pulled off with the vacuum, both caught | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |
 | Vincent Van Gore | real: all seven groups of [painted ghosts](The-Artists-Studio.md) caught, then Vincent himself with light and vacuum | caught in three pulls. In an earlier test we left him alone, and the heart came 4 times in a row, for 555 to 667 frames |
-| Jarvis | his real event and real ice, with Luigi put in front of each jar | two tries: once all 7 looks were hit and the fight began, once not; heart many times, mostly for 25 to 52 frames |
+| Jarvis | his real event and real ice, with Luigi put in front of each jar | two tries: once all 7 looks were hit and the fight began, once not; heart many times, mostly for 25 to 52 frames. Later caught twice with light and vacuum |
 
 **Where this comes from:** `EnThought_StartSinpaku` (`0x800BF488`) and the places that call it.
 

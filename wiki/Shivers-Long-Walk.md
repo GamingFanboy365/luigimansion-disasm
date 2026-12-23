@@ -21,7 +21,7 @@ It is always the same way, and he doesn't care whether Luigi follows. We measure
 | 32 to 33 seconds | the Laundry Room |
 | 37 to 38 seconds | the Butler's Room |
 | 42 to 43 seconds | sits down |
-| **45 to 46 seconds** | **the heart shows** |
+| **about 45 seconds** | **the heart shows** |
 
 He slips through the doors of the Laundry Room and the Butler's Room without opening them.
 
@@ -44,8 +44,15 @@ He disappears, his candles go out, and **2 seconds later he is back in hallway 1
 
 In the two tests, 57 and 64 seconds passed between lighting the candles and his return.
 
-By the code there is one exception, which we haven't seen in a test: if the vacuum has already had hold of him, and Luigi is in the room he vanished from, he doesn't
-go back to the hallway. He appears again on his path, close by.
+## If he breaks free
+
+This is much better for you. If the vacuum already had hold of him, and Luigi is still in the room, he doesn't go back to the hallway:
+
+1. His candles go out and he disappears.
+2. About 2 seconds later he comes in through the door of the Butler's Room, **with his candles burning**.
+3. He sits down again, and **13 seconds after he broke free, the heart shows once more**.
+
+He also keeps the HP he has left. So stay in the room and wait next to his seat.
 
 ## Is he dangerous?
 
@@ -58,6 +65,16 @@ Catch him, and the light in the Butler's Room goes on, [wherever he was caught](
 
 In an emulator, with the USA version. A small program of ours put Luigi in the hallway and aimed real fire at a candle. In one run Luigi followed the butler closely, with the flashlight on, and in
 the other he stayed in the hallway. We wrote down where Shivers was, and when. We didn't use the vacuum in these two runs.
+
+Then we caught him, in three runs out of three, with real fire, light and vacuum. Our program lit the candles, waited, put Luigi into the Butler's Room and turned him toward Shivers:
+
+| Run | Heart shows after | HP after each pull | Caught after |
+|---|---|---|---|
+| 1 | 46 seconds | 33, 0 | 80 seconds |
+| 2 | 44 seconds | 80, 34, 0 | 95 seconds |
+| 3 | 50 seconds | 0 | 68 seconds |
+
+All times count from the moment the candles caught fire. The one pull in the third run took 14.5 seconds.
 
 The rule about touching him is read from the code.
 

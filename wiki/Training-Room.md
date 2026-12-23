@@ -82,6 +82,8 @@ challenges Luigi to freeze him as he pops out of his jars.
 - You need all seven. If you win, the real fight starts.
 - If you lose or say no, Luigi is put out of the room. You can try again.
 
+What happens after that: [Jarvis's jars](Jarviss-Jars.md).
+
 Vincent Van Gore's scene in The Artist's Studio plays the same music, but it has no
 score.
 

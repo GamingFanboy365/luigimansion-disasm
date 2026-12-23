@@ -47,6 +47,8 @@ the numbers are the ones the game uses, not measurements.
 - [Biff Atlas's workout](Biff-Atlas-Workout.md): harmless until you hit him, then worse with every hit
 - [The Floating Whirlindas](The-Floating-Whirlindas.md): why you only see them from the turning floor
 - [Shivers's long walk](Shivers-Long-Walk.md): where the butler runs with burning candles, and how to get there first
+- [Nana's knitting](Nanas-Knitting.md): why she only moves while you hold her yarn, and what to do after a miss
+- [Jarvis's jars](Jarviss-Jars.md): seven looks, eight jars, and why a lost fight still counts
 - [Miss Petunia's bath](Miss-Petunias-Bath.md): one splash of hot water, and what ice does
 - [Icicles](Icicles.md): why they only seem to fall at random, and where not to stand
 - [Boos](Boos.md): all 35 mansion Boos with their HP

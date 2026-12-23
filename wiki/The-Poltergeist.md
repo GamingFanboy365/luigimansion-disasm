@@ -9,7 +9,7 @@ one invisible poltergeist throws them. You can't see it, hit it or catch it.
 | Tea Room | 4 plates | always there |
 | Study | 1 book | always there |
 | Guest Room | 2 clown dolls | when Luigi has splashed Sue Pea for the third time |
-| Ceramics Studio | 5 jars | when Luigi has won Jarvis's game |
+| Ceramics Studio | 5 jars | when Luigi has won [Jarvis's game](Jarviss-Jars.md) |
 
 Until then, the dolls and the jars just stand there. So in these two rooms the poltergeist helps a
 [portrait ghost](Catching-Portrait-Ghosts.md) in the fight. The two dolls first stand on the ceiling, like everything else in the Guest Room, and later the right way up.

@@ -7,9 +7,10 @@ The thought is often a hint for [making its heart show](Catching-Portrait-Ghosts
 
 ## How to aim
 
-- The line from the middle of the view must pass close to the heart.
-- Furniture in front of the ghost gets in the way. Then Luigi talks about the furniture instead.
-- The distance does not matter. It worked from across Neville's room.
+- The heart is a thing of its own, separate from the ghost. It is only there while the scan view is open.
+- The line from the middle of the view must pass close to the heart. The ghost's body does not count.
+- Furniture in front of the heart gets in the way. Then Luigi talks about the furniture instead. If that happens, try from another side.
+- The distance matters little. It worked from 690 units away, across Neville's room.
 - Only portrait ghosts have thoughts. [Ordinary ghosts](Ordinary-Ghosts.md) do not.
 - The ghost and everything else stand still while you read. Reading a thought does not wake or stun the ghost.
 
@@ -19,14 +20,28 @@ The thought is often a hint for [making its heart show](Catching-Portrait-Ghosts
 |---|---|
 | Neville | you cannot see him, but he can see you |
 | Lydia | her hair, and all the time she spends at the mirror |
-| Chauncey | his rocking horse |
-| Mr. Luggs, Uncle Grimmly | nobody can see them, or find them |
+| Chauncey | "(Horsey...rocky...horsey...)" |
+| Mr. Luggs | nobody can see him in the dark |
 | Shivers | Melody, and how he burns for her |
 | Miss Petunia | her hot shower |
 | Sir Weston | how much he loves the cold |
-| Clockwork Soldiers | one of them thinks of its valve |
+| Uncle Grimmly | nobody will find him |
 
-Others only show off. Biff Atlas talks about his muscles, and Spooky thinks "Woof woof woof!"
+## Thoughts that only show off
+
+| Ghost | What it thinks about |
+|---|---|
+| Biff Atlas | his muscles, and Luigi as a punching bag |
+| Slim Bankshot | "(You want some of this?)" |
+| The Floating Whirlindas | Luigi will never find their weakness |
+| Melody Pianissima | Luigi can't play a note |
+| Madame Clairvoya | destiny |
+| Vincent Van Gore | the power of his creations |
+| Nana | a funny man she could play with |
+| Sue Pea | she won't wet the bed |
+| Spooky | "(Woof woof woof!)" |
+
+The three Clockwork Soldiers each have a thought. The first one only squeaks, the second asks you not to look, and the third thinks of its valve.
 
 ## Thoughts that change
 
@@ -34,17 +49,20 @@ Others only show off. Biff Atlas talks about his muscles, and Spooky thinks "Woo
 |---|---|
 | Melody | during her fight she thinks of her music sheets. See [Melody's quiz](Melodys-Quiz.md) |
 | Shivers | after his candles catch fire, he mixes up his own words |
-| Uncle Grimmly | he has a second thought for the [blackout](Areas-and-Blackout.md), the only time he is there. The one for before is empty |
-| Chauncey | "Stay away!", after a certain mark is set |
+| Chauncey | "(Stay away!)", after a certain mark is set |
+| Uncle Grimmly | he has two entries, but the one for the time before the [blackout](Areas-and-Blackout.md) is empty. He is only there during it |
+| Henry and Orville | while they hide, they think Luigi can't see them. In the open, they only shout |
 
 Chauncey's mark is shared: several tricks with the vacuum in other rooms set it as well.
 
 ## What was tested
 
-In an emulator, with the USA version, our program aimed at the hearts of Neville, Melody and Madame Clairvoya. Neville's could be read from
-350 and from 690 units away. Melody's thought changed when we set the mark for her fight.
+In an emulator, with the USA version. Our program put Luigi in front of 18 of the ghosts, turned the view to the heart and pressed A. We read every
+thought in the first two tables this way, and the first soldier's. For the later thoughts of Melody, Shivers and Chauncey we set the marks
+directly. Uncle Grimmly was read during a real blackout. For Chauncey, Lydia and Shivers we set the marks that make them appear, and we
+took the Whirlindas' six helpers away.
 
-The other thoughts are only read from the game's files. Aiming at Lydia and Chauncey did not work from where we stood.
+Not tried: the twins and the other two soldiers. Their thoughts are only read from the game's files.
 
-**Where this comes from:** `PlayerExamine_Update` (`0x80085D00`), `PlayerExamine_FindCharacterInFront` (`0x80086434`), `event78`, the `msg_no` column
-in `characterinfo` and `teidencharacterinfo`, and `SaEnSituji_TryLightCandles`.
+**Where this comes from:** `PlayerExamine_Update` (`0x80085D00`), `PlayerExamine_FindCharacterInFront` (`0x80086434`), the character `heart`,
+`event78`, the `msg_no` column in `characterinfo` and `teidencharacterinfo`, and `SaEnSituji_TryLightCandles`.

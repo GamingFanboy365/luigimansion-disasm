@@ -48,7 +48,8 @@ behind his back scares him as well, as long as the player can see it. A ghost ou
 
 ## Dust
 
-Each room also has a dust level. It sets how much dust the vacuum stirs up.
+Each room also has a dust level. It sets how much dust the vacuum stirs up. The Cellar also has
+[heaps of dust](Dust.md) that block the way.
 
 | Level | Rooms |
 |---|---|

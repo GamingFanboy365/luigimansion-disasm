@@ -58,6 +58,8 @@ the numbers are the ones the game uses, not measurements.
 - [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
+- [Dust](Dust.md): the eight heaps that block the way in the Cellar
+- [Upside-down tiles](Upside-Down-Tiles.md): how Luigi gets onto the ceiling, and how he comes down again
 - [When Luigi is hit](When-Luigi-Is-Hit.md): steps, slips and flips, and how long he is safe afterwards
 - [When nothing can hurt Luigi](When-Nothing-Can-Hurt-Luigi.md): what the blinking tells you, and the one ghost that does not care
 - [Several ghosts at once](Several-Ghosts-at-Once.md): why a crowd is no worse than one, and why one hit frees them all

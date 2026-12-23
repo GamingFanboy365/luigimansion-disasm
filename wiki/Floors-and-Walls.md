@@ -35,6 +35,7 @@ Some triangles belong to groups that the game can switch on and off:
 - **Ice:** 15 floor triangles in the Cold Storage and the Pipe Room. Luigi speeds up
   slowly there and [slides seven to ten times as far](When-Luigi-Stands-Still.md#the-ice)
   as on a normal floor.
+- **[Upside-down tiles](Upside-Down-Tiles.md)** in the Tea Room and the Cellar are not part of the mesh. They are pieces of furniture.
 
 ## Japan and USA
 

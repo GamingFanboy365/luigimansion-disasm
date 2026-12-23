@@ -364,6 +364,8 @@ found".
   Requested directly, it plays for 16 frames without moving him.
 - **Requests never made:** `Call` (6), `WeaponChange` (7), `Shot` (8) and `Dash`
   (0xB). `PlayerState_Request` handles them, but none of its callers passes them.
+  The call that A starts does not use the action: `Player_UpdateKnock` plays layer
+  key 7 (`ac_call`) with `PlayerOverlayAnim_RequestLayerA`/`B`.
 - **`Ride`** (base state 9): needs Player +0x134C, which only the constructor
   writes. Its three animations `CART_ST`, `CART` and `CART_ED` are in Luigi's list.
 - **Item tables** in map 2: `itemtable` (its name is not in `main.dol`), row 1 of

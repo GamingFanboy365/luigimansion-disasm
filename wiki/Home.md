@@ -45,6 +45,8 @@ the numbers are the ones the game uses, not measurements.
 - [The camera](The-Camera.md): where it stands, when it rises, and why narrow hallways look different
 - [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
+- [Luigi's voice](Luigis-Voice.md): why his call sounds weaker when he is hurt, and where he never calls
+- [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters

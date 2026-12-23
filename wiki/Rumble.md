@@ -35,6 +35,7 @@ Walking into things never shakes the controller. The jolt comes from **pressing 
 - **At low furniture**, such as chairs and tables that do not reach up to his head, he shakes it too.
 - **At tall furniture** the game picks one of three movements at random: a knock, a shake or a light tap. The knock and the tap have
   the same jolt. So you can press A at the same cupboard three times and feel two different things.
+- **Where there is nothing to knock on,** Luigi [calls out](Luigis-Voice.md) instead, without any jolt.
 - **Two kinds of furniture never jolt:** the ones he punches and the cloths he pushes.
 
 ## You can feel how strong a ghost is

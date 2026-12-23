@@ -528,6 +528,14 @@ category in the sound table; that is the basis for assigning tables to
 categories (`se_call_tables.py`). The pairing of a category with the tracks
 that run its handler is made on the game side and was **not traced** here.
 
+**Port 9 is Luigi's HP (code + data).** For sounds of the 0x2000 group,
+`Sound_PlayPlayerSe` and `JAAAnimation_StartSound` write `Sound_PlayerHp` to port 9
+right after the start. The entries of the third table read it, compare it with 40
+(entry 142, sound 0x288E, with 70 and 40; condition 5 includes equality) and choose
+the first key of a group of recordings. The subroutine at 0x4567 then adds a random
+offset and keeps the last one in port 10, so that no recording comes twice in a row.
+Checked in an emulator for entry 142.
+
 `jaiseq.py --dump 0` lists everything; a sound effect is the code reached
 from its table entry.
 

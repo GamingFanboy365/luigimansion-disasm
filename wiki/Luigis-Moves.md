@@ -78,8 +78,9 @@ has no animation.
 ## Other leftovers
 
 - **Four actions nobody asks for:** `Call`, `WeaponChange`, `Shot` and `Dash`. The
-  code that would start them is there, but nothing uses it. `Call` still has its
-  animation, `AC_CALL`.
+  code that would start them is there, but nothing uses it. Luigi
+  [does call](Luigis-Voice.md), but as a movement of the upper body only, so that he can
+  keep walking.
 - **A ride:** `Ride` has a start, a loop and an end (`CART_ST`, `CART`, `CART_ED`), so
   Luigi once sat in some kind of cart. The switch for it is never set.
 

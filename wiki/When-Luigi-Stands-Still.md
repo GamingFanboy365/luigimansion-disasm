@@ -17,7 +17,7 @@ At 30 HP or less, Luigi does not even wait a second to look bad. As soon as he s
 is `WaitFixDying`. At 31 HP he still stands normally. So you can see from his posture that he needs a heart, without looking at the
 [Game Boy Horror](Game-Boy-Horror.md).
 
-The limit is three tenths of his full 100 HP.
+The limit is three tenths of his full 100 HP. More borders like this are on [Luigi's health](Luigis-Health.md).
 
 ## The ice
 

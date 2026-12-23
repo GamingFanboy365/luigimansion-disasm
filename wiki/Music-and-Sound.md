@@ -24,7 +24,8 @@ plays, the game switches one part of it between four tracks:
 | Dark room, 40 HP or less | 6 |
 | Lit room | 7, whatever Luigi's HP |
 
-So the tune changes as Luigi gets weaker and as soon as a room is lit.
+So the tune changes as Luigi gets weaker and as soon as a room is lit. It also stops for a moment
+whenever [Luigi's voice](Luigis-Voice.md) is heard.
 
 The tempo can follow Luigi's steps. In Japan it always does. In the USA version it does
 so only in lit rooms.
@@ -50,7 +51,7 @@ the ending out where it is clear. A few examples:
 | `Telescope.com` | by the scripts |
 | `Change_Kabe`, `Change_Water`, `Change_Mayoi` | in scenes where a room changes; the last one in the [Astral Hall](Candles.md) |
 | `Demo_Star.com` | when the path to [the star](Marios-Lost-Things.md) appears, only in the USA version |
-| `GoodNight.com` | when Luigi has no HP left |
+| `GoodNight.com` | when Luigi [has no HP left](Luigis-Health.md#good-night) |
 
 ## Music you never hear
 

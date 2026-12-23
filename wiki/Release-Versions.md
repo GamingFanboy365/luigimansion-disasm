@@ -34,6 +34,7 @@ here.
   in the USA. Japan uses the grade in the gallery's record.
 - **After the last picture of the staff roll**, the USA version waits at most ten seconds for the music to
   finish. Japan waits as long as it takes.
+- **Luigi's last sound** when his [HP runs out](Luigis-Health.md#good-night) exists only in the USA version.
 - **The ghost list** says "Years Old" in the USA. Japan has no such words.
 - **Special camera views** end when Luigi changes rooms, in the USA version only; see
   [The camera](The-Camera.md#special-views).

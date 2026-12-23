@@ -45,6 +45,8 @@ the numbers are the ones the game uses, not measurements.
 - [Slim Bankshot's billiards](Slim-Bankshots-Billiards.md): why his balls rarely hit you, and how to throw them back
 - [The Clockwork Soldiers](The-Clockwork-Soldiers.md): three toys that are not alike, and why running helps
 - [Biff Atlas's workout](Biff-Atlas-Workout.md): harmless until you hit him, then worse with every hit
+- [The Floating Whirlindas](The-Floating-Whirlindas.md): why you only see them from the turning floor
+- [Shivers's long walk](Shivers-Long-Walk.md): where the butler runs with burning candles, and how to get there first
 - [Miss Petunia's bath](Miss-Petunias-Bath.md): one splash of hot water, and what ice does
 - [Icicles](Icicles.md): why they only seem to fall at random, and where not to stand
 - [Boos](Boos.md): all 35 mansion Boos with their HP

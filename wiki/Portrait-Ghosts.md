@@ -11,7 +11,7 @@ King Boo has a name picture (number 24) but no entry in the list.
 | 4 | Mr. Luggs | The Glutton | 30 | `eater` | Dining Room |
 | 5 | The Floating Whirlindas | The Dancing Couple | ??? | `dancer` | Ball Room |
 | 6 | Melody Pianissima | The Beautiful Pianist | 26 | `pianist` | Conservatory |
-| 7 | Shivers | The Wandering Butler | 72 | `situji` | room 6 (no name) |
+| 7 | Shivers | The Wandering Butler | 72 | `situji` | [hallway 18](Hallways.md) (his row in the table says 6) |
 | 8 | Madame Clairvoya | The Freaky Fortune-Teller | ??? | `uranai` | Fortune-teller's Room |
 | 9 | Spooky | The Hungry Guard Dog | 4 | `dog01` | Boneyard |
 | 10 | Bogmire | The Cemetery Shadow | ??? | `bfire` | Graveyard |

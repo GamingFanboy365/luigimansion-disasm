@@ -43,7 +43,7 @@ no matter how well you aim.
 2. Now stun the ghost with the light, and catch it as usual.
 
 If the ghost gets away and appears again, it has a new mask. This is also true of the Dancing Ghost Guys in the Ball Room,
-and [the Floating Whirlindas](Catching-Portrait-Ghosts.md#ghosts-who-show-it-by-themselves) only come once all six of those are caught.
+and [the Floating Whirlindas](The-Floating-Whirlindas.md) only come once all six of those are caught.
 
 ## Fire, water and ice
 

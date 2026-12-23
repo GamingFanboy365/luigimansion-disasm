@@ -32,7 +32,7 @@ With few exceptions, a row in the table becomes a character when three things ar
 When one of them stops being true, the character is taken away again.
 
 **Shivers is the exception.** His row is the only one of the 130 characters marked "stay". He wanders
-through the mansion, so he may not vanish just because Luigi is somewhere else. One generator for a Boo
+through the mansion ([his long walk](Shivers-Long-Walk.md)), so he may not vanish just because Luigi is somewhere else. One generator for a Boo
 has the same mark.
 
 ## Generators

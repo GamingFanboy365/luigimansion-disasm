@@ -29,7 +29,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | [Miss Petunia](Miss-Petunias-Bath.md) | Open the curtain with the vacuum, then hit her with ice | 3 seconds |
 | Slim Bankshot | Catch his [billiard balls](Slim-Bankshots-Billiards.md) with the vacuum and throw them back. 3 hits are needed | 4 seconds. From then on, one hit is enough |
 | Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
-| Shivers | Touch any of the 3 candles he carries with fire. One touch lights all three | about 3.6 seconds, in the middle of his fright |
+| [Shivers](Shivers-Long-Walk.md) | Touch any of the 3 candles he carries with fire. One touch lights all three. Then he runs to the Butler's Room, and the heart shows there, about 45 seconds later | about 3.6 seconds; longer with the light on him |
 | Sir Weston | Mind the [icicles](Icicles.md). Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
@@ -39,7 +39,7 @@ top speed, and he collapses again after one round.
 
 | Ghost | When | For how long |
 |---|---|---|
-| The Floating Whirlindas | First catch the six [Dancing Ghost Guys](Ordinary-Ghosts.md#light-first-then-the-vacuum); the couple only comes then. They pause after at most two other dance figures | 6.7 seconds |
+| [The Floating Whirlindas](The-Floating-Whirlindas.md) | **Stand on the turning floor.** First catch the six [Dancing Ghost Guys](Ordinary-Ghosts.md#light-first-then-the-vacuum); the couple only comes then. They pause after at most two other dance figures | 6.7 seconds |
 | Uncle Grimmly | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | 1 second |
 
 ## Ghosts with helpers
@@ -82,12 +82,12 @@ per second.
 | Lydia | real vacuum on the curtain | open after 50 frames of vacuum; heart for 44 frames (40 in the code). She closed it, we opened it again, and it worked again. Caught with light and vacuum in an earlier test |
 | Nana | real: table knocked, yarn caught and thrown | three fights, 3 hits out of 3 throws in each; heart straight after the third hit, for 52 to 54 frames |
 | Slim Bankshot | real: his balls caught and thrown back | heart after the third hit. In an earlier test with a short cut it lasted 121 frames (120 in the code) |
-| Biff Atlas | real knocks on his equipment | heart after the third hit, for 238 frames; after he got up, one more hit brought it back for 123 frames (120 in the code) |
+| Biff Atlas | real knocks on his equipment | heart after the third hit, for 238 frames; after he got up, one more hit brought it back for 123 frames (120 in the code). Caught in [two complete fights](Biff-Atlas-Workout.md#two-complete-fights) |
 | Sue Pea | real water | exactly 3 hits, then the heart |
 | Miss Petunia | real vacuum on the curtain, real ice | open after 80 frames of vacuum; one touch of ice each time; heart 3 times, for 130 to 210 frames |
 | Mr. Luggs | real vacuum on the food, and Luigi dodging on foot | all five rounds, then collapsed; heart 4 times, for 122 frames each (120 in the code) |
 | Spooky | real, from waking him to catching the skeleton with light and vacuum | the skeleton dropped the bone; heart twice, for 123 and 258 frames |
-| The Floating Whirlindas | real: masks, light and vacuum on all six dancing ghosts | the couple came after the sixth; heart for 202 frames. In an earlier test with a short cut, 4 times for 203 frames each (200 in the code) |
+| The Floating Whirlindas | real: masks, light and vacuum on all six dancing ghosts | the couple came after the sixth; heart for 202 frames. [Caught](The-Floating-Whirlindas.md#catching-them) in another test, with two hearts. In an earlier test with a short cut, 4 times for 203 frames each (200 in the code) |
 | Clockwork Soldier | real knocks on the 3 toys, real vacuum on the key | the key came off and the heart appeared, for 236 frames |
 | Sir Weston | real fire, with a tank that never ran empty | both fires lit, and his ice gone 3 times in each of two fights, after 7 to 10 seconds with some misses; heart for 61 or 62 frames (60 in the code), or 199 while the light held him |
 | Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames |

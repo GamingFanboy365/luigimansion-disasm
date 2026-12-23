@@ -22,6 +22,7 @@ What falls out follows the usual rules: see [chests and furniture](Chests-and-Fu
 ## The Ballroom floor
 
 The Ballroom has two round, turning pieces of floor. They start when The Floating Whirlindas dance and stop when they are gone.
+Luigi has to stand on one of them [to see the dancers at all](The-Floating-Whirlindas.md).
 
 - Each one reaches 550 units from its middle and carries Luigi along.
 - At full speed, one turn takes a little over 7 seconds. Speeding up takes less than a second.

@@ -16,8 +16,8 @@ to 91.18%. The borders in `.text` that followed from it ([tu_boundaries.md](tu_b
 | `.rodata` | 109 | 42,220 | 84.6% |
 | `.data` | 316 | 1,456,892 | 93.1% |
 | `.bss` | 129 | 1,208,120 | 94.3% |
-| `.sdata` | 283 | 27,640 | 84.7% |
-| `.sbss` | 125 | 2,988 | 48.0% |
+| `.sdata` | 283 | 27,640 | 84.8% |
+| `.sbss` | 125 | 2,988 | 48.2% |
 
 New evidence. The scores are from `tu_data_ranges.py --selftest`, for USA / Japan:
 

@@ -66,23 +66,8 @@ Once a gold mouse is caught, the game remembers it and does not send it again.
 
 ## Flying things
 
-An invisible poltergeist (`polter1`) sits in some rooms and throws what lies around.
-
-| Room | Things |
-|---|---|
-| Kitchen | 2 frying pans and 3 pots |
-| Tea Room | 4 plates |
-| Guest Room | 2 clown dolls, and 2 more later in the game |
-| Study | 1 book |
-| Ceramics Studio | 5 jars |
-
-- It throws **one thing at a time**. Before each throw it waits 2 seconds, and then the
-  thing shakes for 2 seconds. The shaking is the warning.
-- It picks at random, but prefers things that are on the screen.
-- It can handle eight things at most.
-- When everything has been thrown or sucked up, it stops.
-
-In the blackout only the Kitchen and the Guest Room have one.
+In the Kitchen, Tea Room, Guest Room, Study and Ceramics Studio, an invisible poltergeist throws what lies around. It throws one thing at a time, and
+each hit costs 5 HP. The things come back again and again until the room is lit. More on [its own page](The-Poltergeist.md).
 
 ## What was tested
 
@@ -95,13 +80,12 @@ In an emulator, with the USA version:
 - We put Luigi on the gold mouse spot in hallway 31 again and again. In the dark the mouse
   came on 27 of 152 visits, or 18%, which fits 1 in 5. With the light on it came on none
   of 74.
-- In the Kitchen, standing still cost 5 HP per hit.
 
-The cheese, the timing of the throws and the memory for caught gold mice are read from
+The cheese and the memory for caught gold mice are read from
 scripts and code. We removed the mice directly instead of using the vacuum.
 
 **Where this comes from:** `generatorinfo` and `enemyinfo` in `Map/map2.szp`;
 `EnemyGenerator_SpawnOne` (`0x800C25F0`) with both limits and the light;
 `EnemyGenManager_Update` (`0x800C2F44`), which clears the total; the scripts `event95` and
 `event97` to `event100` (chance) and `event77` (cheese);
-`AEnPoltergeist_ExecLaunchRandomBeam` (`0x8010F768`); the parameter files of each pest.
+the parameter files of each pest.

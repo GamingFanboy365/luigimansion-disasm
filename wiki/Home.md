@@ -32,6 +32,7 @@ the numbers are the ones the game uses, not measurements.
 - [What ghosts leave behind](What-Ghosts-Leave-Behind.md): hearts, bananas and mushrooms, and why 30 HP matters
 - [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
+- [The poltergeist](The-Poltergeist.md): who throws the pans, and why they never run out
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
 - [Things that wake a ghost](Things-That-Wake-a-Ghost.md): curtains, toys, instruments, yarn and what else to knock on
@@ -64,6 +65,7 @@ the numbers are the ones the game uses, not measurements.
 - [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [The sky](The-Sky.md): three skies, and why you can't get closer to the moon
+- [Shadows](Shadows.md): why your flashlight makes every shadow but yours
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [Dust](Dust.md): the eight heaps that block the way in the Cellar
 - [Cobwebs](Cobwebs.md): how to pull them down, and why they come back

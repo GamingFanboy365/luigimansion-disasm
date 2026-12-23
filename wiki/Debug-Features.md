@@ -37,7 +37,7 @@ Each of these is read by the code and never set:
 
 - **Bowser breathes fire** at every chance, whatever he was about to do.
 - **A minigame opens every gate** instead of the few it picked.
-- **The light that casts the shadows** can be turned with the controller. Setting the
+- **The light that casts the [shadows](Shadows.md)** can be turned with the controller. Setting the
   switch in the emulator showed nothing, so this one is not certain.
 
 ## A test script

@@ -129,7 +129,7 @@ were set directly and not earned in play):
 - The lever brings back every room that was lit before.
 - All four Toads are gone during the blackout and back after the lever.
 - With 19 Boos the way to the Balcony ends in the Foyer. With 20 it is free.
-- The telephones: the first call answered as Luigi, the second and the last call, the
+- The telephones: both answers to the first call, the second and the last call, the
   locked doors and the three ghosts. They no longer ring once the power is back.
 
 The rest is read from code and data.

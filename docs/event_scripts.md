@@ -267,8 +267,8 @@ flag" means a bit in `actor+0x40`.
 | 37 | `COLON` | | - | `80063274` | 10 | Clear actor flag `0x80` (collision on). | M |
 | 38 | `COLOFF` | | - | `80063284` | 18 | Set actor flag `0x80` (collision off). | M |
 | 39 | `ALPHA` | `(a)` | - | `80063294` | 49 | Set the actor's target alpha (`+0xE7`). | M |
-| 40 | `SHADOWON` | | - | `800632B8` | 96 | Clear actor flag `0x800`. | M |
-| 41 | `SHADOWOFF` | | - | `800632C8` | 93 | Set actor flag `0x800`. | M |
+| 40 | `SHADOWON` | | - | `800632B8` | 96 | Clear actor flag `0x800`: shadows fall on the actor again. | M |
+| 41 | `SHADOWOFF` | | - | `800632C8` | 93 | Set actor flag `0x800`: `Character_DrawAll` draws the actor without the light depth map, so no shadows fall on it. Its own shadow stays (seen in an emulator). | M |
 | 42 | `PATHLIGHT` | `"file"` | `80064680` | - | 0 | Start a light file (`EvtPathLight_Start` (`800F3D38`)). | M |
 | 43 | `GPATHLIGHT` | `"file"` | `800646F0` | - | 22 | Start a light file (`EvtPathLight_StartG` (`800F3E60`)). | M |
 | 44 | `RAMDOMJMP` | `"l"...` | `800649E4` | - | 282 | Random jump (spelled so in the table). | H |
@@ -290,8 +290,8 @@ flag" means a bit in `actor+0x40`.
 | 60 | `TITLE` | | `800648A4` | - | 0 | `SceneMainGame_EndRequest = 1`. | L |
 | 61 | `FULLSCREEN` | | `80064C9C` | - | 41 | `GameHud_SetFullScreen` (letterbox off/on pair with 62). | L |
 | 62 | `NORMALSCREEN` | | `80064CA4` | - | 48 | `GameHud_SetNormalScreen`. | L |
-| 63 | `MASKON` | | - | `800632D8` | 7 | Clear actor flag `0x400`. | M |
-| 64 | `MASKOFF` | | - | `800632E8` | 10 | Set actor flag `0x400`. | M |
+| 63 | `MASKON` | | - | `800632D8` | 7 | Clear actor flag `0x400`: the actor casts a shadow again. | M |
+| 64 | `MASKOFF` | | - | `800632E8` | 10 | Set actor flag `0x400`: `Character_DrawSilhouetteAll` skips the actor, so it casts no shadow (seen in an emulator). | M |
 | 65 | `WEAPON` | | `80064CAC` | - | 6 | Player message `0x1F`. | M |
 | 66 | `NOWEAPON` | | `80064CC0` | - | 2 | Player message `0x20`. | M |
 | 67 | `LUIGELTON` | | `80064CFC` | - | 2 | Player message `0x19`. | L |

@@ -885,3 +885,48 @@ first, and decomp-toolkit can only order that when it is a piece of its own.
 
 Run `tu_cores.py --apply` on a build made from a list without cores. The tool
 stops if a file known to be one would be cut in two.
+
+## More evidence: `tools/tu_more.py` and `tools/tu_walls.py`
+
+Two more searches, one below `80100000` and one above it and in `.init`. Both keep the idea of a core and add new kinds of
+evidence. Their docstrings explain each kind, and `--selftest` scores it. The numbers in the section above describe the state before.
+
+| | Before | After |
+|---|---:|---:|
+| Units | 378 | 409 |
+| of them cores | 159 | 192 |
+| Undecided `.text` below `80100000` | 85,544 bytes | 73,912 bytes |
+| Undecided `.text` from `80100000` on | 127,496 bytes | 110,352 bytes |
+
+**Some units got smaller.** `tu_8014FEFC`, `tu_8017A81C`, `tu_801858E4`, `tu_801D82FC` (now 8 pieces) and `tu_802065F0` turned out to
+hold a proven boundary. Leaving them whole would give a higher number and hide what is known.
+
+**`.init`** has two cores now, `80003100-80003350` and `80003488-8000540C`. The way a function gives back its stack frame changes
+between `memset` and `TRK_FillMem`. The 312 bytes in between hold three functions without a stack frame, so they can't be decided.
+`8000540C-800054A8` are tables that the linker made.
+
+### How far to trust it
+
+- **Most kinds follow from how the compiler and the linker lay out a file:** holes in small data, second copies of a type record, objects that are
+  out of order, pool bases, tables of functions. None of them contradicts a known boundary, apart from the disputed edge `8017A638`.
+- **Some are habits of the source:** `CG`, `VB` and `VM` in `tu_more.py`, `V` and `B` in `tu_walls.py`. "Functions that share a helper or a
+  variable sit together" holds up to a distance, and that limit was read from the same binary.
+- **Held-out test for `CG`, `VB`, `VM`:** the limits were chosen on the code below `80100000` and tested on the code above it, and the other way round. The
+  limits in use (16; 24; 8 and 16 functions) lie below what either half would have chosen, and make no mistake in either.
+- **Held-out test for `tu_walls.py`:** with limits chosen on a random half of the known boundaries, a kind makes 0 to 0.8 mistakes per run. A few cores may
+  therefore be too long at one end.
+- **The stack frame kind rests on one run** of 93 functions, `8020675C-8020AFC8`. There is nothing else to test it on.
+- **A core can still hold more than one file.** With each of 163 sure boundaries hidden in turn, 146 were found again and 17 missed.
+
+### What stays open
+
+- `80018A44-8001A29C` (22 functions) and `800EBB40-800EBD50`: a boundary is certain, its place is not.
+- `801EDA94-801F19EC` (memory card functions, 16 KB): they share one block of `.bss`, and nothing in it separates files.
+- `801B13C0-801B3218`, `801A16C0-801A3080`, `8018DAE0-8018F114`, `80200C74-802020D8`: same as the first point.
+- `tu_walls.py` could decide 19,924 bytes more over the whole of `.text`. That part below `80100000` has not been applied.
+
+### When running the tools again
+
+- Don't run `tu_cores.py --apply` after them. It would undo the narrower rule that `tu_more.py` uses.
+- `tu_data_ranges.py --extend` cuts the `.sbss` range of `core_8020B2C4` one byte too short and drops `DB_DataReceivedFlag`. The range has to end at `804D9868`.
+- Two variables used to share the name `BootInfo`, which made the tools join two files. The one of the operating system is called `OS_BootInfo` now.

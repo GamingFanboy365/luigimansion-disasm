@@ -47,17 +47,18 @@ disassembly is complete.
   count as done because they have no name to find.
 - **Japanese names are finished too**, by the same rules. Most come from the USA
   build; the names only Japan has are at the end of `docs/naming_log.md`.
-- **More splits.** 219 `.text` TUs are applied: the 215 high/medium ones
-  from `tools/tu_boundaries.py` and 4 that `tools/tu_pins.py` pinned with
+- **More splits.** 217 `.text` TUs are applied with both ends: the high/medium ones
+  from `tools/tu_boundaries.py` and a few that `tools/tu_pins.py` pinned with
   further evidence (order of literals, pool bases, function alignment,
   class membership; see "More evidence" in `docs/tu_boundaries.md`). Each
   kind was self-tested on the sure boundaries first; data-reference and
   call evidence failed that test (`tools/tu_confirm.py --validate`, and
   the "named directly" and "callers on one side" kinds of `tu_pins.py`).
   Of the undecided files, `tools/tu_cores.py` adds the certain middle part
-  as 159 "cores" ("Cores" in `docs/tu_boundaries.md`). That leaves 10% of the
+  as "cores" ("Cores" in `docs/tu_boundaries.md`); `tools/tu_more.py` and
+  `tools/tu_walls.py` brought them to 192. That leaves 9% of the
   code, in stretches that hold a boundary nobody can place yet. Data ranges:
-  299 of the 378 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
+  315 of the 409 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
   (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`). The large objects
   that remain are listed there with the reason.
 - **100% Splits may not be reachable** from the binary alone. Where two files

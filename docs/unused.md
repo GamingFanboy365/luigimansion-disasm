@@ -116,6 +116,9 @@ also have a file in `model/` that is therefore never read:
   `vbody`, `vhead`, `wplight`. The copies in `model/` have fewer files, and some
   of their models and animations differ from the final ones.
 
+`tomato` is the Bowling Ghost's ball (object row 61, spawned by `AEnAtThrow_ExecCreate`). The copy in `model/` is a red ball of
+48 x 40 x 48 units with an 8 x 8 texture; the final one is purple, 73 units across, with three holes and the words "10 Round2".
+
 `model/luige.szp` is Luigi as of 16 June 2001 (its CVS date): 121 animations
 instead of 141. 34 of them have no counterpart of that name in the final archive:
 

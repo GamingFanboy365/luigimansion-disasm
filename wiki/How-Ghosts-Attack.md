@@ -13,11 +13,11 @@ Portrait ghosts follow their own rules; see [Catching portrait ghosts](Catching-
 | Ghost Guy, Dancing Ghost Guy | a stab with the spear | 10 |
 | Grabbing Ghost, Mirror Ghost, Cinema Ghost | jumps on Luigi's back and holds him | 1 every 10 frames |
 | Grabbing Ghost, white | the same | none |
-| Garbage Can Ghost | throws banana peels | 5 for slipping on one |
+| Garbage Can Ghost | throws [banana peels](Bananas-and-Bowling-Balls.md) | 5 for slipping on one |
 | Purple Bomber | hangs from the ceiling and drops a [small bomb](Items-and-Hazards.md#bombs) | 5 |
 | Ceiling Surprise | only drops down and mocks him | - |
 | Mr. Bones | flies around and throws a bone while he is on screen | 5 |
-| Bowling Ghost | circles Luigi and throws a ball | 5 |
+| Bowling Ghost | circles Luigi and [throws a ball](Bananas-and-Bowling-Balls.md#the-bowling-ball) | 5 |
 | Speedy Spirits | none, they run away | - |
 
 **Mr. Bones never tires.** In the dark he threw 21 bones in 88 seconds at a Luigi who stood still, and every one

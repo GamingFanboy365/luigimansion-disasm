@@ -28,6 +28,7 @@ the numbers are the ones the game uses, not measurements.
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
+- [Bananas and bowling balls](Bananas-and-Bowling-Balls.md): a peel you can slip on but not vacuum, and a ball that used to be a tomato
 - [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md): how to catch the two kinds, how far to stand from the bomb, and two that never come
 - [Mr. Bones](Mr-Bones.md): his fixed round, and why he can be caught in the middle of an attack
 - [What ghosts leave behind](What-Ghosts-Leave-Behind.md): hearts, bananas and mushrooms, and why 30 HP matters

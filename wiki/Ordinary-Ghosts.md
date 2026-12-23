@@ -17,9 +17,9 @@ mansion: one for normal play and one for the blackout.
 | Cinema Ghost | `topoo3` | 20 | Projection Room | Projection Room |
 | Ghost Guy | `heypo1`, `heypo2` | 20 | Astral Hall, The Artist's Studio | Ball Room, The Twins' Room, Astral Hall |
 | Dancing Ghost Guy | `heypo3` to `heypo8` | 20 | Ball Room, 1 unnamed place | - |
-| Garbage Can Ghost | `banaoba` | 40 | Wardrobe Room, Armory, Safari Room, The Artist's Studio | Laundry Room, Dining Room, Guest Room |
+| [Garbage Can Ghost](Bananas-and-Bowling-Balls.md) | `banaoba` | 40 | Wardrobe Room, Armory, Safari Room, The Artist's Studio | Laundry Room, Dining Room, Guest Room |
 | [Mr. Bones](Mr-Bones.md) | `skul` | 30 | Graveyard, Telephone Room | - |
-| Bowling Ghost | `putcher1` | 0 | 5 unnamed places | 6 unnamed places |
+| [Bowling Ghost](Bananas-and-Bowling-Balls.md#the-bowling-ball) | `putcher1` | 0 | 5 unnamed places | 6 unnamed places |
 | Purple Bomber | `tenjyo` | 0 | Courtyard, Sealed Room, The Artist's Studio, 3 unnamed places | 8 unnamed places |
 | Ceiling Surprise | `tenjyo2` | 0 | Courtyard, Bottom of the Well, 4 unnamed places | 5 unnamed places, but [in one it never comes](Ghosts-on-the-Ceiling.md#two-that-never-come) |
 

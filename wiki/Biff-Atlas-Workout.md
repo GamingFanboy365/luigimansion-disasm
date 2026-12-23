@@ -51,7 +51,7 @@ Five of those and Luigi is finished.
 
 ## Two complete fights
 
-We played this plan with real knocks, the real [flashlight](Flashlight.md) and the real vacuum. Both times Biff was caught:
+We played this plan with real knocks, the real [flashlight](Flashlight.md) and the real vacuum. In these two, Biff was caught:
 
 | | First fight | Second fight |
 |---|---|---|
@@ -66,7 +66,7 @@ We played this plan with real knocks, the real [flashlight](Flashlight.md) and t
 
 His fists didn't touch Luigi once. Nearly all of the damage came from the equipment swinging back.
 
-It doesn't always go so smoothly. In other attempts he hit Luigi up to five times before the third hit, because Luigi was slow to reach the next piece of equipment.
+It doesn't always go so smoothly. A third fight, played the same way, ended without a catch: Biff got away from the vacuum twice and still had 76 HP. In earlier attempts he hit Luigi up to five times before the third hit, because Luigi was slow to reach the next piece of equipment.
 
 ## What was tested
 

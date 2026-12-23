@@ -15,7 +15,7 @@ lists them, with what the game checks. For ordinary ghosts, see [when ghosts com
 | Fortune-teller's Room | crystal ball (`o_tama1`) | Keep the light on it for 2 seconds | Madame Clairvoya, 3 seconds later |
 | The Twins' Room | toy aircraft (`heri25`) | Hold the vacuum on it until it has turned to face it | the scene with Henry and Orville |
 | Nana's Room | small table (`o_tuku1`) | Knock on it | the three balls of yarn roll off |
-| Clockwork Room | 3 wind-up toys (`otoke1`, `otoke2`, `otebl2`) | Knock on all three, so that they run at the same time | the Clockwork Soldiers wake up |
+| Clockwork Room | 3 wind-up toys (`otoke1`, `otoke2`, `otebl2`) | Knock on all three, so that they run at the same time | the [Clockwork Soldiers](The-Clockwork-Soldiers.md) wake up |
 
 The scenes in this table only start while the ghost is there and Luigi is near. See
 [what starts a scene](What-Starts-a-Scene.md).
@@ -50,8 +50,8 @@ A hit uses the ball up, and she needs three. **There is no ball to spare:** if o
 hits a wall, she laughs, the other balls vanish and she is gone. In our test nothing came back
 while Luigi stayed in the room.
 
-Slim Bankshot's billiard balls are caught and thrown the same way. He only
-throws them now and then, so stay in the room and wait for his shot. A ball that misses
+[Slim Bankshot's billiard balls](Slim-Bankshots-Billiards.md) are caught and thrown the same way. He
+shoots about every 18 seconds, so stay in the room and wait. A ball that misses
 does no harm to your count.
 
 ## Biff Atlas and his equipment

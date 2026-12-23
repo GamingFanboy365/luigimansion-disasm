@@ -48,10 +48,12 @@ the ending out where it is clear. A few examples:
 | `Mario02.com` | by the [instruments in the Conservatory](The-Conservatory-Band.md) |
 | `PianistQuiz01` to `03` | the three pieces of the pianist's quiz |
 | `Fishing_Zako`, `Fishing_Event` | while a ghost is on the vacuum ("zako" means small fry) |
-| `Telescope.com` | by the scripts |
+| `Telescope.com` | when Luigi looks through the telescope in the Observatory |
 | `Change_Kabe`, `Change_Water`, `Change_Mayoi` | in scenes where a room changes; the last one in the [Astral Hall](Candles.md) |
 | `Demo_Star.com` | when the path to [the star](Marios-Lost-Things.md) appears, only in the USA version |
 | `GoodNight.com` | when Luigi [has no HP left](Luigis-Health.md#good-night) |
+
+The whole list is on the page [Which tune plays when](Which-Tune-Plays-When.md).
 
 ## Music you never hear
 
@@ -60,6 +62,8 @@ Nothing in the game starts these:
 - `Mario.com`: 10 tracks, about 85 seconds. It asks for instruments that are not
   on the disc, so the game could not play it properly.
 - `Room_Space.com` and `Total_Score.com`: a few notes each.
+- `TelesaDemo02.com` and `Demo_Lion1_2.com`: 14 and 18 notes, two and three seconds long. They have a
+  number that scripts could use, but none does.
 - `Total.com`: empty.
 
 ## Listening to it

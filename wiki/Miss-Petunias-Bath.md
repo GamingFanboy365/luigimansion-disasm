@@ -44,4 +44,4 @@ The 90 frames without a light, the 100 units and the rule about ice before the c
 **Where this comes from:** the class `AIShower`: `AIShower_ExecBibiri` (startled), `AIShower_EnterSprayWater` (the spray), `AIShower_StartColdOnIceHit`
 and `AIShower_ExecCold` (the ice), and her settings file `fat.prm`. The function names are ours.
 
-See also: [things that wake a ghost](Things-That-Wake-a-Ghost.md), [reading a ghost's heart](Reading-a-Ghosts-Heart.md).
+See also: [the shadow on her curtain](Living-Pictures.md), [things that wake a ghost](Things-That-Wake-a-Ghost.md), [reading a ghost's heart](Reading-a-Ghosts-Heart.md).

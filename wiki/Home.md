@@ -126,6 +126,8 @@ the numbers are the ones the game uses, not measurements.
 - [The music follows Luigi](The-Music-Follows-Luigi.md): why it slows down when he is weak
 - [The Conservatory band](The-Conservatory-Band.md): seven instruments, and a part that nobody plays
 - [Music and sound](Music-and-Sound.md)
+- [Which tune plays when](Which-Tune-Plays-When.md): all the music by its file name, and six tunes that never play
+- [Living pictures](Living-Pictures.md): the shadow on the shower curtain, and Mario in the painting
 - [How characters talk](How-Characters-Talk.md): the Professor's two sets of phrases, and the Toads' five sounds
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement

@@ -9,6 +9,18 @@ say how strong the evidence is.
 Status key: **confirmed** (checked against the code or data) or **candidate**
 (found by a scan, not yet checked in the code).
 
+**Rechecked.** The entries about code, variables, tables, file names, script commands and paths were checked a second time with a different method,
+which follows addresses through the registers instead of searching for them. Four entries were wrong and are gone:
+
+- `NoiseBytes_Buffer` is read. `EvtModelTex_DrawWarpedWorldQuad` (`8005FDD4`) uses it as a 64 by 64 texture that makes the painting in the Secret Altar waver.
+  Its address is formed as `EvtModelTex_TexObj` + 0x20, so a search for the buffer itself does not find it.
+- The eight instrument records at `80300F64` (`Furniture_InstrumentSoundParams`) are read by `Furniture_UpdateInstrumentToggle`, for the Conservatory.
+- `kabe14_1.anm` in `room_14` is loaded by name in `Furniture_CreateWithMoveHandlers`. It moves the wall in the Storage Room.
+- The tune `Mario02.com` belongs to the instruments in the Conservatory.
+
+Two tunes were missing from the list and have been added: `TelesaDemo02.com` and `Demo_Lion1_2.com`. Not checked again: the list of unused animations, the instrument programs and
+the parameter entries.
+
 ## Disc layout leftovers
 
 ### CVS metadata (confirmed)
@@ -67,7 +79,7 @@ How the game copes, from the code:
 - Each parameter set is a static object whose static initialiser (e.g.
   `StaticInit_AEnDogParams` (`80109044`) for `AEnDog`) stores the path at offset 0, fills in built-in
   default values and registers each named parameter.
-- `fn_800BA6FC(object, path, archive)` loads it: it asks the archive for the
+- `Param_Load(object, path, archive)` loads it: it asks the archive for the
   path (archive vtable slot `0x14`). If the archive returns nothing, it returns
   0 and the object keeps its defaults. Otherwise it reads a count, then for
   each entry a 16-bit hash, a name of up to 0x50 bytes and the value, matching
@@ -222,6 +234,9 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
     instrument programs that the shipped banks do not contain, so the game
     could not play it as it is;
   - `Room_Space.com` (7 notes) and `Total_Score.com` (6 notes);
+  - `TelesaDemo02.com` (14 notes, 2 s) and `Demo_Lion1_2.com` (18 notes, 3 s): the table for scripts has
+    them as numbers 21 and 41, but no script of either version uses these numbers. Asked for by hand, both
+    start in an emulator and end by themselves;
   - `Total.com`: empty.
 - **Tracks nothing opens.** `Babyroom.com` holds three track bodies with 232
   notes, and `Mario02.com` nine with 370, that no command in the file starts.
@@ -274,12 +289,6 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
   that id. So it is the standard generator for ordinary enemies and almost
   certainly runs in normal play; only the "Test" in its name is a leftover.
   Not yet confirmed in an emulator.
-- **Random-byte buffer with no reader found.** `NoiseBytes_Fill`, called from
-  `SceneBoot_Init`, fills the 0x2000-byte `NoiseBytes_Buffer` (`0x803CFD40`)
-  with random 4-bit values at boot. No code addresses the buffer directly
-  apart from that fill loop. It could still be reached through a pointer
-  computed elsewhere, so this is not yet confirmed as dead.
-
 - **Room draw counter with no display.** `RoomBin_DrawBatch` and
   `RoomBin_DrawNodeTree` add a per-batch count from the room model to a
   running total at `0x804D81B0`, and `RoomRender_ResetDrawStats` clears it
@@ -295,14 +304,14 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
   out. It still runs on every allocation from such a heap.
 - **Empty functions that are still called.** These hold a single return
   instruction and each has one caller, which suggests hooks whose bodies
-  were compiled out: `fn_80187214` and `fn_80187218` (called once each by
-  `MainGame_UpdateUpModelMode`), `fn_80188710` (called by
+  were compiled out: `UpModel_OnCloseNop` and `UpModel_UpdateNop` (called once each by
+  `MainGame_UpdateUpModelMode`), `Sound_ExtraUpdateNop` (called by
   `Game_RunScene` after the sound update when the word at `0x804D80B8` is
-  non-zero) and `fn_8017A6F4` (called while the main-game scene creates its
+  non-zero) and `ElemObake_OnCreateManagersNop` (called while the main-game scene creates its
   managers). What they once did is not known.
 - **Code with no reference at all.** A search of the whole disassembly finds
   no call, branch or data pointer to these: the empty functions
-  `fn_8019F824`, `fn_801C26E4`, `fn_801E26CC` and `fn_80141698`, the two
+  `AudioChList_PushBack_DeadReturn`, `J3DMat2_CountUniqueEntries_DeadReturn`, `PSVECSquareMag_DeadReturn` and `SuctionWarp_CalcEasedProgress_DeadReturn`, the two
   lone branch instructions at `80141690` and `80141694`, and the five
   instructions at `801DE7C4`, which are a function ending that follows a
   reboot jump that never returns. The last three are leftovers of how the
@@ -386,8 +395,6 @@ found".
 - **A table with one used entry** (`80338F98`, 0xBE8 bytes): 381 pairs of numbers,
   one per object type. The two functions that read it ignore the type and always
   take the first pair.
-- **Eight instrument records** (`80300F64`) in front of the only one that is read
-  (`Furniture_InstrumentNoteParams`).
 
 - `AEnBeam1_UnusedVecTable` (`803670F4`): nine vectors laid out like
   `AEnBeam1_LaunchDirs` just before it, but with z 20 and x 0, 17.5 or 35 to
@@ -785,7 +792,7 @@ from boot to the first room: `SysText_PrintAt` (overlay text at x,y),
 `FurnCtrl_DebugDrawBoxes` (the scan-box drawer), `DebugDraw_SetupColor`, `DebugDraw_CubeMtx`,
 `DebugDraw_MtxAxes`, `Mtx_ApplyScale`, `Mtx_ApplyUniformScale`, plus library text and GX code
 (`J2DPrint_PrintImpl`, `J2DPrint_Print`, `J2DPrint_DoEscapeCode`, `JUTResFont_DrawChar`, ...,
-`fn_80205338`, `strtol`). These are mostly debug draw paths.
+`strncat`, `strtol`). These are mostly debug draw paths.
 
 ### Play-time windows for events (confirmed never used)
 
@@ -984,7 +991,7 @@ loaded. 45 of 555 models are like that (840,608 bytes):
 | 61 Cold Storage | `a_ligh_2` (round lamp covered in ice) |
 | 65, 66, 67 | `break` (the breaker, in the wrong room, two animations); `a_boar_1`, `a_wate_1`; `b1_c_67` |
 
-Two more leftovers: `room_14` has `kabe14_1.anm` without a row, and the row of
+One more leftover: the row of
 the chandelier `syan45` (room 45, Bathroom) names a model its archive lacks. What
 the game does with that row was not traced.
 
@@ -1133,7 +1140,6 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
   telephones `tel1`..`tel3` in `teidenobserverinfo` of map 2, and only `EnGhostA`, `EnItem` and `EnKansi` create condition strategies; the
   telephone class does not. That telephones were meant to ring by the clock is an inference.
 - **Spooky's `sPercentHowl` (candidate).** 0 in `aendog.prm`; `AEnDog_ExecAruku2_S0F` rolls against it, so state 5 is never entered by this roll.
-- **`NoiseBytes_Fill` (candidate).** `SceneBoot_Init` fills 0x2000 bytes with random 4-bit values; we found no reader.
 
 ## Half-open doors, a tiring vacuum and a pet
 

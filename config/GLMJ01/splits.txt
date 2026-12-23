@@ -229,7 +229,7 @@ auto/core_800264E8.cpp:
 auto/core_80026F0C.cpp:
 	.text       start:0x80026B2C end:0x800286E0
 	.rodata     start:0x802010D8 end:0x802010F0
-	.data       start:0x802F5100 end:0x802F5178
+	.data       start:0x802F5100 end:0x802F51C8
 	.bss        start:0x803C1C60 end:0x803C1C88
 	.sbss       start:0x804A0E50 end:0x804A0E58
 	.sdata2     start:0x804A2A50 end:0x804A2B40
@@ -557,7 +557,7 @@ auto/tu_8005F280.cpp:
 auto/tu_8005FDD4.cpp:
 	.text       start:0x8005F150 end:0x8005F5D0
 	.data       start:0x8032ECC0 end:0x8032ED08
-	.bss        start:0x803C4C80 end:0x803C4CA0
+	.bss        start:0x803C4C80 end:0x803C6CA0
 	.sbss       start:0x804A1238 end:0x804A1240
 	.sdata2     start:0x804A3130 end:0x804A3148
 

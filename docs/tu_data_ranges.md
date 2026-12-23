@@ -37,12 +37,14 @@ also has code is not known. `SystemFontData` is one of them, and there both ends
 
 **Seven older ranges became shorter or went away** (eight in the Japanese build), mostly because they ran over the start of another file.
 
-**What is still missing** is 2.9 points of `.text`, 2.0 of `.data`, 1.1 of `.bss` and 0.3 of everything else.
+**Two ranges grew later.** `NoiseBytes_Buffer` (`.bss`) now belongs to the file of `EvtModelTex_DrawWarpedWorldQuad`, which reaches it from the address of its own `EvtModelTex_TexObj` (+0x20).
+The four texture names behind the tables of `Cloth_CreateAll` (`.data`, 0x50 bytes) belong to that function's file for the same reason. Both hold in both versions.
+
+**What is still missing**, counted before that, is 2.9 points of `.text`, 2.0 of `.data`, 1.1 of `.bss` and 0.3 of everything else.
 
 | Object | Why it is not assigned |
 |---|---|
 | `AudioDsp_ChannelBlocks` (`.bss`, 0.5) | Used by functions in an undecided stretch of the sound engine. |
-| `NoiseBytes_Buffer` (`.bss`) | Only `NoiseBytes_Fill` (8005FD80) uses it, and that function lies between two possible places for one border (8005FD80 and 8005FDD4). |
 | `ObjType_CallbackTable` (`.data`) | 128 functions of `auto/core_800EA820.cpp` occur only in it. "A table is in the file of the functions only it holds" is right for 159 tables but wrong for 4, so it is not used. |
 | `SinTableS16`, `CosTableS16` (`.data`) | Used from many files, and its stretch falls into seven pieces that nothing joins. |
 | Map, demo and collision tables (`.data`) | Several pieces that nothing joins, or one file with no provable place in the order. |

@@ -691,6 +691,11 @@ What was checked is stated with each item.
   | 17 | `Total.com` | empty: timebase, tempo, end |
   | 32 | `Room_Space.com` | 7 notes in 3.8 s, loops |
   | 35 | `Total_Score.com` | 6 notes, 3.7 s |
+  | 48 | `TelesaDemo02.com` | 14 notes in about 2 s (the tempo track runs on for 84 s) |
+  | 70 | `Demo_Lion1_2.com` | 18 notes, 3.2 s |
+
+  The last two do stand in `Sound_BgmIdTable`, as script numbers 21 and 41, but no script uses these numbers (99 scripts, both versions).
+  Script numbers 24 and 46 are unused as well; their tunes are started in another way (29 by number 11, 75 by code).
 
   Ids 6, 10, 11, 13 and 79 are not used either, but the same data is played
   through another entry (12, 27, 26, 8 and 78). In the Japanese version ids
@@ -722,7 +727,7 @@ that shows).
 | n | Entry name | Data | Table flags | Slot | Referenced in `main.dol` by |
 |---|---|---|---|---|---|
 | 0 | `LuigiSe.bms` | own | 00FFFF10 | 2 | code: AudioSys_SetupCore, AudioSys_ResetForScene (as 0x80000800) |
-| 1 | `Mario02.com` | own | 0 | 0 | – |
+| 1 | `Mario02.com` | own | 0 | 0 | code: Sound_SetInstrumentPlaying |
 | 2 | `PianistQuiz01` | own | 0 | 0 | BGM table index 2 |
 | 3 | `PianistQuiz02` | own | 0 | 0 | BGM table index 3 |
 | 4 | `PianistQuiz03` | own | 0 | 0 | BGM table index 4 |
@@ -769,7 +774,7 @@ that shows).
 | 45 | `BlueDemo.com` | own | 02000000 | 0 | BGM table index 18 |
 | 46 | `BlueBattle.co` | own | 04000100 | 0 | BGM table index 19 |
 | 47 | `TelesaDemo01.` | own | 02000000 | 0 | BGM table index 20 |
-| 48 | `TelesaDemo02.` | own | 0 | 0 | BGM table index 21 |
+| 48 | `TelesaDemo02.` | own | 0 | 0 | BGM table index 21, never used |
 | 49 | `TelesaBattle.` | own | 04000000 | 0 | BGM table index 22 |
 | 50 | `BattleClear.c` | own | 0 | 0 | code: PlayerState_UpdateActionEnd |
 | 51 | `PianistBattle` | own | 0 | 0 | BGM table index 23 |
@@ -791,7 +796,7 @@ that shows).
 | 67 | `StuffRoll.com` | own | 0 | 0 | code: StaffRoll_Run |
 | 68 | `Demo_GetPictu` | own | 0 | 0 | BGM table index 39 |
 | 69 | `Demo_Lion1_1.` | own | 0 | 0 | BGM table index 40 |
-| 70 | `Demo_Lion1_2.` | own | 0 | 0 | BGM table index 41 |
+| 70 | `Demo_Lion1_2.` | own | 0 | 0 | BGM table index 41, never used |
 | 71 | `Demo_Lion2.co` | own | 0 | 0 | BGM table index 42 |
 | 72 | `Demo_Sakasa.c` | own | 0 | 0 | BGM table index 43 |
 | 73 | `Demo_TeleChec` | own | 0 | 0 | BGM table index 44 |

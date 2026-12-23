@@ -252,6 +252,7 @@ disc's `files/` folder) and extracts them under `main.dol/`.
 | Screen layout (`.blo`, `SCRN`) | 28 | **Done** | `blo.py info/tree/json/check` | Pictures, windows and texts of a screen. Four more are in `main.dol`. See `docs/format_blo.md`. |
 | Font (`.bfn`, `FONT`) | 1 | **Done** | `bfn.py info/png/text/check` | Glyph sheets, widths and character maps; the font in use is in `main.dol`. See `docs/format_bfn.md`. |
 | Ghost glow (`.geb`), cutscene colours (`.clr`), gallery places (`.pos`), old collision (`.col`) | 62 | **Done** | `misc.py info/json/sample/obj/check` | See `docs/format_misc.md`. |
+| Disc banner (`opening.bnr`) | 1 | **Done** | `bnr.py info/png` | Picture and texts for the console menu. See `docs/format_coverage.md`, which also lists what is still open in every format. |
 | Texture (`.tim`) | 10 | **Done** | `bti.py` | A BTI whose image offset is 0. |
 
 ### JMP field names

@@ -33,7 +33,7 @@ The script also remembers that she has thanked Luigi and introduced herself, and
 She sends out six sheets of music. The vacuum alone is enough for them, they need no light. Once the last one is
 gone, she looks around in surprise and her heart shows. See
 [when a portrait ghost shows its heart](Catching-Portrait-Ghosts.md#ghosts-with-helpers).
-If you miss the moment, she vanishes for about two seconds, comes back and sends six new sheets.
+If you miss the moment, she plays on and the sheets return one by one. More about the fight: [Melody's sheet music](Melodys-Sheet-Music.md).
 
 ## The question nobody hears
 

@@ -41,6 +41,7 @@ The A button does not help. If you do nothing, the ice waits one second and then
 | Bowser's breath | fire | 10 |
 | Bowser's [loose head](Boss-Fights.md) | ice | 10 |
 | Mr. Luggs' [fireballs](Dinner-with-Mr-Luggs.md) | fire | 10 |
+| [Sir Weston's ice](Sir-Westons-Ice.md) | ice | 5 |
 | [Bombs](Items-and-Hazards.md#bombs) | fire | 5 or 10 |
 
 For ice, the drain comes on top.

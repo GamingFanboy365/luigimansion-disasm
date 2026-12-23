@@ -14,8 +14,8 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 
 | Ghost | What makes the heart show | For how long |
 |---|---|---|
-| Neville | Turn your back. He appears, reads for two rounds, then yawns. Facing him before that hides him again | one yawn |
-| Lydia | Open the [curtain](Things-That-Wake-a-Ghost.md#curtains) with the vacuum. The draught bothers her | 1.3 seconds, then she goes to close it |
+| [Neville](Neville-and-Lydia.md) | Turn your back. He appears, reads for two rounds, then yawns. Facing him before that hides him again | one yawn |
+| [Lydia](Neville-and-Lydia.md) | Open the [curtain](Things-That-Wake-a-Ghost.md#curtains) with the vacuum. The draught bothers her | 1.3 seconds, then she goes to close it |
 | Henry and Orville | Win their [hide-and-seek](Hide-and-Seek.md), then suck their toy away. They fall and bounce | 2 seconds |
 | [Nana](Nanas-Knitting.md) | Knock on her table, then hit her with the [3 balls of yarn](Things-That-Wake-a-Ghost.md#nanas-yarn) | just under 2 seconds. If she gets away, it is back soon after she reappears, without more yarn |
 
@@ -28,9 +28,9 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | [Biff Atlas](Biff-Atlas-Workout.md) | Hit him 3 times with his own [swinging equipment](Things-That-Wake-a-Ghost.md#biff-atlas-and-his-equipment). Knock on it from the side away from him | 4 seconds, then he gets up. From then on, one hit is enough |
 | [Miss Petunia](Miss-Petunias-Bath.md) | Open the curtain with the vacuum, then hit her with ice | 3 seconds |
 | Slim Bankshot | Catch his [billiard balls](Slim-Bankshots-Billiards.md) with the vacuum and throw them back. 3 hits are needed | 4 seconds. From then on, one hit is enough |
-| Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
+| [Sue Pea](Sue-Peas-Sleep.md) | Wet her 3 times with water. A hit only counts once she is asleep again | 5.6 seconds, then she sleeps again. From then on one splash is enough |
 | [Shivers](Shivers-Long-Walk.md) | Touch any of the 3 candles he carries with fire. One touch lights all three. Then he runs to the Butler's Room, and the heart shows there, about 45 seconds later | about 3.6 seconds; longer with the light on him |
-| Sir Weston | Mind the [icicles](Icicles.md). Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full. Leaving the room puts the fires out |
+| [Sir Weston](Sir-Westons-Ice.md) | Mind the [icicles](Icicles.md). Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full, or only a tenth of it if he got away. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
 top speed, and he collapses again after one round.
@@ -46,7 +46,7 @@ top speed, and he collapses again after one round.
 
 | Ghost | When | For how long |
 |---|---|---|
-| Melody Pianissima | First answer [her question](Melodys-Quiz.md). Then: none of her six sheets of music is left | about 6.5 seconds, until she sends new ones |
+| [Melody Pianissima](Melodys-Sheet-Music.md) | First answer [her question](Melodys-Quiz.md). Then: none of her six sheets of music is left | until the first sheet comes back, 6.7 seconds after you caught it |
 | Vincent Van Gore | All seven groups of [painted ghosts](The-Artists-Studio.md) are beaten, and he has made his speech | about 20 seconds, again and again |
 | [Clockwork Soldiers](The-Clockwork-Soldiers.md) | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the vacuum has pulled the key off the soldier's back, while the key turns; behind him is a good place, but the front works too | while it wobbles |
 | Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |

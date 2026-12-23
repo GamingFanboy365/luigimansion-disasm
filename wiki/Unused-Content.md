@@ -2,7 +2,8 @@
 
 Things that are on the disc or in the program but never appear in the game. This
 page is a tour; the evidence for each item is in
-[unused.md](../docs/unused.md).
+[unused.md](../docs/unused.md). A second tour, with furniture, figures and paths, is on
+[More unused things](More-Unused-Things.md).
 
 ## Pictures and text
 
@@ -61,6 +62,8 @@ page is a tour; the evidence for each item is in
   [Fades and wipes](Fades-and-Wipes.md#four-that-nobody-can-see).
 - **An opponent with a Poltergust.** A Mario and a second Luigi, both steered by the computer, can chase Luigi, hurt him and suck him into
   their vacuum. See [The ringleader](The-Ringleader.md).
+- **A clock on the screen.** With "AM", a colon and a light that runs around it. It is loaded in every game and never shown. See
+  [the clock](The-Clock.md#the-clock-nobody-sees).
 - **Three button codes.** The game sets up three secret codes when it starts:
   L R L R, Up Up Down Down, and Left Left Right Right. Each was meant to switch
   something on and off, but nothing checks them any more, so we don't know what.

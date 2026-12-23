@@ -29,6 +29,7 @@ the numbers are the ones the game uses, not measurements.
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
 - [Ghosts on the ceiling](Ghosts-on-the-Ceiling.md): how to catch the two kinds, how far to stand from the bomb, and two that never come
+- [Mr. Bones](Mr-Bones.md): his fixed round, and why he can be caught in the middle of an attack
 - [What ghosts leave behind](What-Ghosts-Leave-Behind.md): hearts, bananas and mushrooms, and why 30 HP matters
 - [Ghosts in the blackout](Blackout-Ghosts.md): who waits in which room when the power is out
 - [Mice, bats and flying things](Mice-Bats-and-Flying-Things.md): where they come from, and how to find the gold mice
@@ -36,8 +37,10 @@ the numbers are the ones the game uses, not measurements.
 - [Portrait ghosts](Portrait-Ghosts.md): the 22 ghosts of the in-game list, pearls and frames
 - [When a portrait ghost shows its heart](Catching-Portrait-Ghosts.md): what each one needs, and how long you have
 - [Things that wake a ghost](Things-That-Wake-a-Ghost.md): curtains, toys, instruments, yarn and what else to knock on
+- [Neville and Lydia](Neville-and-Lydia.md): why it is Luigi's face that counts, and how long to look away
 - [Leaves in the wind](Leaves-in-the-Wind.md): what blows in through Lydia's window
 - [Melody's quiz](Melodys-Quiz.md): the right answers, and a third question she never asks
+- [Melody's sheet music](Melodys-Sheet-Music.md): six sheets, 6.7 seconds, and why leaving is expensive
 - [Spooky and the bone](Spooky-and-the-Bone.md): how to get the guard dog his snack
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
@@ -51,6 +54,8 @@ the numbers are the ones the game uses, not measurements.
 - [Nana's knitting](Nanas-Knitting.md): why she only moves while you hold her yarn, and what to do after a miss
 - [Jarvis's jars](Jarviss-Jars.md): seven looks, eight jars, and why a lost fight still counts
 - [Miss Petunia's bath](Miss-Petunias-Bath.md): one splash of hot water, and what ice does
+- [Sue Pea's sleep](Sue-Peas-Sleep.md): three splashes, and why the second try needs only one
+- [Sir Weston's ice](Sir-Westons-Ice.md): how the rows of ice run, and what an escape leaves him
 - [Icicles](Icicles.md): why they only seem to fall at random, and where not to stand
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places
@@ -115,7 +120,12 @@ the numbers are the ones the game uses, not measurements.
 - [Events](Events.md): the script language behind the cutscenes and messages
 - [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
 - [Learn Japanese from the ghosts](Learn-Japanese.md): four small lessons, with the ghosts' Japanese names and what they say
+- [Chance and luck](Chance-and-Luck.md): one long list of numbers, and why two games are never quite the same
+- [The clock](The-Clock.md): a mansion clock that runs ten times too fast, and what happens when the game is too slow
+- [Loading and memory](Loading-and-Memory.md): why there is no loading screen, and a room that fits with 384 bytes to spare
+- [Smoke, sparks and dust](Smoke-Sparks-and-Dust.md): what puffs are made of, and what happens when there are too many
 - [Unused content](Unused-Content.md)
+- [More unused things](More-Unused-Things.md): 21 ghost figures, a monster with claws, and a teddy bear that still works
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

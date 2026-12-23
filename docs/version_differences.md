@@ -97,6 +97,38 @@ notice:
 - **Models.** Small changes in `boy`, `father` and `kopabody` (animation
   sound timing and one key animation).
 
+### Found in a second comparison
+
+- **Refrigerator in the Kitchen:** the same picture with one word changed. In Japan the two boxes
+  read "Chees", in the USA "Cheese" (`room_08/reizo.bin`, one 128 x 128 texture).
+- **Secret Altar (70):** the USA room model has two extra parts at the front wall, a
+  door with a spade and bones (28 triangles) and a round yellow knob (48), and
+  their two textures. The Japanese model lacks them. It is still larger, because
+  it stores five textures twice.
+- **Billiards Room (12):** the extra Japanese `furnitureinfo` row is a picture,
+  `gakub01`, at (-575, 250, -3710).
+- **`characterinfo`:** Japan has three `kdust` at z 190 in the basement hallway; the
+  USA has two, at z 120 and 130. The extra `treasuretable` row is `key_72` for room 57.
+- **`omark` tiles:** four of the six have `not_transparent` 1 in the USA, 0 in Japan.
+- **`map4` `characterinfo`:** `dluige03` is `invisible` 1 in the USA, 0 in Japan.
+- **`escape_12`** has one more first point in Japan (-2040, 260, -3880); **`escape_18`** two more,
+  near (-1540, 260, -4150).
+- **Same rows, different bytes:** `eventinfo`, `keyinfo`, `polygoninfo`, `generatorinfo`,
+  `enemyinfo` and `observerinfo` of map 2 differ only in bytes after the end of
+  strings, which are leftover memory of the export tool (formats.md).
+- **Models:** the sounds of `boy` (`deru`, `syutugen`) have volume 97 in the USA and
+  127 in Japan; the shock sound of `father` starts at frame 0 instead of 9.
+- **Music archive:** `HeyHoo.com` and `Demo_Star.com` are only on the USA disc (89 entries
+  against 87). 27 other entries differ. `Fishing_Event` has 11,360 bytes in the USA and 96
+  in Japan. `Mario02.com` 22,848 against 27,808, `PianistQuiz01` 1,312 / 768,
+  `PianistQuiz02` 1,632 / 832, `PianistQuiz03` 608 / 800.
+- **Banner in the console menu (`opening.bnr`):** the picture says "Luigi's Mansion" in the USA and
+  "Luigi Mansion" in Japan; the texts differ.
+- **All 189 `.prm` files are the same,** and all other loose files not named here or in
+  version_differences.md.
+- **Only on the USA disc:** `Game/game_usa.szp`, `Kawano/ENGLISH/` (8 files), 13 pictures in
+  `Ending/English/`, `Movie/pikminS.h4m`. No file is only on the Japanese disc.
+
 ## Text only in the Japanese executable
 
 The Japanese version keeps the messages the USA one has in English. Our

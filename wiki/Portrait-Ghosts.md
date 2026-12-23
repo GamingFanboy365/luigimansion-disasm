@@ -5,12 +5,12 @@ King Boo has a name picture (number 24) but no entry in the list.
 
 | List no. | Name | Title | Age | Internal name | Placed in |
 |---|---|---|---|---|---|
-| 1 | Neville | The Bookish Father | 42 | `father` | Study |
-| 2 | Lydia | The Mirror-Gazing Mother | 34 | `mother` | Master Bedroom |
+| 1 | [Neville](Neville-and-Lydia.md) | The Bookish Father | 42 | `father` | Study |
+| 2 | [Lydia](Neville-and-Lydia.md) | The Mirror-Gazing Mother | 34 | `mother` | Master Bedroom |
 | 3 | Chauncey | The Spoiled Baby | 1 | `bbaby` | by the code, not by a table |
 | 4 | Mr. Luggs | The Glutton | 30 | `eater` | Dining Room |
 | 5 | The Floating Whirlindas | The Dancing Couple | ??? | `dancer` | Ball Room |
-| 6 | Melody Pianissima | The Beautiful Pianist | 26 | `pianist` | Conservatory |
+| 6 | [Melody Pianissima](Melodys-Sheet-Music.md) | The Beautiful Pianist | 26 | `pianist` | Conservatory |
 | 7 | Shivers | The Wandering Butler | 72 | `situji` | [hallway 18](Hallways.md) (his row in the table says 6) |
 | 8 | Madame Clairvoya | The Freaky Fortune-Teller | ??? | `uranai` | Fortune-teller's Room |
 | 9 | Spooky | The Hungry Guard Dog | 4 | `dog01` | Boneyard |
@@ -24,9 +24,9 @@ King Boo has a name picture (number 24) but no entry in the list.
 | 17 | Boolossus | Jumbo Ghost | ??? | `btelesa` | by the code, not by a table |
 | 18 | Jarvis | The Jar Collector | ??? | `htubone` | by the code, not by a table |
 | 19 | Vincent Van Gore | The Starving Artist | 59 | `gaka` | The Artist's Studio |
-| 21 | Sue Pea | The Dozing Girl | 7 | `girl` | Guest Room |
+| 21 | [Sue Pea](Sue-Peas-Sleep.md) | The Dozing Girl | 7 | `girl` | Guest Room |
 | 22 | Clockwork Soldiers | The Toy Platoon | ??? | `doll1` | Clockwork Room |
-| 23 | Sir Weston | The Chilly Climber | 30 | `snowman` | Cold Storage |
+| 23 | [Sir Weston](Sir-Westons-Ice.md) | The Chilly Climber | 30 | `snowman` | Cold Storage |
 
 "Placed in" is the room in the map's character tables. Uncle Grimmly is only in
 the second set of tables, the one with the prefix `teiden` ("power cut").

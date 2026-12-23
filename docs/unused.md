@@ -889,6 +889,264 @@ row named `burn`. No table on the disc has such a row. All big fires come from
 parameters but no caller. Kinds 5 and 9 start with length 0 and grow; kind 6
 is turned into 5 at the start.
 
+## A second search: models, paths, settings and text
+
+"Code" evidence was read in `main.dol`, "data" in the files, and "inferred" marks our conclusions. The search covered every function,
+every string of `main.dol`, every table of every map and all 99 event scripts. One item was tried in an emulator: with `kuma24` written over
+`moku24` in the furniture table of map 2, the teddy bear stood in the Nursery.
+
+### Models and pictures
+
+#### Files no code or data refers to (add to the table)
+
+The eight format strings that build paths are `/Event/event%02d.szp`,
+`/Nakamura/up%s`, `/param/ctp/%s.prm`, `/param/th/EnItem_%s.prm`,
+`/param/th/EnHeartItem_%s.prm`, `%s%d.szp`, `escape_%d` and `gate%d`. None can
+make one of these names.
+
+| Path | Status | What it is (looked at) |
+|---|---|---|
+| `Iwamoto/map2/gidemap.szp` (232,480 bytes, 21 June 2001) | confirmed unreferenced | An older map for the Game Boy Horror. The game uses `guidemap.szp` in the archive inside `main.dol`. The old one marks Luigi with a small armless doll of him instead of his head, has plain grey doors without keyholes, one key model instead of five, and a mansion model with 183 parts instead of 188; the block at the back of the building is missing. |
+| `model/elh.szp` (19 June 2001) | confirmed unreferenced | A white, headless creature with long arms ending in points. Six animations: `taiki` (wait), `tojo` (appear), `attack`, `damage`, `idol`, `idor` (probably move left and right). No textures. |
+| `Map/map5.szp:map5/j3d_effect/d49_elhcore`, `d50_ehlcorew`, `d51_elhcorei` | confirmed unreferenced | Three glowing balls with lightning inside: brown, blue and icy white. Map 5 itself is never loaded, and `core_ef` is in no string. With `elh_fire_a/b` and `elh_ice_a/b` (already listed) they suggest that the creature had a core and came in element forms (inferred). |
+| `model/net01.szp` (26 April 2001) | confirmed unreferenced | A torn cobweb, one still key. |
+| `model/beam.szp` (26 March 2001) | confirmed unreferenced | A flat turquoise glow, keys `deru` (appear) and `fuyuu` (float). |
+| `Map/map3.szp:map3/j3d_effect/d45_doki_b` | confirmed unreferenced | A purple heart. Only `doki_a` is named in the code. |
+| `Kawano/res_kwnx.szp` (5 April 2001) | confirmed unreferenced | One picture, `hand1.bti`: a white hand, 128 x 208. Another `hand1.bti` is in `Game/game.szp`; no code string or layout names it in either version. |
+| `Nakamura/up/bg.bti`, `bg_kupa.bti` | confirmed unreferenced | A grey stone wall and a purple cloth pattern, textures of the close-up backgrounds. |
+| `Nakamura/up/up_kabe.mdl`, `up_kupa.mdl` | confirmed unreferenced | Older close-up backgrounds. The game takes both from `gallery.bin` (`/misc/up_kabe.mdl`, `/misc/up_kupa.mdl`). The loose Bowser wall is larger (59,456 against 35,564 bytes), with a carved head above and a rail below. |
+| `Kawano/ENGLISH/res_slct.szp`: `e_tx_erased_2a`, `2b`, `3a`, `3b` | confirmed unreferenced | "File 2 is corrupted. It must be erased." and the same for file 3, each with its shadow. The screen layouts name only `e_tx_erased_1a/1b` ("Your saved data was corrupted. It has been erased."). USA disc only. |
+| `kawano/dmman/m_window3.bti` | confirmed unreferenced | A speech bubble with its tail on the right. The code names `m_window2`, `4` and `5`. |
+| `Kawano/res_acnt.szp`, `res_cont.szp`, `res_aaa1`-`4.szp`, `Game/game.szp` | confirmed unreferenced in USA | Japanese copies next to the ones in `Kawano/ENGLISH/` and `game_usa.szp` that the USA program names. |
+
+#### Four characters without a type number (confirmed)
+
+`CharArc_Table` has 262 character archives. Code reaches them through
+`ObjType_GetId`, which reads the id column of `ObjType_Table` (381 types). Four
+ids are in no row: 54 `kibako01` (a wooden crate), 81 `bottle01` (a wine
+bottle), 112 `flag` (a pole with a white flag) and 129 `shadow`.
+
+`shadow.szp` (13 July 2001) is a complete enemy: a purple shadow with a huge
+mouth, nine animations (appear, wait, attack, laugh, struggle, shock, annoyed,
+sucked in, vanish), five sound lists and hit timing for the attack. The shadows
+the game uses are other models (`bshadow`, `bshadow2`, `bfire`).
+
+#### 21 ghosts for the painting machine (table confirmed; candidate as a whole)
+
+In event 2 the Professor turns caught ghosts into paintings.
+`EvtActors_PortraitEntries` (`8036E52C`, 24 records of 0x18 bytes) gives for each
+ghost a floating soul (`obasoul1`), the figure for the machine, the painting in
+three grades (`obaNNg1`-`g3`) and a number 0 or 1. The first 22 records all have
+`oba01n` as the figure, a plain blue drop with two yellow eyes. Only King Boo
+(`oba23n`) and the last record, Mario (`oba00n`), have their own.
+
+But the disc holds `model/oba02n.szp` to `oba22n.szp` (382,624 bytes): the
+matching stretched figure of each ghost. The numbers follow the order of
+`PortraitGhost_ObjTypes` (`80338580`): 02 Lydia, 03 Chauncey, 04 the Whirlindas ...
+21 the three soldiers, 22 Sir Weston. The pictures of all 21 agree with that.
+Number 01 is Neville's place, so he is the only one without a figure of his own.
+All have the same three animations `kinuno0`-`2`. Their types (100, 289, 293 and so
+on in steps of 4 to 365) are in no map table, script or spawn call found. The
+Japanese table and files are the same.
+
+#### 45 pieces of furniture in room archives (confirmed)
+
+`RoomArc_LoadAnms` is the only caller of `RoomArc_AddBin`. For each
+`furnitureinfo` row of the room it asks for `/` + `dmd_name` + `.bin`; the room
+shell is always `/room.bin`. So a model without a row in its own room cannot be
+loaded. 45 of 555 models are like that (840,608 bytes):
+
+| Room | Models |
+|---|---|
+| 0 Butler's Room | `ozou` (blank square) |
+| 3 | `pic10` |
+| 4 Mirror Room | `oisu` (armchair), `otuku` (round table) |
+| 7, 30 hallways | `room.` (file name `room..bin`): a second copy of the hallway itself |
+| 10 Ball Room | `gakub12` (flower picture) |
+| 11 Boneyard | `a_kui_1` (post) |
+| 12 Billiards Room | `isu12_1` (striped armchair), `desk35_2` (table), `gakub01` (picture; used in Japan) |
+| 13 Projection Room | `chiku` (gramophone, with two animations) |
+| 17 | `pic10` |
+| 20 | `tana` (green shelf with bottles, two animations) |
+| 24 Nursery | `kuma24` (teddy bear), `bat` (a stick with purple flowers) |
+| 25 The Twins' Room | `tak25` (toy truck with trailer) |
+| 28 Guest Room (two archives) | `lamp1` (bedside table with lamp, two animations) |
+| 29, 30 | `tubo30_1`; `chest` (two animations) |
+| 33 Master Bedroom | `bednul` (blank square), `pic33_1`, `pic33_2` |
+| 34 Study | `hasi34_1` (ladder), `pic34_1`, `pic34_2` (empty frames) |
+| 36 Sealed Room | `tubo36` (golden pot) |
+| 37 | `a_plan_2`, `a_plan_4` (plants; the used ones are `a_plant_*`) |
+| 42 Washroom | `bank42` (toilet), `pic42` (painting with eyes in the dark), `tana42` (cabinet) |
+| 50 Telephone Room | `trick` (wooden board, two animations) |
+| 55 Ceramics Studio | `oisu1` to `oisu4` (jars standing on stools), `otubo9` (red jar) |
+| 59 Balcony | `o_two5` (two flower pots) |
+| 61 Cold Storage | `a_ligh_2` (round lamp covered in ice) |
+| 65, 66, 67 | `break` (the breaker, in the wrong room, two animations); `a_boar_1`, `a_wate_1`; `b1_c_67` |
+
+Two more leftovers: `room_14` has `kabe14_1.anm` without a row, and the row of
+the chandelier `syan45` (room 45, Bathroom) names a model its archive lacks. What
+the game does with that row was not traced.
+
+#### 58 animations with no motion number (confirmed for the tables)
+
+An animation is reached through `MotionTbl_ByObjType` (motion number to key
+number), or, for Luigi, through the key lists in `PlayerOverlayAnimParams_*`, or
+directly in `Event06_UpdateModels` (keys 4-7 of `dmario`, key 1 of `dkoppa`). Of
+1,385 animations, 58 in 31 archives of characters with a type are in none of
+these. Same list in Japan. The ones that look like something:
+
+| Character | Animations |
+|---|---|
+| Professor E. Gadd (`lohakase`) | `run`, `walk01`, `walk02` |
+| Mr. Luggs (`eater`) | `attack02`, `fly01`, `wait01b`-`d`, `wait02` |
+| Sir Weston (`snowman`, file `yukiyama`) | `damage`, `frafra` (dizzy), `taore` (fall), `okiru` (get up) |
+| Chauncey (`baby`) | `futtobi`, `ressei`, `sakki`, `yuusei` (thrown, losing, before, winning) |
+| Slim Bankshot (`hustler`) | `chance`, `nigeru01`, `wait01` |
+| Henry and Orville (`boy`) | `fuyuu`, `kuyasii`, `noru2`, `noru3` (two more ways to sit in a toy) |
+| Miss Petunia (`fat`), Lydia (`mother`), Neville (`father`) | `hide`; `poze`; `ou` |
+| others | `warau` (laugh) for the Purple Puncher and Flash (`obake02`), `kuyasi` (`heypo`), `wait` and `kieru` (`tenjyo`), `kamae` (`dancer2`), `biribiri` (electric shock) for the hearts, King Boo, the Boos and Bowser's body, and older copies of demo keys |
+
+An animation that has a motion number is not proven to be played.
+
+#### Types nothing was found to create (candidate)
+
+No table row, script text or constant in the 98 spawn calls: `kinopio2`, `boy2`,
+`ball1`, `ball2` (a round blue monster with a wide mouth), `telesa1`, `rat2`,
+`ibookb`, `okeito1` (a pink wool ball), `eldoor03`-`06` and `oba02n`-`oba22n`
+(above). `boy2` and `ibookb` are still tested for in `AEnTwins_EnterInit` and
+`AEnBeam2_EnterInitKind`. A number read from memory would not show.
+
+### The map tables
+
+#### 186 of the mansion's 355 paths (confirmed)
+
+A path is always fetched with `Mission_GetPathResource` (`800B9EE4`). The names
+come from: the column `path_name`, `railinfo` rows with `use` 1 and their `next`,
+the constant `eskul_01`, and `escape_%d`. 186 paths in `Map/map2.szp` match none
+of these and appear in no script or table. The same 186 are on the Japanese disc.
+`hustler` and `mother` are probably unused as well (their names only match other
+strings).
+
+| Paths | Where they run |
+|---|---|
+| `kedama0`-`25`, `kdm0` (*kedama* = ball of fluff) | from Nana's Room (46) through hallways 44, 43, 26, 64, 31, 19 into the Tea Room (47), Observatory (41) and Washroom (42); up to 51 points. Her three wool balls use only `kdm1`-`kdm3`, inside room 46 |
+| `situji0`-`25` | the butler: rooms 0, 5, 6, 7, 18, 53. He uses `s0`-`s7` |
+| `dance0`-`15` | Ball Room |
+| `waiter_01`-`03`, `w1_5`, `w1_6`, `w2_7`, `spline6`, `spline6_2` | Dining Room |
+| `heypo_60_4`-`12`, `poo_60_1`, `001`, `hasigo4`, `obake_60_2`, `_3` | Roof (60) |
+| `heypo_01`-`04`, `heypo_10_4` | Ball Room |
+| `everytime_hide`, `everytime_hide01`-`04` | Kitchen 8 (two), rooms 0, 11, 17 |
+| `sudden_01`-`05` | rooms 53, 9, 18, 8, 9 |
+| `bdemo`, `bfire0`, `skul_01`, `skul_02`, `skul_16_3` | Graveyard |
+| `bshadow_1`, `fire0` | Secret Altar (70), 10 points each |
+| `goldrat10`, `goldrat_1` | Safari Room (52): an eleventh gold mouse path; rooms 49/54 |
+| `baby_weapon`, `ball_01`, `telesa_03` / `jemini_box`, `ball_02` | Nursery / The Twins' Room |
+| `hustler_01`, `hustler_02`, `poo_02` | Hidden Room 1, Billiards Room |
+| `excape_62` | an old copy of `escape_62` with a misspelt name |
+
+That the wool balls were to roll through the hallways, or that the butler walked
+more, is inferred from names and places only.
+
+Other maps: map 3 `kakure1`, `mg_path`, `spline1`, `spline2`; map 13 `bfire1`,
+`bshadow0`; map 6 all seven (`test0`-`6`).
+
+- **Curves that nothing draws.** 43 path tables store handles for curves
+  (`pnt1_*`, `pnt2_*`). `ToolData_InterpolatePnt0Path` goes in straight lines and
+  no code asks for those columns. Only `spline5` of map 0 would look different.
+
+#### Tables and columns no code asks for (confirmed)
+
+Column names reach the code through `Jmp_HashName` and the `ToolData_Get*`
+functions; every call was resolved.
+
+- **Tables:** `groupinfo` and `soundgroupinfo` in every map (`itemtable` is
+  already listed). `groupinfo` is the scene tree of the map tool.
+- **`scale_y`, `scale_z`** in all tables. `scale_x` is read only from `objinfo`
+  (chandeliers). One furniture row has a `scale_z` of 3.75 without effect.
+- **`HealValue`** in `iteminfotable`: 10, 20 and 50 for the small, medium and
+  large heart. The code does not ask for it. (The column name was found by its
+  hash and fits the values.)
+- **`railinfo`:** `no`, `num_pnt`, `type`, `closed`. **`observerinfo`:** the
+  always empty 0x0402C96. **Path tables:** `id`, 0x061DCB2, 0x0D9B7C6, 0x0809B31.
+- **`ignore_pointer`:** `MapColQuery_GetFloorHeightIgnPtr` hashes the name and
+  drops the result; the column is 0 everywhere.
+
+### Settings (`.prm`)
+
+Checked by running the start-up code of all 52 parameter sets on paper (constant
+propagation) and comparing names, types and defaults with the 189 files.
+
+- **Spooky's settings are in the wrong folder (confirmed).** `AEnDog_Ctor` loads
+  `/param/AEnDog.prm`. The file on both discs is `param/th/AEnDog.prm`, so the
+  values in the program stay. 24 of 25 are the same. The other one is
+  `sClinchValue`: 5 in the file, 10 in the program. `AEnDog_OnPlayerContact` sends
+  it to Luigi as the hold counter, the one that is 5 for the Grabbing Ghosts.
+- **`param/th/SaEnAtBodyPress.prm` (confirmed):** no string has its path. It asks
+  for a damage of 30.
+- **Seven files for characters that do not exist (confirmed):** `heypo9`,
+  `heypo10`, `iyapoo21` to `iyapoo25` in `param/ctp/`. The loader puts the names of
+  the object types into `/param/ctp/%s.prm`, and no type has these names.
+- **Entries the program does not know (confirmed).** They are skipped when the file
+  is read: `mFrightenLevel` (28 files; 1 in 25, 0 in three), `mAttackPattern2` (6 files,
+  always 4), `mHasCoin` (4 files, 0), `mFlag` (10 files), `mKiryuCount` and `mNumGround`
+  in `ctp/heymask` and `ctp/heymask2`, `sCallSoundY` in `EnKey`, and `sFirstDir`,
+  `sReflectWall`, `sReflectFloor` in `EnThrowUpMask`. That last file lacks `sFriction`
+  and `sReflect`, which the program has in their place.
+- **Registered, loaded, never read (confirmed):** Spooky's `sHowlHome`,
+  `sClinchPhase`, `sClinchOmega`, `sFloorRef`, `sPower`; `sCountWin` of `AEnFamily`.
+  All 26 settings of the common enemy set (`EnemyParam`) are read. For the sets
+  that code reaches through a pointer (trees, elements, spears) this was not
+  decided.
+
+### Text
+
+Message lines no script shows (USA; `<SPEAK>` and `<CHOICE>` of all scripts).
+Line numbers start at 0. `event26` and the lines already in this file are left out.
+
+| Event | Line | Text |
+|---|---|---|
+| 1 | 0, 1, 8 | "Aaahhhh!", "... Ugh!", "Waggawaggawagga!" ("dummy" in Japan) |
+| 8 | 19, 20, 31 | "Please tell me!", "All right then! I see! I'll tell you all about it!", "Oh, and...by the way..." ("dummy" in Japan) |
+| 85 | 6 | "Go, loser!!!!" (Japan: "そーれ！", "Here goes!") |
+| 11, 42, 80 (Japan only) | 0 | "・・・イ・・ジ・・ん・・", broken pieces of Luigi's name |
+
+`event53` also has labels for a group 35, four lines that were never written.
+
+### Sound
+
+- **Two of three scene presets (confirmed).** `AudioSys_ResetForScene` picks the
+  number of voices and the echo settings by a scene number. Both callers of
+  `Sound_ResetForScene` pass 0, so voice table entries 1 and 2 and the second echo
+  preset of `JaiInit.aaf` are not used. Layout: formats.md.
+
+## Leftovers of the clock and small values
+
+- **Hidden mansion clock (confirmed).** `HudTimer_Create` (`80044420`), `HudTimer_LoadTextures` (`800444A4`), `HudTimer_Update` (`8004463C`)
+  and `HudTimer_Draw` (`80044C4C`) load `/kawano/newtime/` (`ntime.bti` "AM", `ncolon.bti` ":", `ntime_w.bti` a frame of 16 pieces,
+  `nt_w0`..`nt_w15` one lit piece each) and prepare `PlayTime_Hours`:`PlayTime_Minutes` each frame. The draw needs `GameHud_Mode` (`804D846C`) == 1.
+  Every store to that word writes 3 or 4 (`GameHud_LoadGbhTextures`, `GameHud_SetModeForDemoBegin` `8003EA78`,
+  `GameHud_SetModeForDemoPlayback` `8003EA84`), so it is loaded and updated but never drawn.
+  Note: the existing entry "Play-time seconds" says hours and minutes are read by `HudTimer_Update`. That is right, but its result is not shown.
+- **Time condition without effect (confirmed that nothing uses it).** `SaEnCheckTime` (`SaEnCheckTime_ExecState` `8014FEFC`, condition type 4 in
+  `EnCondStrategies_GetStrategyId` `800E4410`) compares the play clock with arg1:arg2 to arg3:arg4. The only rows with `cond_type` 4 on the disc are the
+  telephones `tel1`..`tel3` in `teidenobserverinfo` of map 2, and only `EnGhostA`, `EnItem` and `EnKansi` create condition strategies; the
+  telephone class does not. That telephones were meant to ring by the clock is an inference.
+- **Spooky's `sPercentHowl` (candidate).** 0 in `aendog.prm`; `AEnDog_ExecAruku2_S0F` rolls against it, so state 5 is never entered by this roll.
+- **`NoiseBytes_Fill` (candidate).** `SceneBoot_Init` fills 0x2000 bytes with random 4-bit values; we found no reader.
+
+## Leftovers around Mr. Bones
+
+- **Paths for more Mr. Bones (candidate).** `Map/map2.szp:path/` has ten `skul_*` paths. Only five are named by a `skul` row of `enemyinfo`
+  (`skul_16_1`, `16_2`, `16_4`, `50_1`, `50_2`). The other five, `skul_01`, `skul_02`, `skul_16_3`, `skul_23_1` and `skul_23_2`, are named by no
+  character table of the map (every `jmp/*.tsv` was searched) and by no string in `main.dol`.
+  - `skul_01` and `skul_02` have 4 points each at height 0 and run along the west and east side of the Graveyard, from its front to its back: a circuit round the whole
+    yard, unlike the three-point paths that are used.
+  - `skul_16_3` (3 points, Graveyard) is the only one of the five that still has a row in `railinfo`. The path that is used instead, `skul_16_4`, has none.
+  - `skul_23_1` and `skul_23_2` (3 points each) carry the number of the Courtyard (23), and their points lie there (x 1700 to 3160, z -6360 to -6240): the
+    naming suggests that two Mr. Bones were planned for the Courtyard (inferred).
+- **`mNumAtkOrooro` = 2 of `skul.prm` has no effect (confirmed in the code).** `EnGhostA_EnterOroro` passes it as the number of rounds, but the motion `kuyasi` (64 frames) does
+  not loop, and `EnThought_UpdateActionDone` ends a non-looping motion after one pass. Mr. Bones is startled once, not twice.
+
 ## Game modes (not unused; recorded for reference)
 
 `main.dol` has a table of 8 game modes at `0x8021DB20`. Each entry is a

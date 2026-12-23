@@ -328,6 +328,8 @@ class Anchor:
         self.kinds: set = set()
         self.why: List[str] = []
 
+UNUSED_RUN = 3     # see Model._unproven_heads(), d
+
 
 class Model:
     def __init__(self, dol_path=DOL_PATH, symbols=SYMBOLS, splits=SPLITS, asm_dir=ASM_DIR, head_guard=True, head_cap=None):
@@ -502,6 +504,22 @@ class Model:
                 out.setdefault(i, addrs[last])
         return out
 
+    def _names(self, fa: int) -> set:
+        """What a function calls or refers to."""
+        if not hasattr(self, "_code_names"):
+            self._code_names = {f.name: f.addr for f in self.funcs}
+        out = {a.addr for a in self.access[fa] if a.addr is not None}
+        return out | {self._code_names[n] for a in self.access[fa] if a.mode == "call"
+                      for n in [(a.callee or "").strip('"')] if n in self._code_names}
+
+    def _in_tables(self) -> set:
+        """Functions that a pointer in the data sections leads to."""
+        if not hasattr(self, "_tables"):
+            code = {f.addr for f in self.funcs}
+            self._tables = {w for sec in (".rodata", ".data", ".sdata") if sec in self.sec_range
+                            for a in range(*self.sec_range[sec], 4) for w in [self.dol.u32(a)] if w in code}
+        return self._tables
+
     def _unproven_heads(self) -> Dict[int, int]:
         """function address -> region, for functions at the start of a region that
         cannot be shown to belong to it.
@@ -528,7 +546,10 @@ class Model:
           c. it lies after the last place where R's start can be: anything in
              a core that follows an undecided stretch, and, where the start
              comes from two copies of one constant and not from a `__sinit`,
-             everything from the last candidate on."""
+             everything from the last candidate on;
+          d. it or a function before it starts a run of three functions that A does not
+             name and no table holds. What follows a `__sinit` is there because its file
+             needs it (kind U of tools/tu_walls.py, which scores it)."""
         surely_after = self._after_last_candidate()
         keys: Dict[int, set] = {}
         vals: Dict[int, set] = {}
@@ -594,6 +615,17 @@ class Model:
                 if j is None:
                     break
                 s = j
+            # d. three functions in a row that the previous region has no use for
+            pl = by_region.get(r - 1, [])
+            if s > 0 and any(fa in self.sinits for fa in pl):
+                needed = set().union(*(self._names(fa) for fa in pl))
+                run = 0
+                for i, fa in enumerate(fl):
+                    run = 0 if fa in needed or fa in self._in_tables() else run + 1
+                    needed |= self._names(fa)
+                    if run == UNUSED_RUN:
+                        s = min(s, i - UNUSED_RUN + 1)
+                        break
             # a. duplicates against the last unit of the previous region
             pl = by_region.get(r - 1, [])
             if s > 0 and pl:
@@ -1697,7 +1729,7 @@ def existing_ranges(model: Model) -> Dict[str, List[Tuple[int, int]]]:
 
 def close_slivers(model: Model, ranges: List[Range]) -> List[str]:
     """dtk emits no unit for a leftover of a few bytes that ends in padding or, at the end
-    of a section, off a 4-byte boundary, so an
+    of a section, off a 4-byte boundary, or that is zero up to an 8-byte boundary, so an
     object in there would be lost: give it a neighbour to share a piece with."""
     notes = []
     fixed = existing_ranges(model)
@@ -1709,7 +1741,9 @@ def close_slivers(model: Model, ranges: List[Range]) -> List[str]:
         for s, e in zip(*edges):
             objs = [o for o in model.objs if o.section == sec and s <= o.addr < e] if 0 < e - s < 8 else []
             below = next((r for r in ranges if r.section == sec and r.end == s), None)
-            if objs and below is not None and (objs[-1].addr + objs[-1].size < e or e % 4):
+            # four zero bytes in front of an 8-byte border look like padding to dtk
+            blank = bool(objs) and s % 8 != 0 and e % 8 == 0 and (sec in (".bss", ".sbss") or not any(model.dol.read(s, e - s)))
+            if objs and below is not None and (objs[-1].addr + objs[-1].size < e or e % 4 or blank):
                 below.end = model.obj_at(below.end - 1).addr
                 below.end_pin = "-"
                 notes.append(f"{model.regions[below.region].name} {sec}: end moved back to {hx(below.end)} so that "

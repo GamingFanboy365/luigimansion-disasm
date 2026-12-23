@@ -8,15 +8,16 @@ and the project's own tools and docs.
 
 ## Update: file headers and alignment
 
-This is the current state of `splits.txt`: 419 units, 352 of them with at least one of these ranges. Splits went from 83.45% to 91.18%.
+This is the current state of `splits.txt`: 449 units, 390 of them with at least one of these ranges. This evidence took Splits from 83.45%
+to 91.18%. The borders in `.text` that followed from it ([tu_boundaries.md](tu_boundaries.md), "Data shows borders in the code") took it to 93.16%.
 
 | Section | Units with a range | Bytes | Share of section |
 |---|---|---|---|
-| `.rodata` | 106 | 43,168 | 86.5% |
-| `.data` | 289 | 1,454,608 | 92.8% |
-| `.bss` | 113 | 1,144,040 | 89.1% |
-| `.sdata` | 256 | 27,472 | 83.5% |
-| `.sbss` | 109 | 2,732 | 43.5% |
+| `.rodata` | 109 | 42,220 | 84.6% |
+| `.data` | 316 | 1,456,892 | 93.1% |
+| `.bss` | 129 | 1,208,120 | 94.3% |
+| `.sdata` | 283 | 27,640 | 84.7% |
+| `.sbss` | 125 | 2,988 | 48.0% |
 
 New evidence. The scores are from `tu_data_ranges.py --selftest`, for USA / Japan:
 
@@ -30,20 +31,22 @@ New evidence. The scores are from `tu_data_ranges.py --selftest`, for USA / Japa
 
 Two ideas were tried and dropped. One failed 7 of its 49 tests. The other had only one known case to test it on.
 
-**Ten units hold only data** (`auto/data_<start>.cpp`). Links, tables and alignment show that the content of each is one file. Whether that file
+**Eight units hold only data** (ten before the last borders in the code were placed) (`auto/data_<start>.cpp`). Links, tables and alignment show that the content of each is one file. Whether that file
 also has code is not known. `SystemFontData` is one of them, and there both ends are certain.
 
 **Seven older ranges became shorter or went away** (eight in the Japanese build), mostly because they ran over the start of another file.
 
-**What is still missing** is 2.8 points of `.bss`, 2.2 of `.data`, 0.3 of the other three, and 3.5 of code and constants (`.text`, `.sdata2` and others).
+**What is still missing** is 2.9 points of `.text`, 2.1 of `.data`, 1.5 of `.bss` and 0.3 of everything else.
 
 | Object | Why it is not assigned |
 |---|---|
-| `MemCard_State` (`.bss`, 1.0) | Its users are the first functions of `auto/core_801858E4.cpp`, which are not proven to belong to that file. |
 | `AudioDsp_ChannelBlocks`, `AudioThread_Work` (`.bss`, 0.8) | Used by functions in an undecided stretch of the sound engine. |
 | `NoiseBytes_Buffer` (`.bss`) | Two units use it. |
-| `CosTableS16` (`.data`) | Used from many files, and its stretch falls into seven pieces that nothing joins. |
+| `ObjType_CallbackTable` (`.data`) | 128 functions of `auto/core_800EA820.cpp` occur only in it. "A table is in the file of the functions only it holds" is right for 159 tables but wrong for 4, so it is not used. |
+| `SinTableS16`, `CosTableS16` (`.data`) | Used from many files, and its stretch falls into seven pieces that nothing joins. |
 | Map, demo and collision tables (`.data`) | Several pieces that nothing joins, or one file with no provable place in the order. |
+
+`MemCard_State` (50 KB of `.bss`) is placed now: the save functions that use it are a run that the file before them has no use for (kind U of `tools/tu_walls.py`).
 
 For the USA version, run the tool **without** `--extend`. That option keeps the older ranges that were too long.
 

@@ -417,7 +417,8 @@ class Closure:
                 if o is None:
                     continue
                 if o.section == ".sdata2":
-                    if o.size in (4, 8) and a.addr == o.addr and o.name.startswith(("lbl_", "@")):
+                    # an address is no load: it can be the end pointer of the array before the constant
+                    if o.size in (4, 8) and a.mode != "addr" and a.addr == o.addr and o.name.startswith(("lbl_", "@")):
                         self.edges.append((f.addr, o.addr, "F"))
                 elif m.is_literal(o) and o.addr not in m.switch_tables:
                     self.edges.append((f.addr, o.addr, "S"))

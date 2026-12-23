@@ -21,11 +21,19 @@ Splits:
   T  type records. The compiler emits a class's type record {name, base list}
      once in every file that needs it. Two copies of one record, reached from the
      vtables of two classes, put these classes in two files.
+  C  header copies. Nearly every file of the game starts its .data with a copy of the same constants (see
+     tu_headers.py), and at a few places padding that differs between the two builds shows a file's start.
+     Two functions tied to data on different sides of such a start are in two files.
+  U  unused run. What follows a file's __sinit are copies of inline functions and class members that the file
+     needs. Three or more functions in a row that it neither names nor holds in a table are not among them, so
+     the file ends before the first of them.
   E  stack frame style. Functions that restore the stack pointer before they read
      the return address back were built with other compiler settings than those
      that do it the other way round.
 
 Links:
+  G  data group: functions tied to data that alignment, tables and links prove to be of one file (the groups
+     of tu_headers.py).
   t  two vtables that reach the same copy of a type record are in one file, so
      are the nearest members of the two classes.
   V  span of a variable: the functions that name one variable, when they lie close
@@ -98,6 +106,7 @@ OUT_OF_PLACE = 10
 CALLBACK_REACH = 5
 CLASS_REACH = 12            # K, members
 DTOR_REACH = 4              # K, destructors and constructors
+UNUSED_RUN = 3              # U
 
 # .init has no literals and no variables. Its code runs from the start of the section to the
 # tables the linker makes for the start-up code.
@@ -149,6 +158,7 @@ def epilogue_style(insns) -> Optional[str]:
 
 class Walls:
     def __init__(self, splits_path: Path):
+        self.splits_path, self.chunk_order = splits_path, Counter()
         self.ctx = ctx = TP.Ctx(splits_path)
         self.res = TP.solve(ctx)
         self.m = ctx.m
@@ -165,10 +175,14 @@ class Walls:
         self.sect: Dict[str, List[Obj]] = {}
         for sec in (".rodata", ".data", ".bss", ".sdata", ".sbss"):
             self.sect[sec] = self._objects(sec)
-        self.splits: List[Split] = self.holes() + self.record_splits() + self.style_splits()
-        links = (self.record_links() + self.spans() + self.inversions() + self.callbacks() + self.classes())
+        group_links, chunk_splits = self.data_groups()
+        self.splits: List[Split] = self.holes() + self.record_splits() + self.style_splits() + chunk_splits
+        more_links, more_splits = self.more_evidence()
+        self.splits += more_splits
+        links = (group_links + more_links + self.record_links() + self.spans() + self.inversions() + self.callbacks() + self.classes())
         self.links = [l for l in links if l.lo < l.hi]
         self.dropped = [l for l in self.links if self.crosses(l.lo, l.hi)]
+        self.splits += self.unused_runs()
 
     def dist(self, a: int, b: int) -> int:
         return self.rank[b] - self.rank[a]
@@ -396,6 +410,95 @@ class Walls:
                     out.append(Link(p[-1], q[0], "t", f"{self.cls[a]} and {self.cls[b]} use the type record at {hx(x)}"))
         return out
 
+    # -- G, C ----------------------------------------------------------------------
+    def data_groups(self) -> Tuple[List[Link], List[Split]]:
+        import tu_data_ranges as TD
+        root, ctx = TD.ROOT, self.ctx
+        model = TD.Model(root / "orig/GLME01/sys/main.dol", root / "config/GLME01/symbols.txt", self.splits_path, root / "build/GLME01/asm")
+        found = TD.gather(model, "GLMJ01", False)
+        groups, copies = found.groups, model.headers
+        starts = sorted(set(copies.starts) | set(found.cuts))        # copies, and padding that differs between the builds
+        lo, hi = model.sec_range[".data"]
+
+        def part(a: int) -> Optional[int]:
+            return bisect.bisect_right(starts, a) - 1 if lo <= a < hi else None
+
+        index = {a: i for i, a in enumerate(ctx.addrs)}
+        same: Dict[int, List[int]] = defaultdict(list)
+        splits, last = [], None
+        for f in model.funcs:
+            if f.addr not in groups.p or f.addr not in index:
+                continue
+            i = index[f.addr]
+            same[groups.find(f.addr)].append(i)
+            parts = {part(a) for a in groups.group(f.addr) if a in model.obj_index} - {None}
+            if len(parts) != 1:
+                continue
+            k = parts.pop()
+            # the last piece is library data, which has no copies
+            if last is not None and last[1] != k and 0 <= last[1] < len(starts) - 1 and k >= 0:
+                splits.append(Split(last[0], i, "C", f"a file's data starts between theirs, at {hx(starts[max(k, last[1])])}"))
+                self.chunk_order[k > last[1]] += 1
+            last = (i, k)
+        return [Link(min(v), max(v), "G", "their data is one file's") for v in same.values()], splits
+
+    def more_evidence(self) -> Tuple[List[Link], List[Split]]:
+        """The kinds of tu_more.py, scored there."""
+        import tu_more as TM
+        more = TM.More(self.ctx, self.splits_path)
+        links = []
+        for k in TM.LINK_KINDS:         # by stretches: for some kinds one link alone is not enough
+            a = None
+            for gap, spanned in enumerate(more.cov[k] + [False]):
+                if spanned and a is None:
+                    a = gap - 1
+                elif not spanned and a is not None:
+                    links.append(Link(a, gap - 1, k, f"kind {k} of tu_more.py"))
+                    a = None
+        return (links,
+                [Split(a, b, k, why) for k in TM.SPLIT_KINDS for a, b, why in more.splits[k] if a < b])
+
+    # -- U ---------------------------------------------------------------------------
+    def tails(self):
+        """(first function of the file or later, __sinit, end of the proven tail) of every __sinit; the end of
+        the tail follows from links alone."""
+        ctx = self.ctx
+        cov = self.link_cov()
+        index = {a: i for i, a in enumerate(ctx.addrs)}
+        inits = sorted(index[a] for a in self._sinit_addrs() if a in index)
+        for before, s in zip([-1] + inits, inits):
+            e = s
+            while e + 1 < ctx.n and cov[e + 1]:
+                e += 1
+            yield before + 1, s, e
+
+    def link_cov(self) -> List[bool]:
+        cov = list(self.cov)
+        for l in self.links:
+            if l not in self._dropped():
+                cov[l.lo + 1:l.hi + 1] = [True] * (l.hi - l.lo)
+        return cov
+
+    def used_by(self, t: int, lo: int, hi: int) -> bool:
+        """A table holds function t, or one of the functions lo..hi names it."""
+        return bool(self.ctx.data_refs.get(t)) or any(lo <= x <= hi and x != t for x in self.calls[t] | self.handed[t])
+
+    def unused_runs(self) -> List[Split]:
+        ctx, out = self.ctx, []
+        for lo, s, e in self.tails():
+            run: List[int] = []
+            t = e + 1
+            while t < ctx.n and len(run) < UNUSED_RUN and t not in ctx.ctor_of and ctx.addrs[t] not in self._sinit_addrs():
+                if not ctx.is_pad[t]:
+                    if self.used_by(t, lo, t):
+                        run = []
+                    else:
+                        run.append(t)
+                t += 1
+            if len(run) == UNUSED_RUN:
+                out.append(Split(e, run[0], "U", f"{', '.join(ctx.names[x] for x in run)} are not used by the file of {ctx.names[s]}"))
+        return out
+
     # -- E -------------------------------------------------------------------------
     def style_splits(self) -> List[Split]:
         self.runs: List[list] = []
@@ -560,13 +663,13 @@ def selftest(w: Walls) -> List[str]:
     out = [f"{len(w.sure)} known boundaries and {len(w.old_splits)} known splits to test against", "",
            "Links. A link that spans a known boundary is wrong, or the boundary is. The control moves every",
            "link by 5 to 60 functions and shows how often chance alone would hit a known boundary.", ""]
-    names = {"t": "shared type record", "V": "span of a variable", "I": "inversion", "B": "callback", "K": "class"}
+    names = {"G": "data group", "t": "shared type record", "V": "span of a variable", "I": "inversion", "B": "callback", "K": "class"}
     for kind, text in names.items():
         n, bad, ctl = link_score(w, [l for l in w.links if l.kind == kind])
         out.append(f"  {kind}  {text:20} {n:5} links, {len(bad)} wrong, control {100 * ctl:.0f}%")
         for l in bad:
             out.append(f"       {hx(ctx.addrs[l.lo])}..{hx(ctx.addrs[l.hi])} spans {hx(addr(w.crosses(l.lo, l.hi)))}: {l.why}")
-    independent = [(s.lo, s.hi) for s in w.splits if s.kind in "TE"]
+    independent = [(s.lo, s.hi) for s in w.splits if s.kind in "TEC"]
 
     def wrong(l: Link, known) -> bool:
         i = bisect.bisect_right(known, l.lo)
@@ -610,9 +713,23 @@ def selftest(w: Walls) -> List[str]:
             runs_bad += n > 0
         out.append(f"  {name:26} {hits / 200:6.2f} mistakes in {used / 200:6.1f} links on average; {runs_bad / 2:.0f}% of the runs have one")
     out += ["", "Splits. A split is wrong when links prove that all functions in it are in one file."]
-    for kind, text in (("H", "holes"), ("T", "type records"), ("E", "stack frame style")):
+    for kind, text in (("H", "holes"), ("T", "type records"), ("E", "stack frame style"),
+                       ("C", "header copies"), ("U", "unused runs")):
         c = split_score(w, [s for s in w.splits if s.kind == kind])
         out.append(f"  {kind}  {text}: {sum(c.values())}: " + ", ".join(f"{v} {k}" for k, v in sorted(c.items())))
+    out.append(f"  C  order: {w.chunk_order[True]} go up as they must, {w.chunk_order[False]} go DOWN")
+    runs: Counter = Counter()
+    total = 0
+    for lo, s, e in w.tails():
+        k = best = 0
+        for t in range(s + 1, e + 1):
+            if not ctx.is_pad[t]:
+                total += 1
+                k = 0 if w.used_by(t, lo, e) else k + 1
+                best = max(best, k)
+        runs[best] += 1
+    out.append(f"  U  {total} functions after a __sinit are proven to be in its file by other links. Longest run that the file does not "
+               f"use: " + ", ".join(f"{k} ({v} files)" for k, v in sorted(runs.items())) + f"; limit {UNUSED_RUN}")
     conf = list(w.hole_conflicts)
     for s in conf:
         out.append(f"     not usable, the users on both sides are out of order: {s.why}")
@@ -626,6 +743,9 @@ def selftest(w: Walls) -> List[str]:
     cov, allsp, _pick, _p = w.solve()
     bad = [s for s in allsp if all(cov[k] for k in range(s[0] + 1, s[1] + 1))]
     out += ["", f"All kinds together: {len(allsp)} splits, {len(bad)} of them contradicted by the links"]
+    for a, b in bad:
+        out.append(f"     {hx(ctx.addrs[a])}..{hx(ctx.addrs[b])}: " + "; ".join(
+            f"{x.kind} {x.why}" for x in w.splits + w.links if (x.lo, x.hi) == (a, b) or (isinstance(x, Link) and x.lo < b and x.hi > a and x not in w._dropped()))[:900])
     # hide each boundary that is sure from the older evidence
     c = Counter()
     edges = sorted(w.pins)
@@ -644,6 +764,17 @@ def selftest(w: Walls) -> List[str]:
             c["missed, another boundary beside it found"] += 1
         else:
             c["missed"] += 1
+    # hide two neighbours at once: is the second one still seen when the first one could explain it?
+    pairs: Counter = Counter()
+    for j in range(1, len(edges) - 2):
+        a, b = edges[j], edges[j + 1]
+        if a not in sure or b not in sure:
+            continue
+        pick = TC.choose(TC.stretches_between(edges[j - 1], edges[j + 2], allsp, cov), lambda s: addr(s[1]) - addr(s[0]))
+        seen = sum(any(s[0] <= k <= s[1] for s in pick) for k in (a, b))
+        pairs[("neither is", "one is", "both are")[seen]] += 1
+    pair_text = ", ".join(f"{k} found {v}" for k, v in pairs.most_common())
+    out.append(f"Each of {sum(pairs.values())} pairs of neighbours hidden together: {pair_text}")
     out.append(f"Each of {len(sure)} sure boundaries hidden: " + ", ".join(f"{v} {k}" for k, v in c.most_common()))
     return out
 

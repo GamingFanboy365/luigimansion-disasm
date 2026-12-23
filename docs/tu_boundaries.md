@@ -925,8 +925,37 @@ between `memset` and `TRK_FillMem`. The 312 bytes in between hold three function
 - `801B13C0-801B3218`, `801A16C0-801A3080`, `8018DAE0-8018F114`, `80200C74-802020D8`: same as the first point.
 - `tu_walls.py` could decide 19,924 bytes more over the whole of `.text`. That part below `80100000` has not been applied.
 
+## Data shows borders in the code
+
+`tools/tu_walls.py` now uses the evidence of `tools/tu_more.py` as well, for all of `.text`, and three new kinds. This replaces the state described above.
+
+| Kind | What it says | Uses | Wrong |
+|---|---|---:|---:|
+| C start of a file's data | Two functions tied to data on different sides of a file's first `.data` object are in two files. Such a start is a copy of the common header constants, or padding that differs between the USA and Japanese builds. | 225 (31 new) | 0; all in the right order |
+| G data group | Functions tied to data that is proven to be one file's are in that file. | 382 | 0 |
+| U unused run | What follows a `__sinit` is there because its file needs it. Three functions in a row that the file neither names nor holds in a table are not part of it. | 68 | 0 |
+
+| | Before | After |
+|---|---:|---:|
+| Units with code | 409 | 441 |
+| Undecided code | 182,600 bytes | 147,944 bytes |
+
+**How far to trust it**
+
+- **Kind U** was tested on the 376 functions after a `__sinit` that other links prove to be in its file. Only one file has functions there that it does not use, and never more than two in a row. The limit
+  of three was read from this same data.
+- **One border hidden at a time:** of 163 sure borders, 92 are found exactly, 62 lie in an undecided stretch and 9 go unnoticed.
+- **Two neighbours hidden together:** of 127 pairs, both are found 118 times, one 7 times and neither 2 times. This test is there because the first version of this round joined the boot scene and the title
+  scene: a narrow stretch explained one border and hid the other. The padding evidence of kind C separates them.
+- So about one border in twenty can still go unnoticed inside a unit. A unit can hold more than one source file.
+
+**Cut because a border inside is now proven:** `tu_80005760`, `tu_8002967C`, `tu_80037F74`, `tu_8004D7FC`, `tu_800510C8`, `tu_80055B30`, `tu_800DCC00`, `tu_801B8B0C` and some cores.
+
+**What stays open:** 1,392 functions were open before this round. 69 of them use a constant, 441 only call other functions, and 313 do neither and use no variable. Nothing in the binary found so
+far says which file those belong to. The largest stretches are `801EDDB8-801F19EC` (memory card), `801A16C0-801A3080` (sound) and `80200C74-802020D8` (C++ runtime).
+
 ### When running the tools again
 
-- Don't run `tu_cores.py --apply` after them. It would undo the narrower rule that `tu_more.py` uses.
+- Don't run `tu_cores.py --apply` or `tu_more.py --apply` after `tu_walls.py`. It would undo the narrower rule that `tu_more.py` uses.
 - `tu_data_ranges.py --extend` cuts the `.sbss` range of `core_8020B2C4` one byte too short and drops `DB_DataReceivedFlag`. The range has to end at `804D9868`.
 - Two variables used to share the name `BootInfo`, which made the tools join two files. The one of the operating system is called `OS_BootInfo` now.

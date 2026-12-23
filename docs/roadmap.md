@@ -56,15 +56,16 @@ disassembly is complete.
   the "named directly" and "callers on one side" kinds of `tu_pins.py`).
   Of the undecided files, `tools/tu_cores.py` adds the certain middle part
   as "cores" ("Cores" in `docs/tu_boundaries.md`); `tools/tu_more.py` and
-  `tools/tu_walls.py` brought them to 192. Ten more
-  units hold only data. That leaves 9% of the
+  `tools/tu_walls.py` brought them to 211. Eight more
+  units hold only data. That leaves 7% of the
   code, in stretches that hold a boundary nobody can place yet. Data ranges:
-  352 of the 419 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
+  390 of the 449 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
   (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`). The large objects
   that remain are listed there with the reason.
 - **100% Splits may not be reachable** from the binary alone. Where two files
   meet and the functions there share nothing with either side, the binary
-  does not show the border.
+  does not show the border. Of the functions still open, over half (as counted
+  before the last round) use no constant and no variable at all.
 - **Unit starts that were early (fixed where provable).** At ten boundaries
   the first functions of a unit were the previous unit's destructors and
   other compiler-emitted members. Those boundaries were moved and the units

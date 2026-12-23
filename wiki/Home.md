@@ -47,6 +47,7 @@ the numbers are the ones the game uses, not measurements.
 - [Biff Atlas's workout](Biff-Atlas-Workout.md): harmless until you hit him, then worse with every hit
 - [The Floating Whirlindas](The-Floating-Whirlindas.md): why you only see them from the turning floor
 - [Shivers's long walk](Shivers-Long-Walk.md): where the butler runs with burning candles, and how to get there first
+- [Uncle Grimmly's scare](Uncle-Grimmlys-Scare.md): why you have to turn your back on him
 - [Nana's knitting](Nanas-Knitting.md): why she only moves while you hold her yarn, and what to do after a miss
 - [Jarvis's jars](Jarviss-Jars.md): seven looks, eight jars, and why a lost fight still counts
 - [Miss Petunia's bath](Miss-Petunias-Bath.md): one splash of hot water, and what ice does

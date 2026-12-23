@@ -71,6 +71,10 @@ Boos.
 - **After the fifth reading** her power is used up and she asks to be sent back to her
   painting. The battle music starts and she can be caught at once. Like the other
   [portrait ghosts](Portrait-Ghosts.md), she has 100 HP.
+- **She doesn't fight back.** Her touch costs nothing, she doesn't drag Luigi around, and nearly any direction of the stick
+  is [good enough](Vacuum-and-Damage.md#pulling-the-right-way).
+- **If she breaks free,** she is back at her table about 3 seconds later. Her heart shows at once, and she keeps the HP
+  she has left. In our test she got away with 33 HP and was caught on the second pull, after 48 seconds in all.
 - Luigi does not have to do it right away. If he comes back later, lighting the crystal
   ball makes her appear ready to be caught, without another talk.
 - The chest in her room holds [key 56](Keys-and-Doors.md), for the Safari Room.
@@ -117,6 +121,8 @@ and did not search for them):
 - With all five things, she read one per visit in the order above.
 - The vacuum did nothing after four readings. After the fifth it caught her and took
   her from 100 HP to 0.
+- In another test we skipped the readings and made her ready to be caught. She broke free once, came back and was caught.
+  Luigi lost no HP.
 - The Observatory works as described, in one go from the telescope to picking up the
   star. Luigi was placed in the room with the vacuum; everything after that was done with
   the sticks and buttons.

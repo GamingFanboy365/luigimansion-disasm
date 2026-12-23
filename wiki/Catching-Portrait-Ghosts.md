@@ -40,7 +40,7 @@ top speed, and he collapses again after one round.
 | Ghost | When | For how long |
 |---|---|---|
 | [The Floating Whirlindas](The-Floating-Whirlindas.md) | **Stand on the turning floor.** First catch the six [Dancing Ghost Guys](Ordinary-Ghosts.md#light-first-then-the-vacuum); the couple only comes then. They pause after at most two other dance figures | 6.7 seconds |
-| Uncle Grimmly | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | 1 second |
+| [Uncle Grimmly](Uncle-Grimmlys-Scare.md) | He tries to scare you: a chance of 1 in 4 each time one of his movements ends, and only while you are not facing him | 1 second |
 
 ## Ghosts with helpers
 
@@ -91,7 +91,7 @@ per second.
 | Clockwork Soldier | real knocks on the 3 toys, real vacuum on the key | the key came off and the heart appeared, for 236 frames |
 | Sir Weston | real fire, with a tank that never ran empty | both fires lit, and his ice gone 3 times in each of two fights, after 7 to 10 seconds with some misses; heart for 61 or 62 frames (60 in the code), or 199 while the light held him |
 | Shivers | real fire, sprayed at a candle | all three candles lit at once; heart for 109 frames. Later caught in three runs out of three with light and vacuum |
-| Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each |
+| Uncle Grimmly | real, in the blackout, with Luigi facing away | heart 7 times, for 30 frames each. Later caught twice with light and vacuum |
 | Melody Pianissima | real: all 7 instruments, her question, and the vacuum on her sheets | heart 3 times, for 188 to 215 frames |
 | Madame Clairvoya | real light on the crystal ball and all five readings; short cut: the five things were given to Luigi | heart for 302 and 850 frames, then for 130 when the test ended |
 | Henry and Orville | their real game and fight: boxes opened with A, toys pulled off with the vacuum, both caught | each heart mostly 63 to 66 frames (60 in the code); now and then only about 33 |

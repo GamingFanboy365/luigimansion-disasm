@@ -73,7 +73,7 @@ Hallways have a [room number](Rooms.md) but no name.
 - **Telephone Room:** these three come only after the
   [last phone call](Areas-and-Blackout.md#the-blackout), and the doors lock until they are
   gone.
-- **Wardrobe Room:** it has no group. [Uncle Grimmly](Portrait-Ghosts.md) is there alone,
+- **Wardrobe Room:** it has no group. [Uncle Grimmly](Uncle-Grimmlys-Scare.md) is there alone,
   and catching him brings the chest with the Breaker Room key.
 - **Speedy Spirits:** the last three of the 15 exist only in the blackout. They hide in the
   Hidden Room, the Conservatory and the Nursery. After the power is back they are gone, so

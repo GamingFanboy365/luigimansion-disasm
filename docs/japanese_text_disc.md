@@ -844,7 +844,7 @@ mansion). The `Line` column counts lines in the decompressed `.txt` member.
 
 ### event61
 
-`Event/event61.szp:event61/text/event61.txt`: 20 Japanese lines; eventinfo: map2. Paintings that startle Luigi once all the candles are lit.
+`Event/event61.szp:event61/text/event61.txt`: 20 Japanese lines; eventinfo: map2. Paintings that startle Luigi once all the candles are lit (so the staff note says; the finished game starts it when all are out).
 
 | Line | Japanese | English | Note |
 |---|---|---|---|

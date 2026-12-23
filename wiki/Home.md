@@ -20,6 +20,8 @@ the numbers are the ones the game uses, not measurements.
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
+- [Names on the screen](Names-on-the-Screen.md): why a dark room tells you its name so late
+- [The talking pictures](The-Talking-Pictures.md): what the Parlor's five pictures say, and when they rock
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture

@@ -8,7 +8,7 @@ react.
 
 | Room | Candles | At the start | What to do | What happens |
 |---|---|---|---|---|
-| Parlor | 6 | burning | put all out | the paintings speak, the doors lock, and three Gold Ghosts come one after another |
+| Parlor | 6 | burning | put all out | [the paintings speak](The-Talking-Pictures.md), the doors lock, and three Gold Ghosts come one after another |
 | Fortune-teller's Room | 12 | out | light all | key 7 appears |
 | Mirror Room | 6 | out | light all | the doors unlock, even while the ghosts are still there |
 | Sitting Room | 2 | out | light both | five Gold Ghosts appear, then two Temper Terrors. The doors lock as soon as Luigi enters |

@@ -29,8 +29,8 @@ The Ballroom has two round, turning pieces of floor. They start when The Floatin
 
 ## Pictures that rock
 
-When Luigi has lit all the candles in the Parlor, its five pictures speak, and they rock from side to side while their words appear.
-Three more pictures, in the Ballroom, the Billiards Room and the Mirror Room, have the same code. No scene there makes use of it.
+The five pictures in the Parlor rock from side to side during their scene, which starts when Luigi has put out all the candles there.
+See [the talking pictures](The-Talking-Pictures.md).
 
 ## What was tested
 
@@ -45,7 +45,7 @@ In an emulator, with the USA version and the real vacuum. Our program put Luigi 
 Two more lamps and a cup in the Hidden Room gave nothing in 14 seconds, which the rules allow. On the Ballroom floor, Luigi stood 300 and 500 units from
 the middle and was carried around. There, our program started the floor itself.
 
-The angles, the wobble and the pictures are only read from the code.
+The angles and the wobble are only read from the code.
 
 **Where this comes from:** `Furniture_UpdateHangingSwing` (`0x800333E8`), `Furniture_UpdateSpinByVacuum` (`0x80032BA4`),
 `Furniture_UpdateVacuumCircularTilt` (`0x80034D70`), `Furniture_UpdateSpinWhileDancing` (`0x80036028`), `Furniture_UpdateRockWhileFlag5E`

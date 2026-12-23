@@ -71,6 +71,7 @@ Usage:
     python3 tools/tu_walls.py --selftest           # score each kind
     python3 tools/tu_walls.py --why 801EABD4       # the evidence around an address
     python3 tools/tu_walls.py --tsv FILE           # the changed lines, with evidence
+    python3 tools/tu_walls.py --starts FILE        # the file starts that are proven exactly
     python3 tools/tu_walls.py --apply [--splits F] # write them
 Run it on a build made from the splits file it reads. After --apply run
 `python3 configure.py && ninja`, then `python3 tools/tu_data_ranges.py --extend
@@ -619,6 +620,17 @@ class Walls:
             pieces += [(x, y) for x, y in zip(walls, walls[1:]) if x[1] < y[0]]
         return cov, allsp, pick, pieces
 
+    def exact_starts(self) -> List[int]:
+        """Gaps that are file starts beyond doubt: of all the places a split allows, links rule out the others.
+        An end read from a `__sinit` is not in here by itself: copies of inline functions may follow it."""
+        cov, splits, _, _ = self._solution()
+        out = set()
+        for lo, hi in splits:
+            left = [k for k in range(lo + 1, hi + 1) if not cov[k]]
+            if len(left) == 1:
+                out.add(left[0])
+        return sorted(out)
+
     def _solution(self):
         if not hasattr(self, "_sol"):
             self._sol = self.solve()
@@ -905,6 +917,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--why", type=lambda x: int(x, 16))
     ap.add_argument("--tsv", type=Path)
+    ap.add_argument("--starts", type=Path, help="write the file starts that a split proves exactly here, for tu_data_ranges.py")
     ap.add_argument("--no-init", action="store_true", help="leave .init alone")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--out", type=Path, help="with --apply: write here instead of --splits")
@@ -921,6 +934,8 @@ def main():
         for s in sorted((s for s in w.splits if s.lo < k + 3 and s.hi > k - 3), key=lambda s: s.hi - s.lo)[:20]:
             print(f"split {s.kind} {hx(ctx.addrs[s.lo])}..{hx(addr(s.hi))} {s.why}")
         return
+    if args.starts:
+        args.starts.write_text("".join(f"{hx(ctx.addrs[k])}\n" for k in w.exact_starts() if k < ctx.n))
     header, keep, new, changed, old = rebuild(w, args.splits, args.lo, args.hi)
     init = [] if args.no_init else init_blocks()
     rows = []

@@ -332,7 +332,9 @@ UNUSED_RUN = 3     # see Model._unproven_heads(), d
 
 
 class Model:
-    def __init__(self, dol_path=DOL_PATH, symbols=SYMBOLS, splits=SPLITS, asm_dir=ASM_DIR, head_guard=True, head_cap=None):
+    def __init__(self, dol_path=DOL_PATH, symbols=SYMBOLS, splits=SPLITS, asm_dir=ASM_DIR, head_guard=True, head_cap=None,
+                 starts=()):
+        self.exact_starts = set(starts)
         self.dol = Dol(dol_path)
         self.st = SymbolTable(symbols)
         self.splits_path = Path(splits)
@@ -487,6 +489,8 @@ class Model:
         for i, r in enumerate(self.regions[1:], 1):
             if (r.name or "").startswith("auto/core_") and not self.regions[i - 1].applied:
                 out[i] = r.start
+            elif r.applied and r.start in self.exact_starts:
+                out[i] = r.start
         if self.asm_dir != ASM_DIR:
             return out                      # tu_boundaries.py holds the addresses of this build only
         import tu_boundaries as TB          # here, because tu_boundaries.py does not need this module
@@ -546,7 +550,8 @@ class Model:
           c. it lies after the last place where R's start can be: anything in
              a core that follows an undecided stretch, and, where the start
              comes from two copies of one constant and not from a `__sinit`,
-             everything from the last candidate on;
+             everything from the last candidate on; and all of a unit whose start
+             tools/tu_walls.py proves exactly (option --starts);
           d. it or a function before it starts a run of three functions that A does not
              name and no table holds. What follows a `__sinit` is there because its file
              needs it (kind U of tools/tu_walls.py, which scores it)."""
@@ -1946,12 +1951,14 @@ def main():
     ap.add_argument("--apply", action="store_true", help="rewrite the splits file that was read")
     ap.add_argument("--other", help="the other build, for tu_headers.py (default: GLMJ01, or GLME01 for --dol of "
                                      "another build; `none` does without)")
+    ap.add_argument("--starts", type=Path, help="unit starts that are proven exactly, from `tu_walls.py --starts`")
     ap.add_argument("--extend", action="store_true", help="keep the data ranges the splits file has and only add to them")
     args = ap.parse_args()
     if args.other is None:
         args.other = "GLMJ01" if args.dol.resolve() == DOL_PATH.resolve() else "GLME01"
 
-    model = Model(args.dol, args.symbols, args.splits, args.asm)
+    starts = [int(x, 16) for x in args.starts.read_text().split()] if args.starts else ()
+    model = Model(args.dol, args.symbols, args.splits, args.asm, starts=starts)
     ev = gather(model, None if args.other == "none" else args.other, args.selftest)
     links = ev.links
     out: List[str] = []

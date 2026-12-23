@@ -59,7 +59,7 @@ disassembly is complete.
   `tools/tu_walls.py` brought them to 211. Eight more
   units hold only data. That leaves 7% of the
   code, in stretches that hold a boundary nobody can place yet. Data ranges:
-  390 of the 449 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
+  396 of the 449 units have `.rodata`/`.data`/`.bss`/`.sdata`/`.sbss` ranges
   (`tools/tu_data_ranges.py`, `docs/tu_data_ranges.md`). The large objects
   that remain are listed there with the reason.
 - **100% Splits may not be reachable** from the binary alone. Where two files

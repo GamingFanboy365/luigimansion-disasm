@@ -8,16 +8,17 @@ and the project's own tools and docs.
 
 ## Update: file headers and alignment
 
-This is the current state of `splits.txt`: 449 units, 390 of them with at least one of these ranges. This evidence took Splits from 83.45%
-to 91.18%. The borders in `.text` that followed from it ([tu_boundaries.md](tu_boundaries.md), "Data shows borders in the code") took it to 93.16%.
+This is the current state of `splits.txt`: 449 units, 396 of them with at least one of these ranges. This evidence took Splits from 83.45%
+to 91.18%. The borders in `.text` that followed from it ([tu_boundaries.md](tu_boundaries.md), "Data shows borders in the code") took it to 93.16%, and unit starts that are proven
+exactly (below) to 93.59%.
 
 | Section | Units with a range | Bytes | Share of section |
 |---|---|---|---|
-| `.rodata` | 109 | 42,220 | 84.6% |
-| `.data` | 316 | 1,456,892 | 93.1% |
-| `.bss` | 129 | 1,208,120 | 94.3% |
-| `.sdata` | 283 | 27,640 | 84.8% |
-| `.sbss` | 125 | 2,988 | 48.2% |
+| `.rodata` | 116 | 42,452 | 85.1% |
+| `.data` | 325 | 1,461,036 | 93.4% |
+| `.bss` | 135 | 1,226,960 | 95.6% |
+| `.sdata` | 289 | 27,944 | 85.6% |
+| `.sbss` | 134 | 3,412 | 54.9% |
 
 New evidence. The scores are from `tu_data_ranges.py --selftest`, for USA / Japan:
 
@@ -36,15 +37,19 @@ also has code is not known. `SystemFontData` is one of them, and there both ends
 
 **Seven older ranges became shorter or went away** (eight in the Japanese build), mostly because they ran over the start of another file.
 
-**What is still missing** is 2.9 points of `.text`, 2.1 of `.data`, 1.5 of `.bss` and 0.3 of everything else.
+**What is still missing** is 2.9 points of `.text`, 2.0 of `.data`, 1.1 of `.bss` and 0.3 of everything else.
 
 | Object | Why it is not assigned |
 |---|---|
-| `AudioDsp_ChannelBlocks`, `AudioThread_Work` (`.bss`, 0.8) | Used by functions in an undecided stretch of the sound engine. |
-| `NoiseBytes_Buffer` (`.bss`) | Two units use it. |
+| `AudioDsp_ChannelBlocks` (`.bss`, 0.5) | Used by functions in an undecided stretch of the sound engine. |
+| `NoiseBytes_Buffer` (`.bss`) | Only `NoiseBytes_Fill` (8005FD80) uses it, and that function lies between two possible places for one border (8005FD80 and 8005FDD4). |
 | `ObjType_CallbackTable` (`.data`) | 128 functions of `auto/core_800EA820.cpp` occur only in it. "A table is in the file of the functions only it holds" is right for 159 tables but wrong for 4, so it is not used. |
 | `SinTableS16`, `CosTableS16` (`.data`) | Used from many files, and its stretch falls into seven pieces that nothing joins. |
 | Map, demo and collision tables (`.data`) | Several pieces that nothing joins, or one file with no provable place in the order. |
+
+**Unit starts that are proven exactly.** The first functions of a unit are normally not trusted, because copies of inline functions can follow the `__sinit` of the file before it. That doubt is
+pointless where a split of `tools/tu_walls.py` leaves only one possible place for the border. `tu_walls.py --starts FILE` lists these starts (190, each of them a unit start) and `tu_data_ranges.py --starts FILE`
+reads the list. It proves 486 more functions and places 237 more objects, among them 14 KB of the sound thread's memory. No object is claimed twice, none breaks the order, and the self-tests stay at 0 misses.
 
 `MemCard_State` (50 KB of `.bss`) is placed now: the save functions that use it are a run that the file before them has no use for (kind U of `tools/tu_walls.py`).
 

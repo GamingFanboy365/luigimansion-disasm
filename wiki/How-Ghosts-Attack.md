@@ -35,6 +35,8 @@ A Grabbing Ghost holds on until a counter of 5 is used up.
   C-stick both work. Holding one direction does nothing, and neither does pressing A.
 - **Do nothing,** and after 30 frames the counter starts to run down by itself. In our tests Luigi was free
   after 78 frames and had lost 8 or 9 HP. With quick flicks he lost 3 to 5.
+- **The white one does not care whether Luigi is blinking.** It can grab him even in his
+  [safe time](When-Nothing-Can-Hurt-Luigi.md#the-ghost-that-does-not-care). The others cannot.
 - **The white one never lets go by itself.** Its counter only goes down when you flick. We left Luigi
   standing for 1,749 frames, almost a minute. He was still held, and still had all his HP.
 

@@ -48,16 +48,9 @@ appears above the open chest again when Luigi returns.
 
 The most valuable treasure is not in a chest. The Boneyard has an entry in the chest
 table too: 30 coins, 20 bills, 2 gold bars and the gold diamond (`rdiamond`), together
-**20,750,000**. A plant drops it. Luigi must water the plant until it grows in three
-parts of the game:
-
-1. after Chauncey is beaten,
-2. again after Bogmire,
-3. again after Boolossus. This time the treasure falls out.
-
-If it was watered in part 1 but not in part 2, it is withered in part 3 and cannot
-grow. If part 1 was missed, it is one step behind and never gives treasure. Each hit
-of the spray takes 1 of its 100 points, and a big water shot takes 30.
+**20,750,000**. A plant drops it, but only if Luigi waters it once after Chauncey, once
+after Bogmire and once after Boolossus. What happens if he misses one is on
+[The plant in the Boneyard](The-Boneyard-Plant.md).
 
 ## Furniture
 
@@ -98,6 +91,7 @@ Each piece belongs to one group:
 The chances are the same in a lit and a dark room. The only difference is a hidden
 [Boo](Boos.md). In a lit room, a piece with a Boo inside releases the Boo and gives no
 item. In a dark room, the item falls as usual and the Boo stays hidden.
+Under a [cloth](Tablecloths-and-Sheets.md) a Boo is safe from knocking, even in the light.
 
 ### Pieces that need something special
 

@@ -597,6 +597,19 @@ keeps the default 3; `EnAttackBase_HitKindMap` holds 6, 7, 5, 0; messages 0x28 a
 of the map (`mAttackType` 3, kind 0) is not used by any `.prm` file either. Sent by
 hand in an emulator, both kinds work.
 
+## Stretchy sheets (candidate)
+
+`furnitureinfo` marks 13 pieces with `sheet_gum` = 1.
+
+- **11 barrels in the Breaker Room have no sheet at all** (`sheet` = 0), so
+  `FurnCtrl_SetupRoomCloths` gives them no cloth and the mark does nothing (confirmed in the code).
+- **The other two are real sheets**, in the Projection Room (13) and the upstairs
+  Washroom (42). Pulled for 45 frames beyond 0.8 x radius + 0.85 x stretch, such a
+  sheet sends Luigi a hit of 5 HP instead of coming off
+  (`KtNuno_UpdatePlayerHold`, `80090E18`). In an emulator he never got that far:
+  571 of 576 units in room 13, about 475 of 563 in room 42. With the stretch
+  lowered by hand the hit works. Another angle may still reach it.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

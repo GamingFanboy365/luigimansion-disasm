@@ -55,6 +55,8 @@ row for each, in room order.
   and cannot be caught.
 - Turning the light on ends all of that at once. A Boo stuck at 1 HP that is still
   being pulled is then caught right away.
+- **Look under the tablecloths.** A Boo under a cloth ignores knocking. Pull the cloth off and it comes out by itself; see
+  [Tablecloths and sheets](Tablecloths-and-Sheets.md).
 - **The 50th Boo pays out.** The moment it is caught, a gold diamond
   (`rdiamond`) appears next to Luigi. It is worth 20,000,000 G. Unlike other
   gold diamonds, which vanish after 30 seconds, this one stays.

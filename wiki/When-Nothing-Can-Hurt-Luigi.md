@@ -23,7 +23,8 @@ pressing Y for the Game Boy Horror. Burning does stop it, see [Burning, soaked, 
 ## The ghost that does not care
 
 **The white Grabbing Ghost can jump on Luigi even while he is safe.** The others must land a hit first, so they fail. The white
-one skips that step. It costs no HP, but he still has to [shake it off](How-Ghosts-Attack.md#being-grabbed).
+one skips that step. In our test it jumped on a safe Luigi 10 times out of 10. An ordinary Grabbing Ghost leaped at him again and
+again for more than two and a half minutes and never got hold of him. The white one's grab costs no HP, but he still has to [shake it off](How-Ghosts-Attack.md#being-grabbed).
 
 ## Other safe moments
 
@@ -44,7 +45,9 @@ In an emulator, with the USA version. Our program sent seven attacks twice (two 
 the first time all of them worked, the second time only the special grab did. Then it set the clock and watched it for 40 frames in each of
 the situations above.
 
-The grab was sent by our program in the same form the white ghost uses. We did not wait for a real white ghost to do it.
+Then we let real Grabbing Ghosts try. The white one was in the Bathroom: five times with the clock held at 100 frames, and five times
+right after a real 5 HP hit, with 21 to 99 frames left. The ordinary one was in the Pipe Room: no grab in 4,720 frames while Luigi was
+safe, five grabs in 2,567 frames when he was not. The clock keeps running while the white one holds him.
 
 **Where this comes from:** `Player_ApplyHitDamage` (`0x800B9124`), `Player_UpdateBlinkTimer` (`0x800B4EA0`), `Player_HandleMessage`
 (`0x800AEEA8`), `Player_InvincibleFrames` (`0x804D2C04`), `Player_StrongHitInvincibleFrames` (`0x804D2C08`) and

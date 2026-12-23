@@ -50,7 +50,7 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Room | Covered pieces |
 |---|---|
 | Butler's Room | 2 |
-| Foyer | the mirror |
+| Foyer | the [mirror](Mirrors.md) |
 | Laundry Room | 2 |
 | Kitchen, Dining Room | 1 table each |
 | Projection Room | the screen |
@@ -61,10 +61,10 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Sitting Room, Parlor | 1 table each |
 | Guest Room | 1 the size of a bed: on the ceiling while the room is upside down, on the floor afterwards |
 | Master Bedroom | 1 the size of a bed |
-| Sealed Room | the mirror |
+| Sealed Room | the [mirror](Mirrors.md) |
 | Washroom, upstairs | 2 |
 | Tea Room | 2 long tables |
-| Armory | 1 on the wall |
+| Armory | 1 on the wall, over a [mirror](Mirrors.md) |
 | Telephone Room | 1 table and 1 on the wall |
 | Breaker Room | 1 table |
 

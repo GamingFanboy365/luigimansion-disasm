@@ -32,10 +32,11 @@ Search a mirror while Luigi's reflection is showing and he is taken to the Foyer
 takes 6 seconds, and he is moved after about 4.5 of them. Closing the scan view stops it. It does not start while a
 ghost is holding him. If the doors are locked for a fight, the lock is lifted.
 
-Mirrors that do this are in 18 [rooms](Rooms.md): Hidden Room, Foyer, Billiards Room,
-Storage Room, both Washrooms, both Bathrooms, Rec Room, The Twins' Room, Guest Room,
-Master Bedroom, Sealed Room, Wardrobe Room, Armory, Safari Room, Breaker Room and
-Secret Altar. The Mirror Room has none.
+[Mirrors](Mirrors.md) that do this are in 17 [rooms](Rooms.md): Hidden Room, Foyer, Billiards Room,
+Storage Room, both Washrooms, both Bathrooms, Rec Room, Guest Room, Master Bedroom, Sealed Room,
+Wardrobe Room, Armory, Safari Room, Breaker Room and Secret Altar. Those in the Foyer, the
+Sealed Room and the Armory are under a cloth that has to come off first. The mirrors in
+the Mirror Room and The Twins' Room take you nowhere.
 
 ## Map
 

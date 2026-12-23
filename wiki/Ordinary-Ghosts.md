@@ -13,7 +13,7 @@ mansion: one for normal play and one for the blackout.
 | Blue Blaze (water) | `mopoo2` | 30 | Safari Room | Tea Room |
 | Grabbing Ghost | `topoo1` | 20 | Laundry Room, Storage Room, Armory, The Artist's Studio, Pipe Room | Washroom (17), Master Bedroom, Study |
 | Grabbing Ghost, white | `topoo4` | 10 | Laundry Room, Bathroom (20), Astral Hall, Tea Room, Pipe Room | Hidden Room, Billiards Room, Storage Room, Rec Room, The Twins' Room, Safari Room |
-| Mirror Ghost | `topoo2` | 20 | Mirror Room | Mirror Room |
+| [Mirror Ghost](Mirrors.md#ghosts-that-only-the-mirror-shows) | `topoo2` | 20 | Mirror Room | Mirror Room |
 | Cinema Ghost | `topoo3` | 20 | Projection Room | Projection Room |
 | Ghost Guy | `heypo1`, `heypo2` | 20 | Astral Hall, The Artist's Studio | Ball Room, The Twins' Room, Astral Hall |
 | Dancing Ghost Guy | `heypo3` to `heypo8` | 20 | Ball Room, 1 unnamed place | - |

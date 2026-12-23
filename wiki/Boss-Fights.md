@@ -99,7 +99,7 @@ Bowser cannot be vacuumed. King Boo, inside him, has the health.
 | Tail | you are close behind him | 20 |
 | Feet and landing | you are under them | 20 |
 | Fire breath | you are in front, fairly close | 10 |
-| Inhaling | same, chosen half the time | swallows you, then spits you out: 15 when you land |
+| [Inhaling](Swallowed-by-Bowser.md) | same, chosen half the time | swallows you, then spits you out: 15 when you land |
 | Three bombs | you are farther away | 10 in the blast, 5 to touch |
 | Jump | you are very far away | 20 |
 

@@ -32,7 +32,7 @@ ghost still went in, just as fast. Luigi is [safe](When-Nothing-Can-Hurt-Luigi.m
 
 There is a third way, made for Luigi himself. The program has two users for it:
 
-- **Bowser's head**, when it [inhales](Boss-Fights.md) and Luigi comes too close.
+- **Bowser's head**, when it [inhales](Swallowed-by-Bowser.md) and Luigi comes too close. It takes 24 to 29 frames, most of them spent shrinking.
 - **Professor E. Gadd's vacuum**, if Luigi stands right in front of its nozzle. We do not know a scene in which this happens.
 
 ## The machine in the Lab
@@ -48,8 +48,8 @@ grow longer, as if something came *out* of the vacuum.
 ## What was tested
 
 In an emulator, with the USA version. We caught three Garbage Can Ghosts and a Purple Bomber and logged every frame: three waved, one twisted. To
-save time a small program of ours set the ghosts' HP to 0 while they were on the vacuum. The Boos' twist, Luigi's own trip, the machine and
-the unused ways are only read from the code.
+save time a small program of ours set the ghosts' HP to 0 while they were on the vacuum. We also
+watched Bowser swallow Luigi. The Boos' twist, the Professor's vacuum, the machine and the unused ways are only read from the code.
 
 **Where this comes from:** `EnThought_UpdateVacLink` (`800C0364`), `VacLink_DrainEnemyHp` (`80081BCC`), `VacLink_UpdateCapture` (`800821D8`),
 `Character_StartSuctionWarp` (`80068268`), `SuctionWarp_UpdateStandardType` (`8013F160`), `SuctionWarp_CalcEasedProgress` (`80141558`),

@@ -41,7 +41,9 @@ the numbers are the ones the game uses, not measurements.
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
+- [Swallowed by Bowser](Swallowed-by-Bowser.md): why running away from his breath fails, and why it sometimes costs 35 HP
 - [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
+- [Mirrors](Mirrors.md): which ones take you home, two that do not, and ghosts only a mirror shows
 - [Searching things](Searching-Things.md): what Luigi says about the furniture, and which lines change
 - [Reading a ghost's heart](Reading-a-Ghosts-Heart.md): what portrait ghosts think, and how it helps
 - [The item and ghost lists](The-Item-and-Ghost-Lists.md): what each panel holds, and a hidden switch that shows everything

@@ -114,6 +114,7 @@ from typing import Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asmparse import current_asm_files, iter_functions  # noqa: E402
 from dol import Dol  # noqa: E402
+import tu_headers as TH  # noqa: E402
 from symtab import ASM_REF_RE, SymbolTable, asm_symbol_addr, switch_tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -126,9 +127,9 @@ TEXT_START = 0x80005760
 OUT_SECTIONS = (".rodata", ".data", ".bss", ".sdata", ".sbss")
 DATA_SECTIONS = OUT_SECTIONS + (".sdata2",)
 POOL_SECTIONS = (".rodata", ".data", ".bss")
-BASE_KINDS = ("S", "J", "F", "P", "G", "I")
-HIGH_KINDS = BASE_KINDS + ("W", "N")
-MEDIUM_KINDS = HIGH_KINDS + ("S?", "J?", "F?", "P?", "G?", "V")
+BASE_KINDS = ("S", "J", "F", "P", "G", "I", "H")
+HIGH_KINDS = BASE_KINDS + ("W", "N", "C")
+MEDIUM_KINDS = HIGH_KINDS + ("S?", "J?", "F?", "P?", "G?", "H?", "V")
 DEFAULT_KINDS = HIGH_KINDS
 TEST_ONLY_KINDS = ("GA", "IA", "U")
 
@@ -139,6 +140,7 @@ NUM_RE = re.compile(r"^-?(0x[0-9a-fA-F]+|\d+)$")
 LOADS = {"lwz", "lbz", "lhz", "lha", "lfs", "lfd", "lwzu", "lbzu", "lhzu", "lhau", "lfsu", "lfdu", "lmw"}
 STORES = {"stw", "stb", "sth", "stfs", "stfd", "stwu", "stbu", "sthu", "stfsu", "stfdu", "stmw"}
 FWIDTH = {"lfs": 4, "lfsu": 4, "lfd": 8, "lfdu": 8}
+BIG_FUNCTION = 0x400      # no known copy of an inline function is this long
 VOLATILE = ["r0"] + [f"r{i}" for i in range(3, 13)]
 
 
@@ -198,8 +200,9 @@ def _scan(f, sym_addr, entry, succ, targeted) -> List[Access]:
         m = SYM_RE.match(op)
         if not m:
             return None
-        a = asm_symbol_addr(m.group("sym"), sym_addr)
-        return None if a is None else (a, m.group("rel"))
+        name, _, off = m.group("sym").partition("+0x")      # SYMBOL+0x4@sda21
+        a = asm_symbol_addr(name, sym_addr)
+        return None if a is None else (a + int(off or "0", 16), m.group("rel"))
 
     acc: List[Access] = []
     val: Dict[str, Tuple[int, int]] = {}  # reg -> (address, base address)
@@ -347,16 +350,20 @@ class Model:
         self.funcs = sorted(by_addr.values(), key=lambda f: f.addr)
         self.func_addrs = [f.addr for f in self.funcs]
         self.func_by_name = {f.name: f for f in self.funcs}
+        self.func_by_addr = {f.addr: f for f in self.funcs}
         self.asm_dir = asm_dir
         self.switch_tables = switch_tables(self.st, self.dol)
         self.units = self._read_units()
         self.regions = self._regions()
+        self.adopted: Dict[int, int] = {}       # see adopt()
         self.region_starts = [r.start for r in self.regions]
         self.access = {f.addr: scan_function(f, self.sym_addr) for f in self.funcs}
         self.sinits = self._sinits()
+        self._function_refs()
         self.notes: List[str] = []
         self.multi: Dict[int, set] = {}
         self.head_cap = head_cap
+        self.headers = TH.Headers(self)
         self.unproven: Dict[int, int] = self._unproven_heads() if head_guard else {}
         self.raw = self._collect()
 
@@ -394,6 +401,8 @@ class Model:
         return out
 
     def region_of(self, faddr: int) -> Optional[int]:
+        if faddr in self.adopted:
+            return self.adopted[faddr]
         i = bisect.bisect_right(self.region_starts, faddr) - 1
         if i >= 0 and self.regions[i].start <= faddr < self.regions[i].end:
             return i
@@ -441,6 +450,25 @@ class Model:
         k = pad_end - o.addr - n + 1
         return tail[:k] == bytes(len(tail[:k]))
 
+    def _function_refs(self):
+        """func_refs: function -> functions whose code names it (calls, addresses).
+        in_tables: functions whose address lies in .data, .rodata or .sdata."""
+        self.func_refs: Dict[int, set] = defaultdict(set)
+        for f in self.funcs:
+            for ins in f.insns:
+                for op in ins.ops:
+                    m = SYM_RE.match(op)
+                    g = self.func_by_name.get((m.group("sym") if m else op).strip('"'))
+                    if g is not None and g is not f:
+                        self.func_refs[g.addr].add(f.addr)
+        self.in_tables = set()
+        for o in self.objs:
+            if o.section in (".data", ".rodata", ".sdata") and "data:string" not in o.attrs:
+                for a in range((o.addr + 3) & ~3, o.addr + o.size - 3, 4):
+                    v = self.dol.u32(a)
+                    if v in self.func_by_addr:
+                        self.in_tables.add(v)
+
     # -- which functions surely belong to their region --------------------
     def is_literal(self, o) -> bool:
         """Objects the compiler pools per unit: .sdata2 constants, jump tables, string literals."""
@@ -487,7 +515,9 @@ class Model:
 
           a. it uses a float/double/string literal whose value the last unit
              of A also uses at a different address. One unit never holds two
-             copies of a value, so the function is not in that unit. "The
+             copies of a value, so the function is not in that unit. The same
+             holds when it uses .data objects of another chunk than that unit
+             (tools/tu_headers.py). "The
              last unit of A" is taken as A's `__sinit` and last function,
              every function after them, and (repeated) the functions from
              the earliest one that shares a pooled literal with those;
@@ -531,6 +561,7 @@ class Model:
                 if ob is not None and ob is not o and ob.section == o.section and o.section in POOL_SECTIONS:
                     ks.add((ob.section, ob.addr))
             keys[f.addr], vals[f.addr] = ks, vs
+        self.pool_keys = keys
         out: Dict[int, int] = {}
         by_region: Dict[int, List[int]] = defaultdict(list)
         for f in self.funcs:
@@ -582,7 +613,12 @@ class Model:
                 for fa in pl[lo:]:
                     for sec, kind, val, addr in vals[fa]:
                         seen[(sec, kind, val)].add(addr)
+                chunks = {self.headers.chunk(k[1]) for fa in pl[lo:] for k in keys[fa] if k[0] == ".data"}
                 for i in range(s):
+                    mine = {self.headers.chunk(k[1]) for k in keys[fl[i]] if k[0] == ".data"}
+                    if chunks and mine and not chunks & mine:
+                        s = i
+                        break
                     if any((sec, kind, val) in seen and addr not in seen[(sec, kind, val)]
                            for sec, kind, val, addr in vals[fl[i]]):
                         s = i
@@ -590,6 +626,99 @@ class Model:
             for fa in fl[:s]:
                 out[fa] = r
         return out
+
+    def adopt(self, groups) -> int:
+        """Functions of undecided stretches that share private data with the core next to
+        them (tu_headers.Closure) are in the core's file: count them to the core."""
+        for a in groups.members:
+            rs = groups.regions(a)
+            cores = [r for r in rs if self.regions[r].applied]
+            if len(cores) == 1 and len(rs) > 1 and rs - set(cores) <= beside(self, cores[0]):
+                for f in groups.members[a]:
+                    r = self.region_of(f) if f in self.func_by_addr else None
+                    if r is not None and r != cores[0]:
+                        self.adopted[f] = cores[0]
+                        self.unproven.pop(f, None)
+        before = len(self.unproven)
+        self.sure_before = {f.addr for f in self.funcs if f.addr not in self.unproven}
+        self._refine_heads(groups)
+        self.raw = self._collect()
+        return len(self.adopted), before - len(self.unproven)
+
+    def _refine_heads(self, groups):
+        """More proof that the first functions of a region are not the tail of the unit
+        before it (see _unproven_heads()), from the groups of tu_headers.Closure:
+
+          d. a file has at least two functions before its `__sinit` (sinit_test()), so the
+             two before the region's `__sinit` are the region's;
+          e. the function is in one group with a proven function;
+          f. its group and the group of the `__sinit` that ends the region before have
+             .data in different chunks;
+          g. it is 0x400 bytes long or more. Functions after a `__sinit` are copies of
+             inline functions and thunks: the longest known one has 0x2C4 bytes.
+        Not used: "a function that no table holds and no code of the region before refers to
+        is no tail of it". tail_test() scores it (h) and finds counterexamples."""
+        by_region: Dict[int, List[int]] = defaultdict(list)
+        for f in self.funcs:
+            r = self.region_of(f.addr)
+            if r is not None:
+                by_region[r].append(f.addr)
+
+        def chunk(fa):
+            ks = {self.headers.chunk(a) for a in groups.group(fa) if a in self.obj_index} - {None}
+            return ks.pop() if len(ks) == 1 else None
+
+        for r, fl in by_region.items():
+            s = next((i for i, fa in enumerate(fl) if fa not in self.unproven), len(fl))
+            if not s:
+                continue
+            i = next((i for i, fa in enumerate(fl) if fa in self.sinits), None)
+            if i is not None and self.regions[r].applied:
+                s = min(s, max(i - 2, 0) if i >= 2 else s)
+            s = min([s] + [i for i, fa in enumerate(fl) if self.func_by_addr[fa].size >= BIG_FUNCTION])
+            last = chunk(next((fa for fa in by_region.get(r - 1, []) if fa in self.sinits), 0))
+            for i in range(s):
+                c = chunk(fl[i])
+                if last is not None and c is not None and c != last:
+                    s = i
+                    break
+            while s:
+                mine, lowest = set(), {}
+                for fa in fl[s:]:
+                    mine |= set(groups.group(fa))
+                    for sec, addr in self.pool_keys[fa]:
+                        lowest[sec] = min(lowest.get(sec, addr), addr)
+                j = next((i for i in range(s) if fl[i] in mine or any(
+                    a >= lowest.get(sec, 1 << 40) for sec, a in self.pool_keys[fl[i]])), None)
+                if j is None:
+                    break
+                s = j
+            for fa in fl[s:]:
+                self.unproven.pop(fa, None)
+
+    def tail_test(self) -> List[str]:
+        """Rules d and g of _refine_heads(), and the rejected h, on units with a `__sinit`."""
+        by_region: Dict[int, List[int]] = defaultdict(list)
+        for f in self.funcs:
+            r = self.region_of(f.addr)
+            if r is not None and self.regions[r].applied:
+                by_region[r].append(f.addr)
+        before, size, used = Counter(), [], Counter()
+        for r, fl in by_region.items():
+            i = next((i for i, fa in enumerate(fl) if fa in self.sinits), None)
+            if i is None:
+                continue
+            own = sum(1 for fa in fl[:i] if fa in self.sure_before)
+            if own:
+                before["at least two" if own >= 2 else "one, more unproven" if own < i else "ONE"] += 1
+            for fa in fl[i + 1:]:
+                size.append(self.func_by_addr[fa].size)
+                if fa not in self.in_tables:
+                    used["used by the unit" if r in {self.region_of(x) for x in self.func_refs[fa]} else "NOT USED"] += 1
+        return [f"d. proven functions of a unit before its __sinit: {dict(before)}",
+                f"g. functions after a __sinit: {len(size)}, longest {max(size):#x}, "
+                f"at or above {BIG_FUNCTION:#x}: {sum(1 for x in size if x >= BIG_FUNCTION)}",
+                f"h. (rejected, not used) of them in no table: {dict(used)}"]
 
     # -- anchors --------------------------------------------------------
     def _collect(self) -> Dict[Tuple[int, str], List[Tuple[int, str]]]:
@@ -651,6 +780,8 @@ class Model:
                 kind = "I" if f.addr in self.sinits else "P" + q
                 raw[(b, kind)].append((r, why))
                 raw[(t, kind)].append((r, why))
+        for oa, kind, r, why in TH.header_claims(self):
+            raw[(oa, kind)].append((r, why))
         # S, F from the access table
         for oa, rs in users.items():
             o = self.objs[self.obj_index[oa]]
@@ -945,6 +1076,11 @@ class Links:
         for a, b, _ in self.pairs:
             self._union(a, b)
 
+    def add(self, pairs: List[Tuple[int, int, str]]):
+        self.pairs += pairs
+        for a, b, _ in pairs:
+            self._union(a, b)
+
     def string_at(self, v: Optional[int]):
         m = self.m
         if not v or not (self.lo <= v < self.hi):
@@ -1141,6 +1277,16 @@ def in_window(lay: Layout, oa: int, sec: str, region: int) -> bool:
     return (below is None or below < region) and (above is None or above > region)
 
 
+def other_chunk(model: Model, lay: Layout, oa: int, region: int) -> bool:
+    """True when the region has .data of its own, but none in the chunk (tu_headers.py) that
+    holds the object: then the object is in another file, whoever uses it."""
+    if not hasattr(lay, "chunks"):
+        lay.chunks = defaultdict(set)
+        for a in lay.by_sec[".data"]:
+            lay.chunks[a.region].add(model.headers.chunk(a.obj.addr))
+    return bool(lay.chunks[region]) and model.headers.chunk(oa) not in lay.chunks[region]
+
+
 def beside(model: Model, core: int) -> set:
     """The undecided stretches of code next to a core (see tools/tu_cores.py).
     Their functions belong to the core's file, to the next one, or to a file between."""
@@ -1170,6 +1316,24 @@ def near_window(model: Model, lay: Layout, oa: int, sec: str, region: int) -> bo
     below = next((a.region for a in reversed(lst[:i]) if a.region not in skip), None)
     above = next((a.region for a in lst[i:] if a.obj.addr != oa and a.region not in skip), None)
     return (below is None or below < region) and (above is None or above > region)
+
+
+def window_conflicts(model: Model, lay: Layout, oa: int, sec: str, region: int) -> List[int]:
+    """Objects placed by kind W alone that are the only reason why near_window() fails."""
+    skip = beside(model, region) | {region}
+    lst = lay.by_sec[sec]
+    i = bisect.bisect_left([a.obj.addr for a in lst], oa)
+    out = []
+    for side, wrong in ((reversed(lst[:i]), lambda x: x > region), (lst[i:], lambda x: x < region)):
+        for a in side:
+            if a.obj.addr == oa or a.region in skip:
+                continue
+            if not wrong(a.region):
+                break
+            if a.kinds - {"W"}:
+                return []
+            out.append(a.obj.addr)
+    return out
 
 
 def near_test(model: Model, links: Links) -> List[str]:
@@ -1218,6 +1382,7 @@ def add_near_rule(model: Model, links: Links) -> Dict[str, int]:
     lay, _ = solve(model, HIGH_KINDS, links)
     stats = Counter()
     vt = set(links.vtables)
+    against: List[int] = []
     claims: Dict[str, List[Tuple[int, int]]] = defaultdict(list)
     for o in model.objs:
         if o.section not in OUT_SECTIONS or o.addr in lay.anchors or o.addr in vt or o.addr in model.multi \
@@ -1226,10 +1391,17 @@ def add_near_rule(model: Model, links: Links) -> Dict[str, int]:
         r = near_user(model, o.addr)
         if r is None:
             continue
-        if near_window(model, lay, o.addr, o.section, r):
+        if o.section == ".data" and other_chunk(model, lay, o.addr, r):
+            stats["in another chunk than the unit's own data"] += 1
+        elif near_window(model, lay, o.addr, o.section, r):
             claims[o.section].append((o.addr, r))
         else:
             stats["outside the window"] += 1
+            against += window_conflicts(model, lay, o.addr, o.section, r)
+    # A claim of kind W and one of kind N exclude each other: neither is sure.
+    for oa in set(against):
+        model.raw.pop((oa, "W"), None)
+        stats["window claims dropped, they exclude a claim of this kind"] += 1
     good: Dict[int, int] = {}
     for sec, lst in claims.items():
         for i, (oa, r) in enumerate(lst):
@@ -1276,7 +1448,9 @@ def add_window_rule(model: Model, links: Links) -> Dict[str, int]:
         r = sole_user(model, o.addr)
         if r is None:
             continue
-        if in_window(lay, o.addr, o.section, r):
+        if o.section == ".data" and other_chunk(model, lay, o.addr, r):
+            stats["in another chunk than the unit's own data"] += 1
+        elif in_window(lay, o.addr, o.section, r):
             claims[o.section].append((o.addr, r))
         else:
             stats["outside the window"] += 1
@@ -1363,6 +1537,57 @@ def build_ranges(model: Model, lay: Layout) -> List[Range]:
                           f"last: {model.objs[model.obj_index[hi]].name} ({'/'.join(sorted(lay.anchors[hi].kinds))})"
             out.append(rg)
     return out
+
+
+class Evidence:
+    """Everything main() needs from the rules, gathered once by gather()."""
+
+
+def gather(model: Model, other_name: Optional[str] = None, tests: bool = False) -> Evidence:
+    """Run the rules in order; their claims go to model.raw."""
+    ev = Evidence()
+    ev.links = links = Links(model)
+    src = "GLME01" if other_name == "GLMJ01" else "GLMJ01"
+    other = TH.Other(src, other_name) if other_name else None
+    ev.stats, ev.tests, ev.near = {}, [], []
+    if tests:
+        lay, _ = solve(model, BASE_KINDS, links)
+        ev.tests += ["-- alignment (kind A), on objects placed by kinds S J F P G I H and T K links --"]
+        ev.tests += TH.glue_test(model, lay)
+        ev.tests += ["", "-- header copies --"] + TH.header_test(model, lay)
+        ev.tests += ["", "-- groups of same-file things without kinds A and R --"]
+        ev.tests += TH.closure_test(model, TH.Closure(model, links))
+    pairs = TH.glue_pairs(model, other)
+    links.add(pairs)
+    table = TH.table_pairs(model, links)
+    if tests:
+        ev.tests += ["", "-- pointer tables (kind R), on groups built without it --"]
+        ev.tests += TH.table_test(model, links, TH.Closure(model, links))
+    links.add(table)
+    ev.groups = TH.Closure(model, links)
+    adopted, proven = model.adopt(ev.groups)
+    ev.stats["links"] = f"alignment {len(pairs)}, pointer tables {len(table)}"
+    ev.stats["functions"] = f"{adopted} of undecided stretches counted to a core, {proven} head functions proven, " \
+                            f"{len(model.unproven)} still unproven"
+    if tests:
+        ev.tests += ["", "-- the same groups with kinds A and R --"] + TH.closure_test(model, ev.groups)
+        ev.tests += ["", "-- what comes after a __sinit --"] + model.tail_test()
+    ev.stats["header rule"] = TH.add_header_rule(model, solve(model, BASE_KINDS, links)[0])
+    ev.stats["window rule"] = add_window_rule(model, links)
+    if tests:
+        ev.near = near_test(model, links)
+    ev.stats["near rule"] = add_near_rule(model, links)
+    ev.stats["class rule"] = TH.add_class_rule(model, links, solve(model, HIGH_KINDS, links)[0])
+    ev.stats["header rule, again"] = TH.add_header_rule(model, solve(model, HIGH_KINDS, links)[0])
+    lay = solve(model, HIGH_KINDS, links)[0]
+    ev.stats["claims dropped, another chunk than the unit's own data"] = TH.drop_other_chunks(model, lay)
+    if tests:
+        ev.tests += ["", "-- class tables (kind C) --"] + TH.class_test(model, links, lay)
+    ev.cuts = TH.padding_starts(model, other) if other else []
+    if tests and other:
+        ev.tests += ["", "-- padding between files (kind D) --"] + TH.padding_test(model, lay, other)
+    ev.stats["vtable rule"] = add_vtable_rule(model, links)
+    return ev
 
 
 SECTION_ORDER = (".init", "extab", "extabindex", ".text", ".ctors", ".dtors", ".rodata", ".data", ".bss", ".sdata",
@@ -1471,7 +1696,8 @@ def existing_ranges(model: Model) -> Dict[str, List[Tuple[int, int]]]:
 
 
 def close_slivers(model: Model, ranges: List[Range]) -> List[str]:
-    """dtk emits no unit for a leftover of a few bytes that ends in padding, so an
+    """dtk emits no unit for a leftover of a few bytes that ends in padding or, at the end
+    of a section, off a 4-byte boundary, so an
     object in there would be lost: give it a neighbour to share a piece with."""
     notes = []
     fixed = existing_ranges(model)
@@ -1483,7 +1709,7 @@ def close_slivers(model: Model, ranges: List[Range]) -> List[str]:
         for s, e in zip(*edges):
             objs = [o for o in model.objs if o.section == sec and s <= o.addr < e] if 0 < e - s < 8 else []
             below = next((r for r in ranges if r.section == sec and r.end == s), None)
-            if objs and below is not None and objs[-1].addr + objs[-1].size < e:
+            if objs and below is not None and (objs[-1].addr + objs[-1].size < e or e % 4):
                 below.end = model.obj_at(below.end - 1).addr
                 below.end_pin = "-"
                 notes.append(f"{model.regions[below.region].name} {sec}: end moved back to {hx(below.end)} so that "
@@ -1542,7 +1768,7 @@ def link_test(model: Model, links: Links, kinds) -> List[str]:
             hi = min(1 << 30 if ra[1] is None else ra[1], 1 << 30 if rb[1] is None else rb[1])
             c[kind, "possible" if lo <= hi else "IMPOSSIBLE"] += 1
     out = [f"{'link':6}{'pairs':>7}{'both ends placed, same unit':>30}{'different':>11}{'order allows':>14}{'order forbids':>15}"]
-    for k in ("T", "K"):
+    for k in ("T", "K", "A"):
         n = sum(v for (kk, _), v in c.items() if kk == k)
         out.append(f"{k:6}{n:>7}{c[k, 'same']:>30}{c[k, 'DIFFERENT']:>11}{c[k, 'possible']:>14}{c[k, 'IMPOSSIBLE']:>15}")
     return out
@@ -1684,15 +1910,16 @@ def main():
     ap.add_argument("--tsv", type=Path, help="write the per-unit table (both tiers) here")
     ap.add_argument("--write-splits", type=Path, help="write splits.txt with the ranges of --tier here")
     ap.add_argument("--apply", action="store_true", help="rewrite the splits file that was read")
+    ap.add_argument("--other", help="the other build, for tu_headers.py (default: GLMJ01, or GLME01 for --dol of "
+                                     "another build; `none` does without)")
     ap.add_argument("--extend", action="store_true", help="keep the data ranges the splits file has and only add to them")
     args = ap.parse_args()
+    if args.other is None:
+        args.other = "GLMJ01" if args.dol.resolve() == DOL_PATH.resolve() else "GLME01"
 
     model = Model(args.dol, args.symbols, args.splits, args.asm)
-    links = Links(model)
-    wstats = add_window_rule(model, links)
-    near = near_test(model, links) if args.selftest else []
-    nstats = add_near_rule(model, links)
-    vstats = add_vtable_rule(model, links)
+    ev = gather(model, None if args.other == "none" else args.other, args.selftest)
+    links = ev.links
     out: List[str] = []
     out.append(f"regions: {len(model.regions)} ({sum(1 for r in model.regions if r.applied)} applied units, "
                f"{sum(1 for r in model.regions if not r.applied)} runs of unsplit code)")
@@ -1719,9 +1946,10 @@ def main():
         out += ["  " + x for x in summary_lines(model, fit)]
         out += ["  note: " + n for n in notes]
     out.append("")
-    out.append(f"window rule: {wstats}")
-    out.append(f"near rule: {nstats}")
-    out.append(f"vtable rule: {vstats}")
+    out += [f"{k}: {v}" for k, v in ev.stats.items()]
+    if model.headers.hidden:
+        out.append("header copies inside another symbol, not used (split the symbol first): "
+                   + ", ".join(hx(h) for h in model.headers.hidden))
 
     if args.selftest:
         for tier, kinds in (("high", HIGH_KINDS), ("medium", MEDIUM_KINDS)):
@@ -1734,11 +1962,12 @@ def main():
         out += ["", "== window rule on objects placed only by a static initialiser or a link =="]
         out += window_test(model, links)
         out += ["", "== near rule (kind N) on objects placed by other evidence =="]
-        out += near
+        out += ev.near
         out += ["", "== vtable rule against vtables placed by the other evidence (tier medium without V) =="]
         out += vtable_test(model, MEDIUM_KINDS, links)
         out += ["", "== pooled addressing =="]
         out += pool_report(model)
+        out += ["", "== tu_headers.py: rules scored before they are used =="] + ev.tests
     if args.findings:
         out += ["", "== findings =="] + findings(model, links)
 
@@ -1756,13 +1985,18 @@ def main():
             else:
                 rows.append((rg, "medium", "splits_medium.txt"))
         write_tsv(model, rows, args.tsv)
-    fit = res[args.tier][1]
+    lay, fit = res[args.tier]
+    units, left = TH.data_units(model, ev.groups, links, lay, ev.cuts)
     if args.extend:
         out += [""] + extend_ranges(model, fit) + close_slivers(model, fit)
-    if args.write_splits:
-        write_splits(model, fit, args.splits, args.write_splits)
-    if args.apply:
-        write_splits(model, fit, args.splits, args.splits)
+        have = TH.read_data_units(args.splits)
+        units = have + [u for u in units if not any(u.overlaps(h) for h in have)]
+    units, drop = TH.free_of_overlap(model, units, fit)
+    out += ["", "files that show only data:"] + ["  " + u.line() for u in units]
+    out += ["  left out: " + x for x in drop + left]
+    for path in ([args.write_splits] if args.write_splits else []) + ([args.splits] if args.apply else []):
+        write_splits(model, fit, args.splits, path)
+        print("\n".join(["", "data units not written:"] + TH.write_data_units(units, path)))
     sys.stdout.write("\n".join(out) + "\n")
 
 

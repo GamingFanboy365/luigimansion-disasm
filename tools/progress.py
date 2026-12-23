@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CODE_SECTIONS = {".init", ".text"}
 CORE_PREFIX = "auto/core_"
+DATA_PREFIX = "auto/data_"  # one file by its data alone, no code of it known
 WEIGHTS = {"code": 0.5, "data": 0.3, "splits": 0.2}
 OTHER_VERSIONS = ("GLMJ01",)  # listed under the main version in README.md
 
@@ -122,7 +123,7 @@ def calculate(version: str) -> Dict:
     fn_total = fn_done = 0
     data_total = data_done = 0
     obj_total = obj_done = 0
-    all_total = split_done = core_done = 0
+    all_total = split_done = core_done = data_unit_done = 0
 
     def split_of(addr: int):
         return next((name for name, start, end in splits if start <= addr < end), None)
@@ -137,6 +138,8 @@ def calculate(version: str) -> Dict:
             split_done += size
             if unit.startswith(CORE_PREFIX):
                 core_done += size
+            elif unit.startswith(DATA_PREFIX):
+                data_unit_done += size
         if sym["section"] in CODE_SECTIONS:
             if sym["type"] != "function":
                 continue
@@ -163,6 +166,8 @@ def calculate(version: str) -> Dict:
                  "objects_total": obj_total, "percent": pct(data_done, data_total)},
         "splits": {"done": split_done, "total": all_total, "units": len({u for u, _, _ in splits}),
                    "cores": len({u for u, _, _ in splits if u.startswith(CORE_PREFIX)}), "core_percent": pct(core_done, all_total),
+                   "data_units": len({u for u, _, _ in splits if u.startswith(DATA_PREFIX)}),
+                   "data_unit_percent": pct(data_unit_done, all_total),
                    "percent": pct(split_done, all_total)},
     }
     result["overall"] = sum(result[k]["percent"] * w for k, w in WEIGHTS.items())
@@ -213,11 +218,14 @@ def render_markdown(r: Dict) -> str:
         "2026; before that, Data for `GLME01` stood at 99.46%. Most names are our own",
         "descriptions, not the original ones.",
         "",
-        f"Of the {s['units']} units, {s['units'] - s['cores']} have both ends placed; they make up "
-        f"{s['percent'] - s['core_percent']:.2f} points of Splits. The other",
-        f"{s['cores']} are \"cores\" ({s['core_percent']:.2f} points), counted since December 2026: the certain middle "
+        f"Of the {s['units']} units, {s['units'] - s['cores'] - s['data_units']} have both ends of their code placed; they make up "
+        f"{s['percent'] - s['core_percent'] - s['data_unit_percent']:.2f} points of Splits. "
+        f"Another {s['cores']}",
+        f"are \"cores\" ({s['core_percent']:.2f} points), counted since December 2026: the certain middle "
         "part of a file",
-        "whose exact ends are unknown. A unit can still hold more than one source file. See",
+        f"whose exact ends are unknown. The last {s['data_units']} ({s['data_unit_percent']:.2f} points) hold only data that is provably one",
+        "file; whether that file also has code is not known. A unit can still hold more than one source file. See",
+        "[docs/tu_data_ranges.md](docs/tu_data_ranges.md) and",
         "[docs/tu_boundaries.md](docs/tu_boundaries.md).",
     ]
     return "\n".join(lines)

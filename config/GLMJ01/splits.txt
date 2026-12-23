@@ -15,7 +15,7 @@ Sections:
 auto/tu_80005760.cpp:
 	.text       start:0x80005760 end:0x800082F0
 	.ctors      start:0x80200C84 end:0x80200C88
-	.data       start:0x8020D3E0 end:0x8020D494
+	.data       start:0x8020D3E0 end:0x8020D498
 	.bss        start:0x8038B840 end:0x80398780
 	.sdata      start:0x80498AE0 end:0x80498AF8
 	.sbss       start:0x804A0B60 end:0x804A0BF8
@@ -53,7 +53,9 @@ auto/core_8000AE0C.cpp:
 auto/tu_8000B014.cpp:
 	.text       start:0x8000AEEC end:0x8000B7A4
 	.ctors      start:0x80200C90 end:0x80200C94
+	.data       start:0x80212E00 end:0x80212F08
 	.bss        start:0x80398A40 end:0x80398A70
+	.sbss       start:0x804A0C34 end:0x804A0C40 align:4
 	.sdata2     start:0x804A24A8 end:0x804A24C8
 
 auto/tu_8000B8D8.cpp:
@@ -67,22 +69,26 @@ auto/core_8000C784.cpp:
 
 auto/core_8000D1CC.cpp:
 	.text       start:0x8000D098 end:0x8000E338
+	.data       start:0x80212F08 end:0x80213200
 	.bss        start:0x80398AA0 end:0x80398B68
 	.sbss       start:0x804A0C80 end:0x804A0C90
 	.sdata2     start:0x804A24E8 end:0x804A2508
 
 auto/core_8000E824.cpp:
 	.text       start:0x8000E6F0 end:0x8000EAFC
-	.data       start:0x80213200 end:0x802F42D4
+	.data       start:0x80213200 end:0x802F42E8
 	.sdata      start:0x80498B30 end:0x80498B38
 	.sbss       start:0x804A0C94 end:0x804A0CB0 align:4
 	.sdata2     start:0x804A2508 end:0x804A2520
 
+auto/data_802F42E8.cpp:
+	.data       start:0x802F42E8 end:0x802F4310
+
 auto/core_8000F3F4.cpp:
 	.text       start:0x8000F0E4 end:0x8000F8F8
-	.data       start:0x802F4310 end:0x802F43C8
+	.data       start:0x802F4310 end:0x802F43E8
 	.bss        start:0x80398B68 end:0x80398BD8
-	.sdata      start:0x80498B38 end:0x80498B68
+	.sdata      start:0x80498B38 end:0x80498B70
 	.sbss       start:0x804A0CC8 end:0x804A0CD0
 	.sdata2     start:0x804A2520 end:0x804A2548
 
@@ -104,9 +110,9 @@ auto/core_80010D58.cpp:
 auto/core_800119D0.cpp:
 	.text       start:0x80011690 end:0x80014278
 	.ctors      start:0x80200C98 end:0x80200C9C
-	.data       start:0x802F4458 end:0x802F4464
+	.data       start:0x802F4458 end:0x802F4508
 	.bss        start:0x80398BF8 end:0x80398FC8
-	.sdata      start:0x80498B90 end:0x80498BA8
+	.sdata      start:0x80498B90 end:0x80498BC0
 	.sbss       start:0x804A0CE0 end:0x804A0D20
 	.sdata2     start:0x804A25B8 end:0x804A25D8
 
@@ -177,6 +183,10 @@ auto/core_800264E8.cpp:
 
 auto/core_80026F0C.cpp:
 	.text       start:0x80026B2C end:0x800286E0
+	.rodata     start:0x802010D8 end:0x802010F0
+	.data       start:0x802F5100 end:0x802F5178
+	.bss        start:0x803C1C60 end:0x803C1C88
+	.sbss       start:0x804A0E50 end:0x804A0E58
 	.sdata2     start:0x804A2A50 end:0x804A2B40
 
 auto/core_80028AC0.cpp:
@@ -189,7 +199,7 @@ auto/tu_8002967C.cpp:
 	.rodata     start:0x80201100 end:0x80201208
 	.data       start:0x802F5220 end:0x802F5C70
 	.bss        start:0x803C1C98 end:0x803C24E8
-	.sdata      start:0x80498C58 end:0x80498D1C
+	.sdata      start:0x80498C58 end:0x80498D28
 	.sbss       start:0x804A0E80 end:0x804A0EF8
 	.sdata2     start:0x804A2B68 end:0x804A2C00
 
@@ -200,7 +210,8 @@ auto/core_8002ECE0.cpp:
 auto/core_8002F4DC.cpp:
 	.text       start:0x8002F0C0 end:0x8002FD1C
 	.rodata     start:0x80201208 end:0x80201220
-	.data       start:0x802F5E7C end:0x802F5EC8 align:4
+	.data       start:0x802F5CA8 end:0x802F5EC8
+	.sdata      start:0x80498D28 end:0x80498D38
 	.sbss       start:0x804A0EFC end:0x804A0F00 align:4
 	.sdata2     start:0x804A2C10 end:0x804A2C30
 
@@ -209,7 +220,7 @@ auto/tu_80030138.cpp:
 	.ctors      start:0x80200CA4 end:0x80200CA8
 	.rodata     start:0x80201220 end:0x80201308
 	.data       start:0x802F5FB0 end:0x802F6248
-	.bss        start:0x803C26C8 end:0x803C2D94
+	.bss        start:0x803C26C8 end:0x803C2DE8
 	.sdata      start:0x80498D38 end:0x80498D68
 	.sbss       start:0x804A0F24 end:0x804A0F40 align:4
 	.sdata2     start:0x804A2C30 end:0x804A2D68
@@ -217,11 +228,17 @@ auto/tu_80030138.cpp:
 auto/tu_80037F74.cpp:
 	.text       start:0x80037B3C end:0x80039FF8
 	.ctors      start:0x80200CA8 end:0x80200CAC
+	.data       start:0x802F9580 end:0x802F96C0
 	.bss        start:0x803C3030 end:0x803C31D8
+	.sdata      start:0x80498F98 end:0x80499008
+	.sbss       start:0x804A0F40 end:0x804A0F50
 
 auto/tu_8003A430.cpp:
 	.text       start:0x80039FF8 end:0x8003AAF4
 	.ctors      start:0x80200CAC end:0x80200CB0
+	.data       start:0x802F9728 end:0x802F9758
+	.bss        start:0x803C31D8 end:0x803C3238
+	.sbss       start:0x804A0F50 end:0x804A0F80
 	.sdata2     start:0x804A2D68 end:0x804A2D78
 
 auto/core_8003AF2C.cpp:
@@ -231,7 +248,7 @@ auto/core_8003AF2C.cpp:
 auto/core_8003C9F0.cpp:
 	.text       start:0x8003C5B8 end:0x8003E70C
 	.ctors      start:0x80200CB0 end:0x80200CB4
-	.data       start:0x802F98F0 end:0x802F9B7C
+	.data       start:0x802F98F0 end:0x802F9B88
 	.bss        start:0x803C3238 end:0x803C3388
 	.sdata      start:0x80499060 end:0x80499078
 	.sbss       start:0x804A0F80 end:0x804A0FE8
@@ -240,7 +257,7 @@ auto/core_8003C9F0.cpp:
 auto/tu_8003EB44.cpp:
 	.text       start:0x8003E70C end:0x8003F200
 	.ctors      start:0x80200CB4 end:0x80200CB8
-	.bss        start:0x803C3388 end:0x803C3394
+	.bss        start:0x803C3388 end:0x803C3400
 	.sdata2     start:0x804A2DB0 end:0x804A2DC0
 
 auto/tu_8003F638.cpp:
@@ -274,6 +291,8 @@ auto/tu_80044244.cpp:
 auto/tu_80044420.cpp:
 	.text       start:0x80043E40 end:0x800448A0
 	.ctors      start:0x80200CC8 end:0x80200CCC
+	.data       start:0x802FA7B8 end:0x802FAA28
+	.bss        start:0x803C4460 end:0x803C4628
 	.sdata2     start:0x804A2E88 end:0x804A2EA8
 
 auto/tu_80044E80.cpp:
@@ -300,11 +319,19 @@ auto/tu_80046614.cpp:
 auto/tu_800468B0.cpp:
 	.text       start:0x80046214 end:0x80046DE4
 	.ctors      start:0x80200CD8 end:0x80200CDC
+	.data       start:0x802FB450 end:0x802FB760
 	.bss        start:0x803C48F0 end:0x803C4918
+
+auto/data_80306560.cpp:
+	.data       start:0x802FB760 end:0x80328EE0
 
 auto/dataselect.cpp:
 	.text       start:0x80046DE4 end:0x8004C868
 	.ctors      start:0x80200CDC end:0x80200CE0
+	.data       start:0x80328EE0 end:0x80329A68
+	.bss        start:0x803C4918 end:0x803C49A0
+	.sdata      start:0x80499100 end:0x80499188
+	.sbss       start:0x804A1158 end:0x804A1170
 	.sdata2     start:0x804A2F10 end:0x804A2F60
 
 auto/tu_8004D0A0.cpp:
@@ -317,16 +344,26 @@ auto/tu_8004D0A0.cpp:
 auto/tu_8004D7FC.cpp:
 	.text       start:0x8004CF54 end:0x80050538
 	.ctors      start:0x80200CE4 end:0x80200CE8
+	.data       start:0x80329A68 end:0x8032ADB8
+	.bss        start:0x803C49B0 end:0x803C49D8
+	.sdata      start:0x80499188 end:0x804991C0
+	.sbss       start:0x804A1180 end:0x804A1190
 	.sdata2     start:0x804A2F70 end:0x804A2FA8
 
 auto/tu_800510C8.cpp:
 	.text       start:0x80050538 end:0x80054EAC
 	.ctors      start:0x80200CE8 end:0x80200CEC
+	.data       start:0x8032CAC0 end:0x8032D720
 	.bss        start:0x803C49D8 end:0x803C4A10
+	.sdata      start:0x804991E0 end:0x80499300
+	.sbss       start:0x804A11AC end:0x804A11D8 align:4
 	.sdata2     start:0x804A2FA8 end:0x804A2FB0
 
 auto/tu_80055B30.cpp:
 	.text       start:0x80054EAC end:0x80057078
+	.data       start:0x8032D748 end:0x8032DD48
+	.sdata      start:0x80499308 end:0x80499348
+	.sbss       start:0x804A11E8 end:0x804A1208
 	.sdata2     start:0x804A2FB0 end:0x804A2FC0
 
 auto/tu_80057CFC.cpp:
@@ -344,7 +381,7 @@ auto/tu_80058354.cpp:
 auto/core_80058368.cpp:
 	.text       start:0x800576E4 end:0x80059CC0
 	.rodata     start:0x80201388 end:0x80201398
-	.data       start:0x8032DD58 end:0x8032DDEC
+	.data       start:0x8032DD58 end:0x8032DE10
 	.sdata      start:0x80499358 end:0x80499360
 	.sdata2     start:0x804A3008 end:0x804A3028
 
@@ -433,9 +470,9 @@ auto/core_80060E70.cpp:
 auto/core_800628AC.cpp:
 	.text       start:0x80061C28 end:0x80066134
 	.ctors      start:0x80200D00 end:0x80200D04
-	.data       start:0x8032ED50 end:0x80330234
+	.data       start:0x8032ED50 end:0x80330258
 	.bss        start:0x803C6CA0 end:0x803C8428
-	.sdata      start:0x804993C8 end:0x804993DC
+	.sdata      start:0x804993C8 end:0x804993E8
 	.sbss       start:0x804A12A4 end:0x804A12B0 align:4
 	.sdata2     start:0x804A3190 end:0x804A31B8
 
@@ -453,6 +490,14 @@ auto/core_80069148.cpp:
 	.sdata      start:0x80499400 end:0x80499410
 	.sdata2     start:0x804A31D8 end:0x804A3210
 
+auto/data_8033B230.cpp:
+	.data       start:0x80330370 end:0x80333080
+	.sdata      start:0x80499428 end:0x80499DB8
+
+auto/data_8033DF58.cpp:
+	.data       start:0x80333098 end:0x803403F0
+	.sdata      start:0x80499DB8 end:0x8049A870
+
 auto/core_8006A594.cpp:
 	.text       start:0x80069328 end:0x80069B68
 	.ctors      start:0x80200D04 end:0x80200D08
@@ -463,7 +508,7 @@ auto/core_8006A594.cpp:
 auto/tu_8006ADDC.cpp:
 	.text       start:0x80069B68 end:0x8006AACC
 	.ctors      start:0x80200D08 end:0x80200D0C
-	.data       start:0x803406A0 end:0x80340A2C
+	.data       start:0x803406A0 end:0x80340A38
 	.sdata      start:0x8049A8B8 end:0x8049A8F8
 	.sdata2     start:0x804A3218 end:0x804A3230
 
@@ -521,12 +566,22 @@ auto/tu_80071A00.cpp:
 auto/tu_80071E80.cpp:
 	.text       start:0x80070BF8 end:0x80070EC4
 	.ctors      start:0x80200D28 end:0x80200D2C
-	.data       start:0x80341F90 end:0x803421B8
+	.data       start:0x80341F90 end:0x803421A0
 	.sdata      start:0x8049AB00 end:0x8049AB40
+
+auto/data_8034D078.cpp:
+	.data       start:0x803421B8 end:0x80346AE8
+
+auto/data_803519E0.cpp:
+	.data       start:0x80346B20 end:0x80346B38
+	.sdata      start:0x8049AB40 end:0x8049AB58
 
 auto/tu_8007214C.cpp:
 	.text       start:0x80070EC4 end:0x80072790
 	.ctors      start:0x80200D2C end:0x80200D30
+	.data       start:0x80346B38 end:0x80346BB0
+	.bss        start:0x803C98C0 end:0x803C9E70
+	.sdata      start:0x8049AB58 end:0x8049AB80
 	.sdata2     start:0x804A3358 end:0x804A3370
 
 auto/core_80073A18.cpp:
@@ -568,7 +623,7 @@ auto/core_8007A368.cpp:
 auto/core_8007B19C.cpp:
 	.text       start:0x80079E2C end:0x8007A464
 	.rodata     start:0x802013F0 end:0x80201400
-	.sdata      start:0x8049AB98 end:0x8049AB9C
+	.sdata      start:0x8049AB98 end:0x8049ABA8
 	.sdata2     start:0x804A34B8 end:0x804A34D8
 
 auto/core_8007BDA4.cpp:
@@ -621,6 +676,7 @@ auto/tu_80084070.cpp:
 
 auto/tu_80084DA4.cpp:
 	.text       start:0x800839F8 end:0x800847E0
+	.rodata     start:0x80201440 end:0x80201458
 	.sdata      start:0x8049AC00 end:0x8049AC20
 	.sdata2     start:0x804A3678 end:0x804A36C0
 
@@ -667,6 +723,8 @@ auto/tu_8008971C.cpp:
 auto/tu_80089BD8.cpp:
 	.text       start:0x8008882C end:0x80089354
 	.rodata     start:0x802014C0 end:0x802014D8
+	.data       start:0x80347288 end:0x803472D0
+	.sdata      start:0x8049AC90 end:0x8049ACB0
 	.sdata2     start:0x804A3820 end:0x804A3848
 
 auto/tu_8008A700.cpp:
@@ -677,21 +735,29 @@ auto/tu_8008A700.cpp:
 
 auto/tu_8008B8F0.cpp:
 	.text       start:0x8008A544 end:0x8008B4B0
+	.data       start:0x80347378 end:0x803473B0
+	.sdata      start:0x8049ACD0 end:0x8049ACE0
 	.sdata2     start:0x804A38A0 end:0x804A38C0
 
 auto/tu_8008C85C.cpp:
 	.text       start:0x8008B4B0 end:0x8008B970
+	.data       start:0x803473B0 end:0x803473E8
+	.sdata      start:0x8049ACE0 end:0x8049ACE8
 	.sdata2     start:0x804A38C0 end:0x804A38E0
 
 auto/tu_8008CD1C.cpp:
 	.text       start:0x8008B970 end:0x800911BC
 	.rodata     start:0x802014E8 end:0x80201598
-	.data       start:0x80347420 end:0x80347484
+	.data       start:0x803473E8 end:0x803474B0
+	.sdata      start:0x8049ACE8 end:0x8049AD00
 	.sdata2     start:0x804A38E0 end:0x804A3998
+
+auto/data_80354B68.cpp:
+	.data       start:0x80349CA8 end:0x80349DB0
 
 auto/core_80092568.cpp:
 	.text       start:0x800911BC end:0x800921F0
-	.sdata      start:0x8049AD00 end:0x8049AD1C
+	.sdata      start:0x8049AD00 end:0x8049AD28
 	.sdata2     start:0x804A3998 end:0x804A39C0
 
 auto/core_80093674.cpp:
@@ -718,46 +784,59 @@ auto/core_800986BC.cpp:
 	.text       start:0x80097310 end:0x80097B30
 	.ctors      start:0x80200D40 end:0x80200D44
 	.rodata     start:0x80201628 end:0x80201640
-	.data       start:0x8034A2E0 end:0x8034A358
+	.data       start:0x8034A2E0 end:0x8034A400
+	.sdata      start:0x8049AFB0 end:0x8049AFD0
 	.sdata2     start:0x804A3AB0 end:0x804A3AD0
 
 auto/core_80098EDC.cpp:
 	.text       start:0x80097B30 end:0x80098570
+	.data       start:0x8034A400 end:0x8034A528
+	.sdata      start:0x8049AFD0 end:0x8049B000
 	.sdata2     start:0x804A3AD0 end:0x804A3B28
 
 auto/core_8009992C.cpp:
 	.text       start:0x80098580 end:0x80098818
 	.rodata     start:0x80201650 end:0x80201668
+	.data       start:0x8034A540 end:0x8034A620
+	.sdata      start:0x8049B000 end:0x8049B028
 	.sdata2     start:0x804A3B28 end:0x804A3B60
 
 auto/tu_80099BC4.cpp:
 	.text       start:0x80098818 end:0x80098BDC
 	.rodata     start:0x80201668 end:0x80201680
+	.data       start:0x8034A620 end:0x8034A738
+	.sdata      start:0x8049B028 end:0x8049B050
 	.sdata2     start:0x804A3B60 end:0x804A3B90
 
 auto/tu_80099F88.cpp:
 	.text       start:0x80098BDC end:0x80098FC4
+	.data       start:0x8034A738 end:0x8034A898
+	.sdata      start:0x8049B050 end:0x8049B080
 	.sdata2     start:0x804A3B90 end:0x804A3BB8
 
 auto/core_8009A370.cpp:
 	.text       start:0x80098FC4 end:0x800994C8
 	.rodata     start:0x80201680 end:0x802016A8
+	.data       start:0x8034A898 end:0x8034A9F8
+	.sdata      start:0x8049B080 end:0x8049B0B0
 	.sdata2     start:0x804A3BB8 end:0x804A3BF0
 
 auto/core_8009A934.cpp:
 	.text       start:0x80099588 end:0x8009A290
 	.ctors      start:0x80200D44 end:0x80200D48
 	.data       start:0x8034A9F8 end:0x8034AD48
-	.sdata      start:0x8049B0B4 end:0x8049B100 align:4
+	.sdata      start:0x8049B0B0 end:0x8049B100
 	.sdata2     start:0x804A3BF0 end:0x804A3C14
 
 auto/tu_8009B678.cpp:
 	.text       start:0x8009A290 end:0x8009A824
+	.data       start:0x8034AD48 end:0x8034AFB0
+	.sdata      start:0x8049B100 end:0x8049B160
 
 auto/core_8009BC0C.cpp:
 	.text       start:0x8009A824 end:0x8009B510
 	.rodata     start:0x802016A8 end:0x802016D0
-	.data       start:0x8034AFE8 end:0x8034B268
+	.data       start:0x8034AFB0 end:0x8034B268
 	.sdata      start:0x8049B160 end:0x8049B1E0
 	.sdata2     start:0x804A3C14 end:0x804A3C78
 
@@ -770,22 +849,28 @@ auto/core_8009CAAC.cpp:
 
 auto/tu_8009D448.cpp:
 	.text       start:0x8009BFF0 end:0x8009C3F0
+	.data       start:0x8034B700 end:0x8034B980
+	.sdata      start:0x8049B268 end:0x8049B2C8
 	.sdata2     start:0x804A3C90 end:0x804A3C98
 
 auto/tu_8009D848.cpp:
 	.text       start:0x8009C3F0 end:0x8009C890
+	.data       start:0x8034B980 end:0x8034BC00
+	.sdata      start:0x8049B2C8 end:0x8049B318
 	.sdata2     start:0x804A3C98 end:0x804A3CB8
 
 auto/tu_8009DD18.cpp:
 	.text       start:0x8009C890 end:0x8009CB9C
+	.data       start:0x8034BC00 end:0x8034BE38
+	.sdata      start:0x8049B328 end:0x8049B368
 	.sdata2     start:0x804A3CB8 end:0x804A3CD0
 
 auto/tu_8009E024.cpp:
 	.text       start:0x8009CB9C end:0x8009F1A0
 	.ctors      start:0x80200D4C end:0x80200D50
 	.rodata     start:0x802016D0 end:0x80201728
-	.data       start:0x8034C090 end:0x8034C654
-	.sdata      start:0x8049B3A8 end:0x8049B3C0
+	.data       start:0x8034BE38 end:0x8034C810
+	.sdata      start:0x8049B368 end:0x8049B3F8
 	.sdata2     start:0x804A3CD0 end:0x804A3D38
 
 auto/tu_800A0658.cpp:
@@ -806,8 +891,8 @@ auto/tu_800A2218.cpp:
 	.text       start:0x800A0D4C end:0x800A26F4
 	.ctors      start:0x80200D58 end:0x80200D5C
 	.rodata     start:0x80201780 end:0x80201790
-	.data       start:0x8034CE98 end:0x8034D0D0
-	.sdata      start:0x8049B480 end:0x8049B498
+	.data       start:0x8034CE98 end:0x8034D290
+	.sdata      start:0x8049B480 end:0x8049B4D0
 	.sdata2     start:0x804A3DA0 end:0x804A3DF8
 
 auto/tu_800A3BC0.cpp:
@@ -845,6 +930,8 @@ auto/tu_800A9C7C.cpp:
 auto/tu_800AA128.cpp:
 	.text       start:0x800A8AA8 end:0x800A9A40
 	.rodata     start:0x80201800 end:0x802018A8
+	.data       start:0x8034E7F0 end:0x8034EA68
+	.sdata      start:0x8049B670 end:0x8049B678
 	.sdata2     start:0x804A3F20 end:0x804A3F38
 
 auto/tu_800AB0C0.cpp:
@@ -856,7 +943,8 @@ auto/tu_800AB0C0.cpp:
 auto/core_800AB71C.cpp:
 	.text       start:0x800AA09C end:0x800AAA70
 	.rodata     start:0x802018E8 end:0x80201900
-	.data       start:0x8034EAB0 end:0x8034EAD0
+	.data       start:0x8034EA78 end:0x8034EB70
+	.sdata      start:0x8049B678 end:0x8049B6B0
 	.sdata2     start:0x804A3F50 end:0x804A3FA0
 
 auto/core_800AC374.cpp:
@@ -873,31 +961,41 @@ auto/tu_800AD5AC.cpp:
 	.text       start:0x800ABF2C end:0x800B8424
 	.ctors      start:0x80200D6C end:0x80200D70
 	.rodata     start:0x80201900 end:0x80201970
-	.data       start:0x8034EB70 end:0x8034EDEC
-	.sdata      start:0x8049B6B0 end:0x8049B80C
+	.data       start:0x8034EB70 end:0x8034EE88
+	.sdata      start:0x8049B6B0 end:0x8049B850
 	.sbss       start:0x804A17A0 end:0x804A17B0
 	.sdata2     start:0x804A3FE0 end:0x804A40D0
 
 auto/core_800B9D1C.cpp:
 	.text       start:0x800B8424 end:0x800B8F90
+	.data       start:0x8034EEE0 end:0x8034EF08
+	.sdata      start:0x8049B850 end:0x8049B858
 	.sdata2     start:0x804A40D0 end:0x804A4100
 
 auto/core_800BA8C8.cpp:
 	.text       start:0x800B8FD0 end:0x800B98AC
-	.data       start:0x8034EF50 end:0x8034F018
-	.sdata      start:0x8049B860 end:0x8049B878
+	.data       start:0x8034EF50 end:0x8034F0A0
+	.sdata      start:0x8049B860 end:0x8049B890
 	.sdata2     start:0x804A4100 end:0x804A4108
+
+auto/data_80359FB0.cpp:
+	.data       start:0x8034F0B8 end:0x8034F0D8
+	.sdata      start:0x8049B890 end:0x8049B898
 
 auto/core_800BBB64.cpp:
 	.text       start:0x800BA26C end:0x800BB104
-	.data       start:0x8034F0D8 end:0x8034F154
-	.sdata      start:0x8049B898 end:0x8049B8A0
+	.data       start:0x8034F0D8 end:0x8034F190
+	.sdata      start:0x8049B898 end:0x8049B8B0
 	.sdata2     start:0x804A4118 end:0x804A4130
 
 auto/core_800BCF38.cpp:
 	.text       start:0x800BB640 end:0x800BCBC0
 	.data       start:0x8034F1E0 end:0x8034F1F0
 	.sdata2     start:0x804A4130 end:0x804A4158
+
+auto/data_8035A120.cpp:
+	.data       start:0x8034F228 end:0x8034F268
+	.sdata      start:0x8049B8C8 end:0x8049B8D8
 
 auto/core_800BE4B8.cpp:
 	.text       start:0x800BCBC0 end:0x800BCCA4
@@ -915,8 +1013,13 @@ auto/core_800BED48.cpp:
 
 auto/core_800C1EBC.cpp:
 	.text       start:0x800C05C4 end:0x800C0824
-	.data       start:0x8034F4D0 end:0x8034F4DC
+	.data       start:0x8034F4D0 end:0x8034F550
+	.sdata      start:0x8049B998 end:0x8049B9C0
 	.sdata2     start:0x804A4190 end:0x804A41A0
+
+auto/data_8035A4F8.cpp:
+	.data       start:0x8034F600 end:0x8034F6A0
+	.sdata      start:0x8049B9E0 end:0x8049B9F8
 
 auto/core_800C21BC.cpp:
 	.text       start:0x800C08C4 end:0x800C08C8
@@ -924,7 +1027,7 @@ auto/core_800C21BC.cpp:
 auto/core_800C25F0.cpp:
 	.text       start:0x800C0CF8 end:0x800C18E4
 	.data       start:0x8034F6A0 end:0x8034F838
-	.sdata      start:0x8049B9FC end:0x8049BA90 align:4
+	.sdata      start:0x8049B9F8 end:0x8049BA90
 
 auto/core_800C32B8.cpp:
 	.text       start:0x800C19C0 end:0x800C1D00
@@ -950,38 +1053,38 @@ auto/tu_800C503C.cpp:
 auto/tu_800C5A8C.cpp:
 	.text       start:0x800C4194 end:0x800C5088
 	.ctors      start:0x80200D7C end:0x80200D80
-	.data       start:0x8034FD78 end:0x80350004
-	.sdata      start:0x8049BB20 end:0x8049BB4C
+	.data       start:0x8034FD78 end:0x803501E0
+	.sdata      start:0x8049BB20 end:0x8049BB98
 	.sdata2     start:0x804A41F0 end:0x804A4210
 
 auto/tu_800C6980.cpp:
 	.text       start:0x800C5088 end:0x800C8240
 	.ctors      start:0x80200D80 end:0x80200D84
-	.data       start:0x80350380 end:0x80350998
-	.sdata      start:0x8049BBC8 end:0x8049BC70
+	.data       start:0x803501E0 end:0x80350998
+	.sdata      start:0x8049BB98 end:0x8049BC70
 	.sdata2     start:0x804A4210 end:0x804A4248
 
 auto/tu_800C9B38.cpp:
 	.text       start:0x800C8240 end:0x800C93F0
 	.ctors      start:0x80200D84 end:0x80200D88
 	.rodata     start:0x802019B0 end:0x802019E0
-	.data       start:0x80350DC0 end:0x803510E0
-	.sdata      start:0x8049BCC8 end:0x8049BD20
+	.data       start:0x803509E0 end:0x803510E0
+	.sdata      start:0x8049BC70 end:0x8049BD20
 
 auto/tu_800CACE8.cpp:
 	.text       start:0x800C93F0 end:0x800CA030
 	.ctors      start:0x80200D88 end:0x80200D8C
-	.data       start:0x80351170 end:0x80351494
+	.data       start:0x80351170 end:0x803514A0
 	.bss        start:0x803CA0D8 end:0x803CA110
-	.sdata      start:0x8049BD20 end:0x8049BD88
+	.sdata      start:0x8049BD20 end:0x8049BD90
 	.sdata2     start:0x804A4248 end:0x804A4280
 
 auto/tu_800CB928.cpp:
 	.text       start:0x800CA030 end:0x800CB4D0
 	.ctors      start:0x80200D8C end:0x80200D90
-	.data       start:0x803514B8 end:0x80351A04
+	.data       start:0x803514B8 end:0x80351A10
 	.bss        start:0x803CA110 end:0x803CA1A8
-	.sdata      start:0x8049BD90 end:0x8049BE2C
+	.sdata      start:0x8049BD90 end:0x8049BE38
 	.sdata2     start:0x804A4280 end:0x804A42A0
 
 auto/tu_800CCDC8.cpp:
@@ -995,9 +1098,9 @@ auto/tu_800CD9EC.cpp:
 	.text       start:0x800CC0F4 end:0x800CD07C
 	.ctors      start:0x80200D94 end:0x80200D98
 	.rodata     start:0x80201A08 end:0x80201A28
-	.data       start:0x80351C40 end:0x8035200C
+	.data       start:0x80351C40 end:0x80352018
 	.bss        start:0x803CA1A8 end:0x803CA210
-	.sdata      start:0x8049BE58 end:0x8049BEC4
+	.sdata      start:0x8049BE58 end:0x8049BED0
 	.sdata2     start:0x804A42C0 end:0x804A4310
 
 auto/tu_800CE97C.cpp:
@@ -1010,16 +1113,16 @@ auto/tu_800CE97C.cpp:
 auto/tu_800CF854.cpp:
 	.text       start:0x800CDF54 end:0x800D18DC
 	.ctors      start:0x80200D9C end:0x80200DA0
-	.data       start:0x80352490 end:0x80353420
+	.data       start:0x803523F0 end:0x80353420
 	.bss        start:0x803CA210 end:0x803CA290
-	.sdata      start:0x8049BF48 end:0x8049C038
+	.sdata      start:0x8049BF20 end:0x8049C038
 	.sdata2     start:0x804A4320 end:0x804A4368
 
 auto/tu_800D317C.cpp:
 	.text       start:0x800D18DC end:0x800D1FA4
 	.ctors      start:0x80200DA0 end:0x80200DA4
-	.data       start:0x803534C8 end:0x80353648
-	.sdata      start:0x8049C050 end:0x8049C068
+	.data       start:0x80353420 end:0x80353648
+	.sdata      start:0x8049C038 end:0x8049C068
 	.sdata2     start:0x804A4368 end:0x804A4370
 
 auto/tu_800D3844.cpp:
@@ -1031,8 +1134,8 @@ auto/tu_800D3844.cpp:
 auto/tu_800D446C.cpp:
 	.text       start:0x800D2BCC end:0x800D3564
 	.ctors      start:0x80200DA8 end:0x80200DAC
-	.data       start:0x80353CA8 end:0x80353E68
-	.sdata      start:0x8049C0D0 end:0x8049C0F4
+	.data       start:0x80353CA8 end:0x80354058
+	.sdata      start:0x8049C0D0 end:0x8049C128
 	.sdata2     start:0x804A4370 end:0x804A4390
 
 auto/tu_800D4E04.cpp:
@@ -1043,17 +1146,19 @@ auto/tu_800D4E04.cpp:
 
 auto/tu_800D50AC.cpp:
 	.text       start:0x800D380C end:0x800D3A30
+	.data       start:0x803541A0 end:0x80354310
+	.sdata      start:0x8049C150 end:0x8049C178
 
 auto/tu_800D52D0.cpp:
 	.text       start:0x800D3A30 end:0x800D4114
 	.ctors      start:0x80200DB0 end:0x80200DB4
-	.data       start:0x80354310 end:0x80354398
-	.sdata      start:0x8049C178 end:0x8049C190
+	.data       start:0x80354310 end:0x803545F0
+	.sdata      start:0x8049C178 end:0x8049C1E0
 
 auto/tu_800D59B4.cpp:
 	.text       start:0x800D4114 end:0x800D4CA4
 	.ctors      start:0x80200DB4 end:0x80200DB8
-	.data       start:0x80354680 end:0x8035499C
+	.data       start:0x80354680 end:0x803549C8
 	.bss        start:0x803CA290 end:0x803CA328
 	.sdata      start:0x8049C1E0 end:0x8049C248
 	.sdata2     start:0x804A4390 end:0x804A43B0
@@ -1061,32 +1166,35 @@ auto/tu_800D59B4.cpp:
 auto/tu_800D6544.cpp:
 	.text       start:0x800D4CA4 end:0x800D62E0
 	.ctors      start:0x80200DB8 end:0x80200DBC
-	.data       start:0x803549C8 end:0x80355194
+	.data       start:0x803549C8 end:0x803551A0
 	.bss        start:0x803CA328 end:0x803CA5D8
-	.sdata      start:0x8049C248 end:0x8049C344
+	.sdata      start:0x8049C248 end:0x8049C350
 	.sdata2     start:0x804A43B0 end:0x804A43C8
 
 auto/tu_800D7B80.cpp:
 	.text       start:0x800D62E0 end:0x800D7168
 	.ctors      start:0x80200DBC end:0x80200DC0
-	.data       start:0x80355218 end:0x8035532C
+	.data       start:0x80355218 end:0x803553A0
+	.sdata      start:0x8049C350 end:0x8049C368
 	.sdata2     start:0x804A43C8 end:0x804A43F8
 
 auto/tu_800D8A08.cpp:
 	.text       start:0x800D7168 end:0x800D7478
 	.ctors      start:0x80200DC0 end:0x80200DC4
-	.data       start:0x803553A0 end:0x80355418
-	.sdata      start:0x8049C368 end:0x8049C36C
+	.data       start:0x803553A0 end:0x80355618
+	.sdata      start:0x8049C368 end:0x8049C3B0
 
 auto/tu_800D8D18.cpp:
 	.text       start:0x800D7478 end:0x800D8038
 	.ctors      start:0x80200DC4 end:0x80200DC8
-	.data       start:0x803557B8 end:0x80355B58
-	.sdata      start:0x8049C408 end:0x8049C448
+	.data       start:0x80355618 end:0x80355B58
+	.sdata      start:0x8049C3B0 end:0x8049C448
 	.sdata2     start:0x804A43F8 end:0x804A4420
 
 auto/core_800D98D8.cpp:
 	.text       start:0x800D8038 end:0x800D884C
+	.data       start:0x80355B58 end:0x80355CF0
+	.sdata      start:0x8049C448 end:0x8049C480
 
 auto/core_800DA26C.cpp:
 	.text       start:0x800D89CC end:0x800D8B40
@@ -1116,24 +1224,24 @@ auto/tu_800DBA3C.cpp:
 auto/tu_800DC148.cpp:
 	.text       start:0x800DA8A8 end:0x800DB360
 	.ctors      start:0x80200DD0 end:0x80200DD4
-	.data       start:0x803564B0 end:0x803567BC
+	.data       start:0x803564B0 end:0x803567C8
 	.bss        start:0x803CA5D8 end:0x803CA6B0
-	.sdata      start:0x8049C548 end:0x8049C5A0
+	.sdata      start:0x8049C548 end:0x8049C5A8
 	.sdata2     start:0x804A4490 end:0x804A44A0
 
 auto/tu_800DCC00.cpp:
 	.text       start:0x800DB360 end:0x800DC4B4
 	.ctors      start:0x80200DD4 end:0x80200DD8
-	.data       start:0x80356D48 end:0x80356E28
-	.sdata      start:0x8049C640 end:0x8049C648
+	.data       start:0x80356808 end:0x80356F48
+	.sdata      start:0x8049C5A8 end:0x8049C678
 	.sdata2     start:0x804A44A0 end:0x804A44A8
 
 auto/tu_800DDD54.cpp:
 	.text       start:0x800DC4B4 end:0x800DD28C
 	.ctors      start:0x80200DD8 end:0x80200DDC
-	.rodata     start:0x80201A8C end:0x80201A98 align:4
-	.data       start:0x803570B0 end:0x8035723C
-	.sdata      start:0x8049C6A0 end:0x8049C6D4
+	.rodata     start:0x80201A78 end:0x80201A98
+	.data       start:0x80356F48 end:0x803573C0
+	.sdata      start:0x8049C678 end:0x8049C710
 	.sdata2     start:0x804A44A8 end:0x804A44D8
 
 auto/tu_800DEB2C.cpp:
@@ -1146,52 +1254,56 @@ auto/tu_800DEB2C.cpp:
 auto/tu_800DF040.cpp:
 	.text       start:0x800DD7A0 end:0x800DF318
 	.ctors      start:0x80200DE0 end:0x80200DE4
-	.data       start:0x80357560 end:0x80357BFC
+	.data       start:0x80357560 end:0x80357C18
 	.bss        start:0x803CA6B0 end:0x803CA840
-	.sdata      start:0x8049C740 end:0x8049C7CC
+	.sdata      start:0x8049C740 end:0x8049C7D8
 	.sdata2     start:0x804A44F8 end:0x804A4538
 
 auto/tu_800E0BB8.cpp:
 	.text       start:0x800DF318 end:0x800E2768
 	.ctors      start:0x80200DE4 end:0x80200DE8
-	.rodata     start:0x80201AAC end:0x80201B08 align:4
-	.data       start:0x80357F00 end:0x80358A94
+	.rodata     start:0x80201A98 end:0x80201B08
+	.data       start:0x80357C58 end:0x80358AC0
 	.bss        start:0x803CA840 end:0x803CABE8
-	.sdata      start:0x8049C828 end:0x8049C918
+	.sdata      start:0x8049C7D8 end:0x8049C918
 	.sdata2     start:0x804A4538 end:0x804A4568
 
 auto/tu_800E4008.cpp:
 	.text       start:0x800E2768 end:0x800E495C
 	.ctors      start:0x80200DE8 end:0x80200DEC
-	.data       start:0x80358C90 end:0x80358D80
+	.data       start:0x80358AC0 end:0x80358D80
 	.bss        start:0x803CABE8 end:0x803CB530
-	.sdata      start:0x8049C950 end:0x8049C9C8
+	.sdata      start:0x8049C918 end:0x8049C9C8
 	.sdata2     start:0x804A4568 end:0x804A4570
 
 auto/tu_800E61FC.cpp:
 	.text       start:0x800E495C end:0x800E6A04
 	.ctors      start:0x80200DEC end:0x80200DF0
-	.data       start:0x80358D80 end:0x80358F2C
-	.sdata      start:0x8049C9C8 end:0x8049CA34
+	.data       start:0x80358D80 end:0x80358F40
+	.sdata      start:0x8049C9C8 end:0x8049CA40
 	.sdata2     start:0x804A4570 end:0x804A45C8
 
 auto/core_800E82D8.cpp:
 	.text       start:0x800E6A04 end:0x800E88E0
-	.rodata     start:0x80201B44 end:0x80201B98 align:4
-	.data       start:0x80358F88 end:0x803590A8
-	.sdata      start:0x8049CA48 end:0x8049CAE8
+	.rodata     start:0x80201B28 end:0x80201B98
+	.data       start:0x80358F40 end:0x803590A8
+	.sdata      start:0x8049CA40 end:0x8049CAE8
 	.sdata2     start:0x804A45C8 end:0x804A45F0
+
+auto/data_803640F0.cpp:
+	.data       start:0x803591F8 end:0x80359288
+	.sdata      start:0x8049CAF8 end:0x8049CB10
 
 auto/core_800EA820.cpp:
 	.text       start:0x800E8F4C end:0x800EA26C
-	.data       start:0x80359288 end:0x803592FC
-	.sdata      start:0x8049CB10 end:0x8049CB38
+	.data       start:0x80359288 end:0x80359360
+	.sdata      start:0x8049CB10 end:0x8049CB50
 	.sdata2     start:0x804A45F0 end:0x804A45F8
 
 auto/core_800ECFD4.cpp:
 	.text       start:0x800EB700 end:0x800F02DC
-	.data       start:0x8035AB30 end:0x8035AF50
-	.sdata      start:0x8049CB50 end:0x8049CB74
+	.data       start:0x8035AB30 end:0x8035B368
+	.sdata      start:0x8049CB50 end:0x8049CBE0
 	.sdata2     start:0x804A45F8 end:0x804A4640
 
 auto/core_800F1C58.cpp:
@@ -1246,22 +1358,22 @@ auto/tu_800F6884.cpp:
 auto/tu_800F71B0.cpp:
 	.text       start:0x800F580C end:0x800F60E8
 	.ctors      start:0x80200DFC end:0x80200E00
-	.data       start:0x8035BB68 end:0x8035BCBC
-	.sdata      start:0x8049CD20 end:0x8049CD28
+	.data       start:0x8035BB68 end:0x8035BD30
+	.sdata      start:0x8049CD20 end:0x8049CD40
 	.sdata2     start:0x804A4730 end:0x804A4740
 
 auto/tu_800F7A8C.cpp:
 	.text       start:0x800F60E8 end:0x800F675C
 	.ctors      start:0x80200E00 end:0x80200E04
-	.data       start:0x8035BD30 end:0x8035BE44
-	.sdata      start:0x8049CD40 end:0x8049CD48
+	.data       start:0x8035BD30 end:0x8035BF78
+	.sdata      start:0x8049CD40 end:0x8049CD70
 	.sdata2     start:0x804A4740 end:0x804A4748
 
 auto/tu_800F8100.cpp:
 	.text       start:0x800F675C end:0x800F7B50
 	.ctors      start:0x80200E04 end:0x80200E08
-	.data       start:0x8035C020 end:0x8035C5E8
-	.sdata      start:0x8049CD90 end:0x8049CE20
+	.data       start:0x8035BF78 end:0x8035C5E8
+	.sdata      start:0x8049CD70 end:0x8049CE20
 	.sbss       start:0x804A17F8 end:0x804A1800
 	.sdata2     start:0x804A4748 end:0x804A4778
 
@@ -1290,62 +1402,62 @@ auto/tu_800FAC18.cpp:
 	.text       start:0x800F9274 end:0x800FA4D8
 	.ctors      start:0x80200E14 end:0x80200E18
 	.data       start:0x8035CE18 end:0x8035D168
-	.sdata      start:0x8049CF04 end:0x8049CF40 align:4
+	.sdata      start:0x8049CED8 end:0x8049CF40
 	.sdata2     start:0x804A4790 end:0x804A47D8
 
 auto/tu_800FBE7C.cpp:
 	.text       start:0x800FA4D8 end:0x800FB400
 	.ctors      start:0x80200E18 end:0x80200E1C
-	.data       start:0x8035D168 end:0x8035D23C
-	.sdata      start:0x8049CF40 end:0x8049CF88
+	.data       start:0x8035D168 end:0x8035D418
+	.sdata      start:0x8049CF40 end:0x8049CFC0
 	.sbss       start:0x804A1800 end:0x804A1808
 	.sdata2     start:0x804A47D8 end:0x804A4818
 
 auto/tu_800FCDA4.cpp:
 	.text       start:0x800FB400 end:0x800FC308
 	.ctors      start:0x80200E1C end:0x80200E20
-	.rodata     start:0x80201BAC end:0x80201BB8 align:4
-	.data       start:0x8035D418 end:0x8035D68C
-	.sdata      start:0x8049CFC0 end:0x8049D01C
+	.rodata     start:0x80201B98 end:0x80201BB8
+	.data       start:0x8035D418 end:0x8035D810
+	.sdata      start:0x8049CFC0 end:0x8049D058
 	.sbss       start:0x804A1808 end:0x804A1818
 	.sdata2     start:0x804A4818 end:0x804A4848
 
 auto/tu_800FDCAC.cpp:
 	.text       start:0x800FC308 end:0x800FD23C
 	.ctors      start:0x80200E20 end:0x80200E24
-	.data       start:0x8035D860 end:0x8035DA2C
-	.sdata      start:0x8049D058 end:0x8049D0A4
+	.data       start:0x8035D860 end:0x8035DBC8
+	.sdata      start:0x8049D058 end:0x8049D0E0
 	.sbss       start:0x804A1818 end:0x804A1820
 	.sdata2     start:0x804A4848 end:0x804A4880
 
 auto/tu_800FEBE0.cpp:
 	.text       start:0x800FD23C end:0x800FDDF8
 	.ctors      start:0x80200E24 end:0x80200E28
-	.data       start:0x8035DC18 end:0x8035DDB0
-	.sdata      start:0x8049D0E0 end:0x8049D134
+	.data       start:0x8035DC18 end:0x8035DF98
+	.sdata      start:0x8049D0E0 end:0x8049D170
 	.sbss       start:0x804A1820 end:0x804A1828
 	.sdata2     start:0x804A4880 end:0x804A48A0
 
 auto/tu_800FF79C.cpp:
 	.text       start:0x800FDDF8 end:0x800FE6E0
 	.ctors      start:0x80200E28 end:0x80200E2C
-	.rodata     start:0x80201BCC end:0x80201BD8 align:4
-	.data       start:0x8035DF98 end:0x8035E328
-	.sdata      start:0x8049D170 end:0x8049D1F4
+	.rodata     start:0x80201BB8 end:0x80201BD8
+	.data       start:0x8035DF98 end:0x8035E380
+	.sdata      start:0x8049D170 end:0x8049D200
 
 auto/tu_80100084.cpp:
 	.text       start:0x800FE6E0 end:0x800FF648
 	.ctors      start:0x80200E2C end:0x80200E30
-	.rodata     start:0x80201BEC end:0x80201C08 align:4
-	.data       start:0x8035E380 end:0x8035E744
-	.sdata      start:0x8049D200 end:0x8049D29C
+	.rodata     start:0x80201BD8 end:0x80201C08
+	.data       start:0x8035E380 end:0x8035E750
+	.sdata      start:0x8049D200 end:0x8049D2A8
 	.sdata2     start:0x804A48A0 end:0x804A48E8
 
 auto/tu_80100FEC.cpp:
 	.text       start:0x800FF648 end:0x80101678
 	.ctors      start:0x80200E30 end:0x80200E34
-	.data       start:0x8035E7A0 end:0x8035EA9C
-	.sdata      start:0x8049D2A8 end:0x8049D34C
+	.data       start:0x8035E7A0 end:0x8035EC68
+	.sdata      start:0x8049D2A8 end:0x8049D388
 	.sdata2     start:0x804A48E8 end:0x804A4928
 
 auto/tu_8010301C.cpp:
@@ -1359,16 +1471,16 @@ auto/tu_8010301C.cpp:
 auto/tu_801062B4.cpp:
 	.text       start:0x80104910 end:0x801051D8
 	.ctors      start:0x80200E38 end:0x80200E3C
-	.data       start:0x8035F450 end:0x8035F56C
-	.sdata      start:0x8049D4A8 end:0x8049D4C4
+	.data       start:0x8035F450 end:0x8035F5E0
+	.sdata      start:0x8049D4A8 end:0x8049D4E0
 	.sdata2     start:0x804A4968 end:0x804A4998
 
 auto/tu_80106B7C.cpp:
 	.text       start:0x801051D8 end:0x80107F20
 	.ctors      start:0x80200E3C end:0x80200E40
-	.data       start:0x8035F5E0 end:0x8035FD5C
+	.data       start:0x8035F5E0 end:0x8035FD68
 	.bss        start:0x803CB668 end:0x803CB868
-	.sdata      start:0x8049D4E0 end:0x8049D5A8
+	.sdata      start:0x8049D4E0 end:0x8049D5B0
 	.sdata2     start:0x804A4998 end:0x804A49F8
 
 auto/tu_801098C4.cpp:
@@ -1380,29 +1492,29 @@ auto/tu_801098C4.cpp:
 auto/tu_80109FE8.cpp:
 	.text       start:0x80108644 end:0x80108C8C
 	.ctors      start:0x80200E44 end:0x80200E48
-	.data       start:0x80360160 end:0x8036055C
+	.data       start:0x80360160 end:0x803605F0
 	.sdata      start:0x8049D600 end:0x8049D678
 
 auto/tu_8010A630.cpp:
 	.text       start:0x80108C8C end:0x80109164
 	.ctors      start:0x80200E48 end:0x80200E4C
-	.data       start:0x803605F0 end:0x803606D0
-	.sdata      start:0x8049D678 end:0x8049D68C
+	.data       start:0x803605F0 end:0x803607F8
+	.sdata      start:0x8049D678 end:0x8049D6B8
 	.sdata2     start:0x804A4A00 end:0x804A4A20
 
 auto/tu_8010AB08.cpp:
 	.text       start:0x80109164 end:0x8010AAA8
 	.ctors      start:0x80200E4C end:0x80200E50
-	.data       start:0x803607F8 end:0x80360D78
+	.data       start:0x803607F8 end:0x80360DC8
 	.bss        start:0x803CB868 end:0x803CB928
-	.sdata      start:0x8049D6C0 end:0x8049D77C
+	.sdata      start:0x8049D6C0 end:0x8049D788
 	.sdata2     start:0x804A4A20 end:0x804A4A60
 
 auto/tu_8010C44C.cpp:
 	.text       start:0x8010AAA8 end:0x8010AF64
 	.ctors      start:0x80200E50 end:0x80200E54
-	.data       start:0x80360DC8 end:0x80360EBC
-	.sdata      start:0x8049D788 end:0x8049D7B0
+	.data       start:0x80360DC8 end:0x80360F88
+	.sdata      start:0x8049D788 end:0x8049D7E0
 
 auto/tu_8010C908.cpp:
 	.text       start:0x8010AF64 end:0x8010D7B8
@@ -1415,9 +1527,9 @@ auto/tu_8010C908.cpp:
 auto/tu_8010F15C.cpp:
 	.text       start:0x8010D7B8 end:0x8010E534
 	.ctors      start:0x80200E58 end:0x80200E5C
-	.data       start:0x803614F0 end:0x803618E4
+	.data       start:0x803614F0 end:0x803618F0
 	.bss        start:0x803CB928 end:0x803CB960
-	.sdata      start:0x8049D918 end:0x8049D968
+	.sdata      start:0x8049D918 end:0x8049D970
 	.sdata2     start:0x804A4A98 end:0x804A4AA0
 
 auto/tu_8010FED8.cpp:
@@ -1438,15 +1550,15 @@ auto/tu_80110E54.cpp:
 auto/tu_801115DC.cpp:
 	.text       start:0x8010FC38 end:0x8011036C
 	.ctors      start:0x80200E64 end:0x80200E68
-	.data       start:0x803621F8 end:0x80362340
-	.sdata      start:0x8049DA90 end:0x8049DAC0
+	.data       start:0x803621F8 end:0x80362428
+	.sdata      start:0x8049DA90 end:0x8049DAE8
 	.sdata2     start:0x804A4AE8 end:0x804A4B00
 
 auto/tu_80111D10.cpp:
 	.text       start:0x8011036C end:0x80110C14
 	.ctors      start:0x80200E68 end:0x80200E6C
-	.data       start:0x80362428 end:0x80362580
-	.sdata      start:0x8049DAE8 end:0x8049DB10
+	.data       start:0x80362428 end:0x80362640
+	.sdata      start:0x8049DAE8 end:0x8049DB30
 	.sbss       start:0x804A1838 end:0x804A1840
 	.sdata2     start:0x804A4B00 end:0x804A4B08
 
@@ -1471,14 +1583,14 @@ auto/core_8011496C.cpp:
 auto/core_801156FC.cpp:
 	.text       start:0x80113D58 end:0x801160C4
 	.rodata     start:0x80201C08 end:0x80201C38
-	.data       start:0x80362B80 end:0x80362D60
+	.data       start:0x80362C18 end:0x80362D60
 	.sdata      start:0x8049DC20 end:0x8049DC58
 	.sdata2     start:0x804A4B38 end:0x804A4B98
 
 auto/core_80117C50.cpp:
 	.text       start:0x801162AC end:0x80117A68
 	.data       start:0x80362D60 end:0x80362E88
-	.sdata      start:0x8049DC58 end:0x8049DC5C
+	.sdata      start:0x8049DC58 end:0x8049DC68
 	.sdata2     start:0x804A4B98 end:0x804A4BB8
 
 auto/core_801196B4.cpp:
@@ -1505,8 +1617,8 @@ auto/core_80121D08.cpp:
 
 auto/core_801249C4.cpp:
 	.text       start:0x80123020 end:0x80123950
-	.data       start:0x80364460 end:0x80369398
-	.sdata      start:0x8049DD10 end:0x8049E2F0
+	.data       start:0x80364460 end:0x80364570
+	.sdata      start:0x8049E2D0 end:0x8049E2D8
 	.sbss       start:0x804A18C8 end:0x804A18D0
 	.sdata2     start:0x804A4CA8 end:0x804A4CD8
 
@@ -1523,14 +1635,14 @@ auto/tu_801259A0.cpp:
 	.text       start:0x80123FFC end:0x80124448
 	.ctors      start:0x80200E78 end:0x80200E7C
 	.data       start:0x80369610 end:0x80369858
-	.sdata      start:0x8049E374 end:0x8049E3C0 align:4
+	.sdata      start:0x8049E370 end:0x8049E3C0
 
 auto/tu_80125DEC.cpp:
 	.text       start:0x80124448 end:0x80125EF8
 	.ctors      start:0x80200E7C end:0x80200E80
 	.rodata     start:0x80201D38 end:0x80201D60
-	.data       start:0x80369858 end:0x803699EC
-	.sdata      start:0x8049E3C4 end:0x8049E444 align:4
+	.data       start:0x80369858 end:0x80369C40
+	.sdata      start:0x8049E3C0 end:0x8049E498
 	.sdata2     start:0x804A4CE8 end:0x804A4D30
 
 auto/tu_8012789C.cpp:
@@ -1553,17 +1665,17 @@ auto/tu_8012E350.cpp:
 	.text       start:0x8012C9AC end:0x8012F270
 	.ctors      start:0x80200E88 end:0x80200E8C
 	.rodata     start:0x80201E58 end:0x80201E80
-	.data       start:0x8036C9C0 end:0x8036D21C
+	.data       start:0x8036C9C0 end:0x8036D2C8
 	.bss        start:0x803CBF48 end:0x803CC460
-	.sdata      start:0x8049E580 end:0x8049E5CC
+	.sdata      start:0x8049E580 end:0x8049E5F0
 	.sdata2     start:0x804A4DC0 end:0x804A4E18
 
 auto/tu_80130C14.cpp:
 	.text       start:0x8012F270 end:0x80133B38
 	.ctors      start:0x80200E8C end:0x80200E90
 	.rodata     start:0x80201E80 end:0x80201EF8
-	.data       start:0x8036D2C8 end:0x8036D5AC
-	.sdata      start:0x8049E5F4 end:0x8049E740 align:4
+	.data       start:0x8036D2C8 end:0x8036D7F0
+	.sdata      start:0x8049E5F0 end:0x8049E790
 	.sbss       start:0x804A18D8 end:0x804A18E0
 	.sdata2     start:0x804A4E18 end:0x804A4E88
 
@@ -1571,16 +1683,18 @@ auto/tu_80135500.cpp:
 	.text       start:0x80133B38 end:0x80134954
 	.ctors      start:0x80200E90 end:0x80200E94
 	.rodata     start:0x80201EF8 end:0x80201F10
-	.data       start:0x8036D828 end:0x8036D840
+	.data       start:0x8036D7F0 end:0x8036D908
 	.bss        start:0x803CC460 end:0x803CC718
-	.sdata      start:0x8049E790 end:0x8049E7E8
+	.sdata      start:0x8049E790 end:0x8049E810
 	.sbss       start:0x804A18E0 end:0x804A18E4
 	.sdata2     start:0x804A4E88 end:0x804A4EC8
 
 auto/tu_8013631C.cpp:
 	.text       start:0x80134954 end:0x80135714
 	.ctors      start:0x80200E94 end:0x80200E98
-	.data       start:0x8036D908 end:0x8036DA1C
+	.rodata     start:0x80201F10 end:0x80201F38
+	.data       start:0x8036D908 end:0x8036DC38
+	.sdata      start:0x8049E810 end:0x8049E888
 	.sdata2     start:0x804A4EC8 end:0x804A4EE0
 
 auto/tu_801370DC.cpp:
@@ -1596,8 +1710,8 @@ auto/tu_8013A6A0.cpp:
 	.text       start:0x80138C44 end:0x8013BD80
 	.ctors      start:0x80200E9C end:0x80200EA0
 	.rodata     start:0x80201FD8 end:0x80202018
-	.data       start:0x8036E248 end:0x8036E664
-	.sdata      start:0x8049E978 end:0x8049EA44
+	.data       start:0x8036E248 end:0x8036E850
+	.sdata      start:0x8049E978 end:0x8049EA88
 	.sbss       start:0x804A18F8 end:0x804A1900
 	.sdata2     start:0x804A4F50 end:0x804A4FB8
 
@@ -1611,13 +1725,14 @@ auto/core_8013D7DC.cpp:
 auto/core_8014169C.cpp:
 	.text       start:0x8013FC40 end:0x8014152C
 	.ctors      start:0x80200EA0 end:0x80200EA4
-	.data       start:0x8036EC78 end:0x8036EFEC
-	.sdata      start:0x8049EA88 end:0x8049EB08
+	.data       start:0x8036EC78 end:0x8036F298
+	.sdata      start:0x8049EA88 end:0x8049EB60
 	.sdata2     start:0x804A50C8 end:0x804A50F8
 
 auto/tu_80142F88.cpp:
 	.text       start:0x8014152C end:0x8014298C
-	.sdata      start:0x8049EB60 end:0x8049EB80
+	.data       start:0x8036F298 end:0x8036F3B0
+	.sdata      start:0x8049EB60 end:0x8049EBA8
 	.sbss       start:0x804A1900 end:0x804A1908
 	.sdata2     start:0x804A50F8 end:0x804A5140
 
@@ -1633,8 +1748,8 @@ auto/tu_801458B0.cpp:
 	.text       start:0x80143E54 end:0x80145AA4
 	.ctors      start:0x80200EA8 end:0x80200EAC
 	.rodata     start:0x80202028 end:0x80202040
-	.data       start:0x8036F3C0 end:0x8036F670
-	.sdata      start:0x8049EC00 end:0x8049EC90
+	.data       start:0x8036F3C0 end:0x8036F920
+	.sdata      start:0x8049EC00 end:0x8049ECE8
 	.sdata2     start:0x804A5170 end:0x804A5190
 
 auto/tu_80147500.cpp:
@@ -1650,22 +1765,22 @@ auto/tu_80147500.cpp:
 auto/tu_801484E0.cpp:
 	.text       start:0x80146A84 end:0x801481CC
 	.ctors      start:0x80200EB0 end:0x80200EB4
-	.data       start:0x8036F9A0 end:0x8036FBF8
-	.sdata      start:0x8049ED10 end:0x8049ED64
+	.data       start:0x8036F9A0 end:0x8036FDB8
+	.sdata      start:0x8049ED10 end:0x8049EDA0
 	.sdata2     start:0x804A51A8 end:0x804A51F0
 
 auto/tu_80149C28.cpp:
 	.text       start:0x801481CC end:0x80149E98
 	.ctors      start:0x80200EB4 end:0x80200EB8
-	.data       start:0x8036FDB8 end:0x80370108
-	.sdata      start:0x8049EDA0 end:0x8049EE34
+	.data       start:0x8036FDB8 end:0x80370250
+	.sdata      start:0x8049EDA0 end:0x8049EE60
 	.sdata2     start:0x804A51F0 end:0x804A5230
 
 auto/tu_8014B9B0.cpp:
 	.text       start:0x80149E98 end:0x8014AB78
 	.ctors      start:0x80200EB8 end:0x80200EBC
 	.data       start:0x80370250 end:0x80370568
-	.sdata      start:0x8049EE64 end:0x8049EEE8 align:4
+	.sdata      start:0x8049EE60 end:0x8049EEE8
 	.sdata2     start:0x804A5230 end:0x804A5240
 
 auto/tu_8014C690.cpp:
@@ -1687,7 +1802,7 @@ auto/tu_8014E0E0.cpp:
 	.text       start:0x8014C5C8 end:0x8014DB2C
 	.ctors      start:0x80200EC4 end:0x80200EC8
 	.data       start:0x80370C30 end:0x803710A8
-	.sdata      start:0x8049EFF4 end:0x8049F0C0 align:4
+	.sdata      start:0x8049EFF0 end:0x8049F0C0
 	.sdata2     start:0x804A5290 end:0x804A52B0
 
 auto/tu_8014F644.cpp:
@@ -1699,6 +1814,8 @@ auto/tu_8014F644.cpp:
 
 auto/core_8014FEFC.cpp:
 	.text       start:0x8014E3E4 end:0x8014E5C8
+	.data       start:0x80371228 end:0x803712D8
+	.sdata      start:0x8049F130 end:0x8049F148
 
 auto/core_80150180.cpp:
 	.text       start:0x8014E668 end:0x80150398
@@ -1713,7 +1830,8 @@ auto/core_80150180.cpp:
 auto/tu_8015209C.cpp:
 	.text       start:0x80150398 end:0x80150B1C
 	.ctors      start:0x80200ED0 end:0x80200ED4
-	.sdata      start:0x8049F1D8 end:0x8049F1DC
+	.data       start:0x80371470 end:0x803714D8
+	.sdata      start:0x8049F1D8 end:0x8049F1E8
 	.sbss       start:0x804A1920 end:0x804A1928
 	.sdata2     start:0x804A5300 end:0x804A5328
 
@@ -1727,16 +1845,16 @@ auto/tu_80152820.cpp:
 auto/tu_8015312C.cpp:
 	.text       start:0x80151428 end:0x80151A70
 	.ctors      start:0x80200ED8 end:0x80200EDC
-	.data       start:0x803717E0 end:0x803718CC
-	.sdata      start:0x8049F230 end:0x8049F248
+	.data       start:0x803717E0 end:0x80371A80
+	.sdata      start:0x8049F230 end:0x8049F290
 	.sdata2     start:0x804A5368 end:0x804A5380
 
 auto/tu_80153774.cpp:
 	.text       start:0x80151A70 end:0x80153B50
 	.ctors      start:0x80200EDC end:0x80200EE0
 	.rodata     start:0x802020C0 end:0x80202198
-	.data       start:0x80371A80 end:0x80371C90
-	.sdata      start:0x8049F290 end:0x8049F344
+	.data       start:0x80371A80 end:0x80371DC8
+	.sdata      start:0x8049F290 end:0x8049F370
 	.sbss       start:0x804A1928 end:0x804A1930
 	.sdata2     start:0x804A5380 end:0x804A5388
 
@@ -1744,16 +1862,17 @@ auto/tu_80155854.cpp:
 	.text       start:0x80153B50 end:0x80154E40
 	.ctors      start:0x80200EE0 end:0x80200EE4
 	.rodata     start:0x80202198 end:0x802021C0
-	.data       start:0x80371DC8 end:0x80371F44
-	.sdata      start:0x8049F378 end:0x8049F3F4
+	.data       start:0x80371DC8 end:0x80372108
+	.sdata      start:0x8049F370 end:0x8049F430
 	.sdata2     start:0x804A5388 end:0x804A53C8
 
 auto/tu_80156B44.cpp:
 	.text       start:0x80154E40 end:0x80157018
 	.ctors      start:0x80200EE4 end:0x80200EE8
 	.rodata     start:0x802021C0 end:0x80202248
+	.data       start:0x80372108 end:0x80372240
 	.bss        start:0x803CD1B8 end:0x803CD4C8
-	.sdata      start:0x8049F430 end:0x8049F4D8
+	.sdata      start:0x8049F430 end:0x8049F510
 	.sbss       start:0x804A1930 end:0x804A1938
 	.sdata2     start:0x804A53C8 end:0x804A5420
 
@@ -1775,7 +1894,7 @@ auto/tu_801593EC.cpp:
 auto/tu_80159CA4.cpp:
 	.text       start:0x80157FA0 end:0x80158B88
 	.ctors      start:0x80200EF0 end:0x80200EF4
-	.data       start:0x80372798 end:0x803729EC
+	.data       start:0x80372798 end:0x80372A48
 	.sdata      start:0x8049F5C0 end:0x8049F628
 	.sdata2     start:0x804A5490 end:0x804A54C0
 
@@ -1818,8 +1937,8 @@ auto/tu_8015C328.cpp:
 	.text       start:0x8015A624 end:0x8015B3F8
 	.ctors      start:0x80200F08 end:0x80200F0C
 	.rodata     start:0x80202268 end:0x80202280
-	.data       start:0x80373428 end:0x8037358C
-	.sdata      start:0x8049F7C0 end:0x8049F824
+	.data       start:0x80373428 end:0x80373708
+	.sdata      start:0x8049F7C0 end:0x8049F860
 	.sbss       start:0x804A1948 end:0x804A1950
 	.sdata2     start:0x804A5548 end:0x804A5558
 
@@ -1827,15 +1946,16 @@ auto/tu_8015D0FC.cpp:
 	.text       start:0x8015B3F8 end:0x8015DD7C
 	.ctors      start:0x80200F0C end:0x80200F10
 	.rodata     start:0x80202280 end:0x80202290
-	.data       start:0x80376778 end:0x803767A0
+	.data       start:0x80373760 end:0x803767A0
 	.sdata2     start:0x804A5558 end:0x804A5580
 
 auto/tu_8015FA80.cpp:
 	.text       start:0x8015DD7C end:0x8015F4C8
 	.ctors      start:0x80200F10 end:0x80200F14
 	.rodata     start:0x80202290 end:0x802022B8
-	.data       start:0x803767A0 end:0x803767F4
-	.bss        start:0x803CD4F0 end:0x803CD4FC
+	.data       start:0x803767A0 end:0x803768C0
+	.bss        start:0x803CD4F0 end:0x803CE0F0
+	.sdata      start:0x8049F860 end:0x8049F878
 	.sdata2     start:0x804A5580 end:0x804A5598
 
 auto/tu_801611CC.cpp:
@@ -1845,8 +1965,9 @@ auto/tu_801611CC.cpp:
 auto/tu_80161618.cpp:
 	.text       start:0x8015F914 end:0x801612E8
 	.ctors      start:0x80200F14 end:0x80200F18
-	.data       start:0x803768C0 end:0x80376900
+	.data       start:0x80376908 end:0x80376998
 	.bss        start:0x803CE0F0 end:0x803CE528
+	.sdata      start:0x8049F878 end:0x8049F890
 	.sbss       start:0x804A1960 end:0x804A1970
 	.sdata2     start:0x804A55B8 end:0x804A55E8
 
@@ -1856,26 +1977,26 @@ auto/core_80162FEC.cpp:
 
 auto/core_801637D8.cpp:
 	.text       start:0x80161AD4 end:0x8016324C
-	.rodata     start:0x802022CC end:0x80202308 align:4
-	.data       start:0x80376A98 end:0x80376B14
-	.sdata      start:0x8049F8B0 end:0x8049F920
+	.rodata     start:0x802022B8 end:0x80202308
+	.data       start:0x80376A98 end:0x80376BF0
+	.sdata      start:0x8049F8B0 end:0x8049F938
 	.sdata2     start:0x804A55F0 end:0x804A5650
 
 auto/core_80164F5C.cpp:
 	.text       start:0x80163258 end:0x80168004
 	.ctors      start:0x80200F18 end:0x80200F1C
 	.rodata     start:0x80202308 end:0x802024A8
-	.data       start:0x80376C58 end:0x803783F0
+	.data       start:0x80376C58 end:0x803785B8
 	.bss        start:0x803CE528 end:0x803CE690
-	.sdata      start:0x8049F964 end:0x8049F9B4 align:4
+	.sdata      start:0x8049F960 end:0x8049F9D8
 	.sbss       start:0x804A1978 end:0x804A1990
 	.sdata2     start:0x804A5650 end:0x804A56A0
 
 auto/tu_80169D08.cpp:
 	.text       start:0x80168004 end:0x8016B5DC
 	.rodata     start:0x802024A8 end:0x802025F0
-	.data       start:0x803785B8 end:0x80378940
-	.sdata      start:0x8049F9D8 end:0x8049FA88
+	.data       start:0x803785B8 end:0x803789B0
+	.sdata      start:0x8049F9D8 end:0x8049FAA0
 	.sbss       start:0x804A1990 end:0x804A19A0
 	.sdata2     start:0x804A56A0 end:0x804A56A8
 
@@ -1883,18 +2004,21 @@ auto/tu_8016D2E0.cpp:
 	.text       start:0x8016B5DC end:0x8016CFF8
 	.ctors      start:0x80200F1C end:0x80200F20
 	.rodata     start:0x802025F0 end:0x80202678
-	.data       start:0x803789B0 end:0x80378B18
+	.data       start:0x803789B0 end:0x80378BC8
 	.bss        start:0x803CE690 end:0x803CE6B0
-	.sdata      start:0x8049FAA0 end:0x8049FB08
+	.sdata      start:0x8049FAA0 end:0x8049FB18
 	.sbss       start:0x804A19A0 end:0x804A19A8
 
 auto/tu_8016ED04.cpp:
 	.text       start:0x8016CFF8 end:0x8016D69C
 	.ctors      start:0x80200F20 end:0x80200F24
+	.data       start:0x80378BC8 end:0x80378BE0
 	.bss        start:0x803CE6B0 end:0x803CE730
 
 auto/tu_8016F3A8.cpp:
 	.text       start:0x8016D69C end:0x8016DB48
+	.data       start:0x80378C88 end:0x80378DC0
+	.sdata      start:0x8049FB38 end:0x8049FB78
 	.sdata2     start:0x804A5738 end:0x804A5768
 
 auto/spark_hmachine.cpp:
@@ -1907,14 +2031,16 @@ auto/spark_hmachine.cpp:
 auto/tu_80170E7C.cpp:
 	.text       start:0x8016F170 end:0x80171268
 	.ctors      start:0x80200F28 end:0x80200F2C
-	.data       start:0x803790C8 end:0x8037947C
-	.bss        start:0x803CE730 end:0x803CE9FC
-	.sdata      start:0x8049FB78 end:0x8049FBB8
+	.data       start:0x803790C8 end:0x803794B8
+	.bss        start:0x803CE730 end:0x803CEB00
+	.sdata      start:0x8049FB78 end:0x8049FBC0
 	.sbss       start:0x804A19A8 end:0x804A19B0
 	.sdata2     start:0x804A57D0 end:0x804A57E8
 
 auto/core_80172F74.cpp:
 	.text       start:0x80171268 end:0x80172138
+	.data       start:0x803794B8 end:0x8037A010
+	.sdata      start:0x8049FBC0 end:0x8049FC58
 	.sdata2     start:0x804A57E8 end:0x804A57F0
 
 auto/core_80173EBC.cpp:
@@ -1926,32 +2052,38 @@ auto/core_80173EBC.cpp:
 
 auto/core_80174728.cpp:
 	.text       start:0x80172A1C end:0x80173DD4
+	.rodata     start:0x802027D0 end:0x802027E8
+	.data       start:0x8037A198 end:0x8037A3A8
+	.sdata      start:0x8049FC80 end:0x8049FD08
 	.sdata2     start:0x804A5808 end:0x804A5830
 
 auto/core_80175B40.cpp:
 	.text       start:0x80173E34 end:0x80174D64
-	.data       start:0x8037A3A8 end:0x8037A410
-	.sdata      start:0x8049FD08 end:0x8049FD2C
+	.data       start:0x8037A3A8 end:0x8037A6E8
+	.sdata      start:0x8049FD08 end:0x8049FD60
 	.sdata2     start:0x804A5830 end:0x804A5880
 
 auto/core_80176AEC.cpp:
 	.text       start:0x80174DE0 end:0x80175F18
 	.rodata     start:0x802027E8 end:0x80202800
-	.data       start:0x8037A6E8 end:0x8037A7F0
-	.sdata      start:0x8049FD60 end:0x8049FD78
+	.data       start:0x8037A6E8 end:0x8037AA98
+	.sdata      start:0x8049FD60 end:0x8049FDB8
 	.sdata2     start:0x804A5880 end:0x804A5888
 
 auto/core_80177C90.cpp:
 	.text       start:0x80175F84 end:0x801770B8
-	.rodata     start:0x80202814 end:0x80202820 align:4
-	.data       start:0x8037AA98 end:0x8037AB70
+	.rodata     start:0x80202800 end:0x80202820
+	.data       start:0x8037AA98 end:0x8037AD80
+	.sdata      start:0x8049FDB8 end:0x8049FDE0
 	.sdata2     start:0x804A5888 end:0x804A58C0
 
 auto/tu_80178DC4.cpp:
 	.text       start:0x801770B8 end:0x80177D9C
 	.ctors      start:0x80200F2C end:0x80200F30
+	.rodata     start:0x80202820 end:0x80202838
+	.data       start:0x8037AD80 end:0x8037ADD8
 	.bss        start:0x803CEB00 end:0x803CEB10
-	.sbss       start:0x804A19C8 end:0x804A19D0
+	.sbss       start:0x804A19B8 end:0x804A19D0
 	.sdata2     start:0x804A58C0 end:0x804A5900
 
 auto/tu_80179AA8.cpp:
@@ -1964,33 +2096,35 @@ auto/tu_8017A638.cpp:
 	.rodata     start:0x80202838 end:0x80202868
 	.data       start:0x8037B068 end:0x8037B0B0
 	.bss        start:0x803CEB10 end:0x803CEB20
-	.sdata      start:0x8049FE00 end:0x8049FE04
+	.sdata      start:0x8049FE00 end:0x8049FE08
 	.sbss       start:0x804A19D0 end:0x804A19D4
 	.sdata2     start:0x804A5910 end:0x804A5918
 
 auto/core_8017A81C.cpp:
 	.text       start:0x80178B10 end:0x80179C60
+	.data       start:0x8037B0B0 end:0x8037B2A8
+	.sdata      start:0x8049FE60 end:0x8049FE88
 
 auto/core_8017B97C.cpp:
 	.text       start:0x80179C70 end:0x8017B720
 	.ctors      start:0x80200F34 end:0x80200F38
-	.data       start:0x8037B2A8 end:0x8037B464
-	.sdata      start:0x8049FE88 end:0x8049FF10
+	.data       start:0x8037B2A8 end:0x8037B660
+	.sdata      start:0x8049FE88 end:0x8049FF50
 	.sdata2     start:0x804A5918 end:0x804A59C0
 
 auto/tu_8017D42C.cpp:
 	.text       start:0x8017B720 end:0x8017C9B8
 	.ctors      start:0x80200F38 end:0x80200F3C
-	.rodata     start:0x8020287C end:0x80202888 align:4
+	.rodata     start:0x80202868 end:0x80202888
 	.data       start:0x8037B660 end:0x8037BA60
-	.sdata      start:0x8049FF54 end:0x8049FFD0 align:4
+	.sdata      start:0x8049FF50 end:0x8049FFD0
 	.sdata2     start:0x804A59C0 end:0x804A59E0
 
 auto/tu_8017E6C4.cpp:
 	.text       start:0x8017C9B8 end:0x8017D41C
 	.ctors      start:0x80200F3C end:0x80200F40
 	.data       start:0x8037BA60 end:0x8037BE28
-	.sdata      start:0x8049FFD4 end:0x804A0070 align:4
+	.sdata      start:0x8049FFD0 end:0x804A0070
 	.sdata2     start:0x804A59E0 end:0x804A59F0
 
 auto/tu_8017F128.cpp:
@@ -1998,7 +2132,7 @@ auto/tu_8017F128.cpp:
 	.ctors      start:0x80200F40 end:0x80200F44
 	.rodata     start:0x80202888 end:0x802028A8
 	.data       start:0x8037BE28 end:0x8037C1F0
-	.sdata      start:0x804A0074 end:0x804A0118 align:4
+	.sdata      start:0x804A0070 end:0x804A0118
 	.sdata2     start:0x804A59F0 end:0x804A5A10
 
 auto/tu_8017FC98.cpp:
@@ -2045,7 +2179,8 @@ auto/tu_801850F4.cpp:
 
 auto/core_801858E4.cpp:
 	.text       start:0x80183BC4 end:0x80184008
-	.data       start:0x8037D8B4 end:0x8037D8E8 align:4
+	.data       start:0x8037D860 end:0x8037D8E8
+	.sdata      start:0x804A0368 end:0x804A0370
 
 auto/core_801860B0.cpp:
 	.text       start:0x80184390 end:0x80184BC4
@@ -2056,13 +2191,17 @@ auto/core_801860B0.cpp:
 auto/tu_80186A34.cpp:
 	.text       start:0x80184BC4 end:0x80186724
 	.ctors      start:0x80200F5C end:0x80200F60
-	.bss        start:0x803E3CF8 end:0x803E3D9C
+	.rodata     start:0x802028E0 end:0x8020B2F8
+	.data       start:0x8037D918 end:0x80382E08
+	.bss        start:0x803E2F60 end:0x803E3DC0
+	.sdata      start:0x804A0370 end:0x804A03A0
+	.sbss       start:0x804A19F0 end:0x804A1A10
 	.sdata2     start:0x804A5AF8 end:0x804A5B48
 
 auto/tu_80188594.cpp:
 	.text       start:0x80186724 end:0x8018A884
 	.rodata     start:0x8020C640 end:0x8020C678
-	.data       start:0x80383818 end:0x80383EC8
+	.data       start:0x80383CF0 end:0x80383EC8
 	.bss        start:0x803E3DC0 end:0x803E3DD8
 	.sdata      start:0x804A03B0 end:0x804A03E0
 	.sbss       start:0x804A1D10 end:0x804A1DC8
@@ -2070,6 +2209,8 @@ auto/tu_80188594.cpp:
 
 auto/core_8018CB28.cpp:
 	.text       start:0x8018A884 end:0x8018B144
+	.data       start:0x80383EE8 end:0x80383F28
+	.sdata      start:0x804A03E0 end:0x804A03F0
 	.sdata2     start:0x804A5BD0 end:0x804A5C40
 
 auto/core_8018D4AC.cpp:
@@ -2082,7 +2223,6 @@ auto/core_8018F114.cpp:
 	.text       start:0x8018C22C end:0x8018DF40
 	.ctors      start:0x80200F60 end:0x80200F64
 	.bss        start:0x803E3DD8 end:0x803E3E00
-	.sdata      start:0x804A0424 end:0x804A042C align:4
 	.sbss       start:0x804A1DD4 end:0x804A1DE0 align:4
 	.sdata2     start:0x804A5C60 end:0x804A5C78
 
@@ -2102,7 +2242,7 @@ auto/tu_80193A38.cpp:
 
 auto/core_80195248.cpp:
 	.text       start:0x80192210 end:0x80193890
-	.data       start:0x80384194 end:0x803841D8 align:4
+	.data       start:0x80384188 end:0x803841D8
 	.sdata      start:0x804A0438 end:0x804A0468
 	.sdata2     start:0x804A5CF8 end:0x804A5D10
 
@@ -2145,10 +2285,10 @@ auto/core_8019DBC0.cpp:
 
 auto/core_8019EF40.cpp:
 	.text       start:0x8019BF40 end:0x8019DA00
-	.rodata     start:0x8020C758 end:0x8020C76C
+	.rodata     start:0x8020C758 end:0x8020C798
 	.data       start:0x80385AE0 end:0x80385B80
 	.bss        start:0x80430E00 end:0x80444E80
-	.sdata      start:0x804A0498 end:0x804A049C
+	.sdata      start:0x804A0498 end:0x804A04A0
 	.sdata2     start:0x804A5DF0 end:0x804A5E10
 
 auto/core_801A0E40.cpp:
@@ -2174,7 +2314,7 @@ auto/core_801A4740.cpp:
 
 auto/core_801A4F60.cpp:
 	.text       start:0x801A1F60 end:0x801A5920
-	.rodata     start:0x8020C798 end:0x8020C7C4
+	.rodata     start:0x8020C798 end:0x8020C7E0
 	.data       start:0x80386248 end:0x80386908
 	.bss        start:0x8044DAC8 end:0x8044DBE8
 	.sbss       start:0x804A1FA8 end:0x804A1FB8
@@ -2187,7 +2327,7 @@ auto/core_801A8CA0.cpp:
 
 auto/core_801A9E20.cpp:
 	.text       start:0x801A6EA0 end:0x801A7400
-	.data       start:0x80386908 end:0x80386AD4
+	.data       start:0x80386908 end:0x80386AF0
 	.sdata2     start:0x804A5ED8 end:0x804A5F00
 
 auto/core_801AA4E0.cpp:
@@ -2223,7 +2363,7 @@ auto/core_801B37BC.cpp:
 	.ctors      start:0x80200F68 end:0x80200F6C
 	.rodata     start:0x8020C848 end:0x8020C898
 	.data       start:0x80386F08 end:0x80386F38
-	.sdata      start:0x804A0680 end:0x804A0684
+	.sdata      start:0x804A0680 end:0x804A0688
 	.sbss       start:0x804A1FC8 end:0x804A1FD0
 	.sdata2     start:0x804A5FB8 end:0x804A5FD8
 
@@ -2241,11 +2381,15 @@ auto/core_801B7B5C.cpp:
 auto/tu_801B8B0C.cpp:
 	.text       start:0x801B3710 end:0x801BB264
 	.ctors      start:0x80200F70 end:0x80200F74
-	.data       start:0x80387E58 end:0x80387F00
+	.rodata     start:0x8020C898 end:0x8020C8B8
+	.data       start:0x80387DB8 end:0x80387F00
+	.sdata      start:0x804A06B0 end:0x804A06B8
 	.sdata2     start:0x804A6000 end:0x804A6060
 
 auto/core_801C0660.cpp:
 	.text       start:0x801BB264 end:0x801C151C
+	.data       start:0x80387FE0 end:0x80388170
+	.sdata      start:0x804A06E0 end:0x804A0730
 	.sdata2     start:0x804A6060 end:0x804A6088
 
 auto/core_801C7254.cpp:
@@ -2262,20 +2406,20 @@ auto/core_801CADAC.cpp:
 
 auto/core_801CBD30.cpp:
 	.text       start:0x801C6934 end:0x801C8570
-	.rodata     start:0x8020C8C4 end:0x8020C8E8 align:4
-	.bss        start:0x80492160 end:0x804921A8
+	.rodata     start:0x8020C8B8 end:0x8020C8E8
 	.sdata2     start:0x804A60F0 end:0x804A60F8
 
 auto/core_801CDCB4.cpp:
 	.text       start:0x801C88B8 end:0x801C9308
-	.data       start:0x80388790 end:0x8038879C
-	.sdata      start:0x804A07F8 end:0x804A0800
+	.data       start:0x80388790 end:0x803887F8
+	.sdata      start:0x804A07F8 end:0x804A0818
 	.sbss       start:0x804A1FE0 end:0x804A1FE4
 	.sdata2     start:0x804A60F8 end:0x804A6118
 
 auto/core_801CEB80.cpp:
 	.text       start:0x801C9784 end:0x801CADDC
-	.data       start:0x803887F8 end:0x80388834
+	.data       start:0x803887F8 end:0x803888B0
+	.sdata      start:0x804A0818 end:0x804A0838
 	.sbss       start:0x804A2000 end:0x804A2020
 
 auto/core_801D02B4.cpp:
@@ -2286,6 +2430,7 @@ auto/core_801D02B4.cpp:
 auto/JKRAram.cpp:
 	.text       start:0x801CB834 end:0x801CC244
 	.ctors      start:0x80200F78 end:0x80200F7C
+	.data       start:0x803889B0 end:0x80388A40
 	.bss        start:0x804946E8 end:0x80494700
 
 auto/tu_801D1640.cpp:
@@ -2302,6 +2447,7 @@ auto/JKRAramStream.cpp:
 	.text       start:0x801CCE8C end:0x801CD6F8
 	.ctors      start:0x80200F84 end:0x80200F88
 	.bss        start:0x80494748 end:0x80494760
+	.sdata      start:0x804A08C8 end:0x804A08D0
 
 auto/core_801D2AF4.cpp:
 	.text       start:0x801CD6F8 end:0x801CE394
@@ -2335,6 +2481,10 @@ auto/tu_801D7298.cpp:
 
 auto/core_801D82FC.cpp:
 	.text       start:0x801D2F00 end:0x801D4134
+	.data       start:0x80389268 end:0x803894D0
+	.bss        start:0x804948D8 end:0x804948F0
+	.sdata      start:0x804A09E0 end:0x804A09F8
+	.sbss       start:0x804A2074 end:0x804A2088 align:4
 	.sdata2     start:0x804A6188 end:0x804A6190
 
 auto/core_801D9FE0.cpp:
@@ -2402,12 +2552,14 @@ auto/core_801E6B68.cpp:
 
 auto/core_801E6EE8.cpp:
 	.text       start:0x801E1988 end:0x801E317C
+	.bss        start:0x804957A8 end:0x804958F0
+	.sbss       start:0x804A21F4 end:0x804A2218 align:4
 
 auto/core_801E895C.cpp:
 	.text       start:0x801E33FC end:0x801E5674
 	.data       start:0x8038A870 end:0x8038A8D8
 	.bss        start:0x804958F0 end:0x80495960
-	.sdata      start:0x804A0A68 end:0x804A0A84
+	.sdata      start:0x804A0A68 end:0x804A0A90
 	.sbss       start:0x804A2218 end:0x804A2248
 
 auto/core_801EB030.cpp:

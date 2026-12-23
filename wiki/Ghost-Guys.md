@@ -87,6 +87,7 @@ In an emulator, with the USA version, in the Ball Room:
 - **The swing:** we moved Luigi to a chosen side during the attack. At 200 units he was hit on every side we tried, at 260 in front as well. At 300 he was not. The hits
   came between frames 25 and 33. He never turned during an attack.
 - **No laugh:** after a hit he attacked again two frames later.
+- **The green one, in the blackout:** he swung too, and hit a Luigi who stood at his side, at frame 28.
 
 With the mask on the light does nothing, and with the mask off it stuns him: that was [tried for another
 page](Ordinary-Ghosts.md#light-first-then-the-vacuum). The rest is read from the code, for example everything about the red one.

@@ -6,10 +6,51 @@ them in the first pass). For each unit the tool proposes ranges in `.rodata`, `.
 assembly in `build/GLME01/asm`, `config/GLME01/symbols.txt`, `splits.txt`
 and the project's own tools and docs.
 
-## Update: cores, the window rule and the second build
+## Update: file headers and alignment
 
-This section describes the current state of `splits.txt`. The numbers in the
-sections below it are from the first pass.
+This is the current state of `splits.txt`: 419 units, 352 of them with at least one of these ranges. Splits went from 83.45% to 91.18%.
+
+| Section | Units with a range | Bytes | Share of section |
+|---|---|---|---|
+| `.rodata` | 106 | 43,168 | 86.5% |
+| `.data` | 289 | 1,454,608 | 92.8% |
+| `.bss` | 113 | 1,144,040 | 89.1% |
+| `.sdata` | 256 | 27,472 | 83.5% |
+| `.sbss` | 109 | 2,732 | 43.5% |
+
+New evidence. The scores are from `tu_data_ranges.py --selftest`, for USA / Japan:
+
+| Kind | Idea | Right | Wrong |
+|---|---|---|---|
+| H | Nearly every file of the game starts its `.data` with the same constants (6 or 14 floats), used or not. A copy marks the start of a file. | 168 / 161 | 0 |
+| A | A file's part of a section starts on 8 bytes. An object that does not is in the same file as the object before it. Not used in `.sbss`, where one file breaks the rule. | every known change of unit lies on 8 | 0 |
+| R | A table that only its own stretch points to is in the same file. | 473 / 473 | 0 |
+| C | A class table belongs to the only unit, among those link order allows, that has code of the class. | 219 / 219 | 0 |
+| D | After the same bytes, the next object of one file has the same distance in both builds. Another distance is a file boundary. | 4,336 / 4,262 | 0 |
+
+Two ideas were tried and dropped. One failed 7 of its 49 tests. The other had only one known case to test it on.
+
+**Ten units hold only data** (`auto/data_<start>.cpp`). Links, tables and alignment show that the content of each is one file. Whether that file
+also has code is not known. `SystemFontData` is one of them, and there both ends are certain.
+
+**Seven older ranges became shorter or went away** (eight in the Japanese build), mostly because they ran over the start of another file.
+
+**What is still missing** is 2.8 points of `.bss`, 2.2 of `.data`, 0.3 of the other three, and 3.5 of code and constants (`.text`, `.sdata2` and others).
+
+| Object | Why it is not assigned |
+|---|---|
+| `MemCard_State` (`.bss`, 1.0) | Its users are the first functions of `auto/core_801858E4.cpp`, which are not proven to belong to that file. |
+| `AudioDsp_ChannelBlocks`, `AudioThread_Work` (`.bss`, 0.8) | Used by functions in an undecided stretch of the sound engine. |
+| `NoiseBytes_Buffer` (`.bss`) | Two units use it. |
+| `CosTableS16` (`.data`) | Used from many files, and its stretch falls into seven pieces that nothing joins. |
+| Map, demo and collision tables (`.data`) | Several pieces that nothing joins, or one file with no provable place in the order. |
+
+For the USA version, run the tool **without** `--extend`. That option keeps the older ranges that were too long.
+
+## Earlier update: cores, the window rule and the second build
+
+The numbers in this section are from the second pass, and those in the sections
+below it from the first.
 
 The list now has 378 units: 219 with both ends placed, and 159
 **cores**, the certain middle part of a file whose exact ends are not known
@@ -90,17 +131,7 @@ It finds so few because most files are the same in both builds, and the
 padding between two files only changes when the sizes before it change by
 something other than a multiple of the alignment.
 
-**Large objects still without a unit.** What the Splits score still misses is
-9.3 points of `.data`, 4.2 of `.text`, 3.0 of `.bss` and 1.2 of everything else.
-
-| Object | Why it is not assigned |
-|---|---|
-| `SystemFontData` (`.data`, 186 KB, 3.7 points) | Only used by a unit that link order rules out, so it is probably a file of its own, with no code. |
-| `MemCard_State` (`.bss`, 1.0) | Only used by functions beside `auto/tu_801858E4.cpp` that are not proven to belong to it. |
-| `AudioDsp_ChannelBlocks`, `AudioThread_Work` (`.bss`, 0.8) | Used by functions in an undecided stretch of the sound engine. |
-| `ObjArc_SlotTable`, `ObjType_Table`, `NoiseBytes_Buffer` | The same: every user lies in, or next to, an undecided stretch. |
-| `CosTableS16`, `CharArc_Table` | Used from many files, so the users do not show the owner. |
-
+**Large objects without a unit** are listed at the end of the update above.
 Giving each of these a "file" of its own would raise the score without adding
 knowledge, so they stay out.
 
@@ -108,6 +139,7 @@ knowledge, so they stay out.
 
 | File | Content |
 |---|---|
+| `tools/tu_headers.py` | finds the header copies and the files that show only data; used by the tool below |
 | `tools/version_gaps.py` | file boundaries proven by comparing two builds |
 | `config/GLME01/splits.txt` | holds the data ranges of tier **high** |
 | `tools/tu_data_ranges.py` | the tool; `--tsv` writes the per-unit table (unit, section, start, end, evidence, confidence, bytes, anchors, kinds, pins) |

@@ -32,8 +32,11 @@ Data
 
 Splits (--splits)
   A range of a source file is ported when the symbols at both of its edges
-  were matched. Units keep the name they have in the source build, so the same
-  file has the same name in every version.
+  were matched. Where they were not, a range of the same unit and section that the
+  target file already has stays, unless it holds something that lies elsewhere in
+  the source build, or a ported range is in its way. Units keep
+  the name they have in the source build, so the same file has the same name in
+  every version.
 
     python3 tools/port_symbols.py --from GLME01 --to GLMJ01 --report
     python3 tools/port_symbols.py --from GLME01 --to GLMJ01 --apply
@@ -390,7 +393,8 @@ RANGE_RE = re.compile(r"^\s+(\S+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)(
 def port_splits(A: Build, B: Build, pairs, data):
     """Ported .text ranges need both edges; the other sections follow the unit."""
     where = {a: b for a, (b, _) in {**pairs, **data}.items()}
-    ends = {}
+    ends, done = {}, Counter()
+    partners = {b: a for a, b in where.items()}
     for s in A.table.symbols:
         if s.addr in where and s.size:
             t = B.at[where[s.addr]].size if s.addr in pairs else s.size
@@ -410,9 +414,17 @@ def port_splits(A: Build, B: Build, pairs, data):
             return (slot[start], slot[start] + 4) if start in slot and end == start + 4 else None
         b0 = where.get(start)
         b1 = where.get(end, ends.get(end))
-        return (b0, b1) if b0 is not None and b1 is not None and b0 < b1 else None
+        if b0 is None or b1 is None or b0 >= b1:
+            return None
+        if sec in (".rodata", ".data", ".sdata") and b1 - b0 != end - start:
+            # an object only the target has may belong to another file
+            new = [o for o in B.objects if b0 <= o[0] < b1 and o[0] not in partners]
+            if new:
+                done[f"{sec} with objects only the target has"] += 1
+                return None
+        return b0, b1
 
-    out, done, unit = [], Counter(), None
+    out, unit = [], None
     text = (root_of(A) / f"config/{A.version}/splits.txt").read_text().splitlines()
     units = []
     for line in text:
@@ -423,6 +435,20 @@ def port_splits(A: Build, B: Build, pairs, data):
         m = RANGE_RE.match(line)
         if m and unit:
             unit[1].append((m[1], int(m[2], 16), int(m[3], 16), m[4]))
+    # what the target file has, for ranges whose edges were not matched
+    old, cur = {}, None
+    for line in (root_of(B) / f"config/{B.version}/splits.txt").read_text().splitlines():
+        m = UNIT_RE.match(line)
+        cur = m[1] if m else cur
+        m = RANGE_RE.match(line)
+        if m and cur not in (None, "Sections"):
+            old[cur, m[1]] = (int(m[2], 16), int(m[3], 16)), m[4]
+    ported = {(name, sec): edge(sec, start, end) for name, ranges in units for sec, start, end, _ in ranges}
+    done.clear()
+    free = defaultdict(list)
+    for (_, sec), e in ported.items():
+        if e is not None:
+            free[sec].append(e)
     used = defaultdict(list)
     for name, ranges in units:
         got = []
@@ -431,6 +457,12 @@ def port_splits(A: Build, B: Build, pairs, data):
             if sec == ".text" and e is None:
                 got = None
                 break
+            if e is None and sec not in (".text", ".ctors", ".dtors") and (name, sec) in old \
+                    and not any(x < old[name, sec][0][1] and old[name, sec][0][0] < y for x, y in free[sec]):
+                (x, y), al = old[name, sec]
+                if all(start <= partners.get(o[0], start) < end for o in B.objects if x <= o[0] < y):
+                    e, rest = (x, y), al
+                    done["kept from the target file"] += 1
             if e is None or any(x < e[1] and e[0] < y for x, y in used[sec]):
                 done[f"{sec} dropped"] += 1
                 continue

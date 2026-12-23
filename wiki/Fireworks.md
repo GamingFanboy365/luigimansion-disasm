@@ -52,12 +52,11 @@ Yet the mansion's map has a marker with the name `hanabi` as well, in the Astral
 
 ## What was tested
 
-In an emulator, with the USA version, we made the game run through all four shows, one step at a time.
+In an emulator, with the USA version:
 
-- Small, medium and large ended by themselves, right after frames 9, 18 and 31.
-- The extra large one was still "running" after 130 steps, with its counter at 1 and nothing more to do.
-
-This was done in the mansion, so there was nothing to see. We have not caught 10 ghosts and watched. The explosions, colors and places are from the code and the files.
+- **Three whole training sessions.** Our program added ghosts to Luigi's list of caught ones, so that he ended with 9, 10 and 12. The Professor's scene then started the show by itself. With 9 it ended after the last explosion. With 10 and 12 nothing more came in the next 7 seconds, and the counter stayed at 1.
+- **The large and the extra large show on the screen,** started by our program at the beginning of a lesson. We compared pictures of both: the same explosions in the same places at the same moments.
+- Small and medium: only their steps, one at a time.
 
 **Where this comes from:** `Effect_EmitFireworks` (`0x8016BDE4`), `Fireworks_StepLL` (`0x8016AA8C`), `Fireworks_StepL` (`0x8016B0E8`), `Fireworks_StepM` (`0x8016B72C`),
 `Fireworks_StepS` (`0x8016BB78`) and the places in `Fireworks_BurstPositions`; the files `fireworks.pcr`, `fireworks_r.pcr`, `fireworks_y.pcr` and `fireworks_b.pcr`

@@ -218,8 +218,6 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
 
 - **Music that is never started.** Nothing in `main.dol`, no event script and
   no animation sound file asks for these entries of `JaiArcS.arc`:
-  - `Mario02.com`: 8 tracks, 2,268 notes, about 75 seconds, looping. The
-    largest unused piece;
   - `Mario.com` (listed twice): 10 tracks and 2,697 notes, but it selects five
     instrument programs that the shipped banks do not contain, so the game
     could not play it as it is;

@@ -687,7 +687,6 @@ What was checked is stated with each item.
 
   | n | Entry | Content |
   |---|---|---|
-  | 1 | `Mario02.com` | 8 tracks, 2,268 notes, about 75 s, loops |
   | 5, 9 | `Mario.com` | 10 tracks, 2,697 notes, about 85 s, but see below |
   | 17 | `Total.com` | empty: timebase, tempo, end |
   | 32 | `Room_Space.com` | 7 notes in 3.8 s, loops |
@@ -696,6 +695,11 @@ What was checked is stated with each item.
   Ids 6, 10, 11, 13 and 79 are not used either, but the same data is played
   through another entry (12, 27, 26, 8 and 78). In the Japanese version ids
   0x14 and 0x20 are unused as well.
+
+  Entry 1, `Mario02.com`, used to be on this list by mistake. `Sound_SetInstrumentPlaying`
+  (8018C698) starts it when Luigi knocks on an instrument in the Conservatory (area code
+  0x15). The seven instruments unmute tracks 0, 1, 4, 5, 6, 7 and 8; track 9 is unmuted
+  by `Sound_SetInstrumentTrackMute` (8018C5A0) once all of these are open (seen in an emulator).
 * **`Mario.com`** (entries 5 and 9) selects only bank 0, programs 120, 121,
   122, 123 and 125. Bank id 0 does not define these programs, so none of its
   notes can start with the shipped banks.

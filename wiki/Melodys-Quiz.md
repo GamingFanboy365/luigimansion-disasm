@@ -8,7 +8,7 @@ A third question was written too, but the game can never ask it.
 Knock on all seven instruments in the Conservatory: three drums, the bass, the xylophone, the harp and the
 trumpet. The grand piano is hers and does not count.
 
-- The order does not matter, and there is no hurry. An instrument keeps playing.
+- The order does not matter, and there is no hurry. An instrument keeps playing. What they play: [The Conservatory band](The-Conservatory-Band.md).
 - **Stay in the room.** Leaving it stops every instrument, and the count starts again from zero.
 
 With the seventh she appears, thanks Luigi for the performance and plays a piece of her own.

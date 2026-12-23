@@ -123,6 +123,8 @@ the numbers are the ones the game uses, not measurements.
 ## Behind the scenes
 
 - [Release versions](Release-Versions.md): Japan and USA compared
+- [The music follows Luigi](The-Music-Follows-Luigi.md): why it slows down when he is weak
+- [The Conservatory band](The-Conservatory-Band.md): seven instruments, and a part that nobody plays
 - [Music and sound](Music-and-Sound.md)
 - [How characters talk](How-Characters-Talk.md): the Professor's two sets of phrases, and the Toads' five sounds
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on

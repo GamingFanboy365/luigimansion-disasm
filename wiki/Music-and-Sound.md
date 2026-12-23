@@ -27,8 +27,7 @@ plays, the game switches one part of it between four tracks:
 So the tune changes as Luigi gets weaker and as soon as a room is lit. It also stops for a moment
 whenever [Luigi's voice](Luigis-Voice.md) is heard.
 
-The tempo can follow Luigi's steps. In Japan it always does. In the USA version it does
-so only in lit rooms.
+It also [gets slower as Luigi gets weaker, and follows his steps](The-Music-Follows-Luigi.md).
 
 ## Other reactions
 
@@ -46,6 +45,7 @@ the ending out where it is clear. A few examples:
 
 | Name | Played |
 |---|---|
+| `Mario02.com` | by the [instruments in the Conservatory](The-Conservatory-Band.md) |
 | `PianistQuiz01` to `03` | the three pieces of the pianist's quiz |
 | `Fishing_Zako`, `Fishing_Event` | while a ghost is on the vacuum ("zako" means small fry) |
 | `Telescope.com` | by the scripts |
@@ -57,7 +57,6 @@ the ending out where it is clear. A few examples:
 
 Nothing in the game starts these:
 
-- `Mario02.com`: 8 tracks, about 75 seconds, loops.
 - `Mario.com`: 10 tracks, about 85 seconds. It asks for instruments that are not
   on the disc, so the game could not play it properly.
 - `Room_Space.com` and `Total_Score.com`: a few notes each.

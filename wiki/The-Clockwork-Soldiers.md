@@ -29,22 +29,40 @@ kept shooting the whole time. The part of the gun that can hurt is small: the ga
 
 Each soldier has a wind-up key on his back. It is a separate object, and it can be pulled off with the vacuum:
 
-- only from behind,
 - only while the key turns,
-- and not during an attack.
+- and only if the vacuum reaches it. Suck for about a second.
 
-Without his key a soldier wobbles about, and his heart shows. In our test that lasted for 236 frames, about 8 seconds. Each soldier has 100 HP. The vacuum has to
-point at him within [40 degrees](Vacuum-and-Damage.md).
+**Behind him is a good place, but not the only one.** In our fights the key came off 57 times: 48 times from behind, 8 times from the front and once from the side.
+These numbers aren't a fair race, because our program put Luigi behind them most of the time. But they show that the front works too.
 
-**A plan that follows from the numbers:** keep running, and don't stop in front of a gun. The key can't be pulled off from the front, so get behind
-one soldier after he has shot. Then he needs a moment to lower his gun.
+Without his key a soldier wobbles about, and his heart shows. In one test that lasted for 236 frames, about 8 seconds. **You don't need the flashlight then:**
+if the vacuum is still running, it grabs him at once.
+
+If he gets away, he disappears, comes back at his starting place and has a new key. He keeps the HP he has lost, so it is worth trying again.
+
+## A whole fight
+
+Each soldier has 100 HP, and the vacuum has to point within [40 degrees](Vacuum-and-Damage.md#pulling-the-right-way) of the right direction. We caught all three in one fight:
+
+| Soldier | Pulls | Caught after |
+|---|---|---|
+| first | 4 | 1 minute 56 seconds |
+| second | 3 | 3 minutes 36 seconds |
+| third | 1 | 4 minutes 31 seconds |
+
+- **The others are the real problem.** A shot from another soldier ends the pull. That is why the first one took four pulls.
+- **The last one is easy.** Nobody was left to disturb us, and he went from 96 HP to 0 in a single pull of 31 seconds.
+- **It costs HP.** Luigi was hit about a dozen times and lost 122 HP. That is more than he has, so our program had to fill him up. A player who dodges better will lose less.
+
+Two more fights of the same length ended with one and two soldiers caught.
 
 ## What was tested
 
 In an emulator, with the USA version. A small program of ours put Luigi in the room, woke the soldiers with the same switch that the three toys set, and filled up his
 HP when it got low. In two runs he stood still, and in one he ran. We wrote down every movement of the soldiers and every loss of HP.
-The plan above wasn't played. The key was tested earlier, with real knocks on the toys and the real vacuum:
-see [when a portrait ghost shows its heart](Catching-Portrait-Ghosts.md).
+
+For the whole fights, our program also placed Luigi near a soldier, turned him and put him back, very often, when he got too close to the walls. The vacuum and
+the pulling were real. The key was also tested with real knocks on the toys: see [when a portrait ghost shows its heart](Catching-Portrait-Ghosts.md).
 
 **Where this comes from:** the classes `EnKarakuri` (soldier), `EnAtkKarakuri` (attack) and `EnZenmai` (key), `EnAtkKarakuri_HitCylinder` (`8020C900`)
 and the settings files `enatkkarakuri.prm`, `enatkkarakuri2.prm` and `enatkkarakuri3.prm`. [Karakuri and zenmai](Japanese-Names.md) are Japanese for a mechanical doll and a

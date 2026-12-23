@@ -44,6 +44,8 @@ the numbers are the ones the game uses, not measurements.
 - [The twins' toys](The-Twins-Toys.md): a car, a plane, and 131 bombs that all missed
 - [Slim Bankshot's billiards](Slim-Bankshots-Billiards.md): why his balls rarely hit you, and how to throw them back
 - [The Clockwork Soldiers](The-Clockwork-Soldiers.md): three toys that are not alike, and why running helps
+- [Biff Atlas's workout](Biff-Atlas-Workout.md): harmless until you hit him, then worse with every hit
+- [Miss Petunia's bath](Miss-Petunias-Bath.md): one splash of hot water, and what ice does
 - [Icicles](Icicles.md): why they only seem to fall at random, and where not to stand
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places

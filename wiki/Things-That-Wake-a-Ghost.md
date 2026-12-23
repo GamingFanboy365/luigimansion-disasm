@@ -11,7 +11,7 @@ lists them, with what the game checks. For ordinary ghosts, see [when ghosts com
 | Nursery | rocking horse (`moku24`) | Hold the vacuum on it for 2.5 seconds without a break | the scene before Chauncey |
 | Master Bedroom | curtain at the window | Pull it open with the vacuum | Lydia feels the draught |
 | Conservatory | 7 instruments | Knock on every one | the scene with Melody Pianissima and [her quiz](Melodys-Quiz.md) |
-| Bathroom (2F) | shower curtain | Pull it open with the vacuum | Miss Petunia appears |
+| Bathroom (2F) | shower curtain | Pull it open with the vacuum | [Miss Petunia](Miss-Petunias-Bath.md) appears |
 | Fortune-teller's Room | crystal ball (`o_tama1`) | Keep the light on it for 2 seconds | Madame Clairvoya, 3 seconds later |
 | The Twins' Room | toy aircraft (`heri25`) | Hold the vacuum on it until it has turned to face it | the scene with Henry and Orville |
 | Nana's Room | small table (`o_tuku1`) | Knock on it | the three balls of yarn roll off |
@@ -66,7 +66,8 @@ Three things hang from the ceiling of the Rec Room (`o_sando1`). A knock starts 
 | 3.3 seconds | it can be knocked again |
 
 So stand on the far side of it, with Biff behind it, knock, and step away. The vacuum
-also moves the equipment, but that never counts as a hit.
+also moves the equipment, but that never counts as a hit. How Biff fights back is on
+[his own page](Biff-Atlas-Workout.md).
 
 ## Other objects with a job of their own
 

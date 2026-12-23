@@ -43,6 +43,19 @@ that is not toward her will do.
 
 Push the stick all the way. A half push counts as less, so the slice gets narrower.
 
+### Letting go on purpose
+
+The first 10 frames of a pull drain 1 HP every 2 frames, and after that it is only 1 HP every 10 frames. The count starts again whenever the pull stops.
+So letting go of the stick for a moment brings the fast part back. We tried it on the [Clockwork Soldiers](The-Clockwork-Soldiers.md):
+
+| How we pulled | Best single pull |
+|---|---|
+| the stick held all the time | 100 HP down to 13 in 525 frames |
+| 10 frames of pull, then 2 frames let go, again and again | 100 HP down to 0 in 254 frames (8.5 seconds) |
+
+That is 5 HP every 12 frames. It needs good aim, though. Over three whole fights, with all the shots and the misses, the two ways came out almost the same: about 10 to 13 HP for every
+100 frames of pulling.
+
 ## How a ghost gets away
 
 The game counts slips. It is a slip when the ghost drags Luigi toward it while you are

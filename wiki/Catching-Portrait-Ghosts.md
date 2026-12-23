@@ -25,8 +25,8 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 |---|---|---|
 | Mr. Luggs | Eat up his [dinner](Dinner-with-Mr-Luggs.md) with the vacuum. He attacks with rounds of 1, 2, 3, 4 and 5 fireballs, each round faster, then collapses. If a fireball hits you, he starts that round again | 4 seconds, or longer while the light holds him |
 | Spooky | He goes for the bone and eats. The bone comes from a small skeleton, which his attacks call in. See [Spooky and the bone](Spooky-and-the-Bone.md) | while he eats, as long as the bone is near him |
-| Biff Atlas | Hit him 3 times with his own [swinging equipment](Things-That-Wake-a-Ghost.md#biff-atlas-and-his-equipment). Knock on it from the side away from him | 4 seconds, then he gets up. From then on, one hit is enough |
-| Miss Petunia | Open the curtain with the vacuum, then hit her with ice | 3 seconds |
+| [Biff Atlas](Biff-Atlas-Workout.md) | Hit him 3 times with his own [swinging equipment](Things-That-Wake-a-Ghost.md#biff-atlas-and-his-equipment). Knock on it from the side away from him | 4 seconds, then he gets up. From then on, one hit is enough |
+| [Miss Petunia](Miss-Petunias-Bath.md) | Open the curtain with the vacuum, then hit her with ice | 3 seconds |
 | Slim Bankshot | Catch his [billiard balls](Slim-Bankshots-Billiards.md) with the vacuum and throw them back. 3 hits are needed | 4 seconds. From then on, one hit is enough |
 | Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
 | Shivers | Touch any of the 3 candles he carries with fire. One touch lights all three | about 3.6 seconds, in the middle of his fright |
@@ -48,7 +48,7 @@ top speed, and he collapses again after one round.
 |---|---|---|
 | Melody Pianissima | First answer [her question](Melodys-Quiz.md). Then: none of her six sheets of music is left | about 6.5 seconds, until she sends new ones |
 | Vincent Van Gore | All seven groups of [painted ghosts](The-Artists-Studio.md) are beaten, and he has made his speech | about 20 seconds, again and again |
-| [Clockwork Soldiers](The-Clockwork-Soldiers.md) | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the vacuum has pulled the key off the soldier's back, which only works from behind and while the key turns, and it is not attacking | while it wobbles |
+| [Clockwork Soldiers](The-Clockwork-Soldiers.md) | First start all [3 wind-up toys](Things-That-Wake-a-Ghost.md#instruments-and-toys) to wake them. Then: the vacuum has pulled the key off the soldier's back, while the key turns; behind him is a good place, but the front works too | while it wobbles |
 | Madame Clairvoya | She has read all of [Mario's lost things](Marios-Lost-Things.md) and laughs | about 11 seconds, again and again |
 
 ## Jarvis

@@ -64,6 +64,7 @@ the numbers are the ones the game uses, not measurements.
 - [When nothing can hurt Luigi](When-Nothing-Can-Hurt-Luigi.md): what the blinking tells you, and the one ghost that does not care
 - [Several ghosts at once](Several-Ghosts-at-Once.md): why a crowd is no worse than one, and why one hit frees them all
 - [Burning, soaked, frozen](Burning-Soaked-Frozen.md): what the elements do to Luigi, and how to break the ice
+- [Things that spin and swing](Things-That-Spin-and-Swing.md): lamps, fans, vases, and the turning floor in the Ballroom
 - [Furniture that hits back](Furniture-That-Hits-Back.md): ten pieces that can hurt you, and where to stand
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins

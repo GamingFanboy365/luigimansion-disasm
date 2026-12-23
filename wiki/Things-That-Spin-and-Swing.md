@@ -1,0 +1,53 @@
+# Things that spin and swing
+
+Some pieces of furniture do more than shake when Luigi pulls at them with the vacuum.
+
+## Under the vacuum
+
+| What | Where | What happens | The item comes |
+|---|---|---|---|
+| 46 lamps | all over the house | they swing towards the nozzle | when they lean about 14 degrees |
+| 7 rows of clothes, 3 deer heads | Wardrobe Room, Safari Room | the same | they hold nothing |
+| Chandelier | Foyer | swings, then [falls](Furniture-That-Hits-Back.md) | when it leans about 10 degrees |
+| 2 ceiling fans | Billiards Room, Master Bedroom | spin faster and faster | after about 10 seconds |
+| 30 vases, trophies, cups and boxes | hallways, Hidden Room, Sealed Room, Ceramics Studio | wobble in a circle | after about a second |
+| Rocking horse, toy aircraft | Nursery, The Twins' Room | rock, turn | they [wake a ghost](Things-That-Wake-a-Ghost.md) |
+
+- **The longer you pull on a vase, the harder it wobbles.** The wobble grows a little faster every frame, up to about 22 degrees.
+- **A fan needs one long pull.** It gains the same speed every frame and slows down as soon as the vacuum stops.
+- **The vacuum is the only way** for lamps and fans. Luigi can also knock on vases.
+
+What falls out follows the usual rules: see [chests and furniture](Chests-and-Furniture.md#what-falls-out).
+
+## The Ballroom floor
+
+The Ballroom has two round, turning pieces of floor. They start when The Floating Whirlindas dance and stop when they are gone.
+
+- Each one reaches 550 units from its middle and carries Luigi along.
+- At full speed, one turn takes a little over 7 seconds. Speeding up takes less than a second.
+- **It pushes Luigi outwards.** While he stands still, his circle grows slowly.
+
+## Pictures that rock
+
+When Luigi has lit all the candles in the Parlor, its five pictures speak, and they rock from side to side while their words appear.
+Three more pictures, in the Ballroom, the Billiards Room and the Mirror Room, have the same code. No scene there makes use of it.
+
+## What was tested
+
+In an emulator, with the USA version and the real vacuum. Our program put Luigi next to each piece.
+
+| Piece | Item after |
+|---|---|
+| Lamp in the Projection Room (`syan13`) | 19 frames, 0.6 seconds |
+| Vase in a hallway (`tubo30_1`) | 37 frames, 1.2 seconds |
+| Fan in the Billiards Room | 307 frames, 10.2 seconds |
+
+Two more lamps and a cup in the Hidden Room gave nothing in 14 seconds, which the rules allow. On the Ballroom floor, Luigi stood 300 and 500 units from
+the middle and was carried around. There, our program started the floor itself.
+
+The angles, the wobble and the pictures are only read from the code.
+
+**Where this comes from:** `Furniture_UpdateHangingSwing` (`0x800333E8`), `Furniture_UpdateSpinByVacuum` (`0x80032BA4`),
+`Furniture_UpdateVacuumCircularTilt` (`0x80034D70`), `Furniture_UpdateSpinWhileDancing` (`0x80036028`), `Furniture_UpdateRockWhileFlag5E`
+(`0x80034B6C`), and the `move` column of `furnitureinfo` in `Map/map2.szp`. The pictures
+also need flag 94, which only `event61` sets.

@@ -51,18 +51,19 @@ The three Clockwork Soldiers each have a thought. The first one only squeaks, th
 | Shivers | after his candles catch fire, he mixes up his own words |
 | Chauncey | "(Stay away!)", after a certain mark is set |
 | Uncle Grimmly | he has two entries, but the one for the time before the [blackout](Areas-and-Blackout.md) is empty. He is only there during it |
-| Henry and Orville | while they hide, they think Luigi can't see them. In the open, they only shout |
+| Henry and Orville | while they hide, they think Luigi can't see them. In their fight, one shouts "(Guh-waaaa!)" and the other "(SMASH!)" |
 
 Chauncey's mark is shared: several tricks with the vacuum in other rooms set it as well.
 
 ## What was tested
 
-In an emulator, with the USA version. Our program put Luigi in front of 18 of the ghosts, turned the view to the heart and pressed A. We read every
-thought in the first two tables this way, and the first soldier's. For the later thoughts of Melody, Shivers and Chauncey we set the marks
+In an emulator, with the USA version. Our program put Luigi in front of 22 of the ghosts, turned the view to the heart and pressed A. We read every
+thought in the first two tables this way, and those of all three soldiers. For the later thoughts of Melody, Shivers and Chauncey we set the marks
 directly. Uncle Grimmly was read during a real blackout. For Chauncey, Lydia and Shivers we set the marks that make them appear, and we
 took the Whirlindas' six helpers away.
 
-Not tried: the twins and the other two soldiers. Their thoughts are only read from the game's files.
+The twins were read in the middle of their fight. Their toys race around, so our program held them still for the moment of the question. We
+found no heart on them before the hide-and-seek or while they were hidden, so their hiding thoughts are only read from the game's files.
 
 **Where this comes from:** `PlayerExamine_Update` (`0x80085D00`), `PlayerExamine_FindCharacterInFront` (`0x80086434`), the character `heart`,
 `event78`, the `msg_no` column in `characterinfo` and `teidencharacterinfo`, and `SaEnSituji_TryLightCandles`.

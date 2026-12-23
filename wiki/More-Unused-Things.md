@@ -91,6 +91,14 @@ The program has a complete behaviour with the class name `EnPet`. It does one th
 It never attacks. It has the number 19 in the game's list of behaviours, but none of the 381 kinds of objects uses this number, and no other part of the program
 asks for it. What the pet should have looked like, nothing tells. The Japanese version has it too, just as unused.
 
+**It still works.** In an emulator we gave this behaviour to an ordinary ghost, a Purple Puncher, by changing the running game:
+
+- It followed Luigi through the room, 150 units behind his back, bobbing up and down. It caught up within about two seconds when he ran off.
+- When he turned around, it flew around him and was behind him again after about 40 frames. It did so every time, as long as there was room.
+- With his back to a wall it could not get there. It kept pushing against the wall beside him, in plain view.
+- It never hurt him. Even when we put it right on top of Luigi, he lost no HP.
+- With the vacuum on, Luigi turned after it again and again and never got hold of it. We did not try to stun it with the light.
+
 ## A door to peek through, and a vacuum that gets tired
 
 Two more ideas are nearly finished in the program, and both have pages of their own:
@@ -120,6 +128,8 @@ The USA disc also has two finished notices for damaged save files: "File 2 is co
 - **The Secret Altar** has a door with a spade and crossed bones, with a round golden knob, built into the room in the USA version. In Japan the room itself has no such door.
 
 ## What was tested
+
+**The pet:** several runs in the Laundry Room, the Storage Room and the Sealed Room, always with a Purple Puncher.
 
 **The teddy bear still works.** In an emulator we changed one name in the Nursery's list, from the rocking horse `moku24` to `kuma24`. The bear sat there on the floor, with a proper shadow.
 

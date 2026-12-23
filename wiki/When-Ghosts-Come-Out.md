@@ -1,7 +1,7 @@
 # When ghosts come out
 
 Most [ordinary ghosts](Ordinary-Ghosts.md) are already in the room when Luigi walks in. They are invisible and
-wait. Each one has a rule that says when it may show itself. The game knows 20 rules, but the
+[wait](Before-a-Ghost-Appears.md). Each one has a rule that says when it may show itself. The game knows 20 rules, but the
 mansion's two ghost tables use only four of them.
 
 | Rule | The ghost comes out when | Who |

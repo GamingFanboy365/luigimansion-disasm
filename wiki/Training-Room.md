@@ -52,7 +52,8 @@ At the end the lights come on and the Professor counts the ghosts.
 | 11 | "I am plumb astounded, Luigi!" | extra large |
 | 12 or more | "Hoo, I can't count that high!" | extra large |
 
-The score changes nothing else. There is no prize.
+The score changes nothing else. There is no prize. Large and extra large look exactly the same, because of a mistake in the program:
+see [Fireworks](Fireworks.md).
 
 There are never more than 11 ghosts, so the line for 12 or more should never come up.
 

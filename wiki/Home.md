@@ -27,6 +27,7 @@ the numbers are the ones the game uses, not measurements.
 - [The talking pictures](The-Talking-Pictures.md): what the Parlor's five pictures say, and when they rock
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
+- [Before a ghost appears](Before-a-Ghost-Appears.md): what it does while you can't see it, and why it stays closer in the blackout
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
 - [Speedy Spirits](Speedy-Spirits.md): fifteen ghosts with one chance each, and how the light can lose them
@@ -79,6 +80,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [Fireworks](Fireworks.md): why the biggest show is no bigger than the second biggest
 - [The title screen](The-Title-Screen.md): the letter that blinks, and what happens if you wait a minute
 - [Controls](Controls.md): what Standard and Sidestep really change, and a third setting nobody can choose
 - [Rumble](Rumble.md): what shakes the controller, and what never does

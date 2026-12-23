@@ -1152,6 +1152,13 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
   `EMeter_ElementColors` has a grey entry for it, but `EMeter_Update` fades the meter out whenever the element is "none".
 - **`EnPet` (confirmed that nothing uses it).** Strategy 0x13 of `StrategyFactory_CreateTable`: goes behind the nearest player's back, follows and hovers
   (`800C525C`, `800C5618`, `800C580C`). No entry of `ObjType_CallbackTable` returns 0x13 and no code passes it to the factory. Same in the Japanese build.
+  Tested in an emulator by calling `EnThought_CreateStrategy(thought, 0x13)` on a real `mapoo1`: it works. State 1 holds 150 units behind the
+  player, state 0 brings it back behind him about 40 frames after a turn, and stays stuck beside him when his back is to a wall. No contact damage, and the vacuum gets no hold.
+- **The second and third round of the biggest fireworks (confirmed that they never run).** `Fireworks_StepLL` (`8016AA8C`) adds 1 to `Fireworks_RepeatCount` at step 31 and
+  clears `Fireworks_StepFn` when the count is 3, but nothing sets `Fireworks_StepFrame` back to 0. The count stays at 1 and the step function stays installed
+  (seen after 130 steps in an emulator). So `hanabiLL` equals `hanabiL`: same 9 bursts, places and files. Same code in the Japanese build.
+- **An effect marker `hanabi` in the mansion (likely unused).** `objinfo` of map 2 has a `heffect` named `hanabi` in room 40, but only events 9 and 10 (map 3) ask for it,
+  and the `fireworks*` files exist only in `map3.szp`.
 
 ## Leftovers around Mr. Bones
 

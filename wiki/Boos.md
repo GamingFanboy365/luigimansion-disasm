@@ -55,9 +55,9 @@ row for each, in room order.
   and cannot be caught.
 - Turning the light on ends all of that at once. A Boo stuck at 1 HP that is still
   being pulled is then caught right away.
-- **The 50th Boo pays out.** The moment it is caught, a special diamond
-  (`rdiamond`) appears next to Luigi. It is worth 20,000,000 G. Unlike the red
-  diamonds that vanish after 30 seconds, this one stays.
+- **The 50th Boo pays out.** The moment it is caught, a gold diamond
+  (`rdiamond`) appears next to Luigi. It is worth 20,000,000 G. Unlike other
+  gold diamonds, which vanish after 30 seconds, this one stays.
 - Each Boo has four things to say. Which one you get depends on a counter that
   stops at the fourth.
 

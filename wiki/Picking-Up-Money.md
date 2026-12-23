@@ -10,10 +10,10 @@ from is on [treasure and rank](Treasure-and-Rank.md) and [chests and furniture](
 | Coins and bills from chests and furniture | 16 seconds |
 | Sapphires, emeralds, rubies, diamonds and gold bars | 16 seconds |
 | **Coins Luigi drops when he is hurt** | **5 seconds** |
-| **Pearls and red diamonds** | **30 seconds** |
+| **Pearls and gold diamonds** | **30 seconds** |
 | [Coins lying on the floor](Chests-and-Furniture.md#coins-on-the-floor) | for ever |
 
-Everything flickers for the last second and a half before it vanishes. So a red diamond waits almost twice as long as a ruby, and if a chest
+Everything flickers for the last second and a half before it vanishes. So a gold diamond waits almost twice as long as a ruby, and if a chest
 throws out pearls together with other things, the pearls can wait.
 
 **The clock of a coin stops while the vacuum pulls it.** So a coin that is already moving toward the nozzle does not vanish on the
@@ -58,8 +58,8 @@ In an emulator, with the USA version. Our program made the coins appear with the
 - Luigi walked into a coin three times. He got it at 48 to 53 units.
 - Twelve bills with the usual time were gone after 481 frames too. Dropped side by side, a coin fell 200 units in less than
   half a second, a bill in two seconds.
-- A ruby and a gold bar began to flicker after 14 seconds, a pearl and a red diamond after 28.
-- Luigi walked into six kinds: a ruby, an emerald, a red diamond, a gold bar, a small and a medium pearl. He got each between 36 and 18
+- A ruby and a gold bar began to flicker after 14 seconds, a pearl and a gold diamond after 28.
+- Luigi walked into six kinds: a ruby, an emerald, a gold diamond, a gold bar, a small and a medium pearl. He got each between 36 and 18
   units away. An emerald that he touched all the time was his after 31 frames.
 - The vacuum pulled in a ruby, a sapphire, an emerald, a gold bar and a small, medium and large pearl.
 - The limit and the bouncing are read from the code only.

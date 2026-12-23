@@ -32,9 +32,9 @@ Some triangles belong to groups that the game can switch on and off:
 
 - **Ladders and stairs** are marked: 355 triangles in the mansion.
 - **Footsteps:** each triangle has one of six sound types.
-- **Slippery floor?** 15 floor triangles around the Cold Storage and the Pipe Room
-  change how Luigi speeds up, slows down and turns. That looks like ice, but it
-  has only been read in the code, not tried.
+- **Ice:** 15 floor triangles in the Cold Storage and the Pipe Room. Luigi speeds up
+  slowly there and [slides seven to ten times as far](When-Luigi-Stands-Still.md#the-ice)
+  as on a normal floor.
 
 ## Japan and USA
 

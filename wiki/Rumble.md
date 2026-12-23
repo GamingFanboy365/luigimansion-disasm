@@ -16,15 +16,26 @@ There are 30 frames in a second.
 | A small thing goes into the vacuum | `**/` |
 | A medium one | `***/-*/*/` |
 | A large one | `*****/---**/*/` |
-| Luigi shoots fire, water or ice | `*****/` |
-| Luigi walks into a chest | `***-------*-------*` |
-| Luigi walks into a wall | `****/------***/` |
+| Luigi fires a big shot of fire, water or ice (the steady spray does not shake) | `*****/` |
+| Luigi [shakes a chest or low furniture](#knocking-with-a) | `***-------*-------*` |
+| Luigi [knocks on a wall or taps furniture](#knocking-with-a) | `****/------***/` |
 | While the vacuum holds a ghost | `*---/`, over and over: a tick six times a second, for up to two minutes |
 | Each time the ghost starts to lose HP | a stronger jolt, [depending on the ghost](#you-can-feel-how-strong-a-ghost-is) |
 | The doors of a room lock or open again, a door's barrier breaks | `*****-*-*-*----` |
 | Something shakes the camera | `**-/`, over and over |
 
 So a hit for 10 HP feels the same as one for 40. The size of a thing in the vacuum comes from the game's table of objects.
+
+## Knocking with A
+
+Walking into things never shakes the controller. The jolt comes from **pressing A** right in front of them:
+
+- **At a wall** Luigi knocks. That works at every wall he faces and touches, in hallways too.
+- **At a chest** he shakes it, closed or already opened.
+- **At low furniture**, such as chairs and tables that do not reach up to his head, he shakes it too.
+- **At tall furniture** the game picks one of three movements at random: a knock, a shake or a light tap. The knock and the tap have
+  the same jolt. So you can press A at the same cupboard three times and feel two different things.
+- **Two kinds of furniture never jolt:** the ones he punches and the cloths he pushes.
 
 ## You can feel how strong a ghost is
 
@@ -71,11 +82,18 @@ In an emulator, with the USA version. Our program read in every frame whether th
 - Luigi caught Lydia and Spooky with the vacuum while the motor was recorded in every frame. While he held them it ran in one frame of
   five. With Lydia (0.2) the jolts were `**-*`, with Spooky (0.7) `***-`. Both ended with the long pattern for a large thing,
   about a second after their HP had reached 0.
-- The jolts of the other ghosts are taken from their settings. Chests, walls, the elements and locking doors are read from the code only.
+- Luigi ran into walls and chests without any shaking. Pressing A there gave exactly the patterns in the table, at five walls and three
+  chests, standing still and while pushing against them.
+- He pressed A at a tall object in the Foyer and at the chairs and table of the Dining Room. The low ones always gave the chest's pattern, the
+  tall one gave both.
+- With each of the three elements, the steady spray gave nothing and each click of the trigger while spraying gave five frames of shaking.
+- Our program told the doors to lock and to open again; both times the pattern was the one in the table.
+- The jolts of the other ghosts are taken from their settings. The furniture that never jolts is read from the code.
 
 The routines that choose and play the patterns are the same in the Japanese version. [Bowser's bombs](Release-Versions.md#smaller-changes)
 rumble in the USA version only.
 
 **Where this comes from:** `Rumble_PatternTable` (`0x803520BC`), `Rumble_PlayPattern` (`0x80086730`), `Rumble_UpdateIntensity`
-(`0x80086E18`), `Player_SetHp`, `Player_HandleMessage`, `Player_UpdateVacLinks` (`0x800B41E0`), `Player_UpdateFootSounds`, `Door_BeginLockdown`,
+(`0x80086E18`), `Player_SetHp`, `Player_HandleMessage`, `Player_UpdateVacLinks` (`0x800B41E0`), `Player_UpdateFootSounds`, `Player_UpdateKnock` (`0x800B2F98`),
+`FurnCtrl_TrySearchFurniture` (`0x8007C388`), `ElemShot_ConsumePlayerElementGauge` (`0x801476F8`), `Door_BeginLockdown`,
 `CamCtrl_UpdateCurrent`. The pull is `mHikiPower` in each ghost's `.prm` file.

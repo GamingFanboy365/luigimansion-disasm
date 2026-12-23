@@ -47,7 +47,7 @@ appears above the open chest again when Luigi returns.
 ### The plant in the Boneyard
 
 The most valuable treasure is not in a chest. The Boneyard has an entry in the chest
-table too: 30 coins, 20 bills, 2 gold bars and the `rdiamond`, together
+table too: 30 coins, 20 bills, 2 gold bars and the gold diamond (`rdiamond`), together
 **20,750,000**. A plant drops it. Luigi must water the plant until it grows in three
 parts of the game:
 
@@ -119,7 +119,7 @@ coming back until Luigi has them.
 
 | Room | Always | Half the time |
 |---|---|---|
-| Balcony (one piece holds the odd `cdiamond`, worth only 5,000) | 2,855,000 | |
+| Balcony (one piece holds the odd pink `cdiamond`, worth only 5,000) | 2,855,000 | |
 | Sealed Room | 1,375,000 | 700,000 |
 | Courtyard | 1,650,000 | |
 | Master Bedroom | 1,300,000 | 350,000 |

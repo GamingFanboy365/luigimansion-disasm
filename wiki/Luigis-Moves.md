@@ -41,7 +41,8 @@ A ladder is a short path in the map data marked as usable. The code calls the st
 
 ## Looking around
 
-When Luigi stands still for two seconds, he starts to look around. This is a state of
+When Luigi stands still for two seconds, or for ten once he carries the vacuum, he starts to
+look around. [Other things can happen too](When-Luigi-Stands-Still.md). This is a state of
 its own, `LookAround`.
 
 It was also meant to be a move with its own button. The code for that still works, but

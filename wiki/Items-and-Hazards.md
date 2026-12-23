@@ -11,7 +11,7 @@ files. Damage is in HP. In the USA version all damage is doubled in the
 | Poison mushroom (`mkinoko`) | 7 seconds |
 | Hearts | 10 seconds |
 | Bananas on the floor | 10 seconds |
-| Pearls and red diamonds | 30 seconds |
+| Pearls and gold diamonds | 30 seconds |
 
 - Items blink before they go: the last 1.7 seconds for the kinds in this table.
 - The vacuum ignores an item like these for its first 3 seconds.
@@ -79,7 +79,7 @@ page. Hearts and the coin rule are under
 `Player_ApplyHitDamage` (`0x800B9124`), `Player_GetMoveSpeed`,
 `Player_UpdateVacuumMode` (`0x800B36B8`) and messages `0x13`, `0x2E`, `0x2F` and
 `0x38` of `Player_HandleMessage` (`0x800AEEA8`). Read from the code. We
-timed the hearts, pearls, red diamonds, bananas, mushroom and both bombs in an
+timed the hearts, pearls, gold diamonds, bananas, mushroom and both bombs in an
 emulator, and
 tried out everything listed for the mushroom except the vacuum, the elements and
 the sounds; it all matched.

@@ -45,6 +45,7 @@ the numbers are the ones the game uses, not measurements.
 - [The camera](The-Camera.md): where it stands, when it rises, and why narrow hallways look different
 - [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
+- [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
@@ -53,6 +54,7 @@ the numbers are the ones the game uses, not measurements.
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [Picking up money](Picking-Up-Money.md): how long coins and bills stay, and when touching beats vacuuming
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
+- [The results screen](The-Results-Screen.md): how the game counts ghosts and money after a boss, and how to hurry it
 - [The ending](The-Ending.md): the staff roll, Luigi's new house, and a signature made of money
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 

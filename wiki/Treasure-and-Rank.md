@@ -19,8 +19,8 @@ At the end the game multiplies twelve counters by fixed values:
 | Emerald (`emerald`) | 800,000 |
 | Ruby (`ruby`) | 1,000,000 |
 | Diamond (`diamond`) | 2,000,000 |
-| `rdiamond` | 20,000,000 |
-| `cdiamond` and `crown` (one shared counter) | 5,000 |
+| Gold diamond (`rdiamond`) | 20,000,000 |
+| Pink diamond (`cdiamond`) and `crown` (one shared counter) | 5,000 |
 
 ## Rank
 

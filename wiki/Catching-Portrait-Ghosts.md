@@ -30,7 +30,7 @@ The four [bosses](Boss-Fights.md) work differently and are not on this page.
 | Slim Bankshot | Catch his billiard balls with the vacuum and throw them back. 3 hits are needed | 4 seconds. From then on, one hit is enough |
 | Sue Pea | Wet her 3 times with water. A hit only counts once she is asleep again | until she is stunned, and it comes back by itself if she gets away |
 | Shivers | Touch any of the 3 candles he carries with fire. One touch lights all three | about 3.6 seconds, in the middle of his fright |
-| Sir Weston | Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full. Leaving the room puts the fires out |
+| Sir Weston | Mind the [icicles](Icicles.md). Light both fires and let him finish his [speech](What-Starts-a-Scene.md#a-chain-you-can-watch). Then keep fire on his ice: it takes 100 hits, but fire hits on every frame, so a little over 3 seconds of flame are enough | 2 seconds, or longer while the light holds him. Then the ice is back in full. Leaving the room puts the fires out |
 
 After Mr. Luggs has collapsed once, he no longer builds up: every later round has 5 fireballs at
 top speed, and he collapses again after one round.

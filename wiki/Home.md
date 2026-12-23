@@ -41,6 +41,8 @@ the numbers are the ones the game uses, not measurements.
 - [Spooky and the bone](Spooky-and-the-Bone.md): how to get the guard dog his snack
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
+- [The twins' toys](The-Twins-Toys.md): a car, a plane, and 131 bombs that all missed
+- [Icicles](Icicles.md): why they only seem to fall at random, and where not to stand
 - [Boos](Boos.md): all 35 mansion Boos with their HP
 - [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them

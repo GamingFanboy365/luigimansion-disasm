@@ -19,11 +19,22 @@ bomb, with an even chance. In three starts we counted 15, 20 and 25 balls among 
 
 - **The Boo** comes out. If it gets away, it can hide in the same room again. In our test it was back in a desk about 2 seconds later,
   because Luigi did nothing.
-- **The fake** comes out as a ball or a [bomb](Items-and-Hazards.md#bombs). It works only once: after that, the room has no fake.
+- **The fake** comes out as a [ball or a bomb](#the-ball-and-the-bomb). It works only once: after that, the room has no fake.
 - **If you leave the room within that second,** nothing comes out.
 - **While a Boo is out,** and for 2 seconds after, nobody else comes out. A knock on the fake then only sends it to another piece. In our test
   it jumped from `drt12` to a `desk`.
 - **Under a cloth** a Boo is safe from knocking, see [tablecloths and sheets](Tablecloths-and-Sheets.md).
+
+## The ball and the bomb
+
+Both pop up out of the furniture 30 frames after the knock, in an arc.
+
+- **The bomb** is the [normal kind](Items-and-Hazards.md#bombs), so it explodes after about a second. In our test it flew away to the side and
+  went off about 250 units from Luigi. He just stood where he had knocked, and lost no HP.
+- **The ball does nothing.** Luigi can stand right next to it without losing HP. It bounces and then stays where it is: we watched one lie on the floor for two and a half minutes. It
+  often ends up on top of the furniture, where he can't reach it.
+- **The vacuum can move the ball.** In one test it shot away during the pull and ended up more than 700 units from where it had been. The code builds it from
+  the same parts as the ball in the [fight with Chauncey](Boss-Fights.md). Whether Luigi can catch and throw this one too, we did not find out.
 
 ## The Boo moves, the fake doesn't
 
@@ -87,8 +98,9 @@ and the two bathrooms have no Boo of their own, but they have hiding places too.
 ## What was tested
 
 In an emulator, with the USA version, all in the Billiards Room: the choice of the place (400 times), the moves in the light and in the dark, and
-knocking on the Boo and the fake. We switched the light and set off the knock with a small program of ours, and put Luigi into the rooms.
-Whether someone came out we read from the game's own list of Boos.
+knocking on the Boo and the fake. We switched the light with a small program of ours, and put Luigi into the rooms.
+The knocks on the Boo were set off by the program too, and whether it came out we read from the game's own list of Boos. The knocks on the fake
+were real presses of A, at least ten with a ball and one with a bomb.
 
 Only read from the code: leaving within the second, the sound, the Boo that can't move, and what happens to a Boo's fake when the Boo is caught (it goes away too).
 

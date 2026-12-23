@@ -17,7 +17,7 @@ feel the suction. The other three do not move at all.
 4. **Open a box with a twin, then the other one.** Which twin pops out first does not
    depend on the box: it is always the same one.
 5. **The fight starts.** The doors lock. About 3 seconds later the twins vanish, their boxes shut and open once
-   more, and after 6 seconds they come out with their toys, a car and a plane.
+   more, and after 6 seconds they come out with [their toys](The-Twins-Toys.md), a car and a plane.
 
 From here on it is a normal catch. Hold the vacuum on a toy for about 20 frames (0.7 seconds) without a break and
 it comes loose. Its owner falls, and his [heart shows](Catching-Portrait-Ghosts.md) for about 2 seconds. Switch to the ghost

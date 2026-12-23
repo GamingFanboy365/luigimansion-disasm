@@ -83,13 +83,9 @@ page is a tour; the evidence for each item is in
   something jumps at him, but no button does it and he has no animation for it. A
   roll that belonged to it can't start any more. See
   [Luigi's moves](Luigis-Moves.md).
+- **A list that shows everything.** A switch in the Game Boy Horror's list shows all 22 ghosts at once. See
+  [the item and ghost lists](The-Item-and-Ghost-Lists.md#a-switch-for-everything).
 - **Forced fire breath** for Bowser, **a hand-moved shadow light** and **opening
   every gate** in a minigame: all have switches that are never set.
 
 See also [Debug features](Debug-Features.md).
-
-## A list that shows everything
-
-The Game Boy Horror's ghost list has a switch that shows all 22 ghosts at once. Nothing turns it on. See
-[the item and ghost lists](The-Item-and-Ghost-Lists.md#a-switch-for-everything).
-

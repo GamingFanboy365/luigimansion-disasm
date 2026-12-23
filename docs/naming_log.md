@@ -2722,7 +2722,7 @@ Descriptive names (ours) for boot and system init, heap and DVD-load wrappers, v
 | `8002CB28` | `Event_ForceEnd` | same teardown calls as Event_Finish (EvtCamera_End, MsgWindow_CloseAll, EvtScr_Clear, EvtScr_ClearFlag, EvtPathLight_Stop); only caller EventMgr_DestroyAll |
 | `80039464` | `ScreenWipe_Ctor` | builds a J2DPicture/J2DTexture_k at +0x14, clears state, colour (0,0,0,255) at +0x192 and duration 30 at +0x196 |
 | `80039550` | `ScreenWipe_Dtor` | destructor shape: restores __vt__12J2DTexture_k on +0x14, __dt__10J2DPictureFv, then operator delete when the flag is > 0 |
-| `800395BC` | `ScreenWipe_StartOut` | (wipe, kind, time): phase 1, pending kind (clamped to 3), progress 0, duration +0x196 = time, then ScreenWipe_SetKindColor and ScreenWipe_ApplyPendingKind |
+| `800395BC` | `ScreenWipe_StartOut` | (wipe, kind, time): phase 1, pending kind (values above 3 become 1), progress 0, duration +0x196 = time, then ScreenWipe_SetKindColor and ScreenWipe_ApplyPendingKind |
 | `80039628` | `ScreenWipe_StartIn` | phase 2 and the start progress (full duration, 0 or 255 depending on kind), then ScreenWipe_ApplyPendingKind |
 | `800396C4` | `ScreenWipe_SetKindColor` | kind 2 sets the wipe colour to black (0,0,0,255), kind 3 to white (255,255,255,255), both become the plain fade kind 1 |
 | `80039754` | `ScreenWipe_ApplyPendingKind` | moves a non-zero pending kind (+4) into the active kind (+0) and clears it |

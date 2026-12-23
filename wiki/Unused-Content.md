@@ -57,6 +57,8 @@ page is a tour; the evidence for each item is in
 
 ## Code that can never run
 
+- **Four ways to change the picture.** A curtain, a zoom, a fading image and one that shrinks like an old television being switched off. See
+  [Fades and wipes](Fades-and-Wipes.md#four-that-nobody-can-see).
 - **An opponent with a Poltergust.** A Mario and a second Luigi, both steered by the computer, can chase Luigi, hurt him and suck him into
   their vacuum. See [The ringleader](The-Ringleader.md).
 - **Three button codes.** The game sets up three secret codes when it starts:

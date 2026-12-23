@@ -36,11 +36,23 @@ frames (a little over 3 seconds) it picks one of seven behaviours at random:
   [sucked in](Into-the-Vacuum.md#luigi-can-be-sucked-in-too), just as [Bowser](Swallowed-by-Bowser.md) does it. By itself that costs no HP. He
   comes out again right away, and if he is still in front of the nozzle, it starts over.
 
+## Can he be beaten?
+
+He has 100 HP, like Luigi, and he can die. But we found nothing of Luigi's that hurts him:
+
+- **The vacuum** pulls at him and gets no grip. The game only lets you catch things that are on a list of kinds of ghosts, and neither of the two
+  is on it.
+- **The flashlight** skips him for the same reason.
+- **Fire, water and ice** do nothing to him.
+
+When we took his HP away ourselves, he switched his vacuum off, fell over with the same movement as Luigi (`death_01`) and stayed on the floor.
+The game did not end: no "Good night !", and Luigi could go on.
+
 ## What he was for
 
 The files don't say. The name, the hits and the vacuum fit an enemy, perhaps a boss. Copying the controller and pressing buttons at random would
-also be handy for testing. We found nothing that ends a fight with him: no way to catch him and no scene for it. So whatever he was meant to be,
-he looks unfinished.
+also be handy for testing. Nothing of Luigi's can hurt him, and there is no scene for the end of a fight. So whatever he was meant to be, he looks
+unfinished.
 
 ## Why you never meet him
 
@@ -58,6 +70,9 @@ vacuum and put him into the empty slot. Everything after that was the game's own
   again and again, then walked up to him and hit him twice.
 - In another run we kept him at behaviour 2. He walked 420 units to Luigi, stayed close and hit him for 10 HP twice within 150 frames.
 - In a third we kept him at behaviour 6 and moved Luigi's control stick. He walked the same way at the same moment.
+- To find out what hurts `waluige`, we also put him on the game's list of enemies. Then Luigi vacuumed him from 230 units away for 300 frames, and
+  sprayed him with each element for as long. For fire and ice the game itself reported that the shot touched him. He kept all 100 HP. The
+  flashlight's rule is only read from the code. We didn't try whether other ghosts can hurt him.
 - `bmario` needed more memory than the console has, so the emulator was set to 32 MB. He behaved the same, but he sank through the floor
   until our program held him up. That may be the fault of our setup.
 

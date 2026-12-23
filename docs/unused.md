@@ -455,6 +455,12 @@ that it was not meant is our guess):
 
 ## Unreachable game code
 
+- **Four screen wipes (confirmed at run time).** `ScreenWipe_Update` (`80039770`) and `ScreenWipe_Draw` (`80039C74`) implement kinds 4 (a
+  curtain from the left), 5 (a fade with growing copies of the picture), 6 (a texture that fades out) and 7 (the picture shrinks to the
+  middle), but `ScreenWipe_StartOut` (`800395BC`) replaces every kind above 3 with 1, and the scripts only use 1 to 3. No code loads a
+  texture for kind 6. Written into the wipe object after a normal start, all four ran to the end in an emulator. See
+  [the wiki page](../wiki/Fades-and-Wipes.md).
+
 - **A computer-controlled player, `KtOyadama` (confirmed at run time).** `Character_Create` (`80068F04`) builds the class for object
   types 1 (`waluige`) and 179 (`bmario`). No `characterinfo`, generator or event names either type, no caller of
   `Mission_SpawnCharacter` or `EnManager_SpawnCharacter` passes either number as a constant, and `Player_Global` (`804D8C28`), the slot
@@ -466,7 +472,9 @@ that it was not meant is our guess):
 
   **Emulator check.** Created with `Character_Create` and `Player_SetupFromSpawnInfo`, type 1 ran in the mansion with normal memory: it
   walked to Luigi, hit him, copied the controller and sucked him in. Type 179 did the same with memory raised to 32 MB; its archive
-  (1.7 MB unpacked plus 1 MB while loading) does not fit otherwise. See [the wiki page](../wiki/The-Ringleader.md).
+  (1.7 MB unpacked plus 1 MB while loading) does not fit otherwise. Attached to an enemy slot, type 1 was not caught by the vacuum
+  (`EnSlot_HasKind` is 0 for both types, so `PlayerVac_HitEnemiesInView` and `HandLight_HitEnemiesInView` skip them) and lost no HP to the
+  three elements (its strategy is `EnNoMove`). At 0 HP it plays `death_01` and stays down; the scene goes on. See [the wiki page](../wiki/The-Ringleader.md).
 
 - **Two-player views (confirmed at run time).** The view setup
   in `GameWorld_UpdateViews` reads a count of extra players at `0x804D80B0`

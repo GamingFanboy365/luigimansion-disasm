@@ -15,6 +15,7 @@ the numbers are the ones the game uses, not measurements.
 - [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
 - [The options menu](The-Options-Menu.md): what each row does, and when it is really saved
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
+- [Starting over](Starting-Over.md): back to the title screen with three buttons
 - [The memory card](The-Memory-Card.md): why there are always two saves, and what every message means
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
@@ -93,6 +94,7 @@ the numbers are the ones the game uses, not measurements.
 - [How characters talk](How-Characters-Talk.md): the Professor's two sets of phrases, and the Toads' five sounds
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
+- [Fades and wipes](Fades-and-Wipes.md): black, white, and four ways the game never uses
 - [Events](Events.md): the script language behind the cutscenes and messages
 - [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
 - [Learn Japanese from the ghosts](Learn-Japanese.md): four small lessons, with the ghosts' Japanese names and what they say

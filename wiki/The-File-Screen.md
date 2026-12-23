@@ -37,6 +37,8 @@ An empty file is a picture of the mansion from outside. A used file shows Luigi 
   cannot be brought back.
 - An empty file cannot be copied or erased.
 
+What the game says about a missing, full or damaged card is on [the memory card](The-Memory-Card.md).
+
 ## Loading a finished file
 
 A file on which the game was finished starts with seven story marks already set. Two of them matter most in the [lab](The-Lab.md):

@@ -38,13 +38,7 @@ scan, the title screen asks which picture mode to use.
 
 ## Options
 
-The options menu on [the file screen](The-File-Screen.md) has these rows:
-
-- vibration, on or off (see [rumble](Rumble.md));
-- sound: mono, stereo or surround;
-- the [controller settings](Controls.md);
-- brightness, with ghosts that should just disappear when the television is set correctly;
-- in the USA version, a film with scenes from *Pikmin*. It is the only film file on the disc.
+The options are on the next screen. They have [a page of their own](The-Options-Menu.md).
 
 ## What was tested
 

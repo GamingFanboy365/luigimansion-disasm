@@ -13,7 +13,9 @@ the numbers are the ones the game uses, not measurements.
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
 - [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
+- [The options menu](The-Options-Menu.md): what each row does, and when it is really saved
 - [Toad and saving](Toad-and-Saving.md): the four Toads, and what survives saving and loading
+- [The memory card](The-Memory-Card.md): why there are always two saves, and what every message means
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock

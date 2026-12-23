@@ -1,6 +1,6 @@
 # Controls
 
-The game has two control settings, Standard and Sidestep. You can switch between them in the pause menu. In the program there are three.
+The game has two control settings, Standard and Sidestep. You can switch between them in the pause menu and in [the options](The-Options-Menu.md). In the program there are three.
 
 ## What the setting changes
 

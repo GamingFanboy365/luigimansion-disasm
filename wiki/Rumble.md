@@ -70,7 +70,7 @@ Up to four patterns and four fading shakes can run at once. The strongest one wi
 
 ## Switching it off
 
-The vibration setting in the [options](The-Title-Screen.md#options) cuts the motor off at the very end. The game goes on computing the
+The vibration setting in the [options](The-Options-Menu.md) cuts the motor off at the very end. The game goes on computing the
 patterns.
 
 ## What was tested

@@ -11,7 +11,7 @@ loading.
 | The Professor's call after a Boo is caught | during the call |
 | The lab | after the money is counted |
 
-There are three save files. A used file always starts in the lab, wherever Luigi stood
+There are three save files. How they are kept safe is on [the memory card](The-Memory-Card.md). A used file always starts in the lab, wherever Luigi stood
 when he saved.
 
 ## The four Toads

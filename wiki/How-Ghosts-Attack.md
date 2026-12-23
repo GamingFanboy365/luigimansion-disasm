@@ -24,6 +24,7 @@ Portrait ghosts follow their own rules; see [Catching portrait ghosts](Catching-
 hit. The Bowling Ghost throws once, vanishes and comes back, so his balls are about 9 seconds apart.
 
 Bumping into a ghost is separate from its attack. It costs 5 HP, and the ghost is knocked back for one second.
+What a hit does to Luigi, and how long he is safe afterwards, is on [When Luigi is hit](When-Luigi-Is-Hit.md).
 
 ## Being grabbed
 

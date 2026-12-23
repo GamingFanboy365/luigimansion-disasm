@@ -362,6 +362,13 @@ found".
   0x2000 for it when Luigi crouches and starts to push the stick sideways while
   linked to a ghost. Crouching ends the link first; 75 tries gave no roll.
   Requested directly, it plays for 16 frames without moving him.
+- **Voice sounds nothing starts (USA):** 0x2825 (keys 48-51 of program 228), 0x282A
+  (64, 65), 0x282D (70, 71), 0x2831 (78, 79) and 0x2832 with its twin 0x286C (80, 81).
+  Not in any `.bas` file, not in `Sound_SeIdTable`, and no code constant or data word
+  holds them. Called with `Sound_PlayPlayerSe` in an emulator, they play.
+- **Professor phrases:** entries 10-78 of `Sound_SeIdTable` (0x2855-0x285C,
+  0x2890-0x28D1) are asked for only by `event26`, except 45 (events 09, 10) and 77
+  (event 10). 20 of the 120 phrases 0x28F0-0x2967 are in no script.
 - **Requests never made:** `Call` (6), `WeaponChange` (7), `Shot` (8) and `Dash`
   (0xB). `PlayerState_Request` handles them, but none of its callers passes them.
   The call that A starts does not use the action: `Player_UpdateKnock` plays layer

@@ -47,9 +47,11 @@ page is a tour; the evidence for each item is in
   `element_test1`. Two others are asked for but missing, one of them a horn's
   music note.
 
-## Music
+## Music and voices
 
 - See [Music and sound](Music-and-Sound.md#music-you-never-hear).
+- **Twelve recordings of [Luigi's voice](Luigis-Sounds.md#never-heard)**, and most of an older set of
+  [phrases for the Professor](How-Characters-Talk.md#the-professor).
 
 ## Code that can never run
 

@@ -36,7 +36,8 @@ a call it comes back about two and a half seconds after you pressed A.
 ## The rest of his voice
 
 The call is one of 41 voice sounds listed in his movements and in the code. **28 of them sound different when he has less than 40
-HP**, among them the one for opening a door and the one for shaking furniture. Only the call has three steps; the others have two.
+HP**, among them the one for opening a door and the one for shaking furniture. Only the call has three steps; the others have two. What they
+are for is on [the sounds Luigi makes](Luigis-Sounds.md).
 
 The game does not choose the recording itself. It sends Luigi's HP along with the sound, and the small program that plays all the sound
 effects decides.

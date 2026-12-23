@@ -536,6 +536,11 @@ the first key of a group of recordings. The subroutine at 0x4567 then adds a ran
 offset and keeps the last one in port 10, so that no recording comes twice in a row.
 Checked in an emulator for entry 142.
 
+**Port 4 is the low byte of the sound id.** The entries at 0x453F and 0x5092 serve
+many ids at once: they add 0xF0 or 0xA0 to port 4 (modulo 256) to get the key, so
+each id has its own recording. 0x287C gave key 28 and 0x2866 key 6 of program 230 in
+an emulator; 0x287E would need key 30, which the bank lacks, and stays silent.
+
 `jaiseq.py --dump 0` lists everything; a sound effect is the code reached
 from its table entry.
 

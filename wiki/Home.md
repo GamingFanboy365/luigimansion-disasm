@@ -46,9 +46,11 @@ the numbers are the ones the game uses, not measurements.
 - [The heart on the screen](The-Heart-on-the-Screen.md): how it shrinks, and a fear of ghosts that was cut
 - [Luigi's moves](Luigis-Moves.md): ladders, looking around, and a crouch that was cut
 - [Luigi's voice](Luigis-Voice.md): why his call sounds weaker when he is hurt, and where he never calls
+- [The sounds Luigi makes](Luigis-Sounds.md): why a caught ghost and a found item sound alike, and 12 recordings nobody hears
 - [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
+- [When Luigi is hit](When-Luigi-Is-Hit.md): steps, slips and flips, and how long he is safe afterwards
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
@@ -64,6 +66,7 @@ the numbers are the ones the game uses, not measurements.
 
 - [Release versions](Release-Versions.md): Japan and USA compared
 - [Music and sound](Music-and-Sound.md)
+- [How characters talk](How-Characters-Talk.md): the Professor's two sets of phrases, and the Toads' five sounds
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Events](Events.md): the script language behind the cutscenes and messages

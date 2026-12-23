@@ -76,6 +76,8 @@ about a degree and a half. In four catches the ghost broke free, each time on th
 
 ## Damage to Luigi
 
+How he falls and how long he is safe afterwards is on [When Luigi is hit](When-Luigi-Is-Hit.md).
+
 In the USA version Luigi loses twice as much HP in the hidden mansion. The
 Japanese version has no such rule. See [Hidden Mansion](Hidden-Mansion.md).
 

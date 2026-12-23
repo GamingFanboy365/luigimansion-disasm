@@ -455,6 +455,19 @@ that it was not meant is our guess):
 
 ## Unreachable game code
 
+- **A computer-controlled player, `KtOyadama` (confirmed at run time).** `Character_Create` (`80068F04`) builds the class for object
+  types 1 (`waluige`) and 179 (`bmario`). No `characterinfo`, generator or event names either type, no caller of
+  `Mission_SpawnCharacter` or `EnManager_SpawnCharacter` passes either number as a constant, and `Player_Global` (`804D8C28`), the slot
+  `Player_Get` returns for numbers from 0x100, is only ever cleared. The class is a `Player` whose slot 9 writes its own input record:
+  every 100 frames `KtOyadama_UpdateBehaviorAndSuction` (`800ABA70`) picks a behaviour from 1 to 7 (`+0x13A4`), and
+  `KtOyadama_ApplyBehaviorToInput` (`800ABD44`) turns it into stick and trigger values. Contact sends the followed player message 3 (a hit
+  worth 10 HP); the vacuum sends message 0x2B (sucked in) within 400 units.
+  Before behaviours 4 and 5 (the two triggers) he sends himself message 7, which turns him toward Luigi.
+
+  **Emulator check.** Created with `Character_Create` and `Player_SetupFromSpawnInfo`, type 1 ran in the mansion with normal memory: it
+  walked to Luigi, hit him, copied the controller and sucked him in. Type 179 did the same with memory raised to 32 MB; its archive
+  (1.7 MB unpacked plus 1 MB while loading) does not fit otherwise. See [the wiki page](../wiki/The-Ringleader.md).
+
 - **Two-player views (confirmed at run time).** The view setup
   in `GameWorld_UpdateViews` reads a count of extra players at `0x804D80B0`
   (in `.sbss`, so it starts at 0). When it is 0 the game calls

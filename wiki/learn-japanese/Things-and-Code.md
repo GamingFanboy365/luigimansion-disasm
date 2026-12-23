@@ -27,6 +27,7 @@ So a ghost on the line first goes `BIRIBIRI`, and then it `MOGAKU`s.
 |---|---|---|---|
 | `tabemono` | 食べ物 たべもの | tabemono | food |
 | `takara` | 宝 たから | takara | treasure |
+| `Oyadama` | 親玉 おやだま | oyadama | boss, ringleader: an [unused opponent](../The-Ringleader.md) |
 | `isu` | 椅子 いす | isu | chair |
 | `inabe` | 鍋 なべ | nabe | cooking pot |
 | `ikuma` | 熊 くま | kuma | bear |

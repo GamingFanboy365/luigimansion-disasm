@@ -535,7 +535,7 @@ stores or occupies. The rules, applied mechanically:
 | `80067108` | `SaveSlot_StoreGame` | copies the running game's progress tables (0x2D and 0x44-entry loops over 0x803CDEB0 data) into a save slot; only caller SaveData_StoreCurrentGame |
 | `80067CB0` | `Character_SetPos` | event_scripts.md: POS sets the actor's position |
 | `800681E8` | `Character_SetActionByName` | event_scripts.md: ACT sets the actor's action/animation by name |
-| `80068F04` | `Character_Create` | character.cpp "Character init failed": type 1 -> 0x13A4-byte Player (Player_Ctor), 0xB3 -> 0x1458-byte KtOyadama (KtOyadama_Ctor), else 0x790-byte Character_Ctor |
+| `80068F04` | `Character_Create` | character.cpp "Character init failed": type 0 (luige) -> 0x13A4-byte Player (Player_Ctor), types 1 (waluige) and 0xB3 (bmario) -> 0x1458-byte KtOyadama (KtOyadama_Ctor), else 0x790-byte Character_Ctor |
 | `80069148` | `Character_Ctor` | calls MoveObj_Ctor, stores __vt__9Character, loads the character's model instance (MdlInst_Ctor) |
 | `800781F8` | `Vec_Normalize` | PSVECMag; writes the zero vector when the length is below 1e-4, otherwise scales by 1/length into the output |
 | `8007B158` | `RailInfo_DebugDrawAll` | calls RailInfo_DebugDraw for each of RailInfo_CountUsed rails; reached from MainGameMgr_Draw only when bit 0x02 of the u16 at +0x40 is set |

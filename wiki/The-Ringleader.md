@@ -1,0 +1,67 @@
+# The ringleader: a Mario and a Luigi who turn on you
+
+The disc holds a complete opponent that the finished game never uses: a player character steered by the computer, with a Poltergust of his own.
+He walks up to Luigi, hurts him, and sucks him into his vacuum.
+
+His part of the program is called `KtOyadama`. 親玉 (おやだま, *oyadama*) means **boss** or **ringleader**.
+
+## Two bodies
+
+| Name in the files | Looks like | Notes |
+|---|---|---|
+| `bmario` | Mario with Luigi's build and the straps of a vacuum on his shoulders | has a model of his own with 116 movements, many of them copies of Luigi's |
+| `waluige` | Luigi | uses Luigi's own model. The name looks like *warui* (悪い, "bad") + Luigi |
+
+Both have the same mind. The object list also holds a second set of vacuum parts for them: `bvhead`, `bvbody`, `bwplight`, `bwpwater` and
+`bwpair`.
+
+## What he does
+
+He runs on the same code as Luigi. The difference is that nobody holds his controller: the program makes up the button presses. Every 100
+frames (a little over 3 seconds) it picks one of seven behaviours at random:
+
+| Number | Behaviour |
+|---|---|
+| 1 | stands and turns slowly from side to side |
+| 2 | walks straight at Luigi |
+| 3 | presses buttons at random moments |
+| 4 | turns to Luigi and switches his vacuum on |
+| 5 | turns to Luigi, holds the trigger that sprays fire, water or ice, and swings the nozzle |
+| 6 | **copies you**: he gets everything you do with the sticks and most of the buttons |
+| 7 | does nothing |
+
+- **Touching him costs 10 HP.** While Luigi is [safe after a hit](When-Nothing-Can-Hurt-Luigi.md) it costs nothing, but if he keeps standing
+  there, the next hit follows as soon as that time is over.
+- **His vacuum works on Luigi.** In front of the nozzle Luigi is dragged closer. Within 400 units he is
+  [sucked in](Into-the-Vacuum.md#luigi-can-be-sucked-in-too), just as [Bowser](Swallowed-by-Bowser.md) does it. By itself that costs no HP. He
+  comes out again right away, and if he is still in front of the nozzle, it starts over.
+
+## What he was for
+
+The files don't say. The name, the hits and the vacuum fit an enemy, perhaps a boss. Copying the controller and pressing buttons at random would
+also be handy for testing. We found nothing that ends a fight with him: no way to catch him and no scene for it. So whatever he was meant to be,
+he looks unfinished.
+
+## Why you never meet him
+
+- No map places either of the two, and no event names them.
+- None of the places in the program that create a character ask for one of them by number.
+- The program has a slot for one extra player outside the normal list. It is emptied, but never filled.
+- `bmario` does not even fit: unpacked, his file needs 1.7 MB, and loading it takes another megabyte. In the mansion there is not that much free.
+
+## What was tested
+
+In an emulator, with the USA version. A small program of ours created each of them in the Billiards Room with the game's own functions, gave him a
+vacuum and put him into the empty slot. Everything after that was the game's own code.
+
+- `waluige` ran with the normal amount of memory. Left alone for 900 frames, he changed his behaviour every 100, sucked Luigi in
+  again and again, then walked up to him and hit him twice.
+- In another run we kept him at behaviour 2. He walked 420 units to Luigi, stayed close and hit him for 10 HP twice within 150 frames.
+- In a third we kept him at behaviour 6 and moved Luigi's control stick. He walked the same way at the same moment.
+- `bmario` needed more memory than the console has, so the emulator was set to 32 MB. He behaved the same, but he sank through the floor
+  until our program held him up. That may be the fault of our setup.
+
+**Where this comes from:** `Character_Create` (`80068F04`), `KtOyadama_Ctor` (`800AB71C`), `KtOyadama_UpdateAiInput` (`800AB944`),
+`KtOyadama_UpdatePlayerTracking` (`800AB984`), `KtOyadama_UpdateBehaviorAndSuction` (`800ABA70`), `KtOyadama_ApplyBehaviorToInput` (`800ABD44`),
+`Player_Get` (`800AC164`), `Player_Global` (`804D8C28`), `CharColDef_bmario` (`80216C0C`), the [object table](../docs/object_table.md), and
+`model/bmario.szp`.

@@ -57,6 +57,8 @@ page is a tour; the evidence for each item is in
 
 ## Code that can never run
 
+- **An opponent with a Poltergust.** A Mario and a second Luigi, both steered by the computer, can chase Luigi, hurt him and suck him into
+  their vacuum. See [The ringleader](The-Ringleader.md).
 - **Three button codes.** The game sets up three secret codes when it starts:
   L R L R, Up Up Down Down, and Left Left Right Right. Each was meant to switch
   something on and off, but nothing checks them any more, so we don't know what.

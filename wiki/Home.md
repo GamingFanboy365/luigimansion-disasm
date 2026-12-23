@@ -61,6 +61,7 @@ the numbers are the ones the game uses, not measurements.
 - [The sounds Luigi makes](Luigis-Sounds.md): why a caught ghost and a found item sound alike, and 12 recordings nobody hears
 - [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
+- [The sky](The-Sky.md): three skies, and why you can't get closer to the moon
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
 - [Dust](Dust.md): the eight heaps that block the way in the Cellar
 - [Cobwebs](Cobwebs.md): how to pull them down, and why they come back
@@ -96,6 +97,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Japanese names behind the ghosts](Japanese-Names.md): what `situji` and `denwa` mean
 - [Learn Japanese from the ghosts](Learn-Japanese.md): four small lessons, with the ghosts' Japanese names and what they say
 - [Unused content](Unused-Content.md)
+- [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them
 

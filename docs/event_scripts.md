@@ -279,7 +279,7 @@ flag" means a bit in `actor+0x40`.
 | 49 | `COUNTJMP` | `"l"...` | `80064A8C` | - | 11 | Jump by counter 0. | H |
 | 50 | `FRAMESTART` | | `80064BA8` | - | 204 | Run following commands in this frame. | H |
 | 51 | `FRAMEEND` | | `80064BB4` | - | 204 | End of the block. | H |
-| 52 | `SETCLEANER` | `"a""b"` | - | `800634B4` | 2 | Give the actor (the Professor) a vacuum made of actors a and b (`KtOyadama_SetCleaner`). | L |
+| 52 | `SETCLEANER` | `"a""b"` | - | `800634B4` | 2 | Give the actor (the Professor in event 1, Luigi in event 2) a vacuum made of actors a and b (`KtOyadama_SetCleaner`). | L |
 | 53 | `BEAM` | | - | `800635B4` | 1 | Start the vacuum beam on the actor (`KtOyadama_StartBeam`). | L |
 | 54 | `BEAMON` | | - | - | 0 | No handler. | H |
 | 55 | `BEAMOFF` | | - | - | 0 | No handler. | H |

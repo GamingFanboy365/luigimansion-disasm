@@ -59,8 +59,8 @@ The whole list is on the page [Which tune plays when](Which-Tune-Plays-When.md).
 
 Nothing in the game starts these:
 
-- `Mario.com`: 10 tracks, about 85 seconds. It asks for instruments that are not
-  on the disc, so the game could not play it properly.
+- `Mario.com`: 10 tracks, about 85 seconds. It begins like the theme of Super Mario Bros. Its instruments are
+  [only on the Japanese disc](Sounds-Nobody-Hears.md#a-mario-tune).
 - `Room_Space.com` and `Total_Score.com`: a few notes each.
 - `TelesaDemo02.com` and `Demo_Lion1_2.com`: 14 and 18 notes, two and three seconds long. They have a
   number that scripts could use, but none does.

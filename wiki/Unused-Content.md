@@ -57,6 +57,8 @@ page is a tour; the evidence for each item is in
 - See [Music and sound](Music-and-Sound.md#music-you-never-hear).
 - **Twelve recordings of [Luigi's voice](Luigis-Sounds.md#never-heard)**, and most of an older set of
   [phrases for the Professor](How-Characters-Talk.md#the-professor).
+- **57 more recordings** and a Mario tune: [Sounds nobody hears](Sounds-Nobody-Hears.md).
+- **Settings** the game never looks at: [Settings that do nothing](Settings-That-Do-Nothing.md).
 
 ## Code that can never run
 

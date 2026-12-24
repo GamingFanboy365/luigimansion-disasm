@@ -143,6 +143,8 @@ the numbers are the ones the game uses, not measurements.
 - [Unused content](Unused-Content.md)
 - [More unused things](More-Unused-Things.md): 21 ghost figures, a monster with claws, and a teddy bear that still works
 - [Movements nobody sees](Movements-Nobody-Sees.md): Sir Weston falls over, Miss Petunia hides, and 65 more
+- [Sounds nobody hears](Sounds-Nobody-Hears.md): a Mario tune, and a Professor who is silent in America
+- [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

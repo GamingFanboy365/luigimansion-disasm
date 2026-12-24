@@ -78,7 +78,7 @@ The [Training Room](Training-Room.md) has four tunes of its own, one each for th
 
 | Tune | What is in it |
 |---|---|
-| `Mario.com` | 85 seconds, for instruments that are not on the disc |
+| `Mario.com` | 85 seconds that begin like the theme of Super Mario Bros. Its instruments are [only on the Japanese disc](Sounds-Nobody-Hears.md#a-mario-tune) |
 | `Room_Space.com` | 7 notes |
 | `Total_Score.com` | 6 notes |
 | `TelesaDemo02.com` | 14 notes in two seconds |

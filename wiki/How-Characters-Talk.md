@@ -16,7 +16,8 @@ He has two sets of phrases, and each phrase is put together from short pieces.
   sound does not follow the words.
 - **The old set** is hardly used. Eight of its phrases belong only to a [leftover script for the lab](Unused-Content.md) that no map
   starts. The other two slipped into the finished game, both in the Training Room: when Luigi first looks at the Game Boy Horror there, and in
-  the advice about the C stick when only two ghosts were caught.
+  the advice about the C stick when only two ghosts were caught. **In the USA version both are silent**: the program asks for the phrases, but their
+  recordings were taken off the disc. In Japan you can hear them. See [Sounds nobody hears](Sounds-Nobody-Hears.md).
 - **Five recordings** are only for the opening, where he chases the first ghost.
 
 That the second set is older is our reading: the leftover script uses only that one.
@@ -33,8 +34,8 @@ he mostly nods.
 
 ## What was tested
 
-Everything here is read from the scripts and the sound list of the USA version. Nothing was tested in an emulator, and we can't say what the
-phrases sound like.
+Most of this is read from the scripts and the sound list of the USA version. In an emulator we started four old and two new phrases by hand, in both
+versions, and read which recordings the sound chip was given. We can't say what the phrases sound like.
 
 **Where this comes from:** `Sound_SeIdTable` (`0x8038E728`), which turns the numbers in the scripts into sounds: 101 to 220 for the new set, 10
 to 78 for the old one (some of these are empty), 1 to 5 for the opening and 81 to 85 for the Toads; `LuigiSe.bms`; events 9 and 10 (numbers 45 and 77) and the

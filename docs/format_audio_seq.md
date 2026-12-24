@@ -633,7 +633,8 @@ Verified by running the tool and tests on the disc files:
   read back with the same end tick, note count and play time as the
   simulation, for all 81 music sequences (`timing_and_midi.py`).
 * Every bank id and every program below 240 that a reached note can use
-  exists in the banks, except in `Mario.com` (section 13)
+  exists in the USA banks, except in `Mario.com` (section 13). Percussion keys can still be missing: program 229
+  lacks the keys 1 to 51 that the script sounds 10 to 78 play
   (`program_refs.py`).
 
 Inferred (from data, not forced by code):
@@ -706,8 +707,8 @@ What was checked is stated with each item.
   0x15). The seven instruments unmute tracks 0, 1, 4, 5, 6, 7 and 8; track 9 is unmuted
   by `Sound_SetInstrumentTrackMute` (8018C5A0) once all of these are open (seen in an emulator).
 * **`Mario.com`** (entries 5 and 9) selects only bank 0, programs 120, 121,
-  122, 123 and 125. Bank id 0 does not define these programs, so none of its
-  notes can start with the shipped banks.
+  122, 123 and 125. In the USA version bank id 0 does not define these programs, so none of its
+  notes can start. The Japanese bank defines all five, and there the tune plays when it is started by hand (seen in an emulator).
 * **Overlapping code**: one track in `LuigiSe.bms` (at 0x6FD2) calls 0x10B,
   which is the second byte of the command at 0x10A; 1,039 other tracks call
   0x108. The bytes from 0x10B decode as six nonsense commands before the

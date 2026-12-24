@@ -19,7 +19,11 @@ which follows addresses through the registers instead of searching for them. Fou
 - The tune `Mario02.com` belongs to the instruments in the Conservatory.
 
 Two tunes were missing from the list and have been added: `TelesaDemo02.com` and `Demo_Lion1_2.com`. The list of unused animations was rebuilt from the tables as well: every entry held, and nine movements of Mario's playable
-model were added. Not checked again: the instrument programs and the parameter entries.
+model were added.
+
+The instrument programs and the settings files were checked last. All those entries held too. New: the older set of the Professor's phrases has no
+recordings on the USA disc, `Mario.com` has its instruments in Japan, 57 recordings are never started, and the settings that code reaches through a
+pointer are all read.
 
 ## Disc layout leftovers
 
@@ -221,9 +225,19 @@ Details and the checks behind each line are in
   waves left in the buffer the files were written from. A model of one reused
   buffer reproduces all 959 ranges byte for byte, so nothing new is hidden
   there.
-- **No unused waves.** All 1030 waves are used by at least one instrument or
-  percussion key. 54 instrument programs are never selected by any sequence
-  (listed by `tools/audio_seq_tests/program_refs.py`).
+- **54 instrument programs are never selected** by any sequence (listed by
+  `tools/audio_seq_tests/program_refs.py`; the byte pairs do not occur in unreached
+  parts of the files either). In Japan there are 49. By bank, USA: bank 0: 1, 47, 59, 60, 61, 70, 98, 105; bank 1: 67, 84, 93, 101, 103;
+  bank 4: 7, 8, 12, 71, 102, 108, 110, 121; bank 5: 0, 38, 93; bank 6: the other 30.
+- **57 recordings are never started.** Each of the 1030 waves belongs to an instrument
+  or a percussion key, but 34 belong only to programs from the list above, and for 23 more no
+  reached note plays the key they need. In Japan it is 59 of 1073. Notes whose key comes from a register count as able
+  to play everything, so the true number can be higher. Among the 57 are 14 of the
+  81 pieces of the Professor's new voice (bank 4, program 122, keys 25, 33, 36, 37, 40, 43, 51, 52, 58, 59, 65, 89, 92, 98).
+- **The Professor's old phrases are silent in the USA version (confirmed in an emulator).** The script sounds 10 to 78 play
+  bank 0, program 229, keys 1 to 51. The Japanese bank has these keys, the USA bank does not, so
+  not one piece of any phrase starts. Two of them are still asked for: 45 (`event09`, `event10`) and 77 (`event10`).
+  The sequence is the same in both versions; only the 41 recordings were taken out.
 - **Format features with code but no data.** The loader handles wave formats
   other than the one 4-bit ADPCM format the disc uses, extra chunk lists
   (`C-EX`, `C-ST`), links between wave scenes, and random and sense effects
@@ -235,9 +249,10 @@ Details are in [format_audio_seq.md](format_audio_seq.md), section 13.
 
 - **Music that is never started.** Nothing in `main.dol`, no event script and
   no animation sound file asks for these entries of `JaiArcS.arc`:
-  - `Mario.com` (listed twice): 10 tracks and 2,697 notes, but it selects five
-    instrument programs that the shipped banks do not contain, so the game
-    could not play it as it is;
+  - `Mario.com` (listed twice): 10 tracks and 2,697 notes, which begin like the main
+    theme of Super Mario Bros. It selects five programs of bank 0 (120 to 123 and 125) that only
+    the Japanese bank contains. Started by hand in an emulator, it plays in the Japanese version (602 notes
+    in eight seconds of testing) and stays silent in the USA version;
   - `Room_Space.com` (7 notes) and `Total_Score.com` (6 notes);
   - `TelesaDemo02.com` (14 notes, 2 s) and `Demo_Lion1_2.com` (18 notes, 3 s): the table for scripts has
     them as numbers 21 and 41, but no script of either version uses these numbers. Asked for by hand, both
@@ -1114,9 +1129,10 @@ propagation) and comparing names, types and defaults with the 189 files.
   and `sReflect`, which the program has in their place.
 - **Registered, loaded, never read (confirmed):** Spooky's `sHowlHome`,
   `sClinchPhase`, `sClinchOmega`, `sFloorRef`, `sPower`; `sCountWin` of `AEnFamily`.
-  All 26 settings of the common enemy set (`EnemyParam`) are read. For the sets
-  that code reaches through a pointer (trees, elements, spears) this was not
-  decided.
+  All 26 settings of the common enemy set (`EnemyParam`) are read, and so are all settings of the sets that code
+  reaches through a pointer: trees, elements, spears, the pair dance and the Clockwork Soldiers.
+- **The Ghost Guys' masks have two sets of settings (confirmed).** `ctp/heymask` and `ctp/heymask2` ask for a
+  `mKiryuCount` of 30 and an `mFlag` of 1, which nobody reads. The game uses `th/EnHeyMask.prm` with 20 and 2.
 
 ### Text
 

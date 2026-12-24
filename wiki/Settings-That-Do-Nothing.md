@@ -16,7 +16,13 @@ It hardly shows, because 24 of the 25 values are the same. The other one says ho
 | Spooky, in his file | 5 |
 | **Spooky, in the game** | **10** |
 
-So it should take twice as many flicks as his file says.
+We let him bite in an emulator, many times over:
+
+| | With 10, as in the game | With 5, as in his file |
+|---|---|---|
+| Flicks needed | 10, every time | 5, every time |
+| A flick every 5 frames | free after 51 frames, 5 HP lost | free after 26 frames, 2 or 3 HP lost |
+| No flicks at all | free after 128 frames, 13 HP lost | free after 79 frames, 8 HP lost |
 
 ## Files that were never there
 
@@ -64,7 +70,10 @@ Six values are loaded and then forgotten. Five are Spooky's: `sHowlHome`, `sClin
 ## What was tested
 
 Everything here is read from the files and the program. The settings files are the same in Japan and the USA. We checked twice, in two ways, that no code
-uses the six forgotten values. We did not measure Spooky's hold in play.
+uses the six forgotten values.
+
+Spooky's bite was measured in an emulator with the USA version: 4 bites with 10 and a flick every 5 frames, 4 with a flick every 10 frames, 4 with the
+setting changed to 5, and 1 without flicks for each setting. A small program of ours put Luigi in the yard and moved the stick.
 
 **Where this comes from:** `data/param/ctp` (145 files) and `data/param/th` (44 files) in `Game/game.szp`; `Param_ParseEntries` (`0x800BA5F0`), which skips
 unknown names; `AEnDog_OnPlayerContact` (`0x80108A08`), which sends the 10; `EnHeyMask_ExecShake_S02` with `mKiryuCount` in `enheymask.prm` and in `heymask.prm`. The

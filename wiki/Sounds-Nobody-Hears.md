@@ -8,18 +8,26 @@ Some of them never get a turn.
 Professor E. Gadd has [two sets of phrases](How-Characters-Talk.md#the-professor), an old one and a new one. The finished game uses the new set almost
 everywhere. But two places in the [Training Room](Training-Room.md) still ask for an old phrase:
 
-- when Luigi first looks at the Game Boy Horror there;
-- when the Professor explains the C Stick, after only two ghosts were caught.
+- when he [scolds Luigi](Training-Room.md#first-visit-and-later-visits) for running out of health: "Luigi, that was a sorry effort!"
+- when he explains the C Stick, after only two ghosts were caught. This is on later visits only; the first visit uses a new phrase.
 
-**In Japan you can hear both. In the USA version he says nothing there.** The list of phrases is the same in the two versions, but the 41 little
+**In the USA version he says nothing there.** The list of phrases is the same in the two versions, but the 41 little
 recordings they are made of are missing on the USA disc. The game asks for eight or nine pieces in a row, finds none, and goes on.
 
-| Phrase | Pieces asked for | Started in Japan | Started in the USA |
+| Phrase | Pieces | Japan | USA |
 |---|---|---|---|
-| Number 45 (Game Boy Horror) | 8 | 8 | 0 |
-| Number 77 (C Stick) | 9 | 9 | 0 |
-| Number 101 (new set) | 1 | 1 | 1 |
-| Number 143 (new set) | 3 | 3 | 3 |
+| Number 45, started by hand | 8 | 8 | 0 |
+| **Number 45, in the scolding scene** | 8 | **1** | **0** |
+| Number 77, started by hand | 9 | 9 | 0 |
+| **Number 77, in the C Stick scene** | 9 | **9** | **0** |
+| Number 143 (new set), started by hand | 3 | 3 | 3 |
+
+**Even in Japan the scolding is cut short.** Five frames after the old phrase, the scene starts a new one, and the Professor breaks off after his first
+piece. The new phrase plays in full in both versions, so in the scolding scene an American player misses almost nothing.
+
+**The C Stick scene is the one with a real gap.** In the USA version the advice stands on the screen without a voice for more than six seconds.
+The scene for three ghosts has the same words and the same pause, but the new phrase number 166. So does the scene for two ghosts on the first
+visit. Number 77 is probably the one place where somebody forgot to swap the old phrase for the new one.
 
 ## A Mario tune
 
@@ -53,7 +61,11 @@ make up 46 of the 55.
 ## What was tested
 
 In an emulator, with the Japanese and the USA version. A small program of ours started the phrases and the tune, and read which recordings the
-sound chip was given. The phrases 45 and 77 and the tune were tested twice. We did not play the Training Room to the two scenes, and we did not judge the sounds by ear.
+sound chip was given. The phrases 45 and 77 and the tune were tested twice.
+
+We also played both scenes in the Training Room, in both versions. The scolding came at least seven times in each, always with the same result; the C Stick scene
+twice in each. We made Luigi faint, or restarted the room, by changing the running game, because the training ghosts can't hurt him. The count of two ghosts was
+set by us as well. We did not judge the sounds by ear.
 
 The 57 come from reading the music files. A few notes choose their sound while the game runs. We counted those as able to play everything, so
 the real number can be a little higher.

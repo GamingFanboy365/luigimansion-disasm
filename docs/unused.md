@@ -236,7 +236,8 @@ Details and the checks behind each line are in
   81 pieces of the Professor's new voice (bank 4, program 122, keys 25, 33, 36, 37, 40, 43, 51, 52, 58, 59, 65, 89, 92, 98).
 - **The Professor's old phrases are silent in the USA version (confirmed in an emulator).** The script sounds 10 to 78 play
   bank 0, program 229, keys 1 to 51. The Japanese bank has these keys, the USA bank does not, so
-  not one piece of any phrase starts. Two of them are still asked for: 45 (`event09`, `event10`) and 77 (`event10`).
+  not one piece of any phrase starts. Two of them are still asked for: 45 (`event09`, `event10`; the branch for flag 58, after Luigi ran out of HP) and 77 (`event10`, two ghosts caught).
+  Played in the real scenes: 77 starts 9 of 9 pieces in Japan and none in the USA; 45 starts one piece in Japan, because `<SE>(220)` follows 5 frames later, and none in the USA.
   The sequence is the same in both versions; only the 41 recordings were taken out.
 - **Format features with code but no data.** The loader handles wave formats
   other than the one 4-bit ADPCM format the disc uses, extra chunk lists
@@ -1115,7 +1116,8 @@ propagation) and comparing names, types and defaults with the 189 files.
   `/param/AEnDog.prm`. The file on both discs is `param/th/AEnDog.prm`, so the
   values in the program stay. 24 of 25 are the same. The other one is
   `sClinchValue`: 5 in the file, 10 in the program. `AEnDog_OnPlayerContact` sends
-  it to Luigi as the hold counter, the one that is 5 for the Grabbing Ghosts.
+  it to Luigi as the hold counter, the one that is 5 for the Grabbing Ghosts. Measured in an emulator: ten flicks
+  of the stick with the 10, five when it is changed to 5.
 - **`param/th/SaEnAtBodyPress.prm` (confirmed):** no string has its path. It asks
   for a damage of 30.
 - **Seven files for characters that do not exist (confirmed):** `heypo9`,

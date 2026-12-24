@@ -71,7 +71,7 @@ sessions they were 1, 1, 1, 2 and 5 ghosts.
 
 If Luigi's health runs out here, there is no game over. The room starts again and the
 Professor says: "Luigi, that was a sorry effort!" Since the ghosts do no damage, this
-should hardly ever happen.
+should hardly ever happen. In the USA version one of the two phrases he speaks here [has no sound](Sounds-Nobody-Hears.md#a-silent-professor).
 
 ## The other minigame: Jarvis's jars
 

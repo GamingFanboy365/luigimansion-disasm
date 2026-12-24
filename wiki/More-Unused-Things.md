@@ -111,7 +111,7 @@ Two more ideas are nearly finished in the program, and both have pages of their 
 More of this is on a page of its own: [settings that do nothing](Settings-That-Do-Nothing.md).
 
 - **Spooky's bite.** The dog has a file with his settings, but the game looks for it in the wrong folder. It uses the numbers built into the program
-  instead. They are the same, except for one: after a bite, Luigi should need 5 [flicks of the stick](How-Ghosts-Attack.md) to get free. The program says 10.
+  instead. They are the same, except for one: after a bite, Luigi should need 5 [flicks of the stick](How-Ghosts-Attack.md) to get free. The program says 10, and 10 it is: we counted.
 - **Hearts.** A table lists 10, 20 and 50 for the three hearts. The game never looks at that column.
 
 ## Lines nobody says

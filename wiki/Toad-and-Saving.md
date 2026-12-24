@@ -26,6 +26,7 @@ vacuum.
 | 3 | Washroom (1F) | He dropped something in the toilet. Telling him not to worry cheers him up. | from the second talk |
 | 4 | Courtyard | He only cries about the well. | once Luigi has seen Mario down the well and agrees to look for his things |
 
+- **Toad 3 answers before you see him.** Try [the locked Washroom door](A-Voice-Behind-the-Door.md).
 - **They turn on the light.** The first three light up their room as soon as they are
   cheered up, with everything a [lit room](Areas-and-Blackout.md) brings.
 - **They do not heal Luigi.** His HP stays as it was.

@@ -121,7 +121,7 @@ fits. A few keys also start something else:
 | Key | What follows |
 |---|---|
 | 3 | the Professor calls Luigi back to the lab |
-| 27 | the scene with the baby in the Nursery can begin |
+| 27 | the scene with the baby in the Nursery can begin, and there is [a short look](A-Voice-Behind-the-Door.md#a-look-at-the-nursery) at the door |
 | 33 | the Professor explains portrait ghosts |
 | 42, 59 | the Professor calls Luigi back to the lab |
 

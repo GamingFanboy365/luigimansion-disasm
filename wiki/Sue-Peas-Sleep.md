@@ -17,6 +17,7 @@ Only water wakes her. Each splash wakes her a little more, but she falls asleep 
   again, and from the first splash to the heart it takes at least 9 seconds.
 - **You see her when you look at her.** She is visible while the flashlight points toward her and fades when it points away. With most hidden ghosts
   it is the other way round.
+- **She warns you first.** The first time Luigi enters the room, she [talks in her sleep](A-Voice-Behind-the-Door.md#do-not-try-to-wake-me) and the room shakes.
 
 ## The third splash
 

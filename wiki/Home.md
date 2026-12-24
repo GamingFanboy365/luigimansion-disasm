@@ -12,6 +12,7 @@ the numbers are the ones the game uses, not measurements.
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
+- [A voice behind the door](A-Voice-Behind-the-Door.md): four short scenes that are easy to miss
 - [The first key](The-First-Key.md): which door to try, and a ghost that shows the way
 - [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
 - [The options menu](The-Options-Menu.md): what each row does, and when it is really saved

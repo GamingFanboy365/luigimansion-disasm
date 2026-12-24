@@ -19,6 +19,17 @@ put down at the other end.
 
 **Down always works.** The way down asks for nothing at all. In a test it ran with the door below still locked, and Luigi got out on the free side of it.
 
+### In the blackout
+
+During the [blackout](Areas-and-Blackout.md) the soldiers are gone, and so is the door of the lift. Luigi can walk right onto the platform. Whether it moves depends on what he did before:
+
+| The three soldiers | The lift |
+|---|---|
+| were caught before the lights went out | goes up and down as always |
+| were never caught | does not go up. Nothing happens on the platform |
+
+The empty room does not help here. The game notes that the soldiers are beaten only while the lights work.
+
 ## The chimney
 
 One chimney on the Roof is open. It drops Luigi into the **Sealed Room**, which has no door that he can come in by.
@@ -52,7 +63,7 @@ In an emulator, with the USA version. A small program of ours put Luigi in the r
   the soldiers were still there.
 - **The chimney:** two timed falls with the same result to the frame, and three more before that.
 
-Not tested: the lift during the [blackout](Areas-and-Blackout.md). The lists for that time have no entry that would open the door in the Clockwork Room.
+- **In the blackout:** three games, one without the soldiers' mark and two with it.
 
 **Where this comes from:** the scripts `event30` (up), `event40` (down), `event43` (chimney), `event83` (soot) and `event33` (Jarvis). The lists of map 2: `observerinfo` with the
 door `otobira` and its action `OPEN`, and the `luige` entries of `characterinfo` with the numbered spots. `CondEnemyDie_ExecState` (`0x800DCC24`) and `Mission_CountEnemiesInRoom`

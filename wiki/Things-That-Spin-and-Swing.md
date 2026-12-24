@@ -46,7 +46,20 @@ In an emulator, with the USA version and the real vacuum. Our program put Luigi 
 Two more lamps and a cup in the Hidden Room gave nothing in 14 seconds, which the rules allow. On the Ballroom floor, Luigi stood 300 and 500 units from
 the middle and was carried around. There, our program started the floor itself.
 
-The angles and the wobble are only read from the code.
+We also read the angles from the running game while Luigi pulled for about 4 seconds:
+
+| Piece | Farthest lean |
+|---|---|
+| Clothes in the Wardrobe Room | 39 degrees |
+| Lamp in the Nursery | 30 |
+| Lamp in The Twins' Room | 27 |
+| Lamp in the Kitchen | 23 |
+| Vase in a hallway, jar in the Ceramics Studio | 22, the most a vase can do |
+| Lamps in the Laundry Room and the Parlor | 16 and 15 |
+| Lamp in Nana's Room | 13 |
+
+How far a lamp swings depends on where Luigi stands. A vase only wobbles while the vacuum is within 150 units of it.
+What all these pieces bump into is on [how furniture shakes](How-Furniture-Shakes.md).
 
 **Where this comes from:** `Furniture_UpdateHangingSwing` (`0x800333E8`), `Furniture_UpdateSpinByVacuum` (`0x80032BA4`),
 `Furniture_UpdateVacuumCircularTilt` (`0x80034D70`), `Furniture_UpdateSpinWhileDancing` (`0x80036028`), `Furniture_UpdateRockWhileFlag5E`

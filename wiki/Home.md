@@ -61,6 +61,7 @@ the numbers are the ones the game uses, not measurements.
 - [The twins' toys](The-Twins-Toys.md): a car, a plane, and 131 bombs that all missed
 - [Slim Bankshot's billiards](Slim-Bankshots-Billiards.md): why his balls rarely hit you, and how to throw them back
 - [The Clockwork Soldiers](The-Clockwork-Soldiers.md): three toys that are not alike, and why running helps
+- [The Rec Room](The-Rec-Room.md): what each machine does, and how long to run for the key
 - [Biff Atlas's workout](Biff-Atlas-Workout.md): harmless until you hit him, then worse with every hit
 - [The Floating Whirlindas](The-Floating-Whirlindas.md): why you only see them from the turning floor
 - [Shivers's long walk](Shivers-Long-Walk.md): where the butler runs with burning candles, and how to get there first
@@ -167,6 +168,7 @@ the numbers are the ones the game uses, not measurements.
 - [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
 - [Proofreading the disc](Proofreading-the-Disc.md): one damaged file in 6,415, and noises that come too late
 - [Things in the wrong place](Things-in-the-Wrong-Place.md): a silent picture, a toilet roll in the Foyer and a tree nobody sees
+- [How furniture shakes](How-Furniture-Shakes.md): a rattling desk, and glasses that take no notice
 - [Things that poke through](Things-That-Poke-Through.md): a chair in a table, and antlers in a wall
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more

@@ -50,7 +50,7 @@ The other names are the ones in [Rooms](Rooms.md).
   [Boss fights](Boss-Fights.md)).
 - **Furniture** hides three keys. Key 4 comes out when Luigi searches the
   object or shakes it with the vacuum, with the room lit or dark. Key 74 comes out only
-  when he runs on the running machine for a little over three seconds. The painting bursts
+  when he [runs on the running machine](The-Rec-Room.md#the-running-machine) for a little over two seconds. The painting bursts
   once the fight with Vincent Van Gore (`gaka`) is over. If Luigi already has the key, it does not appear again.
 - **Five keys** appear in a room by themselves. The one in the Fortune-teller's
   Room comes when all its [candles](Candles.md) burn, the one in the Bathroom when its ghost is

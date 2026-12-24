@@ -101,7 +101,7 @@ Under a [cloth](Tablecloths-and-Sheets.md) a Boo is safe from knocking, even in 
 | Ceiling fans in the Billiards Room and the Master Bedroom | Only the vacuum works. Hold it for about 10 seconds. They give 20 and 25 bills. |
 | 26 plants: 15 on the Balcony, 4 in the Courtyard, 4 in corridor 37, 1 each in the Master Bedroom, Sitting Room and Guest Room | Only water works. Spray for a second; the plant shakes for another second, then drops its item. 23 always give money, 6,255,000 in all. |
 | Oven in the Kitchen (`oben`) | Only fire works, held on it for a second. It gives a ruby. |
-| Running machine in the Rec Room (`o_run1`) | Luigi has to run on it, for a little over three seconds. Knocking and the vacuum do nothing. It gives key 74. |
+| Running machine in the Rec Room (`o_run1`) | Luigi has to [run on it](The-Rec-Room.md#the-running-machine), for a little over two seconds. Knocking and the vacuum do nothing. It gives key 74. |
 | Painting in The Artist's Studio (`tpic1`) | Bursts after the fight there. It gives key 72. |
 
 The other three special items come out of ordinary pieces: key 4 in the Washroom (1F),

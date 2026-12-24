@@ -83,4 +83,4 @@ The rule about when he is visible and the 200 units are read from the code.
 `AEnBuilder_CheckSwingFurnitureHit`, and the settings file `builder.prm`. The function names are ours. In the game's files he is `builder`, and his weight is
 `barbell`.
 
-See also: [things that wake a ghost](Things-That-Wake-a-Ghost.md), [the camera](The-Camera.md).
+See also: [the Rec Room](The-Rec-Room.md), [things that wake a ghost](Things-That-Wake-a-Ghost.md), [the camera](The-Camera.md).

@@ -8,7 +8,7 @@ You need [ice](Fire-Water-and-Ice.md). Jarvis looks out of a jar seven times, an
 
 - He uses **only four jars**, all on the same side of the room.
 - He stays out for 2 seconds, but the pauses get shorter, from 6.7 seconds to 2. The [table of pauses](Catching-Portrait-Ghosts.md#jarvis) shows them all.
-- **Six are not enough.** Then he counts your hits, and you are thrown out of the room. The same happens if you say no.
+- **Six are not enough.** Then he counts your hits, and you are thrown out, into the Armory. The same happens if you say no.
 
 You may try as often as you like. If he has asked you before, he greets you with fewer words. He forgets that when you leave the mansion.
 

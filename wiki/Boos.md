@@ -61,6 +61,7 @@ row for each, in room order.
 - **The 50th Boo pays out.** The moment it is caught, a gold diamond
   (`rdiamond`) appears next to Luigi. It is worth 20,000,000 G. Unlike other
   gold diamonds, which vanish after 30 seconds, this one stays.
+- **Two gates count your Boos:** 20 for the Balcony and 40 for the Secret Altar. See [the Boo gates](The-Boo-Gates.md).
 - Each Boo has four things to say. Which one you get depends on a counter that
   stops at the fourth.
 

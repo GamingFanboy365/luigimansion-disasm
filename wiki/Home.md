@@ -20,9 +20,11 @@ the numbers are the ones the game uses, not measurements.
 - [Starting over](Starting-Over.md): back to the title screen with three buttons
 - [The memory card](The-Memory-Card.md): why there are always two saves, and what every message means
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
+- [The lift and the chimney](The-Lift-and-the-Chimney.md): up to the Roof, and down in a cloud of soot
 - [Opening doors](Opening-Doors.md): how close Luigi has to be, and the door he could once peek through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
+- [The Boo gates](The-Boo-Gates.md): 20 Boos for one door, 40 for the other, and a case of mistaken identity
 - [The Storage Room](The-Storage-Room.md): two hidden buttons, a poster, and 61 Boos
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Names on the screen](Names-on-the-Screen.md): why a dark room tells you its name so late

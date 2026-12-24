@@ -56,6 +56,8 @@ Each soldier has 100 HP, and the vacuum has to point within [40 degrees](Vacuum-
 
 Two more fights of the same length ended with one and two soldiers caught.
 
+**The prize is the lift.** Once all three are gone, its door opens and Luigi can [ride up to the Roof](The-Lift-and-the-Chimney.md).
+
 ## What was tested
 
 In an emulator, with the USA version. A small program of ours put Luigi in the room, woke the soldiers with the same switch that the three toys set, and filled up his

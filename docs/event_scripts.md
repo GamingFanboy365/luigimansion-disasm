@@ -156,8 +156,9 @@ the value at player data `+0x74` is <= `ti`, or 5 if none is. Every use is
 followed by a six-label `COUNTJMP`. A note next to it in event16 says the
 same in Japanese ("jumps to the place greater than the previous value and up
 to the next value"). The name and the event contexts suggest the value is the
-number of Boos caught (*teresa* is the Japanese name for a Boo); that part is
-inference.
+number of Boos caught (*teresa* is the Japanese name for a Boo). In an emulator,
+setting that number to 19/20 and 39/40 switched the branch in event85, event96,
+event73 and event16.
 
 ### Messages
 

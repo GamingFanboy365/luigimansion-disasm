@@ -120,7 +120,7 @@ More of this is on a page of its own: [settings that do nothing](Settings-That-D
 |---|---|
 | Event 1 | "Aaahhhh!", "... Ugh!" and "Waggawaggawagga!" |
 | Event 8 | "Please tell me!" and "All right then! I see! I'll tell you all about it!" |
-| Event 85, with the Boos | "Go, loser!!!!" |
+| Event 85, with the Boos | "Go, loser!!!!", and three more [sets of insults](The-Boo-Gates.md#what-nobody-hears) |
 
 The USA disc also has two finished notices for damaged save files: "File 2 is corrupted. It must be erased." and the same for File 3. No screen shows them.
 

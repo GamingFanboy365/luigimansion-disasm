@@ -103,7 +103,8 @@ must burn. The [mirror trick](Game-Boy-Horror.md) also gets Luigi out.
 
 - **The chimney.** The Sealed Room has no door that Luigi can come in by. A chimney on
   the Roof drops him into it (`event43`).
-- **The lift** takes Luigi down from the Roof to the Clockwork Room (`event40`).
+- **The lift** connects the Clockwork Room and the Roof (`event30`, `event40`). It goes up only after all
+  three soldiers are caught. More about [the lift and the chimney](The-Lift-and-the-Chimney.md).
 - **Two hidden passages** work in both directions. A small hole in the wall joins the
   Butler's Room and the Hidden Room. The dog house (`a_dog_1`) in the Boneyard is
   joined to a spot in the Graveyard, but only while the room Luigi stands in is lit.

@@ -1150,6 +1150,7 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 | 1 | 0, 1, 8 | "Aaahhhh!", "... Ugh!", "Waggawaggawagga!" ("dummy" in Japan) |
 | 8 | 19, 20, 31 | "Please tell me!", "All right then! I see! I'll tell you all about it!", "Oh, and...by the way..." ("dummy" in Japan) |
 | 85 | 6 | "Go, loser!!!!" (Japan: "そーれ！", "Here goes!") |
+| 85 | 15-17, 20-22, 25-27 | three more versions of the short speech ("Hello there, pinhead...", "clod", "ninny"). They are shown by the cases `a1` to `a3` and `b1` to `b3`, but every `COUNTJMP` goes to `a0` or `b0`; a note at the top says the others are not used. All four versions are the same in Japan |
 | 11, 42, 80 (Japan only) | 0 | "・・・イ・・ジ・・ん・・", broken pieces of Luigi's name |
 
 `event53` also has labels for a group 35, four lines that were never written.

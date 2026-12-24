@@ -8,7 +8,7 @@ Some pieces of furniture do more than shake when Luigi pulls at them with the va
 |---|---|---|---|
 | 46 lamps | all over the house | they swing towards the nozzle | when they lean about 14 degrees |
 | 7 rows of clothes, 3 deer heads | Wardrobe Room, Safari Room | the same | they hold nothing |
-| Chandelier | Foyer | swings, then [falls](Furniture-That-Hits-Back.md) | when it leans about 10 degrees |
+| Chandelier | Foyer | hangs [too high for the vacuum](What-Falls-and-Breaks.md#the-vacuum-has-nothing-to-do-with-it) | never, as far as we know |
 | 2 ceiling fans | Billiards Room, Master Bedroom | spin faster and faster | after about 10 seconds |
 | 30 vases, trophies, cups and boxes | hallways, Hidden Room, Sealed Room, Ceramics Studio | wobble in a circle | after about a second |
 | Rocking horse, toy aircraft | Nursery, The Twins' Room | rock, turn | they [wake a ghost](Things-That-Wake-a-Ghost.md) |

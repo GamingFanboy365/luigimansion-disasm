@@ -28,6 +28,7 @@ the numbers are the ones the game uses, not measurements.
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Boo gates](The-Boo-Gates.md): 20 Boos for one door, 40 for the other, and a case of mistaken identity
+- [The Foyer](The-Foyer.md): the first room, and the one every shortcut leads back to
 - [The Laundry Room](The-Laundry-Room.md): Mario's hat, and how Luigi gives it away
 - [The Kitchen](The-Kitchen.md): flying pans, a refrigerator that hits back, and a ruby in the oven
 - [The Storage Room](The-Storage-Room.md): two hidden buttons, a poster, and 61 Boos
@@ -121,6 +122,7 @@ the numbers are the ones the game uses, not measurements.
 - [Into the vacuum](Into-the-Vacuum.md): the wave, the twist, and how Luigi can be sucked in himself
 - [Burning, soaked, frozen](Burning-Soaked-Frozen.md): what the elements do to Luigi, and how to break the ice
 - [Things that spin and swing](Things-That-Spin-and-Swing.md): lamps, fans, vases, and the turning floor in the Ballroom
+- [What falls and what breaks](What-Falls-and-Breaks.md): a chandelier that rolls dice, and paintings that burst
 - [Furniture that hits back](Furniture-That-Hits-Back.md): ten pieces that can hurt you, and where to stand
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins

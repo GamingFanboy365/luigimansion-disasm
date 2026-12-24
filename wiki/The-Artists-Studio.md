@@ -26,7 +26,7 @@ explained in [How ghosts attack](How-Ghosts-Attack.md).
 With all seven groups gone he mourns his creations in a short speech. Right after it his heart shows, for about 20
 seconds, and it keeps coming back if he gets away. Stun him with the light, then use the vacuum. Nobody is left to help him.
 
-Afterwards the light comes on and the doors open. One painting bursts and leaves the key to the
+Afterwards the light comes on and the doors open. One painting [bursts](What-Falls-and-Breaks.md#the-paintings-in-the-artists-studio) and leaves the key to the
 [Secret Altar's corridor](Keys-and-Doors.md).
 
 ## Tips from the code

@@ -932,6 +932,16 @@ Translations and addresses are in `docs/japanese_text.md`.
 row named `burn`. No table on the disc has such a row. All big fires come from
 `elfire` rows in `generatorinfo` instead (`khGenElFire_ExecSetupFire`).
 
+## A watcher's "fall chandelier" action (confirmed)
+
+`EnDoActionSet_GetByType` (`800E0E88`) turns the `do_type` of an `observerinfo`
+row into an action. Number 8 is `EnFallChandelier`. No row of map 2 has it, and
+`EnFallChandelier_EnterState` (`800E0C28`) only calls an empty function
+(`80035748`) in the furniture code. The Foyer's chandelier falls by its own code
+instead (`Furniture_UpdateHangingSwingThenFall`, `800354D0`). It also has an item
+(`item_table` 11, always money) that falls out when it leans far enough, but the
+vacuum did not reach it from anywhere we tried.
+
 ## Pull-in kinds nothing asks for (read in code)
 
 `SuctionWarp_Start` (`8013DCD8`) takes a kind number. Its callers pass only

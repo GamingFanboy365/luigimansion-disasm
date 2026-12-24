@@ -7,7 +7,7 @@ Most furniture just shakes when Luigi knocks on it. Ten pieces in the whole mans
 | 4 suits of armor | Armory | 10 | they bring their weapon down, 0.9 seconds after the knock |
 | Refrigerator | Kitchen | 10 | the door flies open, 0.6 seconds after the knock |
 | Shed (`mono`) | Courtyard | 10 | the same |
-| Chandelier | Foyer | 10 | it falls on him |
+| Chandelier | Foyer | 10 | it [falls on him](What-Falls-and-Breaks.md), one time in three when he walks under it, early in the game |
 | 3 pieces of training equipment | Rec Room | 5 | they [swing back](Things-That-Wake-a-Ghost.md#biff-atlas-and-his-equipment) |
 
 All of them throw him through the air with [two flips](When-Luigi-Is-Hit.md).
@@ -21,7 +21,7 @@ All of them throw him through the air with [two flips](When-Luigi-Is-Hit.md).
 - **The first knock is the dangerous one.** The refrigerator did nothing to him the next two times: its door [stays open](Drawers-Doors-and-Lids.md). After a longer walk it is shut
   again.
 - **The chandelier takes its time.** It hangs for almost 2 seconds after it has come loose and hits about 2.5 seconds later. It hit Luigi
-  up to 115 units from its middle, and missed him at 270.
+  up to 160 units from its middle, and missed him at 270. He [can run away](What-Falls-and-Breaks.md#what-happens-then).
 
 The Armory has nine suits. Only these four are armed, and they are also the four that [send a ghost](When-Ghosts-Come-Out.md).
 

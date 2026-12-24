@@ -45,10 +45,10 @@ No other lamp got as far as a wall or a piece of furniture.
 - **In an emulator:** we read how far 12 pieces lean under the real vacuum, among them the clothes, the kitchen lamp, the vase in hallway 18 and the jar. Our program put Luigi next to them. We also had
   the game itself turn a picture on a side wall: it tips along the wall and not into it.
 - **Lids, doors and drawers** have [their own page](Drawers-Doors-and-Lids.md).
-- **Not checked:** falling pieces, the Observatory, and walls outdoors. We calculated the bumps in the table and did not look at them in the running game.
+- **Not checked:** the Observatory, and walls outdoors. We calculated the bumps in the table and did not look at them in the running game.
 
 **Where this comes from:** `Furniture_UpdateSearchShake` (`0x80031E10`), `Furniture_UpdateVacuumShake` (`0x80031FFC`), `Furniture_UpdateVacuumCircularTilt` (`0x80034D70`),
 `Mtx_MakeSRT_S32` (`0x800102B0`), and the columns `move` and `move_level` of `furnitureinfo` in map 2 (rows counted from 0: vase 103, picture 104, jars 664 and 665, lamp 84, clothes 452 and
 505 to 510). The function names are ours.
 
-See also: [things that poke through](Things-That-Poke-Through.md), [the furniture in numbers](The-Furniture-in-Numbers.md).
+See also: [what falls and what breaks](What-Falls-and-Breaks.md), [things that poke through](Things-That-Poke-Through.md), [the furniture in numbers](The-Furniture-in-Numbers.md).

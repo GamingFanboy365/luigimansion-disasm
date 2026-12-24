@@ -78,7 +78,7 @@ also moves the equipment, but that never counts as a hit. How Biff fights back i
 | Suits of armor (`yoroi3`) | Armory | 4 of the 9 [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |
 | Refrigerator, shed | Kitchen, Courtyard | [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |
 | 6 cupboards and boxes | Dining Room, Parlor, Mirror Room, Nana's Room | push Luigi aside when he knocks on them |
-| Chandelier (`syan`) | Foyer | falls when the vacuum makes it swing far enough |
+| Chandelier (`syan`) | Foyer | sometimes [falls](What-Falls-and-Breaks.md) when Luigi walks under it |
 | 2 ceiling fans | Billiards Room, Master Bedroom | spin faster under the vacuum; see [chests and furniture](Chests-and-Furniture.md) |
 
 **Where this comes from:** the `move` column of `furnitureinfo` in `Map/map2.szp` gives each piece

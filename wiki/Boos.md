@@ -1,6 +1,6 @@
 # Boos
 
-35 Boos are loose in the mansion. The table `telesa` in the mansion map has one
+35 Boos are loose in the mansion once Luigi has [let them out of the Storage Room](The-Storage-Room.md). The table `telesa` in the mansion map has one
 row for each, in room order.
 
 | No. | Boo | HP | Starts in | Room no. |

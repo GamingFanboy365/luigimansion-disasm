@@ -29,7 +29,7 @@ On a cleared file the introduction is skipped and the menu comes up right away.
 
 ## After the Boos escape
 
-Once the Boos have been let out, the next visit starts with an extra talk. The
+Once the Boos have been [let out of the Storage Room](The-Storage-Room.md), the next visit starts with an extra talk. The
 Professor explains the Boos and the Boo radar on the
 [Game Boy Horror](Game-Boy-Horror.md), and then the usual menu follows. He gives
 this talk once. Two things are switched on when it ends:

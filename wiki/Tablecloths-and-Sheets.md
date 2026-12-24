@@ -54,7 +54,7 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Laundry Room | 2 |
 | Kitchen, Dining Room | 1 table each |
 | Projection Room | the screen |
-| Storage Room | 2 on the walls, in the list only ([see below](#three-that-luigi-cannot-reach)) |
+| Storage Room | the poster [behind the moving wall](The-Storage-Room.md), over a button, and one [out of reach](#two-that-luigi-cannot-reach) |
 | Washroom, downstairs | 1 |
 | Conservatory, Courtyard | 1 each |
 | The Twins' Room | 1 |
@@ -68,11 +68,11 @@ making the sheet weaker with our program. Even then it stayed on the wall.
 | Telephone Room | 1 table and 1 on the wall |
 | Breaker Room | 1 table |
 
-## Three that Luigi cannot reach
+## Two that Luigi cannot reach
 
 - **The Guest Room cover on the ceiling.** It is far too high up. Its twin on the floor came off normally.
-- **Two wall sheets of the Storage Room.** One is placed inside the Projection Room next door. The other hangs where there
-  is no floor for Luigi to stand on. Neither ever turned up as a cloth he could pull. They look like leftovers.
+- **A second poster of the Storage Room.** The real one hangs at 2215, this one at 215, with everything else about its place the same. That puts it behind a
+  wall of the Projection Room next door, where nobody can see it. It looks like a missing digit.
 
 The curtains that wake a ghost are something else. They are on [Things that wake a ghost](Things-That-Wake-a-Ghost.md#curtains).
 
@@ -84,6 +84,7 @@ lights on and chose where the Boo hid.
 - All 28 pieces were visited, with the results above.
 - We put a Boo under each of the five tables. It stayed there for the second and a half we waited, and came out about 30 frames (one
   second) after the cloth was gone. We only knocked on the kitchen table.
+- The Storage Room poster was out of reach on our first visit, because there is no floor before the wall has moved. After that it came off in two games.
 - Four cloths were checked for coming back: Courtyard, Butler's Room, downstairs Washroom and Dining Room.
 
 Only read from the code: the difference between pulling from a side and from the middle.

@@ -97,7 +97,7 @@ Twelve events in the mansion are calls. Each comes once, except the one after a 
 | Portrait ghosts | near one upstairs spot, after the key to door 33 |
 | "Come back to the lab" (three calls) | after picking up the keys to doors 3, 42 and 59 |
 | Fire, water and ice medals | after picking up each medal |
-| The Boos escape | after they scatter |
+| The Boos escape | after they have scattered from the hatch in [the Storage Room](The-Storage-Room.md) |
 | Ghosts that grab | when the light goes on in the Bathroom (1F), whether or not a ghost has grabbed Luigi |
 | Blackout | after the lightning strike |
 | Boo caught | after every numbered Boo |
@@ -127,7 +127,7 @@ hides both when the screen loads, and no code shows them again.
 The mirror trip and the radar were also tried in an emulator: the colours, the 400
 units, the 50 degrees and the beep rates. For the radar we moved a stand-in Boo around
 Luigi and counted beeps, but did not listen to them. The rest is read from the code. The
-reason for the call "The Boos escape" comes from its text; we did not find the code that starts it.
+call "The Boos escape" is the second half of the escape scene; we followed it twice, from the open hatch to the Lab.
 
 Seven calls were set off in an emulator, by switching on their marks or, for the Bathroom, its light. All of them came. The six that need no
 place came while Luigi stood in the Foyer or upstairs. We tried the Boo call with 1, 3, 5, 20 and 30 Boos on the counter; the first

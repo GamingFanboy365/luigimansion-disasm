@@ -29,7 +29,7 @@ The other names are the ones in [Rooms](Rooms.md).
 | 29 | Sitting Room – corridor 31 | chest, Sealed Room |
 | 31 | corridor 29 – Master Bedroom | chest, Study |
 | 33 | corridor 29 – Foyer, upper floor | appears in the Wardrobe Room |
-| 34 | Foyer, upper floor – Parlor | left by the ghost in the Foyer scene |
+| 34 | Foyer, upper floor – Parlor | left by [the ghost in the Foyer](The-First-Key.md) |
 | 38 | Parlor – Anteroom | chest, Parlor |
 | 42 | corridor 7 – Courtyard | big chest, Graveyard |
 | 51 | Armory – corridor 49 | chest, Roof |

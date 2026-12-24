@@ -666,13 +666,14 @@ hand in an emulator, both kinds work.
   571 of 576 units in room 13, about 475 of 563 in room 42. With the stretch
   lowered by hand the hit works. Another angle may still reach it.
 
-## Two wall sheets out of reach (candidate)
+## A misplaced wall sheet (tested)
 
-`furnitureinfo` rows 285 and 294 belong to the Storage Room (14) and have `sheet` = 9
-but no model name. Row 285 stands at (215, 250, -3845), which is inside the bounds of
-the Projection Room (13). Row 294 stands at (2215, 250, -3845), where there is no floor
-in front of the wall: Luigi fell into the basement at every spot we tried. In an
-emulator neither got a cloth that he could pull.
+`furnitureinfo` rows 285 and 294 belong to the Storage Room (14) and have `sheet` = 9 but no model name.
+Row 294, at (2215, 250, -3845), is in use: it is the poster over the second button. It can only be reached
+once flag 41 has moved the wall, because the floor in front of it does not exist before.
+Row 285 has the same y and z but x = 215, with move type 37 and no flag. In an emulator the game builds its cloth
+at x 140 to 290, z -3840, behind the back wall of the Projection Room (13), where Luigi stops at z -3715.
+A missing digit would explain it, but that is a guess.
 
 ## Debug features
 

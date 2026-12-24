@@ -12,6 +12,7 @@ the numbers are the ones the game uses, not measurements.
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
 - [Maps](Maps.md): the mansion and the 13 other maps, four of them unused
 - [Areas and the blackout](Areas-and-Blackout.md): the four areas, what moves the game forward, lit rooms and the power cut
+- [The first key](The-First-Key.md): which door to try, and a ghost that shows the way
 - [The file screen](The-File-Screen.md): what each picture tells you, and why it is suddenly "our" mansion
 - [The options menu](The-Options-Menu.md): what each row does, and when it is really saved
 - [The three telephones](The-Telephones.md): who calls during the blackout, and what happens if you say you are Bowser
@@ -22,6 +23,7 @@ the numbers are the ones the game uses, not measurements.
 - [Opening doors](Opening-Doors.md): how close Luigi has to be, and the door he could once peek through
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
+- [The Storage Room](The-Storage-Room.md): two hidden buttons, a poster, and 61 Boos
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Names on the screen](Names-on-the-Screen.md): why a dark room tells you its name so late
 - [The talking pictures](The-Talking-Pictures.md): what the Parlor's five pictures say, and when they rock

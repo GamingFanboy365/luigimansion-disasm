@@ -69,7 +69,7 @@ that were put aside and forgotten.
   with the box of its room, and its height with the floor below.
 - **In an emulator, USA version:** the four pictures and the empty spot in the hallway, with real button presses; the corrected picture; what is loaded in the Foyer, the Washroom and the Courtyard;
   and the Kitchen in the blackout for 30 seconds, where one Gold Ghost came and not two. We set Luigi down in the rooms and switched the blackout on directly.
-- **Not checked:** things that stand in the right room but stick a little into a wall or another piece.
+- **On its own page:** [things that poke through](Things-That-Poke-Through.md) walls or other pieces.
 
 **Where this comes from:** `furnitureinfo` rows 575, 88, 141, 285 and 316 and `teidenenemyinfo` row 33 of map 2 (counted from 0); the room boxes in `MapData_Map2RoomRecords`
 (`0x803021A0`); `Room_FindAtPos` (`0x80017ADC`), `Furniture_CreateFromInfo` (`0x8002690C`), `Furniture_UpdateEventOnly` (`0x80032284`) and

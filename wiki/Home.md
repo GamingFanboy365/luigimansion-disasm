@@ -127,6 +127,7 @@ the numbers are the ones the game uses, not measurements.
 - [The bottom of the well](The-Bottom-of-the-Well.md): why the room can look empty, and who else is in the scene
 - [The Pipe Room stream](The-Pipe-Room-Stream.md): how much ice it takes, and why fire doesn't melt it
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
+- [The furniture in numbers](The-Furniture-in-Numbers.md): the most common pieces, twin rooms, and four models nobody should find
 - [The plant in the Boneyard](The-Boneyard-Plant.md): when to water it, and what happens if you miss a part
 - [Tablecloths and sheets](Tablecloths-and-Sheets.md): why a Boo under a cloth ignores knocking, and a screen that would not come off
 - [Picking up money](Picking-Up-Money.md): how long coins and bills stay, and when touching beats vacuuming
@@ -164,6 +165,7 @@ the numbers are the ones the game uses, not measurements.
 - [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
 - [Proofreading the disc](Proofreading-the-Disc.md): one damaged file in 6,415, and noises that come too late
 - [Things in the wrong place](Things-in-the-Wrong-Place.md): a silent picture, a toilet roll in the Foyer and a tree nobody sees
+- [Things that poke through](Things-That-Poke-Through.md): a chair in a table, and antlers in a wall
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

@@ -689,6 +689,12 @@ In the Japanese table, rows 316 and 575 are 317 and 576; the values are the same
 - **Row 141, a fourth `a_tree_1` of the Courtyard (23)** at (-2052, 420, -7300), outside every room box. The object is made with room -1 and not marked visible.
 - **Row 316, no model, room 0,** at (-956, 551, -3326) in the Anteroom (39). `move_level` 5, size 100 x 100 x 100, `counter` 1. No use found.
 
+## Dummy models of cloth-only furniture (counted)
+
+Four `furnitureinfo` rows of map 2 name a model but show only their cloth (`sheet`). The model is a placeholder far outside the map: `o_e1` (row 134, Conservatory) and
+`ot` (row 258, Butler's Room) are one 10 x 10 square, `onuno` (rows 538 and 539, Tea Room) is a single point. They lie about 25,300, 6,000 and 31,700 units from
+their pieces. 16 other cloth rows simply have no model name.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

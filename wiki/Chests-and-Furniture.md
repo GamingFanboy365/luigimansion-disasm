@@ -54,7 +54,7 @@ after Bogmire and once after Boolossus. What happens if he misses one is on
 
 ## Furniture
 
-The mansion has 730 pieces of furniture in its table. 202 of them can give
+The mansion has 730 pieces of furniture in its table ([more numbers](The-Furniture-in-Numbers.md)). 202 of them can give
 something; the other 528 never do.
 
 **How to search.** Luigi can knock on a piece in front of him, and the item comes out

@@ -1163,6 +1163,12 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 - **Both: sound 0x4971 in `dancer`'s `kamae1` (confirmed).** `kamae1.bas` is damaged: the words are shifted, the sound number reads 0x31000000 and the pitch 0. The game asks for that number on
   every frame of the figure and gets entry 0 of the sound table at pitch 0. The intended 0x4971 is
   only in two more lists, `iyaiya` and `iyaiya_bup`, and the dancers have no such movement, so nothing plays it.
+- **Both: 26 `.bas` files no movement uses (confirmed).** `KeyLink_ByChar` links a `.bas` to the key animation of the same name; these have no such key and are not in
+  the cue tables of `AEnKi_GetFxCueTable` either (which cover the oddly named files of the `ki*` and `ed*` machine parts, `dluige02` and `dmario`; those do play):
+  `baby/okiru2`; `dancer/iyaiya` and `biribiri_bup`, `chankama_bup`, `iyaiya_bup`, `kieru_bup`; `gaka/yorokobu`; ten `kopahead/*_bup`; `obaasan/biribir`;
+  `obake04/kinko_`, `kinko_b`, `ororo`; `situji/kamaeru`, `kougeki`, `kyoro`, `tyakasu`; `yukiyama/kieru_bup`. Sounds 0x4971, 0x48D7 (`obake04`) and 0x499B (`situji/kyoro`)
+  are asked for nowhere else.
+- **Both: two entries of `obake04` after the end of the movement (confirmed).** `fuyu` lasts 30 frames and has 0x48D0 at 35.1; `tyakasu` lasts 12 and has a second 0x48D2 at 16.2.
 - **Two of three scene presets (confirmed).** `AudioSys_ResetForScene` picks the
   number of voices and the echo settings by a scene number. Both callers of
   `Sound_ResetForScene` pass 0, so voice table entries 1 and 2 and the second echo

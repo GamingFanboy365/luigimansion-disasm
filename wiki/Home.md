@@ -101,6 +101,7 @@ the numbers are the ones the game uses, not measurements.
 - [The sounds Luigi makes](Luigis-Sounds.md): why a caught ghost and a found item sound alike, and 12 recordings nobody hears
 - [Luigi's health](Luigis-Health.md): what changes at 70, 40 and 30 HP, and "Good night !"
 - [When Luigi stands still](When-Luigi-Stands-Still.md): why he looks exhausted at 30 HP, and how far he slides on ice
+- [Luigi's three faces](Luigis-Three-Faces.md): calm, afraid and very bad
 - [The sky](The-Sky.md): three skies, and why you can't get closer to the moon
 - [Shadows](Shadows.md): why your flashlight makes every shadow but yours
 - [Lightning, breath and scares](Lightning-Breath-and-Scares.md): how often it flashes, when Luigi's breath shows, and what startles him
@@ -160,6 +161,7 @@ the numbers are the ones the game uses, not measurements.
 - [Movements nobody sees](Movements-Nobody-Sees.md): Sir Weston falls over, Miss Petunia hides, and 65 more
 - [Sounds nobody hears](Sounds-Nobody-Hears.md): a Mario tune, and a Professor who is silent in America
 - [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
+- [Proofreading the disc](Proofreading-the-Disc.md): one damaged file in 6,415, and noises that come too late
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

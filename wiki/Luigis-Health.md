@@ -11,6 +11,7 @@ Luigi has 100 HP when he is healthy. The heart in the corner shows the number, b
 | below 40 | the call changes again, and so do most of his other voice sounds |
 | 40 or less | the humming changes again |
 | 30 or less | he [stands bent and exhausted](When-Luigi-Stands-Still.md) as soon as he stops |
+| 30 or less | he makes [the worst of his three faces](Luigis-Three-Faces.md) while he stands |
 | 30 or less | [ghosts](What-Ghosts-Leave-Behind.md) and [some furniture](Chests-and-Furniture.md) leave hearts more often |
 | 0 | the game is over |
 

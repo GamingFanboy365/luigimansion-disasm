@@ -40,6 +40,8 @@ wrong place, 0x4971, is one of the dancers' own sounds, so we know what was mean
 
 It is the same in Japan and in the USA.
 
+It is [the only damaged file of its kind](Proofreading-the-Disc.md) that we found.
+
 ## Japan and the USA
 
 The lists are almost the same in both versions. Three are different: two of Henry's or Orville's, where the USA version is a little quieter, and one of Neville's, where a crackle starts right away and not 9 frames later.

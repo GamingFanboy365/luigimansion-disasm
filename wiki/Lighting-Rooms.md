@@ -69,12 +69,12 @@ has [its own page](The-Artists-Studio.md).
 | Balcony | after the last piece of Boolossus |
 | Ceramics Studio | after Jarvis |
 | Breaker Room | with the lever |
-| Bottom of the Well | when its Ceiling Surprise is gone |
+| Bottom of the Well | when its Ceiling Surprise is gone. It only comes after [the scene there](The-Bottom-of-the-Well.md) |
 
 ## What was tested
 
 We went through the rooms on this page in an emulator, with the USA version. The three
-rooms with Toad were left out, and the Bottom of the Well was not finished.
+rooms with Toad were left out.
 
 - **Groups:** we put Luigi in each room and removed the ghosts directly instead of catching
   them. The groups came in the order given here, and the light came on after the last one.
@@ -87,7 +87,7 @@ rooms with Toad were left out, and the Bottom of the Well was not finished.
   Room wait for, instead of playing up to them. With the flag the light came on. Without it,
   the Nursery and the last four of these rooms stayed dark. The other three were not tried
   without it.
-- **Bottom of the Well:** its Ceiling Surprise appeared, but we did not get as far as the light.
+- **Bottom of the Well:** the light came on, and the key appeared, as soon as the Ceiling Surprise was gone.
 
 - **Leaving halfway:** in the Storage Room and the Anteroom we cleared the first group, saw
   the second, and then took Luigi far away. When he came back, the first group was there again.

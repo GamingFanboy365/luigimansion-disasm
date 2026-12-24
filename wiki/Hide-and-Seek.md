@@ -10,6 +10,9 @@ feel the suction. The other three do not move at all.
 
 Fire, water and ice give them away in the same way, just as [Neville's diary](Books-and-Diaries.md) says. One hit is enough.
 
+**The Game Boy Horror does not help.** No heart shows while the twins are hidden, and searching a box with a twin
+brings no answer. The heart comes up only once a twin is out of his box.
+
 ## The game, step by step
 
 1. **Say yes.** The twins ask Luigi to play. If he says no, they simply disappear for the moment.
@@ -56,6 +59,8 @@ to knock on the boxes, the vacuum for the toys and the ghosts.
 - **Vacuum:** we held the real vacuum next to each box. The two with a twin shook, the three empty ones stayed
   perfectly still.
 - **The elements:** fire, water and ice were sprayed at the boxes with the L button. Ten of twelve boxes with a twin rattled, and none of eleven empty ones.
+- **The Game Boy Horror:** in four games with all boxes closed, no heart showed in the scan view. Twelve searches aimed at the boxes, with and
+  without a twin, got no answer from any box. In two more games, a heart showed on each twin as soon as his box was open.
 - **Right boxes:** both twins came out, then the car and the plane, and the fight ran as described.
 - **The fight, start to finish:** each toy was pulled off with the vacuum, and both twins were caught from
   100 HP down to 0. One took three pulls (67, 21 and 0 HP left), the other two (17 and 0), about 95 seconds in all.
@@ -68,4 +73,4 @@ second one.
 
 **Where this comes from:** `AGeHideSeek_ExecSpawnBoxes` (`0x801129C0`), `AGeHideSeek_EnterHideTwinsInBoxes`
 (`0x80112ABC`), `AGeHideSeek_ExecCheckOpenedBoxes` (`0x80112BFC`), `AGeHideSeek_ExecTwinsFightSequence`
-(`0x80112DC8`), `AGeHideSeek_ExecWrongBoxSequence` (`0x80113000`), and events 24 and 49.
+(`0x80112DC8`), `AGeHideSeek_ExecWrongBoxSequence` (`0x80113000`), `EnThought_UpdateSinpakuShow` for the hearts, and events 24 and 49.

@@ -116,6 +116,7 @@ the numbers are the ones the game uses, not measurements.
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
 - [The element meter](The-Element-Meter.md): what a spray and a shot cost, and what the tube was made for as well
 - [Fireplaces and flames](Fireplaces-and-Flames.md): why a fire flares up in front of the vacuum
+- [The bottom of the well](The-Bottom-of-the-Well.md): why the room can look empty, and who else is in the scene
 - [The Pipe Room stream](The-Pipe-Room-Stream.md): how much ice it takes, and why fire doesn't melt it
 - [Chests and furniture](Chests-and-Furniture.md): what is in every chest and what furniture can drop
 - [The plant in the Boneyard](The-Boneyard-Plant.md): when to water it, and what happens if you miss a part
@@ -123,6 +124,7 @@ the numbers are the ones the game uses, not measurements.
 - [Picking up money](Picking-Up-Money.md): how long coins and bills stay, and when touching beats vacuuming
 - [Treasure and rank](Treasure-and-Rank.md): what everything is worth and what each rank needs
 - [The results screen](The-Results-Screen.md): how the game counts ghosts and money after a boss, and how to hurry it
+- [Bringing Mario home](Bringing-Mario-Home.md): from the painting to the machine, step by step
 - [The ending](The-Ending.md): the staff roll, Luigi's new house, and a signature made of money
 - [Hidden Mansion](Hidden-Mansion.md): what really changes
 

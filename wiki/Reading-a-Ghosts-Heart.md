@@ -33,7 +33,7 @@ The thought is often a hint for [making its heart show](Catching-Portrait-Ghosts
 |---|---|
 | Biff Atlas | his muscles, and Luigi as a punching bag |
 | Slim Bankshot | "(You want some of this?)" |
-| The Floating Whirlindas | Luigi will never find their weakness |
+| The Floating Whirlindas | one says Luigi will never find their weakness, the other "(I don't think this gent can even see us!)" |
 | Melody Pianissima | Luigi can't play a note |
 | Madame Clairvoya | destiny |
 | Vincent Van Gore | the power of his creations |
@@ -51,7 +51,7 @@ The three Clockwork Soldiers each have a thought. The first one only squeaks, th
 | Shivers | after his candles catch fire, he mixes up his own words |
 | Chauncey | "(Stay away!)", after a certain mark is set |
 | Uncle Grimmly | he has two entries, but the one for the time before the [blackout](Areas-and-Blackout.md) is empty. He is only there during it |
-| Henry and Orville | while they hide, they think Luigi can't see them. In their fight, one shouts "(Guh-waaaa!)" and the other "(SMASH!)" |
+| Henry and Orville | in their fight, one shouts "(Guh-waaaa!)" and the other "(SMASH!)". Before that they have no heart to read |
 
 Chauncey's mark is shared: several tricks with the vacuum in other rooms set it as well.
 
@@ -62,8 +62,9 @@ thought in the first two tables this way, and those of all three soldiers. For t
 directly. Uncle Grimmly was read during a real blackout. For Chauncey, Lydia and Shivers we set the marks that make them appear, and we
 took the Whirlindas' six helpers away.
 
-The twins were read in the middle of their fight. Their toys race around, so our program held them still for the moment of the question. We
-found no heart on them before the hide-and-seek or while they were hidden, so their hiding thoughts are only read from the game's files.
+The twins were read in the middle of their fight. Their toys race around, so our program held them still for the moment of the question.
+Before and during the [hide-and-seek](Hide-and-Seek.md) they have no heart. The twins who invite Luigi to play are stand-ins for the scene, and the game counts them as
+ordinary ghosts. They carry the number of the line about "this gent", but nobody can ask them for it. Only the Whirlindas say it.
 
 **Where this comes from:** `PlayerExamine_Update` (`0x80085D00`), `PlayerExamine_FindCharacterInFront` (`0x80086434`), the character `heart`,
 `event78`, the `msg_no` column in `characterinfo` and `teidencharacterinfo`, and `SaEnSituji_TryLightCandles`.

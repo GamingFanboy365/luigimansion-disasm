@@ -90,7 +90,7 @@ off too.
 
 ## Calls from the Professor
 
-Twelve events in the mansion are calls.
+Twelve events in the mansion are calls. Each comes once, except the one after a Boo.
 
 | Call | When |
 |---|---|
@@ -98,13 +98,26 @@ Twelve events in the mansion are calls.
 | "Come back to the lab" (three calls) | after picking up the keys to doors 3, 42 and 59 |
 | Fire, water and ice medals | after picking up each medal |
 | The Boos escape | after they scatter |
-| Ghosts that grab | after such a ghost gives Luigi trouble |
+| Ghosts that grab | when the light goes on in the Bathroom (1F), whether or not a ghost has grabbed Luigi |
 | Blackout | after the lightning strike |
 | Boo caught | after every numbered Boo |
-| The end | after picking up King Boo's crown |
+| The end | after picking up King Boo's crown, see [bringing Mario home](Bringing-Mario-Home.md) |
 
-The Boo call has its own words for the first and the fifth Boo. Otherwise one of several
-lines is picked at random. It also saves the game.
+**Where Luigi is does not matter** for the medals, the grabbing ghosts, the Boos and the end: the Professor rings wherever
+Luigi happens to be. The call about portrait ghosts waits until Luigi is within 200 units of one spot upstairs.
+
+The Boo call also saves the game. What he says depends on how many Boos Luigi has:
+
+| Boos | The Professor |
+|---|---|
+| 1 | congratulates Luigi and says that lighting all the rooms is the fastest way to find the Boos |
+| 2 to 4, 6 to 15 | one of 8 lines of praise |
+| 5 | a line of praise, and after saving "You've already found five Boos!" and a tip to splash some water on his face in the Washroom |
+| 16 to 25 | one of 10 lines, 4 of them with a tip |
+| more than 25 | one of 15 lines, 4 of them with a tip |
+
+The four tips: only Boos appear where Luigi is looking, so walk up to other ghosts backward; water the plants; the small ghosts
+come from Van Gore's paintings; water beats fire, fire beats ice, ice beats water.
 
 ## Leftovers
 
@@ -114,8 +127,11 @@ hides both when the screen loads, and no code shows them again.
 The mirror trip and the radar were also tried in an emulator: the colours, the 400
 units, the 50 degrees and the beep rates. For the radar we moved a stand-in Boo around
 Luigi and counted beeps, but did not listen to them. The rest is read from the code. The
-reasons for two calls, "The Boos escape" and "Ghosts that grab", come from their
-texts; we did not find the code that starts them.
+reason for the call "The Boos escape" comes from its text; we did not find the code that starts it.
+
+Seven calls were set off in an emulator, by switching on their marks or, for the Bathroom, its light. All of them came. The six that need no
+place came while Luigi stood in the Foyer or upstairs. We tried the Boo call with 1, 3, 5, 20 and 30 Boos on the counter; the first
+Boo had its long text, the others a line each.
 
 **Where this comes from:** scan view `Player_UpdateInput` (`0x800B2084`),
 `PlayerExamine_Update` (`0x80085D00`), `event77` and `event78`; mirror

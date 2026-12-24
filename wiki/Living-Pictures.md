@@ -21,7 +21,7 @@ When Luigi comes into the bathroom upstairs, he sees somebody large in the bath,
 
 ## Mario in the painting
 
-At the Secret Altar, Mario is caught in the painting and keeps moving. The model is called `dmario`. He has four movements and goes through them in a circle:
+At the Secret Altar, Mario is caught in the painting and keeps moving. Luigi first sees him from [the bottom of the well](The-Bottom-of-the-Well.md). The model is called `dmario`. He has four movements and goes through them in a circle:
 
 | Movement | How often |
 |---|---|

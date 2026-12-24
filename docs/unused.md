@@ -1229,6 +1229,10 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 - **Settings without effect.** `mNumAtkKarakai` 4 in `heypo1` to `heypo8` (their motion table has no `TYAKASU`), `mDisappearFrame` 120 in `heypo1`, `heypo2` and the `iyapoo` files (their attack classes never call
   `EnAttackBase_CheckDisappear`), and `mHitDamage` 5 in the `iyapoo` files.
 - **Blue and light blue Ghost Guys.** `model/heypo.szp` has textures 12 and 13 with `heypo9.txp` and `heypo10.txp`, which match the leftover files `heypo9.prm` and `heypo10.prm`.
+- **Thoughts on two stand-ins (tested).** `characterinfo` gives `dboy` and `dboy2`, the invisible twins who speak before the hide-and-seek,
+  `msg_no` 15, "(I don't think this gent can even see us!)". It can never be read from them: `EnThought_UpdateSinpakuShow` attaches a heart only to
+  object types of kind 3 (`ObjType_IsNamedGhostKind`), and types 51 and 52 are kind 2. `PlayerExamine_FindCharacterInFront` (`80086434`) asks
+  for the same kind. In four games no heart showed on them. `dancer2` carries the same number and does say the line. Same kinds in Japan.
 
 ## Game modes (not unused; recorded for reference)
 

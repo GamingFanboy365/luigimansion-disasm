@@ -26,7 +26,8 @@ setting for this, but it is set so low that it never says no.
 3. If it is one of the [fake doors](Fake-Doors.md), it hits him now.
 4. Otherwise he goes through, and the room changes the moment the door starts to move.
 
-From letting go of A until he could walk again took **63 to 65 frames**, about two seconds. Standing 200 units to the side made it 77.
+From letting go of A until he could walk again took **63 to 65 frames**, about two seconds. Standing 200 units to the side made it 77. Here Luigi had to pull; where he can
+[push](Push-or-Pull.md), it takes 45.
 
 - **Holding A does not help.** We held it and walked into the door: it stayed shut. You have to press A at the door.
 - **If something is in the way**, he gives up walking after 300 frames, ten seconds, and opens the door from where he is. This one is read from the program.

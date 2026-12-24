@@ -6,7 +6,7 @@ Luigi knocks, the drawers slide out, and something falls on the floor. 74 pieces
 
 | What moves | How many | Examples |
 |---|---|---|
-| Lids and flaps | 33 | trunks in the Armory, oven and sink in the Kitchen, a laundry basket, two books in the Study |
+| Lids and flaps | 33 | trunks in the Armory, oven and sink in the Kitchen, a washing machine, two books in the Study |
 | Drawers | 22 | desks and dressers |
 | Doors | 19 | cupboards, the refrigerator, the shed in the Courtyard |
 

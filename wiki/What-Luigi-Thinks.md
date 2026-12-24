@@ -17,7 +17,7 @@ Luigi has something to say about almost everything he [searches](Searching-Thing
 Luigi thinks of Mario twice while he looks at furniture:
 
 - **Weights in the Rec Room:** "My brother might be able to lift this..."
-- **The laundry basket in the Laundry Room:** hats must be washed by hand, he says. His brother puts his "through the washing machine, but that just seems careless to me..."
+- **The washing machine in [the Laundry Room](The-Laundry-Room.md):** hats must be washed by hand, he says. His brother puts his "through the washing machine, but that just seems careless to me..." Mario's hat is inside.
 
 Hats matter to him: "Gosh, I am just so finicky when it comes to hats..." That one is for the hat stands in the Study, the Wardrobe Room and the Sitting Room.
 

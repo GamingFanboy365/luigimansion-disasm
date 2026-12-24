@@ -24,9 +24,11 @@ the numbers are the ones the game uses, not measurements.
 - [Keys and doors](Keys-and-Doors.md): where every key is, fake doors and other ways through
 - [The lift and the chimney](The-Lift-and-the-Chimney.md): up to the Roof, and down in a cloud of soot
 - [Opening doors](Opening-Doors.md): how close Luigi has to be, and the door he could once peek through
+- [Push or pull](Push-or-Pull.md): which way every door opens, and how to choose at a double door
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Boo gates](The-Boo-Gates.md): 20 Boos for one door, 40 for the other, and a case of mistaken identity
+- [The Laundry Room](The-Laundry-Room.md): Mario's hat, and how Luigi gives it away
 - [The Kitchen](The-Kitchen.md): flying pans, a refrigerator that hits back, and a ruby in the oven
 - [The Storage Room](The-Storage-Room.md): two hidden buttons, a poster, and 61 Boos
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself

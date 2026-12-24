@@ -70,8 +70,9 @@ sessions they were 1, 1, 1, 2 and 5 ghosts.
 | Afterwards | the Professor offers a trip to the Gallery; "no" returns to the lab | straight back to the lab |
 
 If Luigi's health runs out here, there is no game over. The room starts again and the
-Professor says: "Luigi, that was a sorry effort!" Since the ghosts do no damage, this
-should hardly ever happen. In the USA version one of the two phrases he speaks here [has no sound](Sounds-Nobody-Hears.md#a-silent-professor).
+Professor says: "Luigi, that was a sorry effort!" Their attacks do no damage, but
+Luigi can still faint here: a ghost on the vacuum [drags him along](Dragged-by-a-Ghost.md) and takes 15 HP a second
+if you leave the stick alone. In two test runs that was enough on the second ghost. In the USA version one of the two phrases he speaks here [has no sound](Sounds-Nobody-Hears.md#a-silent-professor).
 
 ## The other minigame: Jarvis's jars
 

@@ -16,7 +16,7 @@ He has two sets of phrases, and each phrase is put together from short pieces.
   sound does not follow the words.
 - **The old set** is hardly used. Eight of its phrases belong only to a [leftover script for the lab](Unused-Content.md) that no map
   starts. The other two slipped into the finished game, both in the Training Room: when the Professor scolds Luigi for running out of health there, and in
-  the advice about the C stick when only two ghosts were caught on a later visit. **In the USA version both are silent**: the program asks for the
+  the advice about pulling when only two ghosts were caught on a later visit. **In the USA version both are silent**: the program asks for the
   phrases, but their recordings were taken off the disc. In Japan you can hear the second one in full, and the first for an instant. See [Sounds nobody hears](Sounds-Nobody-Hears.md).
 - **Five recordings** are only for the opening, where he chases the first ghost.
 

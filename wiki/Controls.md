@@ -23,6 +23,8 @@ Pushing the C-stick harder does not help. Half way to the side turned him as fas
 The program calls the settings 1 (Standard) and 2 (Sidestep). There is also a **0**. It is Standard with the two sticks swapped: the
 C-stick walks and the main stick aims.
 
+In [the first draft of the training](The-First-Lesson.md) the Professor describes what looks like these controls: the main stick aims the light, the C-stick pulls.
+
 It still works, but you can't choose it. The controller screen and the pause menu only know 1 and 2, and the saved
 options turn into 1 or 2 as well.
 

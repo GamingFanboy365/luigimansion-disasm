@@ -17,7 +17,7 @@ Luigi has 100 HP when he is healthy. The heart in the corner shows the number, b
 So 30 HP is the important border. Below it the game helps, and that is worth using: search furniture and catch small ghosts before you
 look for a Toad. Toads [do not heal](Toad-and-Saving.md).
 
-What costs HP is on [Vacuum and damage](Vacuum-and-Damage.md) and [Items and hazards](Items-and-Hazards.md).
+What costs HP is on [Vacuum and damage](Vacuum-and-Damage.md), [Dragged by a ghost](Dragged-by-a-Ghost.md) and [Items and hazards](Items-and-Hazards.md).
 
 ## Good night!
 

@@ -41,7 +41,8 @@ The second dancer of The Floating Whirlindas has settings of its own (`dancer2`)
 So Slim Bankshot and Sue Pea need the most careful aim, and with Madame Clairvoya nearly any pull
 that is not toward her will do.
 
-Push the stick all the way. A half push counts as less, so the slice gets narrower.
+Push the stick all the way. A half push counts as less, so the slice gets narrower. [How far you press R](How-Far-to-Press-R.md)
+makes no difference here.
 
 ### Letting go on purpose
 
@@ -90,6 +91,9 @@ about a degree and a half. In four catches the ghost broke free, each time on th
 | Hidden mansion | 100 | 400 |
 
 ## Damage to Luigi
+
+**A ghost on the vacuum** costs him 15 HP a second while it drags him and you do nothing with the stick:
+see [Dragged by a ghost](Dragged-by-a-Ghost.md).
 
 How he falls and how long he is safe afterwards is on [When Luigi is hit](When-Luigi-Is-Hit.md).
 

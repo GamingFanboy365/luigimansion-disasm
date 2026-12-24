@@ -1184,6 +1184,9 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
   The delay `+0x1008` (compared with `Player_VacuumStoppedDelay`, 30) is never started, but still blocks the vacuum in `Player_UpdateVacuumMode` when written by hand.
   With no element, `Player_RefreshPlayerData` turns the gauge into a level of 0 to 10 for the element meter (10 while the delay runs), and
   `EMeter_ElementColors` has a grey entry for it, but `EMeter_Update` fades the meter out whenever the element is "none".
+  The Japanese draft lines in `event09` (lines 72 and 75) explain what it was for: "How far you press R changes how hard it sucks" and "Keep sucking too long and it
+  overheats". The first is still true: the reach of the airflow is 200 + 600 x the trigger's depth (measured). The drafts of lines 92 and 158 aim the light with the main stick and
+  pull with the C Stick, which matches control layout 0 of `PlayerInput_FillDefaultConfig` (our reading).
 - **`EnPet` (confirmed that nothing uses it).** Strategy 0x13 of `StrategyFactory_CreateTable`: goes behind the nearest player's back, follows and hovers
   (`800C525C`, `800C5618`, `800C580C`). No entry of `ObjType_CallbackTable` returns 0x13 and no code passes it to the factory. Same in the Japanese build.
   Tested in an emulator by calling `EnThought_CreateStrategy(thought, 0x13)` on a real `mapoo1`: it works. State 1 holds 150 units behind the

@@ -81,6 +81,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [The Professor's first lesson](The-First-Lesson.md): what he said in the draft, about overheating and other controls
 - [Fireworks](Fireworks.md): why the biggest show is no bigger than the second biggest
 - [The title screen](The-Title-Screen.md): the letter that blinks, and what happens if you wait a minute
 - [Controls](Controls.md): what Standard and Sidestep really change, and a third setting nobody can choose
@@ -107,6 +108,8 @@ the numbers are the ones the game uses, not measurements.
 - [Furniture that hits back](Furniture-That-Hits-Back.md): ten pieces that can hurt you, and where to stand
 - [The flashlight](Flashlight.md): how long a stun lasts, and why distance matters
 - [Vacuum and damage](Vacuum-and-Damage.md): how to pull, why ghosts break free, hearts and coins
+- [Dragged by a ghost](Dragged-by-a-Ghost.md): 15 HP a second, and how to avoid it
+- [How far to press R](How-Far-to-Press-R.md): the vacuum reaches farther when you press harder
 - [Items and hazards](Items-and-Hazards.md): mushrooms, bombs, bananas and the three elements
 - [Fire, water and ice](Fire-Water-and-Ice.md): where the elemental ghosts are, and how to call them
 - [The element meter](The-Element-Meter.md): what a spray and a shot cost, and what the tube was made for as well

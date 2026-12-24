@@ -63,7 +63,7 @@ down" are worked out from the others. The cost follows the trigger exactly.
 
 Water jumps between two amounts from frame to frame, but the average is the same as for fire and ice.
 
-The colours, the ten steps and the part about the vacuum's own tank are read from the program. That it was about overheating is our reading. The Japanese
+The colours, the ten steps and the part about the vacuum's own tank are read from the program. That it was about overheating fits [the Professor's first lesson](The-First-Lesson.md), where he warns: "Keep sucking too long and it overheats." The Japanese
 version has the same costs and the same hidden tank.
 
 **Where this comes from:** `EMeter_Update` (`0x80045F58`) and `EMeter_Draw` (`0x80046120`) for the tube, `Player_RefreshPlayerData` for the ten steps and the grey

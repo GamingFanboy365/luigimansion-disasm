@@ -144,6 +144,7 @@ the numbers are the ones the game uses, not measurements.
 - [Which tune plays when](Which-Tune-Plays-When.md): all the music by its file name, and six tunes that never play
 - [Living pictures](Living-Pictures.md): the shadow on the shower curtain, and Mario in the painting
 - [How characters talk](How-Characters-Talk.md): the Professor's two sets of phrases, and the Toads' five sounds
+- [A noise for every movement](A-Noise-for-Every-Movement.md): who is noisy, and a dancer with a damaged list
 - [Floors and walls](Floors-and-Walls.md): the invisible shapes you walk on
 - [Cutscenes](Cutscenes.md): cameras, scenes and the sounds of a movement
 - [Fades and wipes](Fades-and-Wipes.md): black, white, and four ways the game never uses

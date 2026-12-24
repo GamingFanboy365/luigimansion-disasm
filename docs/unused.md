@@ -1157,6 +1157,12 @@ Line numbers start at 0. `event26` and the lines already in this file are left o
 
 ### Sound
 
+- **Japan: sound 0x4985 (confirmed).** The recordings of this sound of Sir Weston's are on the Japanese disc, but the number is in no file (all 820 searched, `.szp`
+  unpacked) and not in the program. Two games of his fight there never started it. The USA version plays it once, in `event89`
+  ([script list](version_differences.md#event-scripts-one-by-one)).
+- **Both: sound 0x4971 in `dancer`'s `kamae1` (confirmed).** `kamae1.bas` is damaged: the words are shifted, the sound number reads 0x31000000 and the pitch 0. The game asks for that number on
+  every frame of the figure and gets entry 0 of the sound table at pitch 0. The intended 0x4971 is
+  only in two more lists, `iyaiya` and `iyaiya_bup`, and the dancers have no such movement, so nothing plays it.
 - **Two of three scene presets (confirmed).** `AudioSys_ResetForScene` picks the
   number of voices and the echo settings by a scene number. Both callers of
   `Sound_ResetForScene` pass 0, so voice table entries 1 and 2 and the second echo

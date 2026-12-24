@@ -32,6 +32,7 @@ So be on the floor in time. After that you may step off.
 
 1. **They float from point to point** around the room, and turn in circles as they go.
 2. **They stop for a figure**, for about 5 seconds.
+   One of the figures has [a damaged list of noises](A-Noise-for-Every-Movement.md#a-damaged-list).
 3. **After one or two figures they pause.** The game rolls a die for it, so they never do more than two figures in a row.
 4. **The pause lasts 200 frames (6.7 seconds)**, and the heart shows all the time.
 

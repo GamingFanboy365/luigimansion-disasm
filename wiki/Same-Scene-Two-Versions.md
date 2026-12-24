@@ -15,8 +15,8 @@ In the American version five scenes got one more sound:
 | [Bogmire](How-the-Boss-Fights-Begin.md) | at the end of the scene at the tombstone | the one he appears with |
 | King Boo | when [the Boos escape](The-Storage-Room.md) | the crackle he makes in front of Mario's painting |
 
-**None of the five recordings is new.** They are on the Japanese disc too. Four of them belong to a movement of the same ghost and can be heard there anyway. Only Sir Weston's is different: we found nothing in the
-Japanese version that plays it. It sits in the list among his other sounds, but no movement of his asks for it.
+**None of the five recordings is new.** They are on the Japanese disc too. Four of them belong to a movement of the same ghost and can be heard there anyway. Only Sir Weston's is different: **in the Japanese
+version nothing plays it.** It sits in the list among his other sounds, but no movement of his asks for it, and its number is in none of the 820 files on the Japanese disc.
 
 ## The Professor says it differently
 
@@ -45,6 +45,8 @@ One of the longer pauses has a note next to it: "from the American version". So 
 - **The comparison** covers every command in all 99 scripts. Notes and empty lines were left out.
 - **The tombstone:** in an emulator we let Luigi walk up to it in both versions and wrote down every sound the script asks for. The American one asks for Bogmire's sound 305 frames after the
   start, the Japanese one for none. Both scenes last 368 frames.
+- **Sir Weston's fight:** two games in each version, with his speech, his attacks, his heart and the flashlight. In the USA his sound came exactly once in each game, during the speech. In Japan it never came. We
+  didn't catch him in these games.
 - **The five sounds**, started by hand, played the same recordings in both versions.
 
 The rest is read from the scripts. Which sounds they are we know only from the movements they belong to; we haven't listened to them.

@@ -66,5 +66,7 @@ far, because it never opens this archive; see [unused.md](unused.md).
 
 ## Checks
 
+One file has wrong contents: `dancer/bas/kamae1.bas`, see [unused.md](unused.md#sound).
+
 All 785 files have exactly the size their count gives, their frames are in order,
 and every byte the table does not name is 0 (`bas.py check`).

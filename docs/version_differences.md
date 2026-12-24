@@ -176,7 +176,7 @@ The five sounds that only the USA scripts ask for:
 |---|---|---|---|
 | 221 | 0x49AB | event65 | `bfire`: `appear`, `dappear` |
 | 223 | 0x4959 | event03 | `pianist`: `laugh` |
-| 224 | 0x4985 | event89 | nothing found; the neighbours 0x4980 to 0x4984 and 0x4986 belong to `yukiyama` |
+| 224 | 0x4985 | event89 | nothing on either disc; the neighbours 0x4980 to 0x4984 and 0x4986 belong to `yukiyama` |
 | 225 | 0x4995 | event38 | `gaka`: `demo`, `kamae` |
 | 226 | 0x4A11 | event69 | `ltelesa`: `biribiri` |
 

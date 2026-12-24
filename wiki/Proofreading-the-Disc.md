@@ -49,7 +49,7 @@ We were ready to call the machine silent. Then we ran the scene, and **every one
 - **By program:** every name and number above, on the USA disc. The movements in scenes, the impossible numbers and the unmatched lists were checked on the Japanese disc too, with the same result.
 - **In an emulator:** the scene with the machine in both versions, the ending in the USA version, and a Bowling Ghost that we made drift and tease.
 
-A check like this only finds what is impossible. A ghost in the wrong room would look fine to it.
+A check like this only finds what is impossible. A ghost in the wrong room would look fine to it. We searched for those separately: [things in the wrong place](Things-in-the-Wrong-Place.md).
 
 **Where this comes from:** the 99 scripts `Event/event*.szp` and the map tables; `MotionTbl_ByObjType` (`0x8034A6C4`) for the movements; `KeyLink_ByChar` (`0x80215910`), which ties the lists to them; `AEnKi_GetFxCueTable` (`0x80123240`) and `AEnKiFxCue_Update` (`0x801235A8`) for the machine
 and the ending. The lists are the `.bas` files, see [format_bas.md](../docs/format_bas.md). The function names are ours.

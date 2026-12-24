@@ -2,7 +2,7 @@
 
 What you see and what Luigi bumps into are two different things. Every map has a
 hidden mesh of plain triangles that says where the floors, walls and ceilings are.
-The furniture and characters are handled separately.
+The furniture and characters are handled separately. [How big the rooms are](How-Big-the-Rooms-Are.md) has its own page.
 
 The mansion's mesh has 11,829 triangles: 3,248 floors, 8,141 walls and 440
 ceilings. A triangle counts as a floor when it leans less than about 46 degrees.

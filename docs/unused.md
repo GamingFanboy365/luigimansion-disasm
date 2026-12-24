@@ -675,6 +675,20 @@ Row 285 has the same y and z but x = 215, with move type 37 and no flag. In an e
 at x 140 to 290, z -3840, behind the back wall of the Projection Room (13), where Luigi stops at z -3715.
 A missing digit would explain it, but that is a guess.
 
+## Other misplaced furniture in the mansion (tested)
+
+All positions in the map 2 tables were compared with the box of their `room_no` (`MapData_Map2RoomRecords` `803021A0`). Rows are counted from 0.
+In the Japanese table, rows 316 and 575 are 317 and 576; the values are the same.
+
+- **Row 575, upstairs Washroom (42), a wall picture with `counter` 124.** x is 1990, in hallway 43. Its neighbour, row 574, and the pair downstairs
+  (rows 331 and 332) are at x -2190 to -1995 on the same wall. In an emulator the other three show line 124 when Luigi searches them, this one nothing.
+  With x set to -1990 in memory, in both the search box and the furniture object (with the room word of row 574), it shows line 124 as well.
+  With only the box corrected the search finds the piece, but `Furniture_UpdateEventOnly` (`80032284`) does nothing while the piece's room is not visible.
+- **Row 88, a second `papa17_2` (toilet roll) of the downstairs Washroom (17)** at (-241, 19, -436), in the Foyer. The object exists only while
+  the Washroom is loaded, and then the Foyer is not visible.
+- **Row 141, a fourth `a_tree_1` of the Courtyard (23)** at (-2052, 420, -7300), outside every room box. The object is made with room -1 and not marked visible.
+- **Row 316, no model, room 0,** at (-956, 551, -3326) in the Anteroom (39). `move_level` 5, size 100 x 100 x 100, `counter` 1. No use found.
+
 ## Debug features
 
 ### Hidden crash screen (confirmed, reachable in retail)

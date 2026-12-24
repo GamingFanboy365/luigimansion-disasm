@@ -7,6 +7,7 @@ the numbers are the ones the game uses, not measurements.
 ## Playing the game
 
 - [Rooms](Rooms.md): room numbers, names and which Boo starts where
+- [How big the rooms are](How-Big-the-Rooms-Are.md): the biggest, the smallest, and how long Luigi runs through them
 - [Hallways](Hallways.md): what each number means, where it leads and what waits there
 - [What starts a scene](What-Starts-a-Scene.md): the seven ways an event can begin, and a clock that is never used
 - [What exists when](What-Exists-When.md): why most of the mansion is not there until you come near
@@ -162,6 +163,7 @@ the numbers are the ones the game uses, not measurements.
 - [Sounds nobody hears](Sounds-Nobody-Hears.md): a Mario tune, and a Professor who is silent in America
 - [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
 - [Proofreading the disc](Proofreading-the-Disc.md): one damaged file in 6,415, and noises that come too late
+- [Things in the wrong place](Things-in-the-Wrong-Place.md): a silent picture, a toilet roll in the Foyer and a tree nobody sees
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

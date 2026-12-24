@@ -86,6 +86,8 @@ notice:
   (91 triangles). At the Bottom of the Well (69) a small block is 350 units tall
   at x 710 to 790 in the USA, but 10 units tall at x 680 to 710 in Japan. The
   other 13 collision files are identical.
+- **Room boxes of map 2.** The border between rooms 68, 69 and 70 lies at z -5,510 in
+  Japan and -5,460 in the USA. The other 71 boxes in `MapData_Map2RoomRecords` are equal.
 - **Rooms.** `room_70`'s model is larger (285,088 against 209,376 bytes) and
   one furniture model of `room_08` (`reizo.bin`) differs.
 - **Event scripts.** 33 of the script texts differ, mostly in sound-effect

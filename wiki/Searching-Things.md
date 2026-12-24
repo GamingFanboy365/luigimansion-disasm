@@ -40,6 +40,8 @@ The mansion has 730 pieces of furniture. Each one has a number for its line.
 - **Mirrors** do not get a line. They [take Luigi to the Foyer](Game-Boy-Horror.md#going-home-through-a-mirror).
 - **Furniture hiding a [Boo](Boos.md)** makes "WHAT'S THIS?" blink.
 
+**One picture stays silent.** In the upstairs Washroom, the left one of two pictures should have a line. Its box is [in the wrong place](Things-in-the-Wrong-Place.md).
+
 ## Lines nobody can hear
 
 Three lines are finished, but no piece on any map leads to them:

@@ -18,7 +18,8 @@ All of them throw him through the air with [two flips](When-Luigi-Is-Hit.md).
   refrigerator right after the knock, and he was hit both times.
 - **Stand at the side.** Only the tip of the weapon or the door counts: it must come within 150 units of him. One suit, knocked on from
   the side, missed him.
-- **The first knock is the dangerous one.** The refrigerator did nothing to him the next two times.
+- **The first knock is the dangerous one.** The refrigerator did nothing to him the next two times: its door [stays open](Drawers-Doors-and-Lids.md). After a longer walk it is shut
+  again.
 - **The chandelier takes its time.** It hangs for almost 2 seconds after it has come loose and hits about 2.5 seconds later. It hit Luigi
   up to 115 units from its middle, and missed him at 270.
 

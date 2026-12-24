@@ -27,6 +27,7 @@ the numbers are the ones the game uses, not measurements.
 - [Fake doors](Fake-Doors.md): where all 15 stand, and how to tell them from real ones
 - [How each room lights up](Lighting-Rooms.md): which ghosts come, in which order, and when doors lock
 - [The Boo gates](The-Boo-Gates.md): 20 Boos for one door, 40 for the other, and a case of mistaken identity
+- [The Kitchen](The-Kitchen.md): flying pans, a refrigerator that hits back, and a ruby in the oven
 - [The Storage Room](The-Storage-Room.md): two hidden buttons, a poster, and 61 Boos
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Names on the screen](Names-on-the-Screen.md): why a dark room tells you its name so late
@@ -168,6 +169,7 @@ the numbers are the ones the game uses, not measurements.
 - [Settings that do nothing](Settings-That-Do-Nothing.md): Spooky's file in the wrong folder, and seven ghosts that were never made
 - [Proofreading the disc](Proofreading-the-Disc.md): one damaged file in 6,415, and noises that come too late
 - [Things in the wrong place](Things-in-the-Wrong-Place.md): a silent picture, a toilet roll in the Foyer and a tree nobody sees
+- [Drawers, doors and lids](Drawers-Doors-and-Lids.md): why everything is shut again when you come back
 - [How furniture shakes](How-Furniture-Shakes.md): a rattling desk, and glasses that take no notice
 - [Things that poke through](Things-That-Poke-Through.md): a chair in a table, and antlers in a wall
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum

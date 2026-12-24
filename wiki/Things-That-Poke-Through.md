@@ -46,7 +46,7 @@ Luigi cannot get into the walls with his own body. [Invisible walls](Floors-and-
 - **By program, both versions:** every model against the walls of its own room and against every other piece in the same room.
 - **Left out:** the Observatory, and walls outdoors (Courtyard, Graveyard, Balcony and roof). Small pieces that lie wholly inside another one would not be found, because their surfaces don't cross.
 - **By eye:** we drew the places in the table and looked at them. The Nursery and the Billiards Room we also looked at in the running game.
-- **Pieces that move** are taken as they stand at the start. What happens when they rock is on [how furniture shakes](How-Furniture-Shakes.md).
+- **Pieces that move** are taken as they stand at the start. What happens when they rock is on [how furniture shakes](How-Furniture-Shakes.md), and when they open, on [drawers, doors and lids](Drawers-Doors-and-Lids.md).
 
 **Where this comes from:** `furnitureinfo` of map 2 (rows counted from 0: chairs 365 and 366, table 371, plants 402, 409, 417 and 542, deer 630, 634 and 635, doghouse 96, lamp 84, shelf 76, figure 688)
 and the models in `Iwamoto/map2/room_*.arc`, see [format_room.md](../docs/format_room.md).

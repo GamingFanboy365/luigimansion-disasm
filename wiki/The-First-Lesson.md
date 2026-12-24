@@ -1,7 +1,7 @@
 # The Professor's first lesson
 
 The scenes of the game are scripts, and the lines on the screen come from separate files. In many scripts the writers left their **first draft** in Japanese next to
-the number of each line. The game never shows it. In the two scripts for the [Training Room](Training-Room.md) the draft tells of a vacuum that worked a little differently.
+the number of each line. The game never shows it ([more of them](The-First-Drafts.md)). In the two scripts for the [Training Room](Training-Room.md) the draft tells of a vacuum that worked a little differently.
 
 ## What he was going to say
 

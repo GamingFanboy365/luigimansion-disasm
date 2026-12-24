@@ -49,6 +49,7 @@ the numbers are the ones the game uses, not measurements.
 - [Melody's sheet music](Melodys-Sheet-Music.md): six sheets, 6.7 seconds, and why leaving is expensive
 - [Spooky and the bone](Spooky-and-the-Bone.md): how to get the guard dog his snack
 - [Dinner with Mr. Luggs](Dinner-with-Mr-Luggs.md): why his plate fills up again, and his five rounds of fireballs
+- [Books and diaries](Books-and-Diaries.md): seven books full of hints, and which of them are true
 - [Hide-and-seek with the twins](Hide-and-Seek.md): the five boxes, and what happens if you pick the wrong one
 - [The twins' toys](The-Twins-Toys.md): a car, a plane, and 131 bombs that all missed
 - [Slim Bankshot's billiards](Slim-Bankshots-Billiards.md): why his balls rarely hit you, and how to throw them back
@@ -81,6 +82,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Lab](The-Lab.md): the Professor's menu and what he says when
 - [Gallery](Gallery.md): who hangs where, the frames, and how to get out the first time
 - [Training Room](Training-Room.md): the waves, the score, and the other minigame
+- [The first drafts](The-First-Drafts.md): a Professor who already lives in the mansion, and a warning about him
 - [The Professor's first lesson](The-First-Lesson.md): what he said in the draft, about overheating and other controls
 - [Fireworks](Fireworks.md): why the biggest show is no bigger than the second biggest
 - [The title screen](The-Title-Screen.md): the letter that blinks, and what happens if you wait a minute

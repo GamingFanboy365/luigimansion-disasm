@@ -42,7 +42,7 @@ So Slim Bankshot and Sue Pea need the most careful aim, and with Madame Clairvoy
 that is not toward her will do.
 
 Push the stick all the way. A half push counts as less, so the slice gets narrower. [How far you press R](How-Far-to-Press-R.md)
-makes no difference here.
+makes no difference here. You can use either stick: with a ghost on the vacuum, [the C-stick pulls too](Controls.md#with-a-ghost-on-the-vacuum-both-sticks-pull).
 
 ### Letting go on purpose
 

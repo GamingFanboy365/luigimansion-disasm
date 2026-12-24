@@ -8,6 +8,8 @@ rules the game uses, and how to find them without guessing.
 **Use the vacuum on the boxes.** There are five, and only the two with a twin inside shake when they
 feel the suction. The other three do not move at all.
 
+Fire, water and ice give them away in the same way, just as [Neville's diary](Books-and-Diaries.md) says. One hit is enough.
+
 ## The game, step by step
 
 1. **Say yes.** The twins ask Luigi to play. If he says no, they simply disappear for the moment.
@@ -53,6 +55,7 @@ to knock on the boxes, the vacuum for the toys and the ghosts.
   changed whenever the room was out of sight.
 - **Vacuum:** we held the real vacuum next to each box. The two with a twin shook, the three empty ones stayed
   perfectly still.
+- **The elements:** fire, water and ice were sprayed at the boxes with the L button. Ten of twelve boxes with a twin rattled, and none of eleven empty ones.
 - **Right boxes:** both twins came out, then the car and the plane, and the fight ran as described.
 - **The fight, start to finish:** each toy was pulled off with the vacuum, and both twins were caught from
   100 HP down to 0. One took three pulls (67, 21 and 0 HP left), the other two (17 and 0), about 95 seconds in all.

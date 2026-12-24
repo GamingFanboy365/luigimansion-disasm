@@ -94,6 +94,8 @@ Three differ from the final text:
 | 4th reading | "Don't let your guard down around the Professor" | the power of the Boos |
 | 5th reading | Bowser is behind it all | she sees Bowser and cannot explain it |
 
+Other scenes changed even more: see [the first drafts](The-First-Drafts.md).
+
 ## Japan and USA
 
 The places and the order are the same, and so are the Observatory's walls and the path of

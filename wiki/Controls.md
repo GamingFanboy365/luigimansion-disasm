@@ -28,14 +28,24 @@ In [the first draft of the training](The-First-Lesson.md) the Professor describe
 It still works, but you can't choose it. The controller screen and the pause menu only know 1 and 2, and the saved
 options turn into 1 or 2 as well.
 
+## With a ghost on the vacuum, both sticks pull
+
+As long as a ghost hangs on the vacuum, the game **adds the two sticks together**. So you can pull with the main stick, with the C-stick or with
+both, and it makes no difference to the ghost. This is true in every setting. Together they are not stronger than one stick pushed all the way.
+
+It means that the third setting plays the same as the others during a catch. Only walking and aiming are swapped.
+
 ## What was tested
 
 In an emulator, with the USA version. Our program sent Luigi the game's own message for changing the setting and then pushed the sticks.
 We tried all three settings, both sticks, left and right, with the vacuum on and off, and read where he stood and where he faced. The
 turning speed was read in every frame for 44 frames.
 
+For the catches we played the first round of the [Training Room](Training-Room.md) with the real flashlight and vacuum, nine times: with the main stick in all three settings,
+with the C-stick in all three, and once with both. Every time at least five ghosts were caught. A catch mostly took 105 to 120 frames, whichever stick we used.
+
 The tables behind the settings and the two menus are the same in the Japanese version.
 
-**Where this comes from:** `PlayerInput_FillDefaultConfig` (`0x80081098`), which sets up the three layouts; `Player_UpdateInput`
-and `Player_UpdateBodyRotation`, which read the difference between 1 and 2; `ControllerScreen_Run` (`0x80051380`),
+**Where this comes from:** `PlayerInput_FillDefaultConfig` (`0x80081098`), which sets up the three layouts; `Player_UpdateInput` (`0x800B2084`)
+and `Player_UpdateBodyRotation`, which read the difference between 1 and 2, and the first of them adds the sticks; `ControllerScreen_Run` (`0x80051380`),
 `PauseMenu_Run` and `GameOptions_SendSettingToPlayer`, which send only 1 and 2.

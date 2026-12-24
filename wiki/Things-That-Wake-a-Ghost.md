@@ -73,7 +73,7 @@ also moves the equipment, but that never counts as a hit. How Biff fights back i
 
 | Object | Where | What it does |
 |---|---|---|
-| 6 books (`book34_1` to `book34_6`) | Study | each remembers that it was knocked on, with its own flag |
+| 6 books (`book34_1` to `book34_6`) | Study | opens a [book to read](Books-and-Diaries.md) |
 | 1 book (`o_hon1`) | Nana's Room | the same |
 | Suits of armor (`yoroi3`) | Armory | 4 of the 9 [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |
 | Refrigerator, shed | Kitchen, Courtyard | [hit Luigi](Furniture-That-Hits-Back.md) when he knocks on them |

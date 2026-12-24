@@ -559,7 +559,10 @@ that it was not meant is our guess):
   Layout 0 is layout 1 with the main stick and the C-stick swapped. Player
   message `0x24` sets the layout, and its senders (`ControllerScreen_Run`,
   `PauseMenu_Run`, `GameOptions_SendSettingToPlayer`) only pass 1 or 2.
-  Sent by hand, layout 0 works.
+  Sent by hand, layout 0 works, also in real catches in the Training Room.
+  While a ghost is linked (`Player+0x11A0`), `Player_UpdateInput`
+  (`800B2084`) adds both sticks' vectors with `PSVECAdd` and caps the
+  strength at 1, so either stick pulls in every layout.
 
 - **Title screen leftovers (files, and an emulator run for the second).**
   - The Japanese `res_titl.szp` holds `timg/begin.bti` (320x32, the words

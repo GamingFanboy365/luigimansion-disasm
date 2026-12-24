@@ -22,7 +22,7 @@ While words are on the screen, **everything stands still**, ghosts too. You can 
 The mansion has 730 pieces of furniture. Each one has a number for its line.
 
 - 92 pieces only get "Looks ordinary... A little TOO ordinary." It is the most common line by far.
-- The mansion uses 116 different lines. 27 of them belong to a single piece.
+- The mansion uses 116 different lines. 27 of them belong to a single piece. The best ones are in [what Luigi thinks](What-Luigi-Thinks.md).
 - A few pieces have two lines, one after the other. A sign in the Boneyard is one: Luigi asks what is written on it, then reads
   "HERE LIES MR. BONES...QUIET!"
 - Six pieces say nothing at all. Five of them are the [cheese](Mice-Bats-and-Flying-Things.md) that brings out a gold mouse.

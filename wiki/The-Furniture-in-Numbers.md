@@ -72,7 +72,7 @@ The whole mansion is less than 14,000 units long.
 
 ## What was tested
 
-Everything here is counted from the files of the USA version. We did not count what is part of a room's own model, such as walls and windows.
+Everything here is counted from the files of the USA version. Japan has one piece more, [a picture](Pictures-on-the-Walls.md#two-pictures-on-one-nail). We did not count what is part of a room's own model, such as walls and windows.
 Two pieces have the same shape when all their points are the same; their colors may differ.
 
 **Where this comes from:** `furnitureinfo` of map 2 and the models in `Iwamoto/map2/room_*.arc`. The four dummies are rows 134, 258, 538 and 539, counted from 0.

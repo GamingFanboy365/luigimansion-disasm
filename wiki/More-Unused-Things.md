@@ -57,7 +57,7 @@ An early version of the map in the [Game Boy Horror](Game-Boy-Horror.md) is on t
 | Cold Storage | a round lamp covered in ice |
 | Ceramics Studio | jars standing on stools |
 
-One picture in the Billiards Room is unused only in the USA. In Japan it hangs on the wall.
+One picture in the Billiards Room is unused only in the USA. In Japan it hangs on the wall, [right through another one](Pictures-on-the-Walls.md#two-pictures-on-one-nail).
 
 ## Ways nobody walks
 

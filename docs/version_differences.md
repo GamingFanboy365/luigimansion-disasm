@@ -108,7 +108,9 @@ notice:
   their two textures. The Japanese model lacks them. It is still larger, because
   it stores five textures twice.
 - **Billiards Room (12):** the extra Japanese `furnitureinfo` row is a picture,
-  `gakub01`, at (-575, 250, -3710).
+  `gakub01` (row 154), at (-575, 250, -3710). It cuts through `gakub08`, which hangs at (-580, 255, -3710)
+  in both versions: the middle of the portrait shows through the flower painting (seen in an emulator).
+  Searching there answers for `gakub08`.
 - **`characterinfo`:** Japan has three `kdust` at z 190 in the basement hallway; the
   USA has two, at z 120 and 130. The extra `treasuretable` row is `key_72` for room 57.
 - **`omark` tiles:** four of the six have `not_transparent` 1 in the USA, 0 in Japan.

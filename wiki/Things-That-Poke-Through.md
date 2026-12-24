@@ -27,6 +27,11 @@ For comparison: Luigi crosses 500 units in [one second](How-Big-the-Rooms-Are.md
 - **Gravestones and trees** go a little into the ground.
 - **Bones under the table** in the Dining Room are no mistake. Three of them lie on the floor beside [Mr. Luggs' dinner](Dinner-with-Mr-Luggs.md).
 
+## Only in Japan
+
+In the Billiards Room of the Japanese version, a flower painting and a man's portrait hang on the same spot, and the man looks out of the middle of the flowers.
+See [two pictures on one nail](Pictures-on-the-Walls.md#two-pictures-on-one-nail). Everything else on this page is the same in both versions.
+
 ## The Guest Room is there twice
 
 At first our program was shocked by the Guest Room: two beds, two dressers, two chairs and two plants in the same place. One set stands on the floor and
@@ -38,9 +43,9 @@ Luigi cannot get into the walls with his own body. [Invisible walls](Floors-and-
 
 ## What was tested
 
-- **By program, USA version:** every model against the walls of its own room and against every other piece in the same room.
+- **By program, both versions:** every model against the walls of its own room and against every other piece in the same room.
 - **Left out:** the Observatory, and walls outdoors (Courtyard, Graveyard, Balcony and roof). Small pieces that lie wholly inside another one would not be found, because their surfaces don't cross.
-- **By eye:** we drew the places in the table and looked at them. The Nursery we also looked at in the running game.
+- **By eye:** we drew the places in the table and looked at them. The Nursery and the Billiards Room we also looked at in the running game.
 - **Not checked:** pieces that move. We took everything as it stands at the start.
 
 **Where this comes from:** `furnitureinfo` of map 2 (rows counted from 0: chairs 365 and 366, table 371, plants 402, 409, 417 and 542, deer 630, 634 and 635, doghouse 96, lamp 84, shelf 76, figure 688)

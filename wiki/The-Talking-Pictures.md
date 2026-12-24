@@ -1,6 +1,6 @@
 # The talking pictures
 
-Five pictures hang in the Parlor. When Luigi has put out all six [candles](Candles.md) there, they start to talk.
+Five [pictures](Pictures-on-the-Walls.md) hang in the Parlor. When Luigi has put out all six [candles](Candles.md) there, they start to talk.
 
 ## What they say
 

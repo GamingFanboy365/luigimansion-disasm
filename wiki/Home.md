@@ -31,6 +31,7 @@ the numbers are the ones the game uses, not measurements.
 - [The Artist's Studio](The-Artists-Studio.md): 21 painted ghosts, and then Vincent himself
 - [Names on the screen](Names-on-the-Screen.md): why a dark room tells you its name so late
 - [The talking pictures](The-Talking-Pictures.md): what the Parlor's five pictures say, and when they rock
+- [Pictures on the walls](Pictures-on-the-Walls.md): what hangs where, and two pictures on one nail in Japan
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
 - [One body, many ghosts](One-Body-Many-Ghosts.md): who shares a figure with whom, and a green Toad nobody meets
@@ -83,6 +84,7 @@ the numbers are the ones the game uses, not measurements.
 - [Game Boy Horror](Game-Boy-Horror.md): scanning, the map, the Boo radar and the mirror trick
 - [Mirrors](Mirrors.md): which ones take you home, two that do not, and ghosts only a mirror shows
 - [Searching things](Searching-Things.md): what Luigi says about the furniture, and which lines change
+- [What Luigi thinks](What-Luigi-Thinks.md): his best lines about furniture, hats, sports and his brother
 - [Reading a ghost's heart](Reading-a-Ghosts-Heart.md): what portrait ghosts think, and how it helps
 - [The item and ghost lists](The-Item-and-Ghost-Lists.md): what each panel holds, and a hidden switch that shows everything
 - [The pause menu](The-Pause-Menu.md): what Quit does, and which screens stop the game

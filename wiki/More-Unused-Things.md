@@ -75,10 +75,10 @@ Ghosts and other things move along invisible lines drawn into the mansion. There
 - **The Professor** can walk in two ways, and run.
 - **Sir Weston** can get dizzy, fall over and get up again.
 - **Mr. Luggs** has a second attack and can fly.
-- **Chauncey** can be thrown, and can win or lose.
+- **Chauncey** can be sent flying, look menacing, and get the better or the worst of a fight.
 - **Miss Petunia** can hide.
 
-The names of these movements are Japanese; we read what they mean and looked at pictures of most of them.
+The names of these movements are Japanese. What they look like in the game is in [Movements nobody sees](Movements-Nobody-Sees.md).
 
 ## A follower for Luigi
 

@@ -38,6 +38,8 @@ page is a tour; the evidence for each item is in
 - **A crouching Luigi.** An older copy of Luigi, dated 16 June 2001, is still on the
   disc, and the game never opens it. It has animations the final Luigi lacks:
   crouching down, waiting, walking and turning while crouched.
+- **67 movements** the game has no way to ask for. See [Movements nobody sees](Movements-Nobody-Sees.md).
+- **Skins nobody wears,** among them [a green Toad](One-Body-Many-Ghosts.md#skins-nobody-wears).
 - **Older copies of eight more things**, among them the heart, the poison mushroom,
   the flashlight and the vacuum.
 - **An `Effect` folder** with early copies of files that ship elsewhere,

@@ -27,6 +27,7 @@ the numbers are the ones the game uses, not measurements.
 - [The talking pictures](The-Talking-Pictures.md): what the Parlor's five pictures say, and when they rock
 - [Candles](Candles.md): rooms that react to them, and the Astral Hall step by step
 - [Ordinary ghosts](Ordinary-Ghosts.md): HP, weaknesses and where they appear
+- [One body, many ghosts](One-Body-Many-Ghosts.md): who shares a figure with whom, and a green Toad nobody meets
 - [Before a ghost appears](Before-a-Ghost-Appears.md): what it does while you can't see it, and why it stays closer in the blackout
 - [When ghosts come out](When-Ghosts-Come-Out.md): why they appear behind you, and who hides in which furniture
 - [How ghosts attack](How-Ghosts-Attack.md): what each attack costs, and how to shake off a ghost that grabs
@@ -141,6 +142,7 @@ the numbers are the ones the game uses, not measurements.
 - [Smoke, sparks and dust](Smoke-Sparks-and-Dust.md): what puffs are made of, and what happens when there are too many
 - [Unused content](Unused-Content.md)
 - [More unused things](More-Unused-Things.md): 21 ghost figures, a monster with claws, and a teddy bear that still works
+- [Movements nobody sees](Movements-Nobody-Sees.md): Sir Weston falls over, Miss Petunia hides, and 65 more
 - [The ringleader](The-Ringleader.md): the unused Mario and Luigi who suck you into their vacuum
 - [Debug features](Debug-Features.md): the hidden crash screen and more
 - [File formats](File-Formats.md): and the tools that read them

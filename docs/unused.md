@@ -18,8 +18,8 @@ which follows addresses through the registers instead of searching for them. Fou
 - `kabe14_1.anm` in `room_14` is loaded by name in `Furniture_CreateWithMoveHandlers`. It moves the wall in the Storage Room.
 - The tune `Mario02.com` belongs to the instruments in the Conservatory.
 
-Two tunes were missing from the list and have been added: `TelesaDemo02.com` and `Demo_Lion1_2.com`. Not checked again: the list of unused animations, the instrument programs and
-the parameter entries.
+Two tunes were missing from the list and have been added: `TelesaDemo02.com` and `Demo_Lion1_2.com`. The list of unused animations was rebuilt from the tables as well: every entry held, and nine movements of Mario's playable
+model were added. Not checked again: the instrument programs and the parameter entries.
 
 ## Disc layout leftovers
 
@@ -142,8 +142,9 @@ instead of 141. 34 of them have no counterpart of that name in the final archive
 | `l_tdm01` to `l_tdm07` | cutscene movements | `model/dluige01.szp`, the same data |
 | `l_sdm01` to `l_sdm04` | cutscene movements | `model/dluige03.szp`, newer versions |
 
-The final Luigi has no crouching animation. Whether the copies in `bmario.szp`
-are ever played was not checked. Four of the old sound lists here (`.bas`) are in
+The final Luigi has no crouching animation. The copies in `bmario.szp`
+have motion numbers, so the character they belong to (type 179) could play them. But nothing creates that character
+([The ringleader](../wiki/The-Ringleader.md)), so they are never seen. Four of the old sound lists here (`.bas`) are in
 a format the final game cannot read; see [format_bas.md](format_bas.md).
 
 ### Scene files of the staff roll (confirmed never loaded)
@@ -188,12 +189,16 @@ Found while decoding the animation formats (`docs/format_lm_anim.md`).
   `+0x04` that the blend routine (`Morph_Blend` (`8005C464`)) never uses. Applied to
   Luigi's face, the extra shape gives a shifted, distorted face, so it does not
   match the shipped model.
-- **Texture patterns that point past their model** (candidates):
+- **Texture patterns that point past their model** (confirmed never selected):
   `model/bat.szp` holds `bat3.txp` and `bat4.txp`, which select samplers the
   bat model does not have (it has 7). `model/situji.szp` (the butler) holds
   `rousoku.txp` ("candle"), a 21-frame pattern in the cutscene layout that
-  names material 15 of a 14-material model. Whether the game ever loads these
-  three is not checked yet.
+  names material 15 of a 14-material model. `ObjArc_LoadTxps` loads all three with their
+  archives, but nothing picks them.
+- **Texture patterns nothing selects (confirmed, USA).** A character's pattern is chosen in three ways: by the type (`ObjType_Table` word +0x10,
+  read in `Character_SetObjType`), by the motion (`KeyLink_GetTxpIndex`), or by code (`Character_SetTxpSlot`, only for Luigi's face, the light in his hand,
+  the bombs and Chauncey's ball). Besides the three above, these are left over: `heypo9`, `heypo10` (`heypo`), `ball1`, `ball3` (`ball`), `obake041` (`obake04`), `tubone1`,
+  `tubone2` (`tubone`), `super`, `tel` (`bball`), `search` (`kopahead`) and `bibi_bk` (`dluige01`, `dluige03`).
 - **A track that starts late.** In `room_50/trick_0.anm` the keys start at
   frame 1, so at frame 0 the game evaluates before the first key (it holds
   the first value).
@@ -995,12 +1000,12 @@ One more leftover: the row of
 the chandelier `syan45` (room 45, Bathroom) names a model its archive lacks. What
 the game does with that row was not traced.
 
-#### 58 animations with no motion number (confirmed for the tables)
+#### 67 animations with no motion number (confirmed for the tables)
 
 An animation is reached through `MotionTbl_ByObjType` (motion number to key
 number), or, for Luigi, through the key lists in `PlayerOverlayAnimParams_*`, or
-directly in `Event06_UpdateModels` (keys 4-7 of `dmario`, key 1 of `dkoppa`). Of
-1,385 animations, 58 in 31 archives of characters with a type are in none of
+directly in `Event06_UpdateModels` (keys 4-7 of `dmario`, keys 0 and 1 of `dkoppa`). Of
+1,373 animations, 67 in 32 archives of characters with a type are in none of
 these. Same list in Japan. The ones that look like something:
 
 | Character | Animations |
@@ -1008,13 +1013,20 @@ these. Same list in Japan. The ones that look like something:
 | Professor E. Gadd (`lohakase`) | `run`, `walk01`, `walk02` |
 | Mr. Luggs (`eater`) | `attack02`, `fly01`, `wait01b`-`d`, `wait02` |
 | Sir Weston (`snowman`, file `yukiyama`) | `damage`, `frafra` (dizzy), `taore` (fall), `okiru` (get up) |
-| Chauncey (`baby`) | `futtobi`, `ressei`, `sakki`, `yuusei` (thrown, losing, before, winning) |
+| Chauncey (`baby`) | `futtobi`, `ressei`, `sakki`, `yuusei` (sent flying, at a disadvantage, menace, at an advantage) |
+| Mario's playable model (`bmario`) | `tel_st`, `tel_lp`, `tel_ed` (telephone), `lokgb_st`, `lokgb_lp`, `lokgb_ed` (look at the Game Boy), `nod_01`, `think_01`, `ldr_wt_e` |
 | Slim Bankshot (`hustler`) | `chance`, `nigeru01`, `wait01` |
 | Henry and Orville (`boy`) | `fuyuu`, `kuyasii`, `noru2`, `noru3` (two more ways to sit in a toy) |
 | Miss Petunia (`fat`), Lydia (`mother`), Neville (`father`) | `hide`; `poze`; `ou` |
 | others | `warau` (laugh) for the Purple Puncher and Flash (`obake02`), `kuyasi` (`heypo`), `wait` and `kieru` (`tenjyo`), `kamae` (`dancer2`), `biribiri` (electric shock) for the hearts, King Boo, the Boos and Bowser's body, and older copies of demo keys |
 
 An animation that has a motion number is not proven to be played.
+
+Eighteen archives, among them `luige`, `vhead`, `heart` and `bone`, are loaded from inside `Game/game_usa.szp` (`Game/game.szp` in Japan), not from
+`/model`. The key numbers fit those copies only.
+
+Tested in an emulator: with one entry of a character's motion table pointed at the unused key, the game plays it. Done for `eater`, `yukiyama`, `fat`, `father`,
+`mother`, `hustler`, `boy`, `dancer2` and `lohakase`; what they show is in [Movements nobody sees](../wiki/Movements-Nobody-Sees.md). Creating `baby` this way made the game hang.
 
 #### Types nothing was found to create (candidate)
 

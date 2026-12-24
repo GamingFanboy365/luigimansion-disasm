@@ -27,6 +27,7 @@ mansion: one for normal play and one for the blackout.
 - The table shows where ghosts are placed, not when or how many appear. That is in
   [How each room lights up](Lighting-Rooms.md) and [Ghosts in the blackout](Blackout-Ghosts.md).
 
+Several of them are the same figure in another color: [One body, many ghosts](One-Body-Many-Ghosts.md).
 What each of them does to Luigi is in [How ghosts attack](How-Ghosts-Attack.md), and what falls to the floor when he catches one in
 [What ghosts leave behind](What-Ghosts-Leave-Behind.md).
 

@@ -89,7 +89,7 @@ notice:
 - **Rooms.** `room_70`'s model is larger (285,088 against 209,376 bytes) and
   one furniture model of `room_08` (`reizo.bin`) differs.
 - **Event scripts.** 33 of the script texts differ, mostly in sound-effect
-  numbers and waiting times. Some USA scripts hold staff notes that the
+  numbers and waiting times ([full list](#event-scripts-one-by-one)). Some USA scripts hold staff notes that the
   Japanese ones lack; one next to a wait command reads "アメリカ版より"
   ("from the American version").
 - **Sound.** All three wave banks, the audio setup file and the sequence
@@ -128,6 +128,60 @@ notice:
   version_differences.md.
 - **Only on the USA disc:** `Game/game_usa.szp`, `Kawano/ENGLISH/` (8 files), 13 pictures in
   `Ending/English/`, `Movie/pikminS.h4m`. No file is only on the Japanese disc.
+
+### Event scripts one by one
+
+All 99 scripts are on both discs. 66 have the same commands, texts and notes; these 33 differ. Each entry gives the USA command, then the Japanese one ("-" for none). "x3" means that the
+same change occurs three times. `SE` plays a sound by its place in `Sound_SeIdTable`, `BGM` starts music, `WAIT` counts frames.
+
+| Script | USA / Japan |
+|---|---|
+| event02 | `ALPHAF(255)` / `DISPON`; `WAIT(30)` / `-` x2; `SE(175)` / `SE(132)` x2 |
+| event03 | `SE(223)` / `-` |
+| event08 | `SE(174)` / `SE(133)`; `SE(136)` / `SE(200)` |
+| event09 | `SE(193)` / `SE(164)`; `SE(216)` / `SE(144)`; `SE(200)` / `SE(159)`; `SE(181)` / `SE(160)`; `SE(182)` / `SE(161)`; `SE(192)` / `SE(166)`; `SE(183)` / `SE(162)`; `SE(184)` / `SE(162)`; `SE(101)` / `SE(164)` x3; `SE(191)` / `SE(163)` x3; `SE(136)` / `SE(178)`; `LUIGIFREE` / `-`; `BGM(14)` / `-` x13; `WAIT(120)` / `WAIT(90) BGM(14)` x13; `SE(192) WAIT(120)` / `SE(166) WAIT(90)`; `SE(151)` / `SE(203)` x13; `SE(192) WAIT(120)` / `SE(166) ANYKEY`; `WAIT(192)` / `ANYKEY` x2; `WAIT(120)` / `WAIT(90)` x5 |
+| event10 | `SE(200)` / `SE(159)`; `SE(181)` / `SE(160)`; `SE(182)` / `SE(161)`; `SE(192)` / `SE(166)`; `SE(183)` / `SE(162)`; `SE(184)` / `SE(162)`; `SE(101)` / `SE(164)` x3; `SE(191)` / `SE(163)` x3; `SE(136)` / `SE(178)`; `LUIGIFREE2` / `-`; `BGM(14)` / `-` x13; `WAIT(120)` / `WAIT(90) BGM(14)` x13; `SE(192) WAIT(120)` / `SE(166) WAIT(90)` x2; `WAIT(192)` / `WAIT(166)`; `WAIT(192)` / `WAIT(90)`; `WAIT(120)` / `WAIT(90)` x5 |
+| event11 | `SE(160)` / `SE(185)`; `SE(151)` / `SE(119)` x3; `SE(157)` / `SE(208)`; `SE(180)` / `SE(190)`; `SE(207)` / `SE(208)` |
+| event12 | `SE(172)` / `SE(213)`; `SE(119)` / `SE(159)`; `SE(150)` / `SE(181)`; `SE(214)` / `SE(132)` |
+| event14 | `-` / `CAMERAEND` |
+| event15 | `SE(149)` / `SE(190)`; `SE(173)` / `SE(132)` |
+| event17 | `-` / `WAIT(28) ACTOR"demo_luigi" ACT"WAIT0"` |
+| event18 | `WAIT(20)` / `WAIT(50)`; `WAIT(90)` / `WAIT(60)` |
+| event19 | `WAIT(20)` / `WAIT(50)`; `WAIT(90)` / `WAIT(60)` |
+| event20 | `WAIT(20)` / `WAIT(50)`; `WAIT(90)` / `WAIT(60)` |
+| event21 | `WAIT(20)` / `WAIT(50)`; `WAIT(90)` / `WAIT(60)` |
+| event28 | `ANYKEY` / `ACTOR"demo_hakase" ACT"TALK02" WAIT(15)`; `-` / `ANYKEY`; `-` / `ACTOR"demo_hakase" ACT"TALK04" WAIT(34) ACTOR"demo_hakase" ACT"TALK03"` |
+| event29 | `SE(132)` / `SE(182)`; `SE(133)` / `SE(183)`; `SE(180)` / `SE(187)`; `SE(175)` / `SE(181)`; `SE(174)` / `SE(184)`; `SE(173)` / `SE(185)` |
+| event32 | `-` / `WAIT(28)` |
+| event38 | `SE(225)` / `-` |
+| event41 | `WAIT(20)` / `WAIT(50)`; `WAIT(90)` / `WAIT(60)` |
+| event42 | `SE(160)` / `SE(185)`; `SE(151)` / `SE(119)` x3; `SE(157)` / `SE(208)`; `SE(180)` / `SE(190)`; `SE(207)` / `SE(208)` |
+| event44 | `SE(172)` / `SE(133)` |
+| event52 | `WAIT(59) FRAMEEND FRAMESTART SE(98) WAIT(65)` / `WAIT(125)` |
+| event54 | `SE(125)` / `SE(159)`; `SE(141)` / `SE(110)`; `SE(156)` / `SE(184)`; `SE(175)` / `SE(135)` |
+| event65 | `WAIT(37) SE(221) WAIT(59)` / `WAIT(97)` |
+| event68 | `WAIT(5)` / `WAIT(10)`; `SE(93) WAIT(10)` / `-`; `WAIT(23) BGM(7)` / `SE(93) BGM(6)`; `MENUOFF BGM(53)` / `-`; `WAIT(15)` / `WAIT(10)`; `WAIT(5) BGM(7)` / `-` |
+| event69 | `SE(226)` / `-` |
+| event70 | `SE(174)` / `SE(181)`; `SE(172)` / `SE(134)` |
+| event72 | `HLIGHTOFF` / `-` |
+| event80 | `SE(160)` / `SE(185)`; `SE(151)` / `SE(119)` x3; `SE(157)` / `SE(208)`; `SE(180)` / `SE(190)`; `SE(207)` / `SE(208)` |
+| event88 | `SE(132)` / `-`; `SE(173)` / `SE(133)`; `SE(191)` / `SE(142)`; `SE(198)` / `SE(154)`; `ANYKEY` / `-`; `-` / `ANYKEY`; `SE(199)` / `SE(158)`; `SE(200)` / `SE(152)` |
+| event89 | `SE(224)` / `-` |
+| event91 | `SE(175)` / `SE(133)` |
+| event94 | `SE(161)` / `SE(193)` |
+
+The five sounds that only the USA scripts ask for:
+
+| Number | Sound | Script | Also used by |
+|---|---|---|---|
+| 221 | 0x49AB | event65 | `bfire`: `appear`, `dappear` |
+| 223 | 0x4959 | event03 | `pianist`: `laugh` |
+| 224 | 0x4985 | event89 | nothing found; the neighbours 0x4980 to 0x4984 and 0x4986 belong to `yukiyama` |
+| 225 | 0x4995 | event38 | `gaka`: `demo`, `kamae` |
+| 226 | 0x4A11 | event69 | `ltelesa`: `biribiri` |
+
+Number 222 (0x4849) is in no script. All six play in both versions when started by hand, with the same recordings. In `event10` the USA script has `WAIT(192)` where Japan has `WAIT(166)`, and `SE(192)` where Japan has
+`SE(166)`: probably one search and replace for both. All 96 changed phrases of the Professor are numbers from 101 to 220.
 
 ## Text only in the Japanese executable
 

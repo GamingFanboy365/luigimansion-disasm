@@ -380,7 +380,8 @@ did not change).
   only).
 - Script sound numbers 221-226 are new (`Sound_SeIdTable`, 8038E728, 227 entries
   against 221): 0x49AB, 0x4849, 0x4959, 0x4985, 0x4995, 0x4A11. The USA scripts
-  use all of them except 222.
+  use all of them except 222. The sounds themselves are on both discs; see
+  [the script list](version_differences.md#event-scripts-one-by-one).
 - `JAAAnimation_StartSound` (8018D334): Japan never starts an animation's sound
   when it is outside the listener's zone. The USA version starts it, except when
   the sound id has bit 0x800, the handle is in use, or byte 0 of the animation

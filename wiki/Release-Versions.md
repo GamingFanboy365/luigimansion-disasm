@@ -43,7 +43,8 @@ here.
 - **Bowser's bombs** rumble and thud in the USA version only.
 - **Two spots in the mansion** have a slightly different shape, see
   [Floors and walls](Floors-and-Walls.md).
-- **33 event scripts** differ, mostly in sounds and waiting times. A staff note next to one
+- **33 event scripts** differ, mostly in sounds and waiting times. Five ghosts have an extra sound in the USA version. More in
+  [Same scene, two versions](Same-Scene-Two-Versions.md). A staff note next to one
   waiting time reads "from the American version" (アメリカ版より).
 
 ## What is the same

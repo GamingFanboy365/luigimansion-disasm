@@ -22,6 +22,10 @@ He has two sets of phrases, and each phrase is put together from short pieces.
 
 That the second set is older is our reading: the leftover script uses only that one.
 
+## Ghosts
+
+Ghosts talk in silence, with their usual noises around it. In the USA version five of them make [a sound when they begin](Same-Scene-Two-Versions.md#five-ghosts-found-their-voice), Melody Pianissima a laugh.
+
 ## The Toads
 
 The Toads share five recordings. All five are used in the scene with the first Toad, four with the one in the Courtyard, and two with each

@@ -137,6 +137,7 @@ the numbers are the ones the game uses, not measurements.
 ## Behind the scenes
 
 - [Release versions](Release-Versions.md): Japan and USA compared
+- [Same scene, two versions](Same-Scene-Two-Versions.md): five ghosts with an extra sound, and a Professor who says it differently
 - [The music follows Luigi](The-Music-Follows-Luigi.md): why it slows down when he is weak
 - [The Conservatory band](The-Conservatory-Band.md): seven instruments, and a part that nobody plays
 - [Music and sound](Music-and-Sound.md)

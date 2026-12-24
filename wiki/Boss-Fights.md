@@ -11,7 +11,8 @@ doubles it.
 | Boolossus | 11 | split him, freeze the Boos, vacuum them | none: 15 Boos |
 | Bowser | 9 | bomb his head off, then vacuum King Boo | King Boo: 500 |
 
-Bosses need no flashlight stun. Each has its own opening instead.
+Bosses need no flashlight stun. Each has its own opening instead. What happens before the fight, and how long it takes, is under
+[how the boss fights begin](How-the-Boss-Fights-Begin.md).
 
 ## Chauncey
 

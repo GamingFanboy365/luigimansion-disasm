@@ -1,7 +1,7 @@
 # Chauncey
 
 Chauncey is the first boss, and his fight always runs in the same order. The short version is under [boss fights](Boss-Fights.md#chauncey). This page
-tells what he does next, and why.
+tells what he does next, and why. The scenes before it are under [how the boss fights begin](How-the-Boss-Fights-Begin.md).
 
 ## One round
 

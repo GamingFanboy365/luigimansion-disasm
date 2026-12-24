@@ -73,6 +73,7 @@ the numbers are the ones the game uses, not measurements.
 - [How Boos hide](How-Boos-Hide.md): every Boo brings a fake, moves every 30 seconds, and has its favourite places
 - [Mario's lost things](Marios-Lost-Things.md): where they are, and what Madame Clairvoya reads in them
 - [Boss fights](Boss-Fights.md): what each boss does and when it can be caught
+  - [How the boss fights begin](How-the-Boss-Fights-Begin.md): what starts them, and how long until Luigi can move
   - [Chauncey](Chauncey.md): when his horses charge, and the one safe spot
   - [Bogmire](Bogmire.md): why only his shadows hurt, and when a ball counts
   - [Boolossus](Boolossus.md): you choose where he grows back, and most small Boos can't reach you
